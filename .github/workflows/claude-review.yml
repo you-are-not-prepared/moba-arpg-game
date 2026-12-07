@@ -123,6 +123,19 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
+      - name: Install the command sandbox
+        if: steps.pr.outputs.ok == 'true'
+        # CLAUDE_CODE_SUBPROCESS_ENV_SCRUB below runs Claude's commands in a
+        # sandbox that needs bubblewrap and socat. The action only installs them
+        # when allowed_non_write_users is set, so this does the same.
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends bubblewrap socat
+          # Ubuntu 24.04+ restricts unprivileged user namespaces, which bubblewrap needs.
+          if [ -f /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+
       - name: Review
         id: review
         if: steps.pr.outputs.ok == 'true'
