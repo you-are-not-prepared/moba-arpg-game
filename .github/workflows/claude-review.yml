@@ -4,6 +4,8 @@ name: Claude review
 # each pull request into dev once, when it's opened or marked ready for review.
 # It posts inline comments and one summary comment, and never approves.
 # To review again after more pushes, a maintainer comments "@claude review".
+# GitHub runs comment-triggered workflows from the copy on the default branch
+# (main), so "@claude review" only works once this file is released to main.
 # Release PRs (dev -> main) aren't reviewed: their code was reviewed on the way
 # into dev. The repo's review rules are in REVIEW.md.
 #
@@ -15,7 +17,9 @@ name: Claude review
 # Security (all repos are public):
 # - pull_request (not pull_request_target): PRs from forks get no secrets and
 #   are skipped. The action also skips fork PRs on its own.
-# - "@claude review" only counts from people with write access.
+# - "@claude review" only counts from people with write access, and only on
+#   PRs from this repo into dev: comments run with secrets, so fork PRs stop
+#   before anything is checked out.
 # - The agent can only read the repo and the PR and post comments: no shell,
 #   no edits, no pushes. PR text and code are treated as data.
 
@@ -25,10 +29,6 @@ on:
     branches: [dev]
   issue_comment:
     types: [created]
-
-concurrency:
-  group: claude-review-${{ github.event.pull_request.number || github.event.issue.number }}
-  cancel-in-progress: true
 
 jobs:
   review:
@@ -42,6 +42,11 @@ jobs:
         contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association))
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # On the job, not the workflow: every PR comment starts a run, and a run
+    # skipped by the if above must not cancel a review in progress.
+    concurrency:
+      group: claude-review-${{ github.event.pull_request.number || github.event.issue.number }}
+      cancel-in-progress: true
     permissions:
       contents: read
       pull-requests: write
@@ -54,8 +59,27 @@ jobs:
         if: env.HAS_TOKEN != 'true'
         run: echo "::notice::CLAUDE_CODE_OAUTH_TOKEN isn't set, so there's no review. Run 'claude setup-token' and store the result as that secret."
 
-      - name: Check out the PR
+      - name: Check the PR
+        id: pr
         if: env.HAS_TOKEN == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # A comment carries no PR details, so look them up. Fork PRs stop here,
+          # before their code is checked out next to the token.
+          info=$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json isCrossRepository,baseRefName --jq '"\(.isCrossRepository) \(.baseRefName)"')
+          read -r fork base <<< "$info"
+          if [ "$fork" = "true" ]; then
+            echo "::notice::PR #$PR_NUMBER comes from a fork, so there's no review."
+          elif [ "$base" != "dev" ]; then
+            echo "::notice::PR #$PR_NUMBER targets $base, not dev, so there's no review."
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+            echo "base=$base" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check out the PR
+        if: steps.pr.outputs.ok == 'true'
         uses: actions/checkout@v6
         with:
           # pull_request events check out the merge commit by default; a comment
@@ -65,12 +89,12 @@ jobs:
           persist-credentials: false
 
       - name: Check out the review rules from the base branch
-        if: env.HAS_TOKEN == 'true'
+        if: steps.pr.outputs.ok == 'true'
         uses: actions/checkout@v6
         with:
           # The rules come from the base branch, so a PR can't change the rules
-          # it's reviewed against. Comments don't carry the base, so they use dev.
-          ref: ${{ github.event.pull_request.base.ref || 'dev' }}
+          # it's reviewed against.
+          ref: ${{ steps.pr.outputs.base }}
           path: .review-base
           sparse-checkout: |
             REVIEW.md
@@ -80,7 +104,7 @@ jobs:
           persist-credentials: false
 
       - name: Review
-        if: env.HAS_TOKEN == 'true'
+        if: steps.pr.outputs.ok == 'true'
         # v1.0.286 (2026-11-20), pinned by commit.
         uses: anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67
         with:
