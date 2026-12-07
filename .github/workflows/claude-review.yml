@@ -17,9 +17,10 @@ name: Claude review
 # Security (all repos are public):
 # - pull_request (not pull_request_target): PRs from forks get no secrets and
 #   are skipped. The action also skips fork PRs on its own.
-# - "@claude review" only counts from people with write access, and only on
-#   PRs from this repo into dev: comments run with secrets, so fork PRs stop
-#   before anything is checked out.
+# - A review only runs for people with write access (checked through the API,
+#   for the commenter or whoever opened or readied the PR), and only on PRs
+#   from this repo into dev: comments run with secrets, so fork PRs stop before
+#   anything is checked out. PRs with merge conflicts stop with a notice too.
 # - The agent can only read the repo and the PR and post comments: no shell,
 #   no edits, no pushes. PR text and code are treated as data.
 
@@ -65,14 +66,30 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # Only people with write access start a review. author_association in
+          # the if above is just a quick filter: it includes org members and
+          # collaborators who can only read.
+          perm=$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$GITHUB_ACTOR/permission" --jq .role_name 2>/dev/null || echo none)
+          case "$perm" in
+            admin|maintain|write) ;;
+            *) echo "::notice::$GITHUB_ACTOR doesn't have write access ($perm), so there's no review."; exit 0 ;;
+          esac
+
           # A comment carries no PR details, so look them up. Fork PRs stop here,
-          # before their code is checked out next to the token.
-          info=$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json isCrossRepository,baseRefName --jq '"\(.isCrossRepository) \(.baseRefName)"')
-          read -r fork base <<< "$info"
+          # before their code is checked out next to the token. GitHub works out
+          # mergeability in the background, so wait a little while it's UNKNOWN.
+          for attempt in 1 2 3 4 5 6; do
+            info=$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json isCrossRepository,baseRefName,mergeable --jq '"\(.isCrossRepository) \(.baseRefName) \(.mergeable)"')
+            read -r fork base mergeable <<< "$info"
+            [ "$mergeable" != "UNKNOWN" ] && break
+            sleep 5
+          done
           if [ "$fork" = "true" ]; then
             echo "::notice::PR #$PR_NUMBER comes from a fork, so there's no review."
           elif [ "$base" != "dev" ]; then
             echo "::notice::PR #$PR_NUMBER targets $base, not dev, so there's no review."
+          elif [ "$mergeable" = "CONFLICTING" ]; then
+            echo "::notice::PR #$PR_NUMBER has merge conflicts with $base. Merge $base into the branch, then comment @claude review."
           else
             echo "ok=true" >> "$GITHUB_OUTPUT"
             echo "base=$base" >> "$GITHUB_OUTPUT"
