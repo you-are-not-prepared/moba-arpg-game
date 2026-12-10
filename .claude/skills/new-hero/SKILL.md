@@ -111,7 +111,7 @@ Everything else picks the hero up from the roster on its own: champion select, b
    - **As a bot:** the hero also works when a bot plays it.
    - **PvP:** the signature, the ultimates and their visuals on a client connected to the game server.
 10. **README:** add a row to the **Heroes** table in `README.md` (hero, passive, signature, ultimates) and to the base-type table below it. If the hero introduced a new mechanic or shared ultimate, describe it where the README covers that system.
-11. Ship when the user asks (the ship skill).
+11. Ship when the user asks (the moba-ship skill, in the user's own skills).
 
 ## Notes
 
