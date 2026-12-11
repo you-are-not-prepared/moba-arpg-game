@@ -92,7 +92,8 @@ namespace Moba.Objectives
         void Update()
         {
             if (!_unit.IsAlive) return;
-            bool stunned = Stun.IsStunned(_unit) || Leap.IsLeaping(_unit);
+            // A wind-up (Cleave) holds it in place too, so the hit lands where the warning was drawn.
+            bool stunned = Stun.IsStunned(_unit) || Leap.IsLeaping(_unit) || Channel.IsChanneling(_unit);
             if (_agent.isOnNavMesh) _agent.isStopped = stunned || Root.IsRooted(_unit);
             if (stunned) return;
 

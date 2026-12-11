@@ -21,10 +21,26 @@ namespace Moba.Objectives
         ModDefinition[] _remoteOffer;
         int _remotePending;
 
+        // Goes up whenever a hero gets this component, so the HUD and NetworkHero look it up only then.
+        public static int Created { get; private set; }
+
         public ModDefinition[] Current => Net.NetSession.IsRemoteClient ? _remoteOffer : _offers.Count > 0 ? _offers[0] : null;
         public int Pending => Net.NetSession.IsRemoteClient ? _remotePending : _offers.Count;
 
-        void Awake() => _hero = GetComponent<HeroController>();
+        void Awake()
+        {
+            _hero = GetComponent<HeroController>();
+            Created++;
+        }
+
+        // `cached` stays as it is until a RelicPicks has been added somewhere since `seen`.
+        public static RelicPicks Find(Component hero, ref RelicPicks cached, ref int seen)
+        {
+            if (cached != null || hero == null || seen == Created) return cached;
+            seen = Created;
+            hero.TryGetComponent(out cached);
+            return cached;
+        }
 
         public static RelicPicks Of(HeroController hero) =>
             hero == null ? null : hero.TryGetComponent(out RelicPicks picks) ? picks : hero.gameObject.AddComponent<RelicPicks>();

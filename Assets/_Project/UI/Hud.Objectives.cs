@@ -18,6 +18,9 @@ namespace Moba.UI
         VisualElement _relicPick, _relicCards;
         Label _relicMore;
         ModDefinitionArrayKey _shownOffer;
+        RelicPicks _relicPicks;
+        HeroController _relicPicksHero;
+        int _relicPicksSeen = -1;
 
         void SetUpObjectives()
         {
@@ -80,7 +83,13 @@ namespace Moba.UI
         void UpdateRelicPick()
         {
             if (_relicPick == null) return;
-            RelicPicks picks = _hero != null ? _hero.GetComponent<RelicPicks>() : null;
+            if (_hero != _relicPicksHero)
+            {
+                _relicPicksHero = _hero;
+                _relicPicks = null;
+                _relicPicksSeen = -1;
+            }
+            RelicPicks picks = RelicPicks.Find(_hero, ref _relicPicks, ref _relicPicksSeen);
             Abilities.ModDefinition[] offer = picks != null && !_game.IsOver ? picks.Current : null;
             _relicPick.EnableInClassList("hidden", offer == null);
             var key = new ModDefinitionArrayKey(offer);

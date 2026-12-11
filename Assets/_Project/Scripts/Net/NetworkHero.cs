@@ -97,6 +97,7 @@ namespace Moba.Net
         }
 
         Objectives.RelicPicks _relicPicks;
+        int _relicPicksSeen = -1;
         string _initHeroId = "", _initPlayerName = "";
         bool _initIsBot;
 
@@ -256,7 +257,7 @@ namespace Moba.Net
                 if (_cooldowns[s * 2 + 1] != slot.cooldownTotal) _cooldowns[s * 2 + 1] = slot.cooldownTotal;
             }
             WriteKit(KitSkillPoints, (short)_caster.SkillPoints);
-            Objectives.RelicPicks picks = _relicPicks != null ? _relicPicks : TryGetComponent(out _relicPicks) ? _relicPicks : null;
+            Objectives.RelicPicks picks = Objectives.RelicPicks.Find(this, ref _relicPicks, ref _relicPicksSeen);
             Abilities.ModDefinition[] offer = picks != null ? picks.Current : null;
             for (int i = 0; i < Objectives.RelicPicks.Choices; i++)
                 WriteKit(KitRelic + i, offer != null && i < offer.Length ? NetItems.Id(offer[i]) : NetItems.None);
