@@ -25,6 +25,9 @@ namespace Moba.Objectives
             public float warnSeconds;
             [Tooltip("Drawn on the minimap while up (objectives that aren't units).")]
             public bool marker;
+            [Tooltip("Spawns in waves every `respawn` seconds from `firstSpawn`, whether or not the last one was taken; " +
+                     "a new wave replaces a leftover (Essence Shards: every spot of a wave is the same kind).")]
+            public bool fixedWaves;
 
             public string Label => string.IsNullOrEmpty(group) ? displayName : group;
         }
@@ -39,6 +42,7 @@ namespace Moba.Objectives
         GameObject[] _occupant;
         bool[] _occupied;
         float[] _nextAt;
+        int[] _wave;
         // Game-server clients: seconds until each spawn (-1 = up) when the server last said, and who holds it.
         float[] _remoteSeconds;
         Team[] _remoteHolder;
@@ -53,6 +57,7 @@ namespace Moba.Objectives
             _occupant = new GameObject[spots.Length];
             _occupied = new bool[spots.Length];
             _nextAt = new float[spots.Length];
+            _wave = new int[spots.Length];
             _remoteSeconds = new float[spots.Length];
             _remoteHolder = new Team[spots.Length];
             _remoteProgress = new float[spots.Length];
@@ -61,6 +66,7 @@ namespace Moba.Objectives
             for (int i = 0; i < spots.Length; i++)
             {
                 _nextAt[i] = spots[i].firstSpawn;
+                _wave[i] = -1;
                 _remoteSeconds[i] = spots[i].firstSpawn;
                 _remoteHolder[i] = Team.Neutral;
             }
@@ -78,6 +84,11 @@ namespace Moba.Objectives
             if (Net.NetSession.IsRemoteClient) return;
             for (int i = 0; i < spots.Length; i++)
             {
+                if (spots[i].fixedWaves)
+                {
+                    UpdateWaves(i);
+                    continue;
+                }
                 if (_occupied[i])
                 {
                     if (_occupant[i] != null) continue;
@@ -105,6 +116,22 @@ namespace Moba.Objectives
                 Net.NetworkMatch.Instance?.BroadcastObjectiveTimers(seconds, holders, progress, progressTeams, variants);
             }
         }
+
+        void UpdateWaves(int i)
+        {
+            Spot spot = spots[i];
+            if (_occupied[i] && _occupant[i] == null) _occupied[i] = false;
+            if (Now < spot.firstSpawn) return;
+            int wave = Mathf.FloorToInt((Now - spot.firstSpawn) / Mathf.Max(1f, spot.respawn));
+            _nextAt[i] = spot.firstSpawn + (wave + 1) * Mathf.Max(1f, spot.respawn);
+            if (wave <= _wave[i]) return;
+            _wave[i] = wave;
+            if (_occupant[i] != null) Destroy(_occupant[i]);
+            Spawn(i);
+        }
+
+        // Which wave a fixed-wave spot is on (0 = the first), for the objective's kind.
+        public int WaveOf(int spot) => spot >= 0 && spot < spots.Length ? Mathf.Max(0, _wave[spot]) : 0;
 
         void Spawn(int i)
         {

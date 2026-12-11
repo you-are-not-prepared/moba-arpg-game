@@ -50,7 +50,12 @@ namespace Moba.UI
             if (_lastSeconds == null || _lastSeconds.Length != spawner.spots.Length)
             {
                 _lastSeconds = new float[spawner.spots.Length];
-                for (int i = 0; i < _lastSeconds.Length; i++) _lastSeconds[i] = -1f;
+                _isShard = new bool[spawner.spots.Length];
+                for (int i = 0; i < _lastSeconds.Length; i++)
+                {
+                    _lastSeconds[i] = -1f;
+                    _isShard[i] = spawner.spots[i].prefab != null && spawner.spots[i].prefab.GetComponent<EssenceShard>() != null;
+                }
             }
             _objectiveParts.Clear();
             _objectiveGroups.Clear();
@@ -85,7 +90,7 @@ namespace Moba.UI
                     if (h == _game.playerTeam) ours++;
                     else if (h != Team.Neutral) theirs++;
                 }
-                bool shard = spot.prefab != null && spot.prefab.GetComponent<EssenceShard>() != null;
+                bool shard = _isShard[i];
                 if (up == 0)
                 {
                     int s = Mathf.CeilToInt(soonest);
@@ -100,6 +105,7 @@ namespace Moba.UI
         }
 
         float[] _lastSeconds;
+        bool[] _isShard;
         readonly HashSet<string> _objectiveGroups = new();
 
         // `ally`: null for a neutral (gold) banner.

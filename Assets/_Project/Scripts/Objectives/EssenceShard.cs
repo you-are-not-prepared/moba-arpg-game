@@ -2,9 +2,9 @@ using UnityEngine;
 
 namespace Moba.Objectives
 {
-    // An Essence Shard (game#51): a pickup. The first hero to walk over it gets its buff for themselves. The kind
-    // follows a fixed rotation by match time (Haste, Might, Renewal, Aegis), so shards that appear together are the
-    // same kind. Decided on the server; clients colour the shard by the kind ObjectiveSpawner sends them.
+    // An Essence Shard (game#51): a pickup. The first hero to walk over it gets its buff for themselves. Shards come
+    // in waves (ObjectiveSpawner.Spot.fixedWaves) and the kind follows the wave (Haste, Might, Renewal, Aegis), so
+    // every shard on the map is the same kind. Decided on the server; clients colour the shard by the kind ObjectiveSpawner sends them.
     public class EssenceShard : MonoBehaviour, IObjective, IObjectiveVariant
     {
         public enum Kind : byte { Haste, Might, Renewal, Aegis }
@@ -31,6 +31,8 @@ namespace Moba.Objectives
         Kind _kind;
         bool _kindSet, _taken;
         int _clientSpot = -1;
+        int _shownKind = -1;
+        Renderer[] _crystalRenderers;
 
         public static string KindName(byte kind) => kind < Names.Length ? Names[kind] : "?";
 
@@ -38,14 +40,8 @@ namespace Moba.Objectives
         {
             if (Net.NetSession.IsRemoteClient) return;
             ObjectiveSpawner spawner = ObjectiveSpawner.Instance;
-            float now = GameManager.Instance != null ? GameManager.Instance.MatchTime : Time.timeSinceLevelLoad;
-            int window = 0;
-            if (spawner != null && Spot >= 0)
-            {
-                ObjectiveSpawner.Spot spot = spawner.spots[Spot];
-                window = Mathf.Max(0, Mathf.FloorToInt((now - spot.firstSpawn + 1f) / Mathf.Max(1f, spot.respawn)));
-            }
-            _kind = (Kind)(window % Names.Length);
+            int wave = spawner != null ? spawner.WaveOf(Spot) : 0;
+            _kind = (Kind)(wave % Names.Length);
             _kindSet = true;
         }
 
@@ -102,10 +98,10 @@ namespace Moba.Objectives
 
         void ShowKind(Kind kind)
         {
-            if (crystal == null || (int)kind >= kindMaterials.Length) return;
-            Material m = kindMaterials[(int)kind];
-            foreach (Renderer r in crystal.GetComponentsInChildren<Renderer>())
-                if (r.sharedMaterial != m) r.sharedMaterial = m;
+            if ((int)kind == _shownKind || crystal == null || (int)kind >= kindMaterials.Length) return;
+            _shownKind = (int)kind;
+            _crystalRenderers ??= crystal.GetComponentsInChildren<Renderer>();
+            foreach (Renderer r in _crystalRenderers) r.sharedMaterial = kindMaterials[(int)kind];
         }
     }
 }

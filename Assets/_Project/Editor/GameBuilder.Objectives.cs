@@ -30,7 +30,7 @@ namespace Moba.EditorTools
             public float First, Respawn;
             public string Group, SpawnBanner;
             public float WarnSeconds;
-            public bool Marker;
+            public bool Marker, FixedWaves;
         }
 
         static readonly Dictionary<string, ObjectiveKind> ObjectiveKinds = new()
@@ -38,7 +38,7 @@ namespace Moba.EditorTools
             ["shard"] = new ObjectiveKind
             {
                 Name = "Essence Shard", Prefab = "Neutral_EssenceShard", First = 60f, Respawn = 90f, Group = "Essence Shards",
-                SpawnBanner = "Essence Shards have appeared", WarnSeconds = 10f, Marker = true,
+                SpawnBanner = "Essence Shards have appeared", WarnSeconds = 10f, Marker = true, FixedWaves = true,
             },
             ["shrine"] = ShrineKind("Shrine", "Neutral_Shrine"),
             ["shrine_ember"] = ShrineKind("Ember Shrine", "Neutral_Shrine_Ember"),
@@ -341,6 +341,7 @@ namespace Moba.EditorTools
                     spawnBanner = kind.SpawnBanner,
                     warnSeconds = kind.WarnSeconds,
                     marker = kind.Marker,
+                    fixedWaves = kind.FixedWaves,
                 };
             }).ToArray();
         }
