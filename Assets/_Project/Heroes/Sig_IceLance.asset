@@ -36,6 +36,7 @@ MonoBehaviour:
   - 
   - 
   - 
+  typeEffects: 0
   targeting: 1
   unitFilter: 0
   range: 0
@@ -63,6 +64,17 @@ MonoBehaviour:
   chainFraction: 0.6
   boltMaterial: {fileID: 0}
   cooldownRefund: 0
+  windup: 0
+  distanceBonus: 0
+  rootByRank:
+  - 0
+  afflictByRank:
+  - 0
+  afflictSeconds: 5
+  afflictSpreads: 0
+  pullToCaster: 0
+  allyHealByRank:
+  - 0
   projectileSpeed: 22
   maxDistance: 14
   projectileSize: 0.7

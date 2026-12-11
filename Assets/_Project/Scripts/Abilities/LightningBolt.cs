@@ -13,9 +13,13 @@ namespace Moba.Abilities
         LineRenderer _line;
         float _age;
 
-        public static void Spawn(Vector3 from, Vector3 to, Material material, Team team)
+        public static void Spawn(Vector3 from, Vector3 to, Material material, Team team) =>
+            Spawn(from, to, material, team, Color.white, new Color(0.75f, 0.55f, 1f), broadcast: true);
+
+        // `broadcast: false` when the clients are told some other way (SpellLook.Play).
+        public static void Spawn(Vector3 from, Vector3 to, Material material, Team team, Color start, Color end, bool broadcast)
         {
-            Net.NetworkMatch.Instance?.BroadcastBolt(from, to, material, team);
+            if (broadcast) Net.NetworkMatch.Instance?.BroadcastBolt(from, to, material, team);
             if (!FogOfWar.ShouldShow(team, from) && !FogOfWar.ShouldShow(team, to)) return;
 
             var go = new GameObject("LightningBolt");
@@ -23,8 +27,8 @@ namespace Moba.Abilities
             line.sharedMaterial = material;
             line.positionCount = Points;
             line.widthMultiplier = 0.18f;
-            line.startColor = Color.white;
-            line.endColor = new Color(0.75f, 0.55f, 1f);
+            line.startColor = start;
+            line.endColor = end;
             line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             line.receiveShadows = false;
             for (int i = 0; i < Points; i++)

@@ -215,13 +215,6 @@ MonoBehaviour:
   ultimateDamageMultiplier: 1
   ultimateRadiusMultiplier: 1
   ultimateLocked: 0
-  affinities:
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
 --- !u!114 &6399828029285503481
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -83,6 +83,15 @@
     background-color: var(--self);
 }
 
+/* A shield: white, right after the health. */
+.unit-bar__shield {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 0;
+    background-color: rgb(235, 240, 255);
+}
+
 .unit-bar--protected {
     opacity: 0.5;
 }
@@ -977,6 +986,26 @@
 
 .unit-bar--slowed {
     border-color: rgb(120, 200, 255);
+}
+
+/* Damage over time other than burning (bleeds, curses). */
+.unit-bar--afflicted {
+    border-color: rgb(190, 120, 255);
+}
+
+/* Takes more damage. */
+.unit-bar--weakened {
+    border-color: rgb(200, 60, 60);
+}
+
+.unit-bar--rooted {
+    border-width: 2px;
+    border-color: rgb(140, 220, 80);
+}
+
+.unit-bar--taunted {
+    border-width: 2px;
+    border-color: rgb(255, 70, 50);
 }
 
 .unit-bar--stunned {

@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Moba.Abilities
 {
-    public enum CastBlock { None, Dead, Stunned, Empty, NotLearned, Passive, OnCooldown, NotEnoughMana }
+    public enum CastBlock { None, Dead, Stunned, Empty, NotLearned, Passive, OnCooldown, NotEnoughMana, Busy, Taunted, Rooted }
 
     // Four spell slots (Q/W/E/R), mana and cooldowns for one unit. Each slot holds an equipped spell and
     // three mod sockets. Ranks belong to the slot (learned with skill points from HeroProgression), so
@@ -188,6 +188,10 @@ namespace Moba.Abilities
                 if (i != UltimateSlot) slots[i].cooldownRemaining = Mathf.Max(0f, slots[i].cooldownRemaining - seconds);
         }
 
+        // Multiplies one slot's running cooldown (0.5 = half of what's left; Riposte's refund).
+        public void ScaleCooldown(int index, float factor) =>
+            slots[index].cooldownRemaining = Mathf.Max(0f, slots[index].cooldownRemaining * factor);
+
         // Ends the cooldowns of the basic (non-ultimate) slots.
         public void ResetBasicCooldowns()
         {
@@ -226,6 +230,7 @@ namespace Moba.Abilities
             m.extraProjectiles += passiveExtraProjectiles;
             m.damageMultiplier *= spellDamageMultiplier;
             m.damageType = DamageTypeOf(slots[index].ability);
+            m.typeEffects = slots[index].ability != null && slots[index].ability.typeEffects;
             if (index == UltimateSlot)
             {
                 m.damageMultiplier *= ultimateDamageMultiplier;
@@ -243,7 +248,10 @@ namespace Moba.Abilities
             Slot s = slots[index];
             if (!_unit.IsAlive) return CastBlock.Dead;
             if (Stun.IsStunned(_unit)) return CastBlock.Stunned;
+            if (Channel.IsChanneling(_unit)) return CastBlock.Busy;
+            if (Taunt.IsTaunted(_unit)) return CastBlock.Taunted;
             if (s.ability == null) return CastBlock.Empty;
+            if (Root.IsRooted(_unit) && (s.ability.tags & SpellTags.Movement) != 0) return CastBlock.Rooted;
             if (s.rank <= 0) return CastBlock.NotLearned;
             if (s.ability.IsPassive) return CastBlock.Passive;
             if (s.cooldownRemaining > 0f) return CastBlock.OnCooldown;
@@ -294,6 +302,8 @@ namespace Moba.Abilities
             facing.y = 0f;
             if (facing.sqrMagnitude > 0.001f) transform.rotation = Quaternion.LookRotation(facing);
 
+            // Before the spell, so its hit is the ambush (Vanish itself starts a new stealth in Execute).
+            Stealth.Break(_unit);
             a.Execute(new AbilityCastContext(_unit, this, index, s.rank, point, target, BuildModifiers(index)));
             Casted?.Invoke(index);
             return true;

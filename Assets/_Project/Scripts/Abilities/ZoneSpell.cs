@@ -19,6 +19,8 @@ namespace Moba.Abilities
         [Tooltip("0.3 = enemies inside move 30% slower.")]
         [Range(0f, 0.9f)] public float enemySlow;
         public float enemyDamagePerSecond;
+        [Tooltip("Per rank, overrides enemyDamagePerSecond when set (shop spells).")]
+        public float[] enemyDamagePerSecondByRank = { };
         [Tooltip("Allied heroes inside heal this fraction of max health per second, per rank (0.04 = 4%).")]
         public float[] allyHealByRank = { 0f };
         [Tooltip("0.2 = allied heroes inside move 20% faster.")]
@@ -40,17 +42,23 @@ namespace Moba.Abilities
         public float Duration(int rank) => ByRank(durationByRank, rank);
         public float Freeze(int rank) => ByRank(freezeByRank, rank);
         public float AllyHeal(int rank) => ByRank(allyHealByRank, rank);
-        public bool Offensive => freezeByRank is { Length: > 0 } && freezeByRank[0] > 0f || enemyDamagePerSecond > 0f;
+        public float DamagePerSecond(int rank) =>
+            enemyDamagePerSecondByRank is { Length: > 0 } ? ByRank(enemyDamagePerSecondByRank, rank) : enemyDamagePerSecond;
+        public bool Offensive => freezeByRank is { Length: > 0 } && freezeByRank[0] > 0f || DamagePerSecond(1) > 0f || enemySlow > 0f && AllyHeal(1) <= 0f;
 
         public override void Execute(in AbilityCastContext context)
         {
             Unit caster = context.Caster;
             float freeze = Freeze(context.Rank);
             if (freeze > 0f) freeze += HeroAscension.StunBonusOf(caster);
-            float damage = enemyDamagePerSecond * context.Modifiers.damageMultiplier;
-            GroundZone.Create(caster, context.Point, context.Modifiers.Radius(radius), delay, Duration(context.Rank) + HeroAscension.DurationBonusOf(caster),
+            float damage = DamagePerSecond(context.Rank) * context.Modifiers.damageMultiplier;
+            float r = context.Modifiers.Radius(radius);
+            float duration = Duration(context.Rank) + HeroAscension.DurationBonusOf(caster);
+            // Adaptive zones are drawn in the caster's colours (SpellLook) instead of the zone's materials.
+            if (adaptive) SpellLook.Play(SpellLookKind.Zone, context.Modifiers.damageType, caster, context.Point, Vector3.zero, r, delay + duration);
+            GroundZone.Create(caster, context.Point, r, delay, duration,
                 freeze, enemySlow, damage, AllyHeal(context.Rank), allyMoveSpeed, warningMaterial, zoneMaterial,
-                context.Modifiers.damageType);
+                context.Modifiers.damageType, shown: !adaptive);
         }
 
         public override string StatsText => Describe(1, SpellModifiers.None);
@@ -60,7 +68,7 @@ namespace Moba.Abilities
             var parts = new List<string>();
             if (Freeze(rank) > 0f) parts.Add($"after {delay:0.##}s freezes enemies for {Freeze(rank):0.##}s");
             if (enemySlow > 0f) parts.Add($"slows enemies {enemySlow * 100f:0}%");
-            if (enemyDamagePerSecond > 0f) parts.Add($"{enemyDamagePerSecond * modifiers.damageMultiplier:0} {DamageWord(modifiers)}/s to enemies");
+            if (DamagePerSecond(rank) > 0f) parts.Add($"{DamagePerSecond(rank) * modifiers.damageMultiplier:0} {DamageWord(modifiers)}/s to enemies");
             if (AllyHeal(rank) > 0f) parts.Add($"allies heal {AllyHeal(rank) * 100f:0}% max health/s");
             if (allyMoveSpeed > 0f) parts.Add($"+{allyMoveSpeed * 100f:0}% ally movement speed");
             return $"{radius:0.#}m area for {Duration(rank):0.#}s: " + string.Join(" · ", parts);

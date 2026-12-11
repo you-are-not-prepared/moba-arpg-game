@@ -17,5 +17,7 @@ namespace Moba.Abilities
         public Material ring;
         [Tooltip("Moba/MeleeSlash: melee spell swings.")]
         public Material slash;
+        [Tooltip("Moba/ShieldWall: see-through bubbles (shields, the stealth shimmer).")]
+        public Material shield;
     }
 }

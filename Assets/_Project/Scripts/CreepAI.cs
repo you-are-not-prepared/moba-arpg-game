@@ -35,11 +35,14 @@ namespace Moba
 
         void Update()
         {
-            bool stunned = Stun.IsStunned(_unit);
-            if (_agent.isOnNavMesh) _agent.isStopped = stunned;
+            bool stunned = Stun.IsStunned(_unit) || Leap.IsLeaping(_unit);
+            if (_agent.isOnNavMesh) _agent.isStopped = stunned || Root.IsRooted(_unit);
             if (stunned) return;
 
-            if (Time.time >= _nextRetarget)
+            // Taunted: attack the taunter, nothing else.
+            Unit taunter = Taunt.SourceOf(_unit);
+            if (taunter != null) _target = taunter;
+            else if (Time.time >= _nextRetarget)
             {
                 _nextRetarget = Time.time + retargetInterval;
                 if (_target == null || !_target.IsTargetable || _unit.EdgeDistanceTo(_target) > aggroRange + leashExtra)

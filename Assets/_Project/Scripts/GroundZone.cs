@@ -19,18 +19,21 @@ namespace Moba
         float _freeze, _slow, _damagePerSecond, _healPerSecond, _haste;
         DamageType _damageType;
         Material _warning, _zone;
-        bool _visualOnly, _triggered;
+        bool _visualOnly, _triggered, _hidden;
         float _time, _nextTick;
         Renderer _renderer;
         readonly Dictionary<NavMeshAgent, float> _hasted = new();
         static readonly List<Unit> s_Inside = new();
 
         // `healPerSecond` is a fraction of max health per second (0.04 = 4%); `haste` 0.2 = 20% faster.
+        // `shown: false` when something else draws it (adaptive spells use SpellLook's Zone look).
         public static GroundZone Create(Unit caster, Vector3 center, float radius, float delay, float duration, float freeze,
             float slow, float damagePerSecond, float healPerSecond, float haste, Material warning, Material zone,
-            DamageType damageType = DamageType.None)
+            DamageType damageType = DamageType.None, bool shown = true)
         {
             GroundZone z = Spawn(center, radius, delay, duration, caster.team, warning, zone);
+            z._hidden = !shown;
+            if (!shown) z._renderer.enabled = false;
             z._caster = caster;
             z._damageType = damageType;
             z._freeze = freeze;
@@ -38,7 +41,7 @@ namespace Moba
             z._damagePerSecond = damagePerSecond;
             z._healPerSecond = healPerSecond;
             z._haste = haste;
-            Net.NetworkMatch.Instance?.BroadcastZone(center, radius, delay, duration, caster.team, warning, zone);
+            if (shown) Net.NetworkMatch.Instance?.BroadcastZone(center, radius, delay, duration, caster.team, warning, zone);
             return z;
         }
 
@@ -72,7 +75,7 @@ namespace Moba
             bool active = _time >= _delay;
             Material material = active ? _zone : _warning;
             if (_renderer.sharedMaterial != material) _renderer.sharedMaterial = material;
-            _renderer.enabled = FogOfWar.ShouldShow(_team, transform.position);
+            _renderer.enabled = !_hidden && FogOfWar.ShouldShow(_team, transform.position);
 
             if (!_visualOnly && active)
             {

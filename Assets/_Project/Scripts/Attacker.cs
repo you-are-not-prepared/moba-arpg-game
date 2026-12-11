@@ -39,6 +39,7 @@ namespace Moba
         public bool TryAttack(Unit target)
         {
             if (target == null || !target.IsTargetable || !InRange(target) || Stun.IsStunned(_self)) return false;
+            if (Stealth.IsHiddenFrom(target, _self.team) || Channel.IsChanneling(_self)) return false;
 
             if (faceTarget)
             {
@@ -49,6 +50,8 @@ namespace Moba
 
             if (Time.time < _nextAttackTime) return false;
             _nextAttackTime = Time.time + 1f / (attacksPerSecond * attackSpeedMultiplier);
+            // Before the damage, so this attack is the ambush.
+            Stealth.Break(_self);
 
             if (projectileSpeed <= 0f)
             {

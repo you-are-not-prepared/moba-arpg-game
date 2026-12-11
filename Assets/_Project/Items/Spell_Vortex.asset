@@ -10,60 +10,60 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 58c68f4fb7f954943a62ae8692b2d819, type: 3}
-  m_Name: Spell_Burst
+  m_Name: Spell_Vortex
   m_EditorClassIdentifier: Assembly-CSharp::Moba.Abilities.BurstSpell
-  displayName: Burst
-  description: Marks a circle; after a moment everything inside is hit. It takes
-    your hero's damage type and look.
+  displayName: Vortex
+  description: 'Group the enemy up: marks a circle; after a moment every enemy inside
+    is pulled to the centre, hit and slowed.'
   cost: 1
   sellsAtFullPrice: 0
   icon: {fileID: 0}
   color: {r: 0.2, g: 0.45, b: 0.95, a: 1}
-  glyph: BU
+  glyph: VO
   tags: 2
   damageType: 0
   adaptive: 1
   typeNames:
-  - Meteor
-  - Ice Spikes
-  - Thornburst
-  - Lightning Strike
-  - Arrow Rain
-  - Cyclone
+  - Firewhirl
+  - Maelstrom
+  - Grasping Vines
+  - Magnetize
+  - Gravity Well
+  - Vortex
   typeGlyphs:
-  - ME
-  - IC
-  - TB
-  - LS
-  - RA
-  - CY
+  - FI
+  - MA
+  - GV
+  - MA
+  - GW
+  - VO
+  typeEffects: 1
   targeting: 1
   unitFilter: 0
   range: 9
-  areaRadius: 2.5
+  areaRadius: 3.5
   cooldownByRank:
-  - 6
-  - 5.5
-  - 5
-  - 4.5
-  - 4
+  - 16
+  - 15
+  - 14
+  - 13
+  - 12
   manaCostByRank:
-  - 50
-  - 55
-  - 60
-  - 65
-  - 70
-  radius: 2.5
+  - 90
+  radius: 3.5
   delay: 0.6
   damageByRank:
-  - 80
-  - 110
-  - 140
-  - 170
-  - 200
+  - 60
+  - 90
+  - 120
+  - 150
+  - 180
   count: 1
   spacing: 3
   stunSeconds: 0
-  slow: 0
-  slowSeconds: 2
+  slow: 0.4
+  slowSeconds: 1
   burnFraction: 0
+  innerRadius: 0
+  innerStun: 1
+  pull: 1

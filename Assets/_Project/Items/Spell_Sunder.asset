@@ -10,61 +10,71 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 86eaac281d467364cbe953ef8db44895, type: 3}
-  m_Name: Spell_Cleave
+  m_Name: Spell_Sunder
   m_EditorClassIdentifier: Assembly-CSharp::Moba.Abilities.MeleeSpell
-  displayName: Cleave
-  description: A wide swing that hits every enemy in front of you. It takes your
-    hero's damage type and look.
+  displayName: Sunder
+  description: 'Bruiser opener: a wind-up, then a slam along a line that stuns and
+    makes enemies take more damage.'
   cost: 1
   sellsAtFullPrice: 0
   icon: {fileID: 0}
   color: {r: 0.2, g: 0.45, b: 0.95, a: 1}
-  glyph: CL
+  glyph: SU
   tags: 10
   damageType: 0
   adaptive: 1
   typeNames:
-  - Flame Arc
-  - Frost Arc
-  - Bramble Swipe
-  - Storm Arc
-  - Cleave
-  - Gale Arc
+  - Magma Slam
+  - Glacier Slam
+  - Earthsplitter
+  - Thunder Slam
+  - Sunder
+  - Sky Hammer
   typeGlyphs:
-  - FA
-  - FR
-  - BS
-  - SA
-  - CL
-  - GA
+  - MS
+  - GS
+  - EA
+  - TS
+  - SU
+  - SH
+  typeEffects: 1
   targeting: 1
   unitFilter: 0
   range: 0
   areaRadius: 0
   cooldownByRank:
-  - 4
-  - 3.75
-  - 3.5
-  - 3.25
-  - 3
+  - 11
+  - 10.25
+  - 9.5
+  - 8.75
+  - 8
   manaCostByRank:
-  - 30
-  - 33
-  - 36
-  - 39
-  - 42
-  damageByRank:
+  - 60
+  - 65
   - 70
+  - 75
+  - 80
+  damageByRank:
   - 100
-  - 130
-  - 160
-  - 190
+  - 140
+  - 180
+  - 220
+  - 260
   reach: 3
   coneAngle: 120
+  lineLength: 5
+  lineWidth: 1.5
+  windup: 0.4
   lunge: 0
   lungeSeconds: 0.25
   lungeHeight: 0.8
   landingRadius: 2.2
-  stunSeconds: 0
+  stunSeconds: 0.75
   executeFraction: 0
   heatStacks: 0
+  weaken: 0.15
+  weakenSeconds: 4
+  afflictByRank:
+  - 0
+  afflictSeconds: 4
+  afflictStacks: 1

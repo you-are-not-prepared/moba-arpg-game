@@ -5,7 +5,8 @@ namespace Moba.Abilities
 {
     // Fires projectile(s) toward the target point; each explodes on the first enemy it hits.
     // Mods add projectiles (fanned out), forks (two new projectiles from the hit target at a fixed angle),
-    // more damage and burning.
+    // more damage and burning. Shop spells add a wind-up (Lance), damage that grows with distance, roots (Snare),
+    // damage over time (Blight), a pull (Hook) and healing allies it passes (Mending Wave).
     [CreateAssetMenu(menuName = "MOBA/Spells/Projectile Spell", fileName = "ProjectileSpell")]
     public class ProjectileSpell : AbilityDefinition
     {
@@ -27,6 +28,23 @@ namespace Moba.Abilities
         public Material boltMaterial;
         [Tooltip("The first hit shortens the caster's other basic cooldowns by this many seconds.")]
         public float cooldownRefund;
+
+        [Header("Shop spells")]
+        [Tooltip("Seconds the caster stands still before it fires (it can't attack or cast meanwhile; a stun cancels it).")]
+        public float windup;
+        [Tooltip("Extra damage at full range: 0.4 = up to 40% more, growing with the distance flown.")]
+        public float distanceBonus;
+        [Tooltip("Per rank: seconds enemies hit are rooted (0 = none).")]
+        public float[] rootByRank = { 0f };
+        [Tooltip("Per rank: damage over time on enemies hit (Affliction), over afflictSeconds.")]
+        public float[] afflictByRank = { 0f };
+        public float afflictSeconds = 5f;
+        [Tooltip("The damage over time jumps to the nearest enemy when its target dies.")]
+        public bool afflictSpreads;
+        [Tooltip("The first enemy hit is pulled to the caster.")]
+        public bool pullToCaster;
+        [Tooltip("Per rank: allied heroes the projectile passes are healed this much (0 = none).")]
+        public float[] allyHealByRank = { 0f };
 
         [Header("Projectile")]
         public float projectileSpeed = 18f;
@@ -53,12 +71,30 @@ namespace Moba.Abilities
         {
             Unit caster = context.Caster;
             SpellModifiers m = context.Modifiers;
+            int rank = context.Rank;
 
             Vector3 dir = context.Point - caster.transform.position;
             dir.y = 0f;
             dir = dir.sqrMagnitude > 0.001f ? dir.normalized : caster.transform.forward;
 
-            float damage = DamageAt(context.Rank) * m.damageMultiplier;
+            if (windup <= 0f)
+            {
+                Fire(caster, m, rank, dir);
+                return;
+            }
+            // Wind-up: the path flashes, then it fires unless the caster was stunned or died meanwhile.
+            Channel.Begin(caster, windup);
+            SpellLook.Play(SpellLookKind.Line, m.damageType, caster, caster.transform.position, dir * maxDistance, 0.25f, 0f);
+            Delayed.Run(windup, () =>
+            {
+                if (caster != null && caster.IsAlive && !Stun.IsStunned(caster)) Fire(caster, m, rank, dir);
+            });
+        }
+
+        void Fire(Unit caster, SpellModifiers m, int rank, Vector3 dir)
+        {
+
+            float damage = DamageAt(rank) * m.damageMultiplier;
             var payload = new SpellProjectile.Payload
             {
                 Caster = caster,
@@ -86,6 +122,15 @@ namespace Moba.Abilities
                 ProjectileMaterial = projectileMaterial,
                 ExplosionMaterial = explosionMaterial,
                 Look = adaptive ? m.damageType : DamageType.None,
+                DistanceBonus = distanceBonus,
+                Root = ValueAt(rootByRank, rank),
+                AfflictTotal = ValueAt(afflictByRank, rank) * m.damageMultiplier,
+                AfflictSeconds = afflictSeconds,
+                AfflictSpreads = afflictSpreads,
+                AfflictKey = name,
+                PullToCaster = pullToCaster,
+                AllyHeal = ValueAt(allyHealByRank, rank),
+                TypeEffects = m.typeEffects,
             };
 
             if (caster.TryGetComponent(out StaticCharge charge) && charge.NextIsCharged)
@@ -125,6 +170,15 @@ namespace Moba.Abilities
             if (cooldownRefund > 0f) parts.Add($"a hit shortens your other cooldowns by {cooldownRefund:0.#}s");
             if (m.forkCount > 0) parts.Add(m.forkCount == 1 ? "forks once" : $"forks {m.forkCount} times");
             if (m.burnFraction > 0f) parts.Add($"burns for {damage * m.burnFraction:0} over {m.burnDuration:0.#}s");
+            if (windup > 0f) parts.Add($"{windup:0.##}s wind-up");
+            if (distanceBonus > 0f) parts.Add($"up to +{distanceBonus * 100f:0}% damage at full range ({maxDistance:0.#}m)");
+            if (ValueAt(rootByRank, rank) > 0f) parts.Add($"roots for {ValueAt(rootByRank, rank):0.##}s");
+            if (ValueAt(afflictByRank, rank) > 0f)
+                parts.Add($"then {ValueAt(afflictByRank, rank) * m.damageMultiplier:0} over {afflictSeconds:0.#}s"
+                          + (afflictSpreads ? ", jumping to a nearby enemy if the target dies" : ""));
+            if (pullToCaster) parts.Add("pulls the first enemy hit to you");
+            if (ValueAt(allyHealByRank, rank) > 0f) parts.Add($"heals allied heroes it passes for {ValueAt(allyHealByRank, rank):0}");
+            AddTypeEffect(parts, m);
             return string.Join(" · ", parts);
         }
     }

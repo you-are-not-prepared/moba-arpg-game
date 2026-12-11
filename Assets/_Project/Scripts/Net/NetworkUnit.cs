@@ -5,8 +5,9 @@ using UnityEngine.AI;
 
 namespace Moba.Net
 {
-    // Replicates a Unit (hero, creep, tower, core) from the server: team, health, max health, stunned, burning, slowed,
-    // and for moving units the facing. Position comes from NetworkTransform (smoothed); facing is applied as is, since
+    // Replicates a Unit (hero, creep, tower, core) from the server: team, health, max health, shield, its statuses
+    // (stunned, burning, slowed, rooted, taunted, weakened, afflicted, stealthed, parrying, buffed), and for moving units
+    // the facing. Position comes from NetworkTransform (smoothed); facing is applied as is, since
     // units have no turn rate (smoothing it would look like one).
     // On a connected client it also switches off everything that would simulate the unit locally (AI, the
     // NavMeshAgent, regeneration...), so the client only shows what the server says.
@@ -16,13 +17,21 @@ namespace Moba.Net
         readonly NetworkVariable<byte> _team = new();
         readonly NetworkVariable<float> _health = new();
         readonly NetworkVariable<float> _maxHealth = new();
-        readonly NetworkVariable<byte> _status = new();
+        readonly NetworkVariable<ushort> _status = new();
+        readonly NetworkVariable<float> _shield = new();
         // Facing in hundredths of a degree (moving units only).
         readonly NetworkVariable<ushort> _yaw = new();
 
-        const byte StatusStunned = 1;
-        const byte StatusBurning = 2;
-        const byte StatusSlowed = 4;
+        const ushort StatusStunned = 1;
+        const ushort StatusBurning = 2;
+        const ushort StatusSlowed = 4;
+        const ushort StatusRooted = 8;
+        const ushort StatusTaunted = 16;
+        const ushort StatusWeakened = 32;
+        const ushort StatusAfflicted = 64;
+        const ushort StatusStealthed = 128;
+        const ushort StatusParrying = 256;
+        const ushort StatusBuffed = 512;
 
         Unit _unit;
         bool _moving;
@@ -46,9 +55,11 @@ namespace Moba.Net
             _health.OnValueChanged += (_, _) => ApplyHealth();
             _maxHealth.OnValueChanged += (_, _) => ApplyHealth();
             _status.OnValueChanged += (_, _) => ApplyStatus();
+            _shield.OnValueChanged += (_, _) => Shield.SetFromServer(_unit, _shield.Value);
             ApplyTeam((Team)_team.Value);
             ApplyHealth();
             ApplyStatus();
+            Shield.SetFromServer(_unit, _shield.Value);
         }
 
         // A destroyed tower or core is part of the map scene, so clients keep their copy unless told: remove it.
@@ -76,8 +87,15 @@ namespace Moba.Net
             _team.Value = (byte)_unit.team;
             _health.Value = _unit.Health;
             _maxHealth.Value = _unit.maxHealth;
-            _status.Value = (byte)((Stun.IsStunned(_unit) ? StatusStunned : 0) | (Burning.IsBurning(_unit) ? StatusBurning : 0)
-                                   | (Slow.IsSlowed(_unit) ? StatusSlowed : 0));
+            _status.Value = (ushort)((Stun.IsStunned(_unit) ? StatusStunned : 0) | (Burning.IsBurning(_unit) ? StatusBurning : 0)
+                                     | (Slow.IsSlowed(_unit) ? StatusSlowed : 0) | (Root.IsRooted(_unit) ? StatusRooted : 0)
+                                     | (Taunt.IsTaunted(_unit) ? StatusTaunted : 0) | (Weaken.IsWeakened(_unit) ? StatusWeakened : 0)
+                                     | (Affliction.IsAfflicted(_unit) ? StatusAfflicted : 0)
+                                     | (Stealth.IsStealthed(_unit) ? StatusStealthed : 0)
+                                     | (Parry.IsParrying(_unit) ? StatusParrying : 0)
+                                     | (TimedBuff.AnyShown(_unit) ? StatusBuffed : 0));
+            // Whole points: small changes don't need sending.
+            _shield.Value = Mathf.Ceil(Shield.AmountOf(_unit));
             if (_moving) _yaw.Value = (ushort)(Mathf.RoundToInt(Mathf.Repeat(transform.eulerAngles.y, 360f) * 100f) % 36000);
         }
 
@@ -94,6 +112,13 @@ namespace Moba.Net
             Stun.SetFromServer(_unit, (_status.Value & StatusStunned) != 0);
             Burning.SetFromServer(_unit, (_status.Value & StatusBurning) != 0);
             Slow.SetFromServer(_unit, (_status.Value & StatusSlowed) != 0);
+            Root.SetFromServer(_unit, (_status.Value & StatusRooted) != 0);
+            Taunt.SetFromServer(_unit, (_status.Value & StatusTaunted) != 0);
+            Weaken.SetFromServer(_unit, (_status.Value & StatusWeakened) != 0);
+            Affliction.SetFromServer(_unit, (_status.Value & StatusAfflicted) != 0);
+            Stealth.SetFromServer(_unit, (_status.Value & StatusStealthed) != 0);
+            Parry.SetFromServer(_unit, (_status.Value & StatusParrying) != 0);
+            TimedBuff.SyncFromServer(_unit, (_status.Value & StatusBuffed) != 0);
         }
 
         void DisableSimulation()

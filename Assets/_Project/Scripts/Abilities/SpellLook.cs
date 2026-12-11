@@ -3,7 +3,10 @@ using UnityEngine;
 
 namespace Moba.Abilities
 {
-    public enum SpellLookKind : byte { Explosion, Burst, Slash }
+    // Explosion, Burst and Slash: see Play. Zone: a lingering disc (`delay` is how long it lasts). Line: a flash along
+    // `direction` (its length) from `position`, `radius` wide. Pulse: a ring growing to `radius`. Tether: a chain from
+    // the caster to `position`. Arc: a lightning arc from `position` along `direction`.
+    public enum SpellLookKind : byte { Explosion, Burst, Slash, Zone, Line, Pulse, Tether, Arc }
 
     // How adaptive spells look on a hero: the shape comes from the damage type (Fireball, Ice Shard, Thorn, Spark,
     // Arrow, Wind Blade), the colours from the hero (HeroDefinition.spellColors: main, secondary, highlight).
@@ -50,6 +53,23 @@ namespace Moba.Abilities
                     break;
                 case SpellLookKind.Slash:
                     if (caster != null) MeleeSwing.PlayToward(caster, direction, Slash(colors[1]), radius);
+                    break;
+                case SpellLookKind.Zone:
+                    SpellLookTimed.Zone(position, radius, delay, team, Ring(colors[0]));
+                    break;
+                case SpellLookKind.Line:
+                    if (FogOfWar.ShouldShow(team, position) || FogOfWar.ShouldShow(team, position + direction))
+                        SpellLookTimed.Line(position, direction, radius, Glow(colors[1], 1.2f));
+                    break;
+                case SpellLookKind.Pulse:
+                    if (FogOfWar.ShouldShow(team, position)) SpellLookTimed.Pulse(position, radius, Ring(colors[1]));
+                    break;
+                case SpellLookKind.Tether:
+                    if (caster != null && (FogOfWar.ShouldShow(team, position) || FogOfWar.ShouldShow(team, caster.transform.position)))
+                        SpellLookTimed.Tether(caster, position, colors[1], colors[2]);
+                    break;
+                case SpellLookKind.Arc:
+                    LightningBolt.Spawn(position, position + direction, Lines, team, colors[2], colors[0], broadcast: false);
                     break;
             }
         }
@@ -174,6 +194,16 @@ namespace Moba.Abilities
 
         public static Material Ring(Color color) =>
             Library == null || Library.ring == null ? null : Cached(1, color, Library.ring, m => m.SetColor("_Color", color));
+
+        // See-through glowing bubble (shields); alpha sets how faint.
+        public static Material Bubble(Color color) =>
+            Library == null || Library.shield == null
+                ? null
+                : Cached(3, color, Library.shield, m =>
+                {
+                    m.SetColor("_Color", new Color(color.r, color.g, color.b, color.a < 1f ? color.a : 0.3f));
+                    m.SetColor("_EdgeColor", new Color(color.r, color.g, color.b, color.a < 1f ? color.a * 2f : 0.8f));
+                });
 
         public static Material Slash(Color color) =>
             Library == null || Library.slash == null ? null : Cached(2, color, Library.slash, m => m.SetColor("_Color", color));
