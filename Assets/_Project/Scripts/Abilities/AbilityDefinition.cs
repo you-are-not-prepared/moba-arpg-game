@@ -73,6 +73,10 @@ namespace Moba.Abilities
         // Passive abilities (e.g. an ultimate that only grants an effect while learned) can't be cast.
         public virtual bool IsPassive => false;
 
+        // Whether it deals damage of its own (damage mods only go into spells that do; buffs, heals, stealth and
+        // taunts override this).
+        public virtual bool DealsDamage => true;
+
         // Extra mod sockets this ability gives the basic slots while it's learned (for ultimates).
         public virtual int BonusBasicSockets(int rank) => 0;
 

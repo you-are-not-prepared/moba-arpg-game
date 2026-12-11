@@ -25,6 +25,8 @@ namespace Moba
             public float SplashRadius;
             public int Count;
             public bool TypeEffects;
+            // The cast's modifiers (Shadowstep): its hit goes through SpellHit with them.
+            public SpellModifiers Mods;
         }
 
         Unit _unit;
@@ -32,7 +34,8 @@ namespace Moba
         readonly List<Entry> _entries = new();
 
         public static void Apply(Unit unit, string key, float duration, float damage, DamageType type, int attacks = -1,
-            float missingHealth = 0f, int splashEvery = 0, float splashRadius = 0f, bool typeEffects = false)
+            float missingHealth = 0f, int splashEvery = 0, float splashRadius = 0f, bool typeEffects = false,
+            SpellModifiers? mods = null)
         {
             if (unit == null || !unit.IsAlive || duration <= 0f) return;
             if (!unit.TryGetComponent(out AttackBonus bonus)) bonus = unit.gameObject.AddComponent<AttackBonus>();
@@ -47,6 +50,10 @@ namespace Moba
             e.SplashRadius = splashRadius;
             e.Count = 0;
             e.TypeEffects = typeEffects;
+            SpellModifiers m = mods ?? SpellModifiers.None;
+            m.damageType = type;
+            m.typeEffects = typeEffects;
+            e.Mods = m;
             bonus.enabled = true;
         }
 
@@ -98,10 +105,7 @@ namespace Moba
         {
             if (_unit == null || target == null || !target.IsTargetable) return;
             float damage = e.Damage + (e.MissingHealth > 0f ? (target.maxHealth - target.Health) * e.MissingHealth : 0f);
-            if (e.TypeEffects) damage *= TypeEffects.Multiplier(e.Type, target);
-            target.TakeDamage(damage, _unit, e.Type);
-            SpellEvents.RaiseHit(_unit, target, damage);
-            if (e.TypeEffects) TypeEffects.AfterHit(_unit, target, damage, e.Type, transform.position);
+            SpellHit.Deal(_unit, target, damage, e.Mods, transform.position);
             if (!splash || e.SplashRadius <= 0f) return;
             SpellLook.Play(SpellLookKind.Pulse, e.Type, _unit, target.transform.position, Vector3.zero, e.SplashRadius, 0f);
             Vector3 center = target.transform.position;

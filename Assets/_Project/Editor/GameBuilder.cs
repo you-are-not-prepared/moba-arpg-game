@@ -1089,28 +1089,11 @@ namespace Moba.EditorTools
                     "Two hands, no regrets."),
                 Item("Executioner", "Executioner", 3000, 70f, "EX", new Color(0.75f, 0.25f, 0.25f),
                     "The finishing blow, sharpened."),
-                Mod("Mod_Volley", "Volley", 500, "VO", new Color(0.3f, 0.55f, 0.85f),
-                    "The spell fires 2 extra projectiles in a fan.",
-                    SpellTags.Projectile, mod => mod.extraProjectiles = 2),
-                Mod("Mod_Fork", "Fork", 450, "FK", new Color(0.35f, 0.7f, 0.45f),
-                    "Projectiles split in two when they hit a target, flying off at a fixed angle.",
-                    SpellTags.Projectile, mod =>
-                    {
-                        mod.forkCount = 1;
-                        mod.forkAngle = 30f;
-                    }),
-                Mod("Mod_Searing", "Searing", 550, "SE", new Color(0.85f, 0.4f, 0.15f),
-                    "Hits deal more damage and set targets on fire.",
-                    SpellTags.None, mod =>
-                    {
-                        mod.damageMultiplier = 1.3f;
-                        mod.burnFraction = 0.6f;
-                        mod.burnDuration = 3f;
-                    }),
             };
 
-            // The shop spells go between the items and the mods (GameBuilder.ShopSpells.cs).
-            items.InsertRange(items.FindIndex(i => i is ModDefinition), ShopSpells(m));
+            // Then the shop spells (GameBuilder.ShopSpells.cs) and the mods (GameBuilder.Mods.cs).
+            items.AddRange(ShopSpells(m));
+            items.AddRange(ShopMods());
 
             var catalog = LoadOrCreate<ItemCatalog>(ItemCatalogPath);
             catalog.items = items;
@@ -1165,28 +1148,6 @@ namespace Moba.EditorTools
         // Fire, Frost, Nature, Lightning, Physical, Air.
         static string[] PerType(string fire, string frost, string nature, string lightning, string physical, string air) =>
             new[] { fire, frost, nature, lightning, physical, air };
-
-        static ModDefinition Mod(string id, string displayName, int cost, string glyph, Color color, string description,
-            SpellTags requiredTags, System.Action<ModDefinition> configure)
-        {
-            var mod = LoadOrCreate<ModDefinition>($"{ItemsDir}/{id}.asset");
-            mod.displayName = displayName;
-            mod.description = description;
-            mod.cost = Price(cost);
-            mod.glyph = glyph;
-            mod.color = TestKindColors ? TestModColor : color;
-            mod.requiredTags = requiredTags;
-            // Reset effect fields so re-running reflects only what `configure` sets.
-            mod.extraProjectiles = 0;
-            mod.forkCount = 0;
-            mod.forkAngle = 30f;
-            mod.damageMultiplier = 1f;
-            mod.burnFraction = 0f;
-            mod.burnDuration = 3f;
-            configure(mod);
-            EditorUtility.SetDirty(mod);
-            return mod;
-        }
 
         // ---------- Helpers ----------
 

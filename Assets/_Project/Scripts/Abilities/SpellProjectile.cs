@@ -51,6 +51,8 @@ namespace Moba.Abilities
             public bool PullToCaster;
             public float AllyHeal;
             public bool TypeEffects;
+            // The cast's modifiers (mods' hit bonuses and riders, through SpellHit; Sanctuary on healed allies).
+            public SpellModifiers Mods;
         }
 
         static readonly List<Unit> s_Targets = new();
@@ -211,6 +213,9 @@ namespace Moba.Abilities
                 if ((c - (a + ab * t)).magnitude > u.radius + radius) continue;
                 (_healed ??= new HashSet<Unit>()).Add(u);
                 u.Heal(_p.AllyHeal);
+                if (_p.Mods.allyDamageReduction > 0f)
+                    TimedBuff.Apply(u, "sanctuary", _p.Mods.allyDamageReductionSeconds,
+                        new TimedBuff.Stats { DamageReduction = _p.Mods.allyDamageReduction });
                 SpellLook.Play(SpellLookKind.Pulse, _p.Look, _p.Caster, u.transform.position, Vector3.zero, 1.2f, 0f);
             }
         }
@@ -285,7 +290,8 @@ namespace Moba.Abilities
                 if (next == null) return;
                 struck.Add(next);
                 float damage = _p.Damage * _p.ChainFraction;
-                LightningBolt.Spawn(previous.AimPoint, next.AimPoint, _p.BoltMaterial, _p.Team);
+                if (_p.BoltMaterial != null) LightningBolt.Spawn(previous.AimPoint, next.AimPoint, _p.BoltMaterial, _p.Team);
+                else SpellLook.Play(SpellLookKind.Arc, _p.Look, _p.Caster, previous.AimPoint, next.AimPoint - previous.AimPoint, 0f, 0f);
                 next.TakeDamage(damage, _p.Caster, _p.DamageType);
                 SpellEvents.RaiseHit(_p.Caster, next, damage);
                 previous = next;
@@ -317,10 +323,7 @@ namespace Moba.Abilities
             foreach (Unit u in targets)
             {
                 if (u == null || !u.IsTargetable) continue;
-                float damage = _p.Damage * distance * (_p.TypeEffects ? TypeEffects.Multiplier(_p.DamageType, u) : 1f);
-                u.TakeDamage(damage, _p.Caster, _p.DamageType);
-                SpellEvents.RaiseHit(_p.Caster, u, damage);
-                if (_p.TypeEffects) TypeEffects.AfterHit(_p.Caster, u, damage, _p.DamageType, _p.ExplosionRadius > 0f ? center : from);
+                SpellHit.Deal(_p.Caster, u, _p.Damage * distance, _p.Mods, _p.ExplosionRadius > 0f ? center : from);
                 if (!u.IsAlive) continue;
                 if (_p.BurnDps > 0f) Burning.Apply(u, _p.BurnDps, _p.BurnDuration, _p.Caster, _p.DamageType);
                 if (_p.StunDuration > 0f) Stun.Apply(u, _p.StunDuration);

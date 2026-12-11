@@ -6,6 +6,8 @@ namespace Moba.Abilities
     [CreateAssetMenu(menuName = "MOBA/Spells/Cooldown Reset", fileName = "CooldownReset")]
     public class CooldownResetSpell : AbilityDefinition
     {
+        public override bool DealsDamage => false;
+
         void Reset() => targeting = AbilityTargeting.Instant;
 
         public override void Execute(in AbilityCastContext context) => context.Abilities.ResetBasicCooldowns();

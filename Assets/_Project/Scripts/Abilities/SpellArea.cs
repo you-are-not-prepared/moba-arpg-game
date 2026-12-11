@@ -28,8 +28,8 @@ namespace Moba.Abilities
         public float InnerStun;
     }
 
-    // Damage to every enemy in a circle, a cone or a line, as spells hit: typed damage, the spell-hit event (for
-    // passives), a mod's burn, the damage type's effect (TypeEffects) and the effects above. Returns how many enemies
+    // Damage to every enemy in a circle, a cone or a line, as spells hit: each hit goes through SpellHit (damage bonuses,
+    // the spell-hit event, the type effect, the mods' riders), then a mod's burn and the effects above. Returns how many enemies
     // were hit.
     public static class SpellArea
     {
@@ -82,10 +82,7 @@ namespace Moba.Abilities
             {
                 if (u == null || !u.IsTargetable) continue;
                 float hit = damage + (fx.Execute > 0f ? (u.maxHealth - u.Health) * fx.Execute : 0f);
-                if (m.typeEffects) hit *= TypeEffects.Multiplier(m.damageType, u);
-                u.TakeDamage(hit, caster, m.damageType);
-                SpellEvents.RaiseHit(caster, u, hit);
-                if (m.typeEffects) TypeEffects.AfterHit(caster, u, hit, m.damageType, from);
+                SpellHit.Deal(caster, u, hit, m, from);
                 if (!u.IsAlive) continue;
                 ApplyEffects(caster, u, m, fx, burnDps);
             }

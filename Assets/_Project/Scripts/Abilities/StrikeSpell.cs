@@ -34,13 +34,10 @@ namespace Moba.Abilities
             Vector3 dir = target.transform.position - caster.transform.position;
             SpellLook.Play(SpellLookKind.Slash, m.damageType, caster, caster.transform.position, dir, caster.EdgeDistanceTo(target) + 1.5f, 0f);
             float damage = DamageAt(context.Rank) * m.damageMultiplier;
-            if (m.typeEffects) damage *= TypeEffects.Multiplier(m.damageType, target);
             float before = target.Health;
-            target.TakeDamage(damage, caster, m.damageType);
+            damage = SpellHit.Deal(caster, target, damage, m, caster.transform.position);
             float dealt = Mathf.Max(0f, before - target.Health);
-            SpellEvents.RaiseHit(caster, target, damage);
             caster.Heal(dealt * (target.kind == UnitKind.Hero ? heroLifesteal : otherLifesteal));
-            if (m.typeEffects) TypeEffects.AfterHit(caster, target, damage, m.damageType, caster.transform.position);
             if (m.burnFraction > 0f && target.IsAlive)
                 Burning.Apply(target, damage * m.burnFraction / m.burnDuration, m.burnDuration, caster, m.damageType);
         }

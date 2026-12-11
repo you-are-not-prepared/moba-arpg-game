@@ -7,6 +7,8 @@ namespace Moba.Abilities
     [CreateAssetMenu(menuName = "MOBA/Spells/Shield Wall", fileName = "ShieldWall")]
     public class ShieldWallSpell : AbilityDefinition
     {
+        public override bool DealsDamage => false;
+
         public float duration = 5f;
         [Tooltip("Distance from the caster to the wall.")]
         public float radius = 2.4f;

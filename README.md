@@ -182,10 +182,18 @@ The trees are in `Assets/_Project/Editor/GameBuilder.Ascension.cs` (first versio
 - **New statuses** (`Scripts/Statuses/`), shown on health bars: **root** (can't move, can still attack and cast; green border), **taunt** (can only attack the taunter; red border), **weaken** (takes more damage; dark red border), **affliction** (typed damage over time like bleeds and curses; purple border), and **shields** (white part after the health). Also stealth, parry, wind-ups (`Channel`), stacking timed buffs (`TimedBuff`) and empowered attacks (`AttackBonus`). On the game server, `NetworkUnit` sends them all to the clients.
 
   The looks are built at runtime (`Scripts/Abilities/SpellLook.cs`, `SpellBurstEffect.cs`) from the tinted materials in `Resources/SpellLooks.asset`; on the game server they reach every client with the caster, so each player sees the right colours.
-- **Mods:** drag one onto a spell to socket it. Each spell has 3 sockets; a mod only works if it suits the spell (e.g. *Volley* needs a projectile spell).
-  - **Volley:** +2 projectiles.
-  - **Fork:** splits on hit.
-  - **Searing:** more damage, plus a burn.
+- **Mods:** drag one onto a spell to socket it. Each spell has 3 sockets; a mod only works if it suits the spell (its tooltip says which), and a spell can't hold the same mod twice. The shop sells 30 (`Editor/GameBuilder.Mods.cs`, game#49). Their effects apply to direct hits only (not to chain, sweep or bleed damage), and no mod triggers another.
+
+  | Group | Mods |
+  |---|---|
+  | **Projectile** | **Volley** (+2 projectiles, 20% less damage each) · **Fork** (splits on the first hit, ±30°) · **Pierce** (through enemies, 15% less damage) · **Chain** (the first hit jumps to 2 more within 5m for 50%) · **Velocity** (+40% speed, +25% range) · **Heavy Shot** (+50% size, +30% damage, 30% slower) |
+  | **Area** | **Expanse** (+30% area, -10% damage) · **Concentrate** (-25% area, +30% damage) · **Echo** (ground-targeted: happens again 0.8s later for 50%) · **Shockwave** (pushes 1.5m from the centre) · **Implosion** (pulls 1m toward it) |
+  | **Melee** | **Brutal** (+25% damage, no type effect) · **Reach** (+1m on melee area spells) · **Rupture** (bleeds 40% of the hit over 4s) · **Sweep** (single-target: 50% to others within 2m) · **Bloodthirst** (12% lifesteal) |
+  | **Damaging spells** | **Infused** (+15%, type effect twice as strong) · **Finisher** (+40% below 35% health) · **Opener** (+35% above 90%) · **Duelist** (+25% vs heroes, -25% vs the rest) · **Crippling** (25% slow, 1.5s) · **Concussive** (0.35s stun, +30% cooldown) · **Weakening** (10% weaken, 3s) |
+  | **Any spell** | **Quickened** (-20% cooldown, -15% damage) · **Efficient** (-35% mana) · **Momentum** (+25% movement speed fading over 2s after casting) |
+  | **Duration / movement / ally** | **Prolonged** (+40% duration: zones, damage over time, buffs, shields, stealth, taunts) · **Evasive** (25% less damage taken for 2s after a movement spell) · **Bolstering** (heals and shields +30%) · **Sanctuary** (allies healed or shielded take 15% less damage for 3s) |
+
+  Direct hits go through `SpellHit` (`Scripts/Abilities/SpellHit.cs`), which adds the damage bonuses and the on-hit effects; Echo and the after-cast buffs are in `AbilityCaster`. Spells that deal no damage of their own (buffs, heals, stealth, taunts) say so with `DealsDamage`, which keeps damage mods off them.
 
 ### Economy and progression
 - **Gold:** from last hits, tower kills and hero kills, plus 1 gold per second.
