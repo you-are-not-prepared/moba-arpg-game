@@ -8,6 +8,8 @@ namespace Moba.Abilities
     [CreateAssetMenu(menuName = "MOBA/Spells/Aura Spell", fileName = "AuraSpell")]
     public class AuraSpell : AbilityDefinition
     {
+        public override bool DealsDirectHits => false;
+
         public float[] durationByRank = { 3f };
         public float radius = 3f;
         public float interval = 0.5f;

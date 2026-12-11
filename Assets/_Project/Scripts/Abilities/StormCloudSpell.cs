@@ -7,6 +7,8 @@ namespace Moba.Abilities
     [CreateAssetMenu(menuName = "MOBA/Spells/Storm Cloud", fileName = "StormCloud")]
     public class StormCloudSpell : AbilityDefinition
     {
+        public override bool DealsDirectHits => false;
+
         public float[] durationByRank = { 6f };
         [Tooltip("Seconds between strikes.")]
         public float interval = 0.5f;

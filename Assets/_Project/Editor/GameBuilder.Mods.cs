@@ -22,8 +22,9 @@ namespace Moba.EditorTools
         const string ProjectileSpells = "projectile spells";
         const string AreaSpells = "area spells";
         const string DamagingAreaSpells = "area spells that deal damage";
+        const string HittingAreaSpells = "area spells that hit (not zones or auras)";
         const string MeleeSpells = "melee spells that deal damage";
-        const string DamagingSpells = "spells that deal damage";
+        const string DamagingSpells = "spells that hit (not zones, auras or storm clouds)";
         const string AnySpell = "any spell";
 
         static List<InventoryItem> ShopMods()
@@ -92,21 +93,22 @@ namespace Moba.EditorTools
                 Mod("Echo", "Echo", 550, AreaModColor, "The spell happens a second time at the same spot.",
                     mod =>
                     {
-                        Area(mod, "area spells cast on the ground", damage: true);
+                        Area(mod, "area spells cast on the ground that hit", damage: true);
                         mod.requiresPointTarget = true;
+                        mod.requiresDirectHits = true;
                         mod.echoDelay = 0.8f;
                         mod.echoFraction = 0.5f;
                     }),
                 Mod("Shockwave", "Shockwave", 450, AreaModColor, "Hits throw enemies away from the centre.",
                     mod =>
                     {
-                        Area(mod, DamagingAreaSpells, damage: true);
+                        Area(mod, HittingAreaSpells, damage: true);
                         mod.knockback = 1.5f;
                     }),
                 Mod("Implosion", "Implosion", 450, AreaModColor, "Hits drag enemies toward the centre.",
                     mod =>
                     {
-                        Area(mod, DamagingAreaSpells, damage: true);
+                        Area(mod, HittingAreaSpells, damage: true);
                         mod.knockback = -1f;
                     }),
 

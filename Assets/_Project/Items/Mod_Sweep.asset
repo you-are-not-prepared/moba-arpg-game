@@ -23,6 +23,7 @@ MonoBehaviour:
   excludedTags: 2
   requiresDamage: 1
   requiresPointTarget: 0
+  requiresDirectHits: 0
   worksWith: single-target melee spells
   extraProjectiles: 0
   forkCount: 0

@@ -77,6 +77,10 @@ namespace Moba.Abilities
         // taunts override this).
         public virtual bool DealsDamage => true;
 
+        // Whether its damage comes as direct hits (through SpellHit). Spells whose damage only ticks over time (zones,
+        // auras, storm clouds) override this: mods that act on hits, and Echo, don't go into them.
+        public virtual bool DealsDirectHits => DealsDamage;
+
         // Extra mod sockets this ability gives the basic slots while it's learned (for ultimates).
         public virtual int BonusBasicSockets(int rank) => 0;
 

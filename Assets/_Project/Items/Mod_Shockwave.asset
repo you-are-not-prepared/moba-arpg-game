@@ -23,7 +23,8 @@ MonoBehaviour:
   excludedTags: 0
   requiresDamage: 1
   requiresPointTarget: 0
-  worksWith: area spells that deal damage
+  requiresDirectHits: 0
+  worksWith: area spells that hit (not zones or auras)
   extraProjectiles: 0
   forkCount: 0
   forkAngle: 30

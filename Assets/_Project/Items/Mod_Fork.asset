@@ -23,6 +23,7 @@ MonoBehaviour:
   excludedTags: 0
   requiresDamage: 0
   requiresPointTarget: 0
+  requiresDirectHits: 0
   worksWith: projectile spells
   extraProjectiles: 0
   forkCount: 1

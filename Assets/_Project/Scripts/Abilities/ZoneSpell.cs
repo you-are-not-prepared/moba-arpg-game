@@ -9,6 +9,8 @@ namespace Moba.Abilities
     [CreateAssetMenu(menuName = "MOBA/Spells/Zone Spell", fileName = "ZoneSpell")]
     public class ZoneSpell : AbilityDefinition
     {
+        public override bool DealsDirectHits => false;
+
         public float radius = 3.5f;
         [Tooltip("Seconds of warning before the zone takes effect.")]
         public float delay;

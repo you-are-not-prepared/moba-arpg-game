@@ -23,7 +23,8 @@ MonoBehaviour:
   excludedTags: 0
   requiresDamage: 1
   requiresPointTarget: 1
-  worksWith: area spells cast on the ground
+  requiresDirectHits: 1
+  worksWith: area spells cast on the ground that hit
   extraProjectiles: 0
   forkCount: 0
   forkAngle: 30

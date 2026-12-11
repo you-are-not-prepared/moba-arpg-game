@@ -19,6 +19,9 @@ namespace Moba.Abilities
         public bool requiresDamage;
         [Tooltip("Only spells cast at a point on the ground.")]
         public bool requiresPointTarget;
+        [Tooltip("Only spells that deal direct hits (not zones, auras or storm clouds). Mods with on-hit effects or " +
+                 "target bonuses need this anyway (NeedsDirectHits).")]
+        public bool requiresDirectHits;
         [Tooltip("Shown in the tooltip: which spells it works with.")]
         public string worksWith;
 
@@ -118,8 +121,15 @@ namespace Moba.Abilities
             if ((spell.tags & requiredTags) != requiredTags || (spell.tags & excludedTags) != 0) return false;
             if (requiresDamage && !spell.DealsDamage) return false;
             if (requiresPointTarget && spell.targeting != AbilityTargeting.Point) return false;
+            if (NeedsDirectHits && !spell.DealsDirectHits) return false;
             return true;
         }
+
+        // Effects that only happen through SpellHit, so they'd do nothing (or happen every tick) on periodic damage.
+        public bool NeedsDirectHits =>
+            requiresDirectHits || lowHealthBonus != 0f || highHealthBonus != 0f || heroBonus != 0f || nonHeroBonus != 0f ||
+            typeEffectBonus != 0f || noTypeEffect || knockback != 0f || hitSlow > 0f || hitStun > 0f || hitWeaken > 0f ||
+            bleedFraction > 0f || lifesteal > 0f || sweepFraction > 0f;
 
         public void Apply(ref SpellModifiers m)
         {
@@ -223,6 +233,7 @@ namespace Moba.Abilities
             excludedTags = SpellTags.None;
             requiresDamage = false;
             requiresPointTarget = false;
+            requiresDirectHits = false;
             worksWith = "";
             extraProjectiles = 0;
             forkCount = 0;
