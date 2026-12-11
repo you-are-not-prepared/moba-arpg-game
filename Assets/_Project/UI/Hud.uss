@@ -75,6 +75,15 @@
     background-color: var(--enemy);
 }
 
+.unit-bar--neutral > .unit-bar__fill {
+    background-color: rgb(242, 193, 78);
+}
+
+.unit-bar--monster {
+    width: 90px;
+    height: 9px;
+}
+
 .unit-bar--ally > .unit-bar__fill {
     background-color: var(--ally);
 }
@@ -170,6 +179,32 @@
 
 .stat--time {
     color: var(--text-dim);
+}
+
+.stat--objectives {
+    color: rgb(242, 193, 78);
+}
+
+/* ---------- Map objectives (game#51) ---------- */
+
+.objective-banner {
+    position: absolute;
+    top: 62px;
+    left: 0;
+    right: 0;
+    -unity-text-align: middle-center;
+    font-size: 24px;
+    -unity-font-style: bold;
+    color: rgb(242, 193, 78);
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
+}
+
+.objective-banner--ally {
+    color: var(--ally);
+}
+
+.objective-banner--enemy {
+    color: var(--enemy);
 }
 
 /* ---------- Hero panel ---------- */

@@ -92,6 +92,14 @@ This starts the backend, then the game server. The first start takes a few minut
 | **Zones** | 2 | Lanes bend through four zones around an open centre (zone effects come later) |
 | **Delve** | 1 | A single lane down a mine shaft and back up |
 
+### Map objectives
+Neutral objectives to fight over (game#51; the plan for all five is in moba-arpg-ideas `maps-and-layouts/mvp-objectives`). The top bar shows each one's countdown ("Juggernaut 2:31", "Juggernaut up", "Juggernaut: yours"), and a banner says when one appears or is taken.
+
+- **Neutrals** (`Team.Neutral`, `UnitKind.Monster`) are enemies of both teams but never start a fight, and towers, creeps, bots and attack-move leave them alone: attack one on purpose. They fight whoever hits them, and walk home healing to full when pulled more than 12m from home or left with no one to fight for 4s (`Scripts/Objectives/NeutralAI.cs`). They show yellow on health bars and the minimap.
+- **Rewards go to the whole team** that lands the last hit: every hero on it gets the full amount, dead or alive.
+- **Juggernaut** (Classic's bottom jungle, below Delve's deep core): 3500 health, 90 damage hits, and every 6s a **Slam** (1s warning, 3m, 120 damage and a 0.75s stun). Killing it gives each hero on the team 100 gold and 100 XP, and it rises on that team's side to walk the nearest lane: 3000 health, 60 damage, **three times as much to towers and cores**, and it ignores heroes unless they hit it. It appears at 4:00 and again 5:00 after it falls (as an ally or a neutral).
+- Spots, timers and prefabs are built by `Editor/GameBuilder.Objectives.cs`; each layout's `ObjectiveSpawner` spawns them (on the game server too, which sends clients the timers and banners).
+
 ### Heroes
 Every hero has a **passive**, a **signature spell** in **Q** from the start, and **three ultimates to choose from** at the first ascension (level 6): two unique to the hero and one shared by every hero with the same base damage type and range. W and E are for spells you buy.
 - **Signature spells** take the hero's damage type and look, sell back for their full price (300), and only that hero's shop (Signature section) sells them again.
@@ -367,6 +375,7 @@ Players get the game once as a zip from the [releases page](https://github.com/y
   Using any cheat marks the match. On the game server the menu works when `MOBA_CHEATS` is `on`.
 - **Test prices:** while `TestPrices` is `true` in `Assets/_Project/Editor/GameBuilder.cs`, every item, spell and mod costs **1 gold**.
 - **Bot shopping:** for now, bots buy only one spell (the shop's first, Bolt) for Q: no items and no mods. Set `fullShopping` on `BotBrain` to bring back spells for every slot, mods and items. With 1-gold prices that means a full inventory at once, and matches end within minutes. The same goes for the bots on the game server. Set it to `false` and rebuild for real prices.
+- **Test objective timers:** while `TestObjectiveTimers` is `true` in `Editor/GameBuilder.Objectives.cs`, every objective appears 20s into the match and comes back 30s after it falls.
 - **Test colours:** `TestKindColors` colours inventory tiles by kind (items orange, spells blue, mods green).
 
 ---
@@ -378,6 +387,7 @@ Assets/_Project/
   Editor/      GameBuilder: generates scenes, prefabs, heroes, items and materials (+ ascension talents)
   Heroes/      Hero definitions, the roster, signature spells and ultimates (generated)
   Items/       Items, spells, mods and the shop catalog (generated)
+  Neutrals/    Spell assets for the neutral objectives (generated)
   Materials/   (generated)
   Prefabs/     Hero and creep prefabs (generated)
   Scenes/      Frontend + one scene per map layout, each with a baked NavMesh (generated)
@@ -388,6 +398,7 @@ Assets/_Project/
     Statuses/   Root, taunt, weaken, affliction, shield, stealth, parry, channel, timed buffs, attack bonuses
     Items/      Inventory, shop, item catalog, loadout (equip/swap rules)
     Match/      Heroes, roster, map layouts, MatchSettings, MatchBootstrap (spawns the lineup)
+    Objectives/ Map objectives: neutral AI, spawner, team rewards, the Juggernaut
     Net/        Game server: NetSession, GameServer (server boot), GameClient (joining), NetworkUnit/Hero/Match, NetItems (item ids)
     Online/     Backend client, accounts and settings sync, match recording and history
     Settings/   GameSettings (options) and GameInput (rebindable controls)

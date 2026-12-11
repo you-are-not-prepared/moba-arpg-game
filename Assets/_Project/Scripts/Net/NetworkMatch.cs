@@ -158,6 +158,34 @@ namespace Moba.Net
             return id;
         }
 
+        // ---------- Map objectives (game#51) ----------
+
+        // Server: an objective appeared or was taken (the HUD's banner).
+        public void BroadcastObjective(Objectives.ObjectiveEventKind kind, int spot, Team team)
+        {
+            if (IsSpawned && IsServer) ObjectiveClientRpc((byte)kind, (byte)spot, (byte)team);
+        }
+
+        [ClientRpc]
+        void ObjectiveClientRpc(byte kind, byte spot, byte team)
+        {
+            if (IsServer) return;
+            Objectives.ObjectiveEvents.Raise((Objectives.ObjectiveEventKind)kind, spot, (Team)team, broadcast: false);
+        }
+
+        // Server, every second: each objective's countdown (-1 = up) and who holds it.
+        public void BroadcastObjectiveTimers(float[] seconds, byte[] holders)
+        {
+            if (IsSpawned && IsServer) ObjectiveTimersClientRpc(seconds, holders);
+        }
+
+        [ClientRpc]
+        void ObjectiveTimersClientRpc(float[] seconds, byte[] holders)
+        {
+            if (IsServer) return;
+            Objectives.ObjectiveSpawner.Instance?.SetFromServer(seconds, holders);
+        }
+
         // Server: show an adaptive spell's effect (SpellLook) on every client.
         public void BroadcastLook(SpellLookKind kind, DamageType type, Unit caster, Vector3 position, Vector3 direction,
             float radius, float delay)

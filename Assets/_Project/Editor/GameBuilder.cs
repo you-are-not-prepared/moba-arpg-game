@@ -82,6 +82,8 @@ namespace Moba.EditorTools
             public int RockCount;
             public float RockClearance, RockMin, RockMax;
             public List<Decor> Decor = new();
+            // Map objectives (GameBuilder.Objectives.cs), each in a clearing added to Decor.
+            public List<ObjectiveSpot> Objectives = new();
             public string SceneName => $"Map_{char.ToUpperInvariant(Id[0])}{Id.Substring(1)}";
         }
 
@@ -105,6 +107,8 @@ namespace Moba.EditorTools
                 },
                 Ground = new Color(0.22f, 0.36f, 0.2f), Lane = new Color(0.62f, 0.52f, 0.36f),
                 RockCount = 140, RockClearance = 4f, RockMin = 2f, RockMax = 6f,
+                Decor = { Pit("Pit_Juggernaut", P(24, -24), 7f) },
+                Objectives = { new ObjectiveSpot { Kind = "juggernaut", Position = P(24, -24) } },
             },
             new LayoutSpec
             {
@@ -144,7 +148,9 @@ namespace Moba.EditorTools
                 Decor =
                 {
                     new Decor { Name = "DeepCore", Center = P(0, -52), Radius = 12f, Color = new Color(0.3f, 0.26f, 0.34f) },
+                    Pit("Pit_Juggernaut", P(0, -63), 6f),
                 },
+                Objectives = { new ObjectiveSpot { Kind = "juggernaut", Position = P(0, -63) } },
             },
         };
 
@@ -544,6 +550,7 @@ namespace Moba.EditorTools
             CreateItems(m);
             CreateCreepPrefab("Creep_Melee", m, ranged: false);
             CreateCreepPrefab("Creep_Ranged", m, ranged: true);
+            CreateObjectivePrefabs(m);
             CreateHeroes(m);
             CreateNetworkPrefabs();
             CreatePanelSettings();
@@ -663,6 +670,7 @@ namespace Moba.EditorTools
             game.playerShop = blueShop;
             game.gameObject.AddComponent<MapLayout>().info = Info(spec);
 
+            CreateObjectiveSpawner(spec);
             CreateFogOfWar(new[] { rocks, structures, blueShop.transform, redShop.transform });
 
             var hudGo = new GameObject("HUD");

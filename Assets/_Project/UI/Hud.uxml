@@ -11,8 +11,11 @@
                 <ui:Label name="kdaLabel" class="stat" text="0 / 0" />
                 <ui:Label name="timeLabel" class="stat stat--time" text="00:00" />
                 <ui:Label name="waveLabel" class="stat" text="Next wave 0" />
+                <ui:Label name="objectivesLabel" class="stat stat--objectives hidden" text="" />
             </ui:VisualElement>
         </ui:VisualElement>
+
+        <ui:Label name="objectiveBanner" class="objective-banner hidden" picking-mode="Ignore" text="" />
 
         <ui:VisualElement name="bottomBar" class="bottom-bar" picking-mode="Ignore">
             <ui:VisualElement name="heroPanel" class="panel hero-panel">
