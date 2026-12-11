@@ -38,7 +38,7 @@ namespace Moba.Objectives
                 foreach (HeroController hero in game.heroes)
                     if (hero != null && hero.Unit.team == team && hero.Unit.IsAlive)
                         TimedBuff.Apply(hero.Unit, BlessingKey, blessingSeconds, blessing);
-            ObjectiveEvents.Raise(ObjectiveEventKind.Taken, Spot, team);
+            ObjectiveEvents.Raise(ObjectiveEventKind.Taken, Spot, team, by: killer);
         }
     }
 }

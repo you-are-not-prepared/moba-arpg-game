@@ -1,5 +1,6 @@
 using Moba.Abilities;
 using Moba.Items;
+using Moba.Objectives;
 using UnityEngine;
 
 namespace Moba.Bots
@@ -13,6 +14,9 @@ namespace Moba.Bots
     //     structures that its own creeps are tanking;
     //   - never walks into enemy tower range unless allied creeps are there to take the shots, and stays out of the
     //     enemy fountain until the enemy core can be hit;
+    //   - with no enemy hero around, goes for map objectives near it (game#51): picks up Essence Shards, captures
+    //     Shrines its team doesn't hold, opens a Reliquary whose keepers are dead, and fights the Juggernaut,
+    //     Guardian or Reliquary keepers only with at least one allied hero there and no enemy hero close;
     //   - with nothing to do, walks its lane toward the enemy base.
     // It gives orders through HeroController, exactly like the player's input would.
     [RequireComponent(typeof(HeroController))]
@@ -25,6 +29,12 @@ namespace Moba.Bots
         public float acquireRange = 8f;
         [Tooltip("Enemy heroes within this edge distance are fought or fled from.")]
         public float heroRange = 9f;
+        [Tooltip("Map objectives within this distance are worth leaving the lane for.")]
+        public float objectiveRange = 22f;
+        [Tooltip("Neutral monsters are only fought with this many allied heroes (the bot included) near them...")]
+        public int objectiveGroup = 2;
+        [Tooltip("...and no enemy hero this close to them.")]
+        public float objectiveSafeRange = 14f;
         [Tooltip("With this much gold (and something to buy), the bot walks home to shop.")]
         public int recallGold = 1500;
         [Tooltip("Buy spells for every slot, mods and items. Off for now: bots buy one spell (the shop's first, Bolt) " +
@@ -129,6 +139,7 @@ namespace Moba.Bots
             }
 
             if (UseAbilities(enemyHero) || _hero.HasPendingCast) return;
+            if (enemyHero == null && GoForObjective()) return;
 
             Unit target = ChooseTarget(enemyHero);
             if (target != null)
@@ -198,6 +209,143 @@ namespace Moba.Bots
                 Hold();
             else
                 MoveTo(goal);
+        }
+
+        // ---------- Map objectives ----------
+
+        // Returns true if it gave an order for an objective this think.
+        bool GoForObjective()
+        {
+            // New objectives only with at least half health; a monster fight goes on until the bot retreats.
+            bool fresh = HealthFraction >= 0.5f;
+            Vector3 pos = transform.position;
+            float range = objectiveRange * objectiveRange;
+
+            // A neutral monster: only as a group, with no enemy hero near it. Keep at it once the fight started.
+            Unit monster = null;
+            float best = range;
+            foreach (Unit u in Unit.All)
+            {
+                if (u.kind != UnitKind.Monster || u.team != Team.Neutral || !u.IsTargetable) continue;
+                float d = (Flat(u.transform.position) - Flat(pos)).sqrMagnitude;
+                if (d >= best || !SafeToTake(u.transform.position)) continue;
+                bool engaged = _hero.AttackTarget == u;
+                if (!engaged && (!fresh || AlliesNear(u.transform.position) < objectiveGroup)) continue;
+                if (!Winnable(u)) continue;
+                best = d;
+                monster = u;
+            }
+            if (monster != null)
+            {
+                _hero.OrderAttack(monster);
+                return true;
+            }
+            if (!fresh) return false;
+
+            // A Reliquary whose keepers are dead: stand next to it until it opens.
+            foreach (Reliquary vault in Reliquary.All)
+            {
+                if (!vault.CanOpen || (Flat(vault.transform.position) - Flat(pos)).sqrMagnitude > range) continue;
+                if (!SafeToTake(vault.transform.position)) continue;
+                StandAt(vault.transform.position, vault.OpenDistance - 0.6f);
+                return true;
+            }
+
+            // A shard: the nearest one in reach.
+            EssenceShard shard = null;
+            best = range;
+            foreach (EssenceShard s in EssenceShard.All)
+            {
+                float d = (Flat(s.transform.position) - Flat(pos)).sqrMagnitude;
+                if (d >= best || IsUnsafe(s.transform.position)) continue;
+                best = d;
+                shard = s;
+            }
+            if (shard != null)
+            {
+                MoveTo(shard.transform.position);
+                return true;
+            }
+
+            // A shrine we don't hold, or one the enemy is running down: stand in it until it's ours.
+            Shrine shrine = null;
+            best = range;
+            foreach (Shrine s in Shrine.All)
+            {
+                bool ours = s.Holder == _unit.team && s.Progress >= 1f;
+                float d = (Flat(s.transform.position) - Flat(pos)).sqrMagnitude;
+                if (ours || d >= best || IsUnsafe(s.transform.position)) continue;
+                if (ObjectiveSpawner.Instance != null && s.Spot >= 0 && ObjectiveSpawner.Instance.SecondsUntil(s.Spot) > 0f) continue;
+                best = d;
+                shrine = s;
+            }
+            if (shrine != null)
+            {
+                StandAt(shrine.transform.position, shrine.radius * 0.6f);
+                return true;
+            }
+            return false;
+        }
+
+        // Within `distance` of `center` (on the side the bot is on, so it doesn't walk into what's in the middle).
+        void StandAt(Vector3 center, float distance)
+        {
+            Vector3 away = Flat(transform.position - center);
+            if (away.sqrMagnitude <= distance * distance)
+            {
+                Hold();
+                return;
+            }
+            MoveTo(center + away.normalized * Mathf.Max(0.5f, distance - 0.5f));
+        }
+
+        bool SafeToTake(Vector3 point)
+        {
+            if (IsUnsafe(point)) return false;
+            foreach (Unit u in Unit.All)
+                if (u.kind == UnitKind.Hero && u.IsAlive && u.IsEnemyOf(_unit) && u.team != Team.Neutral
+                    && (Flat(u.transform.position) - Flat(point)).sqrMagnitude < objectiveSafeRange * objectiveSafeRange)
+                    return false;
+            return true;
+        }
+
+        // A rough damage race: the allied heroes near a monster (and the monsters fighting next to it) by attack
+        // damage per second and health. Spells, armour and resistances are left out, hence the wide margin.
+        bool Winnable(Unit monster)
+        {
+            float ourDps = 0f, ourHealth = 0f, theirDps = 0f, theirHealth = 0f;
+            Vector3 at = Flat(monster.transform.position);
+            foreach (Unit u in Unit.All)
+            {
+                if (!u.IsAlive) continue;
+                float d = (Flat(u.transform.position) - at).sqrMagnitude;
+                if (u.kind == UnitKind.Hero && u.team == _unit.team && d < objectiveRange * objectiveRange)
+                {
+                    ourDps += Dps(u);
+                    ourHealth += u.Health;
+                }
+                else if (u.kind == UnitKind.Monster && u.team == Team.Neutral && d < 100f)
+                {
+                    theirDps += Dps(u);
+                    theirHealth += u.Health;
+                }
+            }
+            if (ourDps <= 0f) return false;
+            if (theirDps <= 0f) return true;
+            return theirHealth / ourDps < 0.6f * (ourHealth / theirDps);
+        }
+
+        static float Dps(Unit u) =>
+            u.TryGetComponent(out Attacker a) ? a.TotalDamage * a.attacksPerSecond * a.attackSpeedMultiplier : 0f;
+
+        int AlliesNear(Vector3 point)
+        {
+            int count = 0;
+            foreach (Unit u in Unit.All)
+                if (u.kind == UnitKind.Hero && u.IsAlive && u.team == _unit.team
+                    && (Flat(u.transform.position) - Flat(point)).sqrMagnitude < objectiveRange * objectiveRange)
+                    count++;
+            return count;
         }
 
         // ---------- Abilities ----------

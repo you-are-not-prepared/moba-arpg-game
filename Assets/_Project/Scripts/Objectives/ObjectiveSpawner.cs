@@ -11,6 +11,8 @@ namespace Moba.Objectives
         [Serializable]
         public class Spot
         {
+            [Tooltip("The kind's id for match history (\"juggernaut\", \"shrine_ember\", \"shard\").")]
+            public string id;
             public string displayName;
             public GameObject prefab;
             public Vector3 position;

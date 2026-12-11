@@ -5,8 +5,8 @@ using UnityEngine;
 
 namespace Moba.Online
 {
-    // When a core falls, takes a snapshot of every player (level, K/D/A, CS, damage, build) for the post-match
-    // analysis screen. While logged in it also records the match on the account: registered with the server when
+    // When a core falls, takes a snapshot of every player (level, K/D/A, CS, damage, build) and the map objectives
+    // taken for the post-match analysis screen. While logged in it also records the match on the account: registered with the server when
     // the match starts, the snapshot sent when it ends. Matches that are left early stay unfinished there.
     // On a game server the server records the match instead, for every logged-in player in it (its clients don't).
     [RequireComponent(typeof(GameManager))]
@@ -16,11 +16,13 @@ namespace Moba.Online
         string _matchId;
         bool _startPending;
         MatchDetailResponse _pendingReport;
+        readonly System.Collections.Generic.List<ObjectiveTake> _objectives = new();
 
         async void Start()
         {
             _game = GetComponent<GameManager>();
             _game.MatchEnded += OnMatchEnded;
+            Objectives.ObjectiveEvents.Recorded += OnObjectiveTaken;
             // On a game server the server records the match when it ends (RecordFromServer).
             if (!AccountService.IsLoggedIn || _game.heroes.Count == 0 || Net.NetSession.IsNetworked) return;
 
@@ -47,6 +49,19 @@ namespace Moba.Online
         void OnDestroy()
         {
             if (_game != null) _game.MatchEnded -= OnMatchEnded;
+            Objectives.ObjectiveEvents.Recorded -= OnObjectiveTaken;
+        }
+
+        void OnObjectiveTaken(int spot, Team team, Unit by, string id)
+        {
+            if (_game == null || _game.IsOver || team == Team.Neutral) return;
+            _objectives.Add(new ObjectiveTake
+            {
+                objective = id,
+                team = team.ToString(),
+                slot = by != null ? _game.heroes.FindIndex(h => h != null && h.Unit == by) : -1,
+                atSeconds = Mathf.RoundToInt(_game.MatchTime),
+            });
         }
 
         void OnMatchEnded(Team winner)
@@ -71,6 +86,7 @@ namespace Moba.Online
                 mapLayout = MapLayoutId(),
                 durationSeconds = Mathf.RoundToInt(_game.MatchTime),
                 cheatsUsed = _game.CheatsUsed,
+                objectives = new System.Collections.Generic.List<ObjectiveTake>(_objectives),
             };
             for (int slot = 0; slot < _game.heroes.Count; slot++)
             {
@@ -110,7 +126,10 @@ namespace Moba.Online
             string matchId = _matchId;
             _matchId = null; // once
 
-            var result = new MatchResultRequest { winnerTeam = snapshot.winnerTeam, cheatsUsed = snapshot.cheatsUsed };
+            var result = new MatchResultRequest
+            {
+                winnerTeam = snapshot.winnerTeam, cheatsUsed = snapshot.cheatsUsed, objectives = snapshot.objectives,
+            };
             foreach (MatchDetailPlayer p in snapshot.players)
             {
                 result.players.Add(new PlayerResult
@@ -146,6 +165,7 @@ namespace Moba.Online
                 durationSeconds = snapshot.durationSeconds,
                 winnerTeam = snapshot.winnerTeam,
                 cheatsUsed = snapshot.cheatsUsed,
+                objectives = snapshot.objectives,
             };
             bool anyAccount = false;
             for (int slot = 0; slot < snapshot.players.Count; slot++)
