@@ -134,6 +134,7 @@ namespace Moba.UI
             SetUpCheats();
             SetUpScoreboard();
             SetUpAscension();
+            SetUpObjectives();
 
             _bars.Clear();
             _barPool.Clear();
@@ -147,6 +148,7 @@ namespace Moba.UI
         {
             if (s_Instance == this) s_Instance = null;
             GameSettings.Changed -= ApplySettings;
+            TearDownObjectives();
             Unbind();
         }
 
@@ -221,6 +223,7 @@ namespace Moba.UI
             if (_game == null || _hero == null) return;
 
             UpdateStats();
+            UpdateObjectives();
             UpdateHeroPanel();
             UpdateSlots();
             UpdateInventoryAndShop();
@@ -654,6 +657,8 @@ namespace Moba.UI
                 _root.EnableInClassList("unit-bar--core", unit.kind == UnitKind.Core);
                 _root.EnableInClassList("unit-bar--self", isSelf);
                 _root.EnableInClassList("unit-bar--ally", isAlly && !isSelf);
+                _root.EnableInClassList("unit-bar--neutral", unit.team == Team.Neutral);
+                _root.EnableInClassList("unit-bar--monster", unit.kind == UnitKind.Monster);
                 _level.EnableInClassList("hidden", unit.kind != UnitKind.Hero);
                 _shownLevel = -1;
             }

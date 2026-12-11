@@ -13,6 +13,7 @@ namespace Moba.UI
         static readonly Color LaneColor = new(0.62f, 0.52f, 0.36f);
         static readonly Color AllyColor = new(0.3f, 0.6f, 1f);
         static readonly Color EnemyColor = new(0.95f, 0.3f, 0.25f);
+        static readonly Color NeutralColor = new(0.95f, 0.76f, 0.3f);
         static readonly Color SelfColor = new(1f, 0.85f, 0.25f);
         static readonly Color ViewColor = new(1f, 1f, 1f, 0.85f);
 
@@ -110,12 +111,13 @@ namespace Moba.UI
             foreach (Unit u in Unit.All)
             {
                 if (!u.IsAlive || u == self || !u.IsVisibleToPlayer) continue;
-                Color c = u.team == game.playerTeam ? AllyColor : EnemyColor;
+                Color c = u.team == Team.Neutral ? NeutralColor : u.team == game.playerTeam ? AllyColor : EnemyColor;
                 float radius = u.kind switch
                 {
                     UnitKind.Core => 7f,
                     UnitKind.Tower => 5f,
                     UnitKind.Hero => 5f,
+                    UnitKind.Monster => 5.5f,
                     _ => 2.2f,
                 };
                 if (u.kind == UnitKind.Tower || u.kind == UnitKind.Core) DrawSquare(p, WorldToLocal(u.transform.position), radius, c);

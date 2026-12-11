@@ -75,6 +75,15 @@
     background-color: var(--enemy);
 }
 
+.unit-bar--neutral > .unit-bar__fill {
+    background-color: rgb(242, 193, 78);
+}
+
+.unit-bar--monster {
+    width: 90px;
+    height: 9px;
+}
+
 .unit-bar--ally > .unit-bar__fill {
     background-color: var(--ally);
 }
@@ -170,6 +179,32 @@
 
 .stat--time {
     color: var(--text-dim);
+}
+
+.stat--objectives {
+    color: rgb(242, 193, 78);
+}
+
+/* ---------- Map objectives (game#51) ---------- */
+
+.objective-banner {
+    position: absolute;
+    top: 62px;
+    left: 0;
+    right: 0;
+    -unity-text-align: middle-center;
+    font-size: 24px;
+    -unity-font-style: bold;
+    color: rgb(242, 193, 78);
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
+}
+
+.objective-banner--ally {
+    color: var(--ally);
+}
+
+.objective-banner--enemy {
+    color: var(--enemy);
 }
 
 /* ---------- Hero panel ---------- */
@@ -1494,4 +1529,69 @@
 
 .score-hero__name-line .damage-type {
     margin-left: 6px;
+}
+
+/* The Reliquary's mod pick (game#51): three mods to take one of, on the left edge. */
+.relic-pick {
+    position: absolute;
+    left: 16px;
+    top: 30%;
+    width: 240px;
+    padding: 10px;
+    border-color: rgb(242, 193, 78);
+    border-width: 1px;
+}
+
+.relic-pick__title {
+    font-size: 13px;
+    -unity-font-style: bold;
+    color: rgb(242, 193, 78);
+    margin-bottom: 6px;
+}
+
+.relic-pick__card {
+    flex-direction: row;
+    align-items: center;
+    padding: 6px;
+    margin-bottom: 4px;
+    border-radius: 4px;
+    background-color: rgba(255, 255, 255, 0.06);
+}
+
+.relic-pick__card:hover {
+    background-color: rgba(242, 193, 78, 0.25);
+}
+
+.relic-pick__glyph {
+    width: 30px;
+    height: 30px;
+    border-radius: 4px;
+    -unity-text-align: middle-center;
+    -unity-font-style: bold;
+    font-size: 12px;
+    color: white;
+    margin-right: 8px;
+    flex-shrink: 0;
+}
+
+.relic-pick__text {
+    flex-shrink: 1;
+    flex-grow: 1;
+}
+
+.relic-pick__name {
+    font-size: 13px;
+    -unity-font-style: bold;
+    color: white;
+}
+
+.relic-pick__body {
+    font-size: 11px;
+    white-space: normal;
+    color: rgb(200, 200, 210);
+}
+
+.relic-pick__more {
+    font-size: 11px;
+    color: rgb(200, 200, 210);
 }

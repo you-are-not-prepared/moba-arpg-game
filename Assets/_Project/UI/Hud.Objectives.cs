@@ -1,0 +1,144 @@
+using System.Collections.Generic;
+using Moba.Objectives;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Moba.UI
+{
+    // Map objectives (game#51): a countdown per objective in the top bar ("Juggernaut 2:31", "Juggernaut up",
+    // "Juggernaut: yours") and a banner when one appears or is taken.
+    public partial class Hud
+    {
+        const float BannerSeconds = 4f;
+
+        Label _objectives, _objectiveBanner;
+        float _bannerUntil;
+        readonly List<string> _objectiveParts = new();
+
+        VisualElement _relicPick, _relicCards;
+        Label _relicMore;
+        ModDefinitionArrayKey _shownOffer;
+        RelicPicks _relicPicks;
+        HeroController _relicPicksHero;
+        int _relicPicksSeen = -1;
+
+        void SetUpObjectives()
+        {
+            _relicPick = _root.Q("relicPick");
+            _relicCards = _root.Q("relicPickCards");
+            _relicMore = _root.Q<Label>("relicPickMore");
+            _objectives = _root.Q<Label>("objectivesLabel");
+            _objectiveBanner = _root.Q<Label>("objectiveBanner");
+            ObjectiveEvents.Raised += OnObjectiveEvent;
+        }
+
+        void TearDownObjectives() => ObjectiveEvents.Raised -= OnObjectiveEvent;
+
+        void UpdateObjectives()
+        {
+            UpdateRelicPick();
+            if (_objectiveBanner != null && _bannerUntil > 0f && Time.unscaledTime >= _bannerUntil)
+            {
+                _bannerUntil = 0f;
+                _objectiveBanner.AddToClassList("hidden");
+            }
+
+            ObjectiveSpawner spawner = ObjectiveSpawner.Instance;
+            bool any = spawner != null && spawner.spots.Length > 0;
+            _objectives.EnableInClassList("hidden", !any);
+            if (!any) return;
+            _objectiveParts.Clear();
+            for (int i = 0; i < spawner.spots.Length; i++)
+            {
+                string name = spawner.spots[i].displayName;
+                float seconds = spawner.SecondsUntil(i);
+                Team holder = spawner.HolderOf(i);
+                if (seconds >= 0f)
+                {
+                    int s = Mathf.CeilToInt(seconds);
+                    _objectiveParts.Add($"{name} {s / 60}:{s % 60:00}");
+                }
+                else if (holder == Team.Neutral) _objectiveParts.Add($"{name} up");
+                else _objectiveParts.Add(holder == _game.playerTeam ? $"{name}: yours" : $"{name}: theirs");
+            }
+            SetText(_objectives, string.Join("  ·  ", _objectiveParts));
+        }
+
+        void OnObjectiveEvent(ObjectiveEventKind kind, int spot, Team team)
+        {
+            ObjectiveSpawner spawner = ObjectiveSpawner.Instance;
+            if (_objectiveBanner == null || _game == null || spawner == null || spot < 0 || spot >= spawner.spots.Length) return;
+            string name = spawner.spots[spot].displayName;
+            bool ally = team == _game.playerTeam;
+            _objectiveBanner.text = kind == ObjectiveEventKind.Spawned
+                ? $"The {name} has appeared"
+                : ally ? $"Your team took the {name}" : $"The enemy took the {name}";
+            _objectiveBanner.EnableInClassList("objective-banner--ally", kind == ObjectiveEventKind.Taken && ally);
+            _objectiveBanner.EnableInClassList("objective-banner--enemy", kind == ObjectiveEventKind.Taken && !ally);
+            _objectiveBanner.RemoveFromClassList("hidden");
+            _bannerUntil = Time.unscaledTime + BannerSeconds;
+        }
+    
+        // The Reliquary's mod pick: shown while this hero has an offer waiting.
+        void UpdateRelicPick()
+        {
+            if (_relicPick == null) return;
+            if (_hero != _relicPicksHero)
+            {
+                _relicPicksHero = _hero;
+                _relicPicks = null;
+                _relicPicksSeen = -1;
+            }
+            RelicPicks picks = RelicPicks.Find(_hero, ref _relicPicks, ref _relicPicksSeen);
+            Abilities.ModDefinition[] offer = picks != null && !_game.IsOver ? picks.Current : null;
+            _relicPick.EnableInClassList("hidden", offer == null);
+            var key = new ModDefinitionArrayKey(offer);
+            if (key.Equals(_shownOffer)) return;
+            _shownOffer = key;
+            _relicCards.Clear();
+            if (offer == null) return;
+            for (int i = 0; i < offer.Length; i++)
+            {
+                int option = i;
+                Abilities.ModDefinition mod = offer[i];
+                var card = new VisualElement();
+                card.AddToClassList("relic-pick__card");
+                var glyph = new Label(mod.glyph) { pickingMode = PickingMode.Ignore };
+                glyph.AddToClassList("relic-pick__glyph");
+                glyph.style.backgroundColor = mod.color;
+                card.Add(glyph);
+                var text = new VisualElement { pickingMode = PickingMode.Ignore };
+                text.AddToClassList("relic-pick__text");
+                text.Add(CardText(mod.displayName, "relic-pick__name"));
+                text.Add(CardText(mod.description, "relic-pick__body"));
+                card.Add(text);
+                card.RegisterCallback<ClickEvent>(_ =>
+                {
+                    string error = picks.Choose(option);
+                    if (error != null) ShowHudMessage(error);
+                });
+                _relicCards.Add(card);
+            }
+            int more = picks.Pending - 1;
+            _relicMore.text = more > 0 ? $"{more} more waiting" : "";
+            _relicMore.EnableInClassList("hidden", more <= 0);
+        }
+
+        // Compares offers by content, so the cards are rebuilt only when the offer changes.
+        readonly struct ModDefinitionArrayKey : System.IEquatable<ModDefinitionArrayKey>
+        {
+            readonly Abilities.ModDefinition _a, _b, _c;
+            readonly int _count;
+
+            public ModDefinitionArrayKey(Abilities.ModDefinition[] offer)
+            {
+                _count = offer?.Length ?? -1;
+                _a = _count > 0 ? offer[0] : null;
+                _b = _count > 1 ? offer[1] : null;
+                _c = _count > 2 ? offer[2] : null;
+            }
+
+            public bool Equals(ModDefinitionArrayKey o) => _count == o._count && _a == o._a && _b == o._b && _c == o._c;
+        }
+    }
+}

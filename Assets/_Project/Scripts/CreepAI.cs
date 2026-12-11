@@ -11,6 +11,9 @@ namespace Moba
         [Tooltip("Drop the current target once it gets this much farther than aggroRange.")]
         public float leashExtra = 3f;
         public float retargetInterval = 0.25f;
+        [Tooltip("Leaves heroes alone unless they hit it in the last few seconds (the Juggernaut as an ally).")]
+        public bool ignoresHeroes;
+        const float HeroGrudgeSeconds = 3f;
 
         Unit _unit;
         Attacker _attacker;
@@ -19,18 +22,30 @@ namespace Moba
         int _waypoint;
         Unit _target;
         float _nextRetarget;
+        readonly System.Collections.Generic.Dictionary<Unit, float> _hitBy = new();
 
         void Awake()
         {
             _unit = GetComponent<Unit>();
             _attacker = GetComponent<Attacker>();
             _agent = GetComponent<NavMeshAgent>();
+            if (ignoresHeroes) Unit.AnyDamaged += OnAnyDamaged;
         }
 
-        public void Init(Vector3[] lane)
+        void OnDestroy() => Unit.AnyDamaged -= OnAnyDamaged;
+
+        void OnAnyDamaged(Unit victim, Unit source, float amount)
+        {
+            if (victim == _unit && source != null && source.kind == UnitKind.Hero) _hitBy[source] = Time.time;
+        }
+
+        bool MayTarget(Unit u) =>
+            !ignoresHeroes || u.kind != UnitKind.Hero || (_hitBy.TryGetValue(u, out float t) && Time.time - t <= HeroGrudgeSeconds);
+
+        public void Init(Vector3[] lane, int firstWaypoint = 0)
         {
             _lane = lane;
-            _waypoint = 0;
+            _waypoint = Mathf.Clamp(firstWaypoint, 0, Mathf.Max(0, lane.Length - 1));
         }
 
         void Update()
@@ -45,8 +60,9 @@ namespace Moba
             else if (Time.time >= _nextRetarget)
             {
                 _nextRetarget = Time.time + retargetInterval;
-                if (_target == null || !_target.IsTargetable || _unit.EdgeDistanceTo(_target) > aggroRange + leashExtra)
-                    _target = _unit.FindClosestEnemy(aggroRange);
+                if (_target == null || !_target.IsTargetable || _unit.EdgeDistanceTo(_target) > aggroRange + leashExtra
+                    || !MayTarget(_target))
+                    _target = _unit.FindClosestEnemy(aggroRange, MayTarget);
             }
 
             if (_target != null && _target.IsTargetable)

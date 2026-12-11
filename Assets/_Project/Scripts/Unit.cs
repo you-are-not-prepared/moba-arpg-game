@@ -4,9 +4,12 @@ using UnityEngine;
 
 namespace Moba
 {
-    public enum Team { Blue, Red }
+    // Neutral: map objectives (game#51). Enemies of both teams, but they never start a fight, and nothing picks
+    // them as a target by itself (FindClosestEnemy); heroes attack them on purpose.
+    public enum Team { Blue, Red, Neutral }
 
-    public enum UnitKind { Hero, Creep, Tower, Core }
+    // Monster: a neutral objective's unit (the Juggernaut, the Guardian...).
+    public enum UnitKind { Hero, Creep, Tower, Core, Monster }
 
     // Changes the damage a unit deals (e.g. a hero passive). Registered with Unit.AddDamageModifier.
     public interface IOutgoingDamageModifier
@@ -190,14 +193,16 @@ namespace Moba
             return d.magnitude - radius - other.radius;
         }
 
-        // Closest targetable enemy within `range` (edge-to-edge), optionally filtered. Stealthed enemies don't count.
-        public Unit FindClosestEnemy(float range, Func<Unit, bool> filter = null)
+        // Closest targetable enemy within `range` (edge-to-edge), optionally filtered. Stealthed enemies don't count,
+        // and neither do neutrals unless asked for (towers, creeps and attack-move leave objectives alone).
+        public Unit FindClosestEnemy(float range, Func<Unit, bool> filter = null, bool includeNeutrals = false)
         {
             Unit best = null;
             float bestDist = range;
             foreach (Unit u in s_All)
             {
                 if (u.team == team || !u.IsTargetable || Stealth.IsHiddenFrom(u, team)) continue;
+                if (u.team == Team.Neutral && !includeNeutrals) continue;
                 if (filter != null && !filter(u)) continue;
                 float d = EdgeDistanceTo(u);
                 if (d <= bestDist)

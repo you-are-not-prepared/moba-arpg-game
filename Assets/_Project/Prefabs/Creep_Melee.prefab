@@ -235,6 +235,7 @@ MonoBehaviour:
   aggroRange: 6
   leashExtra: 3
   retargetInterval: 0.25
+  ignoresHeroes: 0
 --- !u!114 &9117075164581942595
 MonoBehaviour:
   m_ObjectHideFlags: 0

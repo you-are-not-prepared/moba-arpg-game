@@ -22,7 +22,7 @@ namespace Moba.Abilities
         [Tooltip("More than 0: hits a strip this long in front of the caster instead of the cone.")]
         public float lineLength;
         public float lineWidth = 1.5f;
-        [Tooltip("Seconds the caster stands still before the hit (a stun cancels it).")]
+        [Tooltip("Seconds the caster stands still before the hit, for a line or a cone (a stun cancels it).")]
         public float windup;
 
         [Header("Lunge")]
@@ -104,8 +104,22 @@ namespace Moba.Abilities
             if (!lunge)
             {
                 float r = m.Reach(reach);
-                SpellLook.Play(SpellLookKind.Slash, m.damageType, caster, caster.transform.position, dir, caster.radius + r, 0f);
-                if (SpellArea.Cone(caster, dir, r, coneAngle, damage, m, effects) > 0) AddHeat(caster, heat);
+                void Swing()
+                {
+                    if (caster == null || !caster.IsAlive || Stun.IsStunned(caster)) return;
+                    SpellLook.Play(SpellLookKind.Slash, m.damageType, caster, caster.transform.position, dir, caster.radius + r, 0f);
+                    if (SpellArea.Cone(caster, dir, r, coneAngle, damage, m, effects) > 0) AddHeat(caster, heat);
+                }
+                if (windup <= 0f)
+                {
+                    Swing();
+                    return;
+                }
+                // A wind-up (the Guardian's Cleave): a warning disc over most of the cone, then the swing.
+                Vector3 centre = caster.transform.position + dir.normalized * (caster.radius + r * 0.5f);
+                SpellLook.Play(SpellLookKind.Zone, m.damageType, caster, centre, dir, r * 0.55f, windup);
+                Channel.Begin(caster, windup);
+                Delayed.Run(windup, Swing);
                 return;
             }
 
