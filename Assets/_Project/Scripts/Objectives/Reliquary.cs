@@ -180,5 +180,7 @@ namespace Moba.Objectives
     public interface IObjectiveProgress
     {
         float Progress { get; }
+        // Whose progress it is (Neutral: nobody's in particular).
+        Team ProgressTeam => Team.Neutral;
     }
 }

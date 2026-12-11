@@ -11,6 +11,9 @@ namespace Moba
     {
         public static FogOfWar Instance { get; private set; }
 
+        // Vision that doesn't come from a unit (a held Shrine reveals the ground around it).
+        public static readonly List<IVisionArea> Areas = new();
+
         public Vector2 worldMin = new(-70f, -70f);
         public Vector2 worldMax = new(70f, 70f);
         [Tooltip("Texels per side of the fog texture.")]
@@ -132,7 +135,12 @@ namespace Moba
             _sources.Clear();
             foreach (Unit u in Unit.All)
                 if (u.team == _team && u.IsAlive && u.sightRadius > 0f) _sources.Add(u);
+            _areas.Clear();
+            foreach (IVisionArea a in Areas)
+                if (a.VisionTeam == _team && a.VisionRadius > 0f) _areas.Add((a.VisionCenter, a.VisionRadius));
         }
+
+        readonly List<(Vector3 Center, float Radius)> _areas = new();
 
         bool SeenBySources(Unit target)
         {
@@ -142,6 +150,12 @@ namespace Moba
                 Vector3 d = p - s.transform.position;
                 d.y = 0f;
                 if (d.magnitude - target.radius <= s.sightRadius) return true;
+            }
+            foreach ((Vector3 c, float r) in _areas)
+            {
+                Vector3 d = p - c;
+                d.y = 0f;
+                if (d.magnitude - target.radius <= r) return true;
             }
             return false;
         }
@@ -198,6 +212,33 @@ namespace Moba
             foreach (Collider c in visual.Colliders) if (c != null) c.enabled = shown;
         }
 
+        // Clears fog in a circle (a unit's sight, or a vision area).
+        void Reveal(Vector3 p, float r, float cellX, float cellZ)
+        {
+            float inner = Mathf.Max(0f, r - edgeSoftness);
+            int x0 = Mathf.Max(0, Mathf.FloorToInt((p.x - r - worldMin.x) / cellX));
+            int x1 = Mathf.Min(resolution - 1, Mathf.FloorToInt((p.x + r - worldMin.x) / cellX));
+            int z0 = Mathf.Max(0, Mathf.FloorToInt((p.z - r - worldMin.y) / cellZ));
+            int z1 = Mathf.Min(resolution - 1, Mathf.FloorToInt((p.z + r - worldMin.y) / cellZ));
+            float r2 = r * r;
+            float inner2 = inner * inner;
+            for (int z = z0; z <= z1; z++)
+            {
+                float dz = worldMin.y + (z + 0.5f) * cellZ - p.z;
+                for (int x = x0; x <= x1; x++)
+                {
+                    float dx = worldMin.x + (x + 0.5f) * cellX - p.x;
+                    float d2 = dx * dx + dz * dz;
+                    if (d2 > r2) continue;
+                    int i = z * resolution + x;
+                    _visible[i] = true;
+                    // Fully clear inside, fading to fog over the last edgeSoftness metres.
+                    float darkness = d2 <= inner2 ? 0f : fogDarkness * Mathf.InverseLerp(inner, r, Mathf.Sqrt(d2));
+                    if (darkness < _target[i]) _target[i] = darkness;
+                }
+            }
+        }
+
         void UpdateGrid()
         {
             System.Array.Clear(_visible, 0, _visible.Length);
@@ -205,33 +246,8 @@ namespace Moba
             float cellX = (worldMax.x - worldMin.x) / resolution;
             float cellZ = (worldMax.y - worldMin.y) / resolution;
 
-            foreach (Unit s in _sources)
-            {
-                Vector3 p = s.transform.position;
-                float r = s.sightRadius;
-                float inner = Mathf.Max(0f, r - edgeSoftness);
-                int x0 = Mathf.Max(0, Mathf.FloorToInt((p.x - r - worldMin.x) / cellX));
-                int x1 = Mathf.Min(resolution - 1, Mathf.FloorToInt((p.x + r - worldMin.x) / cellX));
-                int z0 = Mathf.Max(0, Mathf.FloorToInt((p.z - r - worldMin.y) / cellZ));
-                int z1 = Mathf.Min(resolution - 1, Mathf.FloorToInt((p.z + r - worldMin.y) / cellZ));
-                float r2 = r * r;
-                float inner2 = inner * inner;
-                for (int z = z0; z <= z1; z++)
-                {
-                    float dz = worldMin.y + (z + 0.5f) * cellZ - p.z;
-                    for (int x = x0; x <= x1; x++)
-                    {
-                        float dx = worldMin.x + (x + 0.5f) * cellX - p.x;
-                        float d2 = dx * dx + dz * dz;
-                        if (d2 > r2) continue;
-                        int i = z * resolution + x;
-                        _visible[i] = true;
-                        // Fully clear inside, fading to fog over the last edgeSoftness metres.
-                        float darkness = d2 <= inner2 ? 0f : fogDarkness * Mathf.InverseLerp(inner, r, Mathf.Sqrt(d2));
-                        if (darkness < _target[i]) _target[i] = darkness;
-                    }
-                }
-            }
+            foreach (Unit s in _sources) Reveal(s.transform.position, s.sightRadius, cellX, cellZ);
+            foreach ((Vector3 c, float r) in _areas) Reveal(c, r, cellX, cellZ);
 
             float step = fadeSpeed * fogDarkness * Time.unscaledDeltaTime;
             for (int i = 0; i < _shown.Length; i++)
@@ -287,5 +303,13 @@ namespace Moba
             int z = Mathf.Clamp(Mathf.FloorToInt((world.z - worldMin.y) / (worldMax.y - worldMin.y) * resolution), 0, resolution - 1);
             return z * resolution + x;
         }
+    }
+
+    // A circle of vision for one team that isn't a unit's sight (FogOfWar.Areas).
+    public interface IVisionArea
+    {
+        Team VisionTeam { get; }
+        Vector3 VisionCenter { get; }
+        float VisionRadius { get; }
     }
 }

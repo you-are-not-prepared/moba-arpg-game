@@ -10,6 +10,7 @@ namespace Moba
     // A ring under the unit shows the ones that ask for it; game-server clients only show that ring (SyncFromServer).
     public class TimedBuff : MonoBehaviour, IOutgoingDamageModifier
     {
+        [System.Serializable]
         public struct Stats
         {
             // 0.2 = 20% more attack speed.
@@ -24,6 +25,8 @@ namespace Moba
             public float Damage;
             // Health healed every second (on the server, or offline).
             public float HealthPerSecond;
+            // Mana restored every second (an Essence Shard's Renewal).
+            public float ManaPerSecond;
         }
 
         const string ServerKey = "server";
@@ -121,6 +124,8 @@ namespace Moba
                 return;
             }
             if (_stats.HealthPerSecond > 0f && !Net.NetSession.IsRemoteClient) _unit.Heal(_stats.HealthPerSecond * Time.deltaTime);
+            if (_stats.ManaPerSecond > 0f && !Net.NetSession.IsRemoteClient && TryGetComponent(out AbilityCaster caster))
+                caster.RestoreMana(_stats.ManaPerSecond * Time.deltaTime);
             if (_stats.MoveSpeedSeconds > 0f && _statsApplied)
             {
                 float left = Mathf.Clamp01(1f - _elapsed / _stats.MoveSpeedSeconds);

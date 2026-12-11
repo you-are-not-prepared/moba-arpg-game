@@ -23,12 +23,47 @@ namespace Moba.EditorTools
             public Vector3 Position;
         }
 
-        // Objective kind -> (display name, prefab, first spawn, respawn) in seconds of match time.
-        static readonly Dictionary<string, (string Name, string Prefab, float First, float Respawn)> ObjectiveKinds = new()
+        class ObjectiveKind
         {
-            ["juggernaut"] = ("Juggernaut", "Neutral_Juggernaut", 240f, 300f),
-            ["reliquary"] = ("Reliquary", "Neutral_Reliquary", 300f, 360f),
-            ["guardian"] = ("Guardian", "Neutral_Guardian", 480f, 360f),
+            public string Name, Prefab;
+            // Seconds of match time.
+            public float First, Respawn;
+            public string Group, SpawnBanner;
+            public float WarnSeconds;
+            public bool Marker;
+        }
+
+        static readonly Dictionary<string, ObjectiveKind> ObjectiveKinds = new()
+        {
+            ["shard"] = new ObjectiveKind
+            {
+                Name = "Essence Shard", Prefab = "Neutral_EssenceShard", First = 60f, Respawn = 90f, Group = "Essence Shards",
+                SpawnBanner = "Essence Shards have appeared", WarnSeconds = 10f, Marker = true,
+            },
+            ["shrine"] = ShrineKind("Shrine", "Neutral_Shrine"),
+            ["shrine_ember"] = ShrineKind("Ember Shrine", "Neutral_Shrine_Ember"),
+            ["shrine_grove"] = ShrineKind("Grove Shrine", "Neutral_Shrine_Grove"),
+            ["shrine_frost"] = ShrineKind("Frost Shrine", "Neutral_Shrine_Frost"),
+            ["shrine_storm"] = ShrineKind("Storm Shrine", "Neutral_Shrine_Storm"),
+            ["juggernaut"] = new ObjectiveKind { Name = "Juggernaut", Prefab = "Neutral_Juggernaut", First = 240f, Respawn = 300f },
+            ["reliquary"] = new ObjectiveKind { Name = "Reliquary", Prefab = "Neutral_Reliquary", First = 300f, Respawn = 360f, Marker = true },
+            ["guardian"] = new ObjectiveKind { Name = "Guardian", Prefab = "Neutral_Guardian", First = 480f, Respawn = 360f },
+        };
+
+        // Shrines open at 2:00 and never go away (they change hands), so their respawn never comes up.
+        static ObjectiveKind ShrineKind(string name, string prefab) => new()
+        {
+            Name = name, Prefab = prefab, First = 120f, Respawn = 300f, Group = "Shrines",
+            SpawnBanner = "The Shrines are open", Marker = true,
+        };
+
+        // The zone shrines on Zones: the zone's buff instead of gold and XP.
+        static readonly (string Id, Color Color, TimedBuff.Stats Buff)[] ZoneShrines =
+        {
+            ("Ember", new Color(1f, 0.5f, 0.2f), new TimedBuff.Stats { Damage = 0.08f }),
+            ("Grove", new Color(0.35f, 0.85f, 0.35f), new TimedBuff.Stats { HealthPerSecond = 4f }),
+            ("Frost", new Color(0.6f, 0.85f, 1f), new TimedBuff.Stats { DamageReduction = 0.08f }),
+            ("Storm", new Color(0.7f, 0.55f, 1f), new TimedBuff.Stats { MoveSpeed = 0.08f }),
         };
 
         static float ObjectiveTime(float real, bool first) => TestObjectiveTimers ? (first ? 20f : 30f) : real;
@@ -78,6 +113,75 @@ namespace Moba.EditorTools
 
             CreateGuardian(m, stone);
             CreateReliquary(m, stone);
+            CreateShrine(m, stone, "Neutral_Shrine", new Color(0.95f, 0.76f, 0.3f), null);
+            foreach ((string id, Color color, TimedBuff.Stats buff) in ZoneShrines)
+                CreateShrine(m, stone, $"Neutral_Shrine_{id}", color, buff);
+            CreateEssenceShard();
+        }
+
+        // A Shrine: a stone circle (4m) with an obelisk. The circle takes the holder's colour; a bar above the
+        // obelisk shows a capture in the capturing team's colour.
+        static void CreateShrine(Mats m, Material stone, string name, Color crystalColor, TimedBuff.Stats? zoneBuff)
+        {
+            Material neutral = Mat("Shrine_Neutral", new Color(0.55f, 0.52f, 0.45f));
+            Material blue = EmissiveMat("Shrine_Blue", new Color(0.3f, 0.55f, 1f), 1.2f);
+            Material red = EmissiveMat("Shrine_Red", new Color(1f, 0.32f, 0.3f), 1.2f);
+            Material crystal = EmissiveMat($"{name}_Crystal", crystalColor, 2f);
+
+            var go = new GameObject(name);
+            GameObject ring = Visual(PrimitiveType.Cylinder, go.transform, new Vector3(0f, 0.04f, 0f), new Vector3(8f, 0.03f, 8f), neutral);
+            Visual(PrimitiveType.Cube, go.transform, new Vector3(0f, 1.1f, 0f), new Vector3(0.8f, 2.2f, 0.8f), stone);
+            GameObject top = Visual(PrimitiveType.Cube, go.transform, new Vector3(0f, 2.5f, 0f), new Vector3(0.45f, 0.45f, 0.45f), crystal);
+            top.transform.localRotation = Quaternion.Euler(45f, 0f, 45f);
+            GameObject bar = Visual(PrimitiveType.Cube, go.transform, new Vector3(0f, 3.3f, 0f), new Vector3(3f, 0.18f, 0.18f), neutral);
+            bar.SetActive(false);
+            var obstacle = go.AddComponent<UnityEngine.AI.NavMeshObstacle>();
+            obstacle.shape = UnityEngine.AI.NavMeshObstacleShape.Box;
+            obstacle.size = new Vector3(0.8f, 2.2f, 0.8f);
+            obstacle.center = new Vector3(0f, 1.1f, 0f);
+            obstacle.carving = true;
+
+            var shrine = go.AddComponent<Shrine>();
+            shrine.radius = 4f;
+            shrine.captureSeconds = new[] { 8f, 6f, 5f };
+            shrine.revealRadius = 12f;
+            shrine.goldPerSecond = 1;
+            shrine.xpPerSecond = 2f;
+            shrine.zoneBuff = zoneBuff.HasValue;
+            shrine.buff = zoneBuff ?? default;
+            shrine.ring = ring.GetComponent<Renderer>();
+            shrine.neutralMaterial = neutral;
+            shrine.blueMaterial = blue;
+            shrine.redMaterial = red;
+            shrine.captureBar = bar.transform;
+            shrine.captureBarRenderer = bar.GetComponent<Renderer>();
+            go.AddComponent<Unity.Netcode.NetworkObject>();
+            SavePrefab(go, name);
+        }
+
+        // An Essence Shard: a spinning crystal over a small base, coloured by its kind.
+        static void CreateEssenceShard()
+        {
+            Material[] kinds =
+            {
+                EmissiveMat("Shard_Haste", new Color(0.35f, 0.95f, 0.9f), 2.5f),
+                EmissiveMat("Shard_Might", new Color(1f, 0.35f, 0.2f), 2.5f),
+                EmissiveMat("Shard_Renewal", new Color(0.4f, 1f, 0.4f), 2.5f),
+                EmissiveMat("Shard_Aegis", new Color(0.9f, 0.92f, 1f), 2.5f),
+            };
+            var go = new GameObject("Neutral_EssenceShard");
+            Visual(PrimitiveType.Cylinder, go.transform, new Vector3(0f, 0.05f, 0f), new Vector3(1.2f, 0.05f, 1.2f),
+                Mat("Shard_Base", new Color(0.35f, 0.33f, 0.38f)));
+            var crystal = new GameObject("Crystal");
+            crystal.transform.SetParent(go.transform, false);
+            crystal.transform.localPosition = new Vector3(0f, 1f, 0f);
+            GameObject gem = Visual(PrimitiveType.Cube, crystal.transform, Vector3.zero, new Vector3(0.45f, 0.75f, 0.45f), kinds[0]);
+            gem.transform.localRotation = Quaternion.Euler(0f, 45f, 0f);
+            var shard = go.AddComponent<EssenceShard>();
+            shard.crystal = crystal.transform;
+            shard.kindMaterials = kinds;
+            go.AddComponent<Unity.Netcode.NetworkObject>();
+            SavePrefab(go, "Neutral_EssenceShard");
         }
 
         // The Guardian: the map's boss. Cleave (a wound-up cone on its target), Shockwave (when 2+ heroes are near it:
@@ -224,7 +328,7 @@ namespace Moba.EditorTools
             var spawner = new GameObject("Objectives").AddComponent<ObjectiveSpawner>();
             spawner.spots = spec.Objectives.Select(o =>
             {
-                var kind = ObjectiveKinds[o.Kind];
+                ObjectiveKind kind = ObjectiveKinds[o.Kind];
                 return new ObjectiveSpawner.Spot
                 {
                     displayName = kind.Name,
@@ -233,6 +337,10 @@ namespace Moba.EditorTools
                     yaw = Flat(o.Position).sqrMagnitude > 0.01f ? Quaternion.LookRotation(-Flat(o.Position)).eulerAngles.y : 0f,
                     firstSpawn = ObjectiveTime(kind.First, first: true),
                     respawn = ObjectiveTime(kind.Respawn, first: false),
+                    group = kind.Group,
+                    spawnBanner = kind.SpawnBanner,
+                    warnSeconds = kind.WarnSeconds,
+                    marker = kind.Marker,
                 };
             }).ToArray();
         }

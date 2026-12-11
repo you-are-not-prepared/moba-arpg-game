@@ -107,9 +107,18 @@ namespace Moba.EditorTools
                 },
                 Ground = new Color(0.22f, 0.36f, 0.2f), Lane = new Color(0.62f, 0.52f, 0.36f),
                 RockCount = 140, RockClearance = 4f, RockMin = 2f, RockMax = 6f,
-                Decor = { Pit("Pit_Juggernaut", P(24, -24), 7f), Pit("Pit_Guardian", P(-24, 24), 8f) },
+                Decor =
+                {
+                    Pit("Pit_Juggernaut", P(24, -24), 7f), Pit("Pit_Guardian", P(-24, 24), 8f),
+                    Pit("Pit_ShrineTop", P(-40, 40), 6f), Pit("Pit_ShrineBot", P(40, -40), 6f),
+                    Pit("Pit_ShardTop", P(-10, 10), 3f), Pit("Pit_ShardBot", P(10, -10), 3f),
+                },
                 Objectives =
                 {
+                    new ObjectiveSpot { Kind = "shard", Position = P(-10, 10) },
+                    new ObjectiveSpot { Kind = "shard", Position = P(10, -10) },
+                    new ObjectiveSpot { Kind = "shrine", Position = P(-40, 40) },
+                    new ObjectiveSpot { Kind = "shrine", Position = P(40, -40) },
                     new ObjectiveSpot { Kind = "juggernaut", Position = P(24, -24) },
                     new ObjectiveSpot { Kind = "guardian", Position = P(-24, 24) },
                 },
@@ -118,7 +127,7 @@ namespace Moba.EditorTools
             {
                 Id = "zones", Name = "Zones",
                 Description = "Two lanes bending through four zones and past an open centre. " +
-                              "Zone modifiers will come later; for now the zones are just terrain.",
+                              "Each zone's shrine gives the team holding it the zone's buff.",
                 BlueCore = P(-55, 0), RedCore = P(55, 0),
                 Lanes =
                 {
@@ -129,13 +138,22 @@ namespace Moba.EditorTools
                 RockCount = 110, RockClearance = 4f, RockMin = 2f, RockMax = 6f,
                 Decor =
                 {
-                    new Decor { Name = "Zone_Fork", Center = P(-28, 32), Radius = 13f, Color = new Color(0.22f, 0.42f, 0.36f) },
-                    new Decor { Name = "Zone_Volley", Center = P(28, 32), Radius = 13f, Color = new Color(0.24f, 0.34f, 0.46f) },
+                    new Decor { Name = "Zone_Grove", Center = P(-28, 32), Radius = 13f, Color = new Color(0.22f, 0.42f, 0.36f) },
+                    new Decor { Name = "Zone_Storm", Center = P(28, 32), Radius = 13f, Color = new Color(0.3f, 0.3f, 0.48f) },
                     new Decor { Name = "Zone_Ember", Center = P(-28, -32), Radius = 13f, Color = new Color(0.46f, 0.3f, 0.2f) },
                     new Decor { Name = "Zone_Frost", Center = P(28, -32), Radius = 13f, Color = new Color(0.36f, 0.44f, 0.5f) },
                     new Decor { Name = "Centre", Center = P(0, 0), Radius = 11f, Color = new Color(0.42f, 0.4f, 0.36f) },
                 },
-                Objectives = { new ObjectiveSpot { Kind = "guardian", Position = P(0, 0) } },
+                Objectives =
+                {
+                    new ObjectiveSpot { Kind = "shard", Position = P(0, 42) },
+                    new ObjectiveSpot { Kind = "shard", Position = P(0, -42) },
+                    new ObjectiveSpot { Kind = "shrine_ember", Position = P(-28, -32) },
+                    new ObjectiveSpot { Kind = "shrine_grove", Position = P(-28, 32) },
+                    new ObjectiveSpot { Kind = "shrine_frost", Position = P(28, -32) },
+                    new ObjectiveSpot { Kind = "shrine_storm", Position = P(28, 32) },
+                    new ObjectiveSpot { Kind = "guardian", Position = P(0, 0) },
+                },
             },
             new LayoutSpec
             {
@@ -155,9 +173,13 @@ namespace Moba.EditorTools
                     new Decor { Name = "DeepCore", Center = P(0, -52), Radius = 12f, Color = new Color(0.3f, 0.26f, 0.34f) },
                     Pit("Pit_Juggernaut", P(0, -63), 6f),
                     Pit("Pit_Reliquary", P(0, 8), 7f),
+                    Pit("Pit_ShardLeft", P(-24, -14), 3.5f), Pit("Pit_ShardRight", P(24, -14), 3.5f),
                 },
                 Objectives =
                 {
+                    new ObjectiveSpot { Kind = "shard", Position = P(-24, -14) },
+                    new ObjectiveSpot { Kind = "shard", Position = P(24, -14) },
+                    new ObjectiveSpot { Kind = "shrine", Position = P(0, -52) },
                     new ObjectiveSpot { Kind = "juggernaut", Position = P(0, -63) },
                     new ObjectiveSpot { Kind = "reliquary", Position = P(0, 8) },
                 },
