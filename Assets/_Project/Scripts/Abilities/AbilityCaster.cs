@@ -302,6 +302,8 @@ namespace Moba.Abilities
             facing.y = 0f;
             if (facing.sqrMagnitude > 0.001f) transform.rotation = Quaternion.LookRotation(facing);
 
+            // Before the spell, so its hit is the ambush (Vanish itself starts a new stealth in Execute).
+            Stealth.Break(_unit);
             a.Execute(new AbilityCastContext(_unit, this, index, s.rank, point, target, BuildModifiers(index)));
             Casted?.Invoke(index);
             return true;

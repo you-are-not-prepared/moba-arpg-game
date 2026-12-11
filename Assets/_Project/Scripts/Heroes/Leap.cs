@@ -16,6 +16,7 @@ namespace Moba
         float _time, _duration, _height;
         Action _landed;
         Func<bool> _stop;
+        bool _forced;
 
         public static bool IsLeaping(Unit unit) => unit != null && unit.TryGetComponent(out Leap l) && l.enabled;
 
@@ -25,19 +26,23 @@ namespace Moba
             if (!unit.TryGetComponent(out Leap leap)) leap = unit.gameObject.AddComponent<Leap>();
             leap.Begin(to, duration, height, landed);
             leap._stop = stop;
+            leap._forced = false;
         }
 
         // Forced movement (pulls, pushes) toward `to`, stopping where walkable ground ends. Skipped for structures,
-        // rooted units and units already moving this way (so a push can't cancel someone's own leap).
-        public static void Push(Unit unit, Vector3 to, float duration)
+        // rooted units and units already moving this way (so a push can't cancel someone's own leap). With `replacePush`
+        // it takes over from a push already running (a Hook's pull beats the Air type effect's push).
+        public static void Push(Unit unit, Vector3 to, float duration, bool replacePush = false)
         {
             if (unit == null || !unit.IsAlive || unit.kind == UnitKind.Tower || unit.kind == UnitKind.Core) return;
-            if (IsLeaping(unit) || Root.IsRooted(unit) || !unit.TryGetComponent(out NavMeshAgent agent) || !agent.enabled) return;
+            if (IsLeaping(unit) && !(replacePush && unit.GetComponent<Leap>()._forced)) return;
+            if (Root.IsRooted(unit) || !unit.TryGetComponent(out NavMeshAgent agent) || !agent.enabled) return;
             Vector3 from = unit.transform.position;
             if (NavMesh.Raycast(from, to, out NavMeshHit hit, NavMesh.AllAreas)) to = hit.position;
             else if (NavMesh.SamplePosition(to, out hit, 1f, NavMesh.AllAreas)) to = hit.position;
             else return;
             Perform(unit, to, duration, 0f, null);
+            unit.GetComponent<Leap>()._forced = true;
         }
 
         void Awake() => _agent = GetComponent<NavMeshAgent>();

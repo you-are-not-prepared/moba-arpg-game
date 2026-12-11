@@ -260,7 +260,7 @@ namespace Moba.Abilities
             Vector3 to = casterPos + dir.normalized * (_p.Caster.radius + target.radius + 0.4f);
             float seconds = Mathf.Clamp(dir.magnitude / 25f, 0.1f, 0.5f);
             SpellLook.Play(SpellLookKind.Tether, _p.Look, _p.Caster, target.transform.position, Vector3.zero, 0f, 0f);
-            Leap.Push(target, to, seconds);
+            Leap.Push(target, to, seconds, replacePush: true);
         }
 
         // Lightning jumping from the hit target to the nearest enemies not yet struck, one after another.

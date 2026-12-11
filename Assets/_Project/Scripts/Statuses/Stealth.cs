@@ -20,7 +20,6 @@ namespace Moba
         float _remaining;
         float _ambushUntil;
         float _ambushBonus, _ambushSlow, _ambushSlowSeconds;
-        int _startFrame;
         bool _fromServer;
         StatusRing _allyRing;
         Transform _shimmer;
@@ -36,7 +35,6 @@ namespace Moba
             s._ambushSlow = ambushSlow;
             s._ambushSlowSeconds = ambushSlowSeconds;
             s._ambushUntil = 0f;
-            s._startFrame = Time.frameCount;
             s.enabled = true;
         }
 
@@ -56,7 +54,8 @@ namespace Moba
             return true;
         }
 
-        // Ends stealth now (an attack or a cast); the ambush window starts.
+        // Ends stealth now: Attacker and AbilityCaster call it just before an attack or spell deals damage, so that
+        // hit is the ambush.
         public static void Break(Unit unit)
         {
             if (unit != null && unit.TryGetComponent(out Stealth s) && s.enabled && !s._fromServer) s.End(ambush: true);
@@ -78,8 +77,6 @@ namespace Moba
         {
             _unit = GetComponent<Unit>();
             _unit.AddDamageModifier(this);
-            if (TryGetComponent(out Attacker attacker)) attacker.Hit += _ => OnAction();
-            if (TryGetComponent(out AbilityCaster caster)) caster.Casted += _ => OnAction();
             _allyRing = new StatusRing(_unit, "Stealthed", new Color(0.55f, 0.5f, 0.85f, 1f), 0.6f, pulse: 0.1f);
             enabled = false;
         }
@@ -96,12 +93,6 @@ namespace Moba
         {
             _allyRing?.Show(false);
             if (_shimmer != null) _shimmer.gameObject.SetActive(false);
-        }
-
-        void OnAction()
-        {
-            // The cast that started it doesn't end it.
-            if (enabled && !_fromServer && Time.frameCount != _startFrame) End(ambush: true);
         }
 
         void End(bool ambush)

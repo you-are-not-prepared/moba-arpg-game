@@ -69,7 +69,7 @@ namespace Moba.Abilities
                     // Aside: to whichever side of the charge it's on.
                     Vector3 side = Vector3.Cross(Vector3.up, dir);
                     if (Vector3.Dot(u.transform.position - caster.transform.position, side) < 0f) side = -side;
-                    Leap.Push(u, u.transform.position + side * 1.5f, 0.15f);
+                    Leap.Push(u, u.transform.position + side * 1.5f, 0.15f, replacePush: true);
                 }
                 return false;
             }
