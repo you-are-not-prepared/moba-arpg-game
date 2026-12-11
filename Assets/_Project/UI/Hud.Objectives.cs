@@ -47,36 +47,88 @@ namespace Moba.UI
             bool any = spawner != null && spawner.spots.Length > 0;
             _objectives.EnableInClassList("hidden", !any);
             if (!any) return;
+            if (_lastSeconds == null || _lastSeconds.Length != spawner.spots.Length)
+            {
+                _lastSeconds = new float[spawner.spots.Length];
+                _isShard = new bool[spawner.spots.Length];
+                for (int i = 0; i < _lastSeconds.Length; i++)
+                {
+                    _lastSeconds[i] = -1f;
+                    _isShard[i] = spawner.spots[i].prefab != null && spawner.spots[i].prefab.GetComponent<EssenceShard>() != null;
+                }
+            }
             _objectiveParts.Clear();
+            _objectiveGroups.Clear();
             for (int i = 0; i < spawner.spots.Length; i++)
             {
-                string name = spawner.spots[i].displayName;
+                ObjectiveSpawner.Spot spot = spawner.spots[i];
                 float seconds = spawner.SecondsUntil(i);
-                Team holder = spawner.HolderOf(i);
-                if (seconds >= 0f)
+                // "Essence Shards in 10s".
+                if (spot.warnSeconds > 0f && seconds >= 0f && seconds <= spot.warnSeconds && _lastSeconds[i] > spot.warnSeconds)
+                    ShowBanner($"{spot.Label} in {spot.warnSeconds:0}s", null);
+                _lastSeconds[i] = seconds;
+
+                string label = spot.Label;
+                if (!_objectiveGroups.Add(label)) continue;
+                // Every spot of the group: the soonest countdown, how many are up, and who holds them.
+                float soonest = float.MaxValue;
+                int up = 0, ours = 0, theirs = 0, count = 0;
+                byte variant = 0;
+                for (int j = i; j < spawner.spots.Length; j++)
                 {
-                    int s = Mathf.CeilToInt(seconds);
-                    _objectiveParts.Add($"{name} {s / 60}:{s % 60:00}");
+                    if (spawner.spots[j].Label != label) continue;
+                    count++;
+                    float s = spawner.SecondsUntil(j);
+                    if (s >= 0f)
+                    {
+                        soonest = Mathf.Min(soonest, s);
+                        continue;
+                    }
+                    up++;
+                    variant = spawner.VariantOf(j);
+                    Team h = spawner.HolderOf(j);
+                    if (h == _game.playerTeam) ours++;
+                    else if (h != Team.Neutral) theirs++;
                 }
-                else if (holder == Team.Neutral) _objectiveParts.Add($"{name} up");
-                else _objectiveParts.Add(holder == _game.playerTeam ? $"{name}: yours" : $"{name}: theirs");
+                bool shard = _isShard[i];
+                if (up == 0)
+                {
+                    int s = Mathf.CeilToInt(soonest);
+                    _objectiveParts.Add($"{label} {s / 60}:{s % 60:00}");
+                }
+                else if (shard) _objectiveParts.Add($"{label} up ({EssenceShard.KindName(variant)})");
+                else if (count > 1) _objectiveParts.Add($"{label} {ours}–{theirs}");
+                else if (ours + theirs == 0) _objectiveParts.Add($"{label} up");
+                else _objectiveParts.Add(ours > 0 ? $"{label}: yours" : $"{label}: theirs");
             }
             SetText(_objectives, string.Join("  ·  ", _objectiveParts));
+        }
+
+        float[] _lastSeconds;
+        bool[] _isShard;
+        readonly HashSet<string> _objectiveGroups = new();
+
+        // `ally`: null for a neutral (gold) banner.
+        void ShowBanner(string text, bool? ally)
+        {
+            if (_objectiveBanner == null) return;
+            _objectiveBanner.text = text;
+            _objectiveBanner.EnableInClassList("objective-banner--ally", ally == true);
+            _objectiveBanner.EnableInClassList("objective-banner--enemy", ally == false);
+            _objectiveBanner.RemoveFromClassList("hidden");
+            _bannerUntil = Time.unscaledTime + BannerSeconds;
         }
 
         void OnObjectiveEvent(ObjectiveEventKind kind, int spot, Team team)
         {
             ObjectiveSpawner spawner = ObjectiveSpawner.Instance;
             if (_objectiveBanner == null || _game == null || spawner == null || spot < 0 || spot >= spawner.spots.Length) return;
-            string name = spawner.spots[spot].displayName;
+            ObjectiveSpawner.Spot s = spawner.spots[spot];
+            string name = s.displayName;
             bool ally = team == _game.playerTeam;
-            _objectiveBanner.text = kind == ObjectiveEventKind.Spawned
-                ? $"The {name} has appeared"
-                : ally ? $"Your team took the {name}" : $"The enemy took the {name}";
-            _objectiveBanner.EnableInClassList("objective-banner--ally", kind == ObjectiveEventKind.Taken && ally);
-            _objectiveBanner.EnableInClassList("objective-banner--enemy", kind == ObjectiveEventKind.Taken && !ally);
-            _objectiveBanner.RemoveFromClassList("hidden");
-            _bannerUntil = Time.unscaledTime + BannerSeconds;
+            if (kind == ObjectiveEventKind.Spawned)
+                ShowBanner(string.IsNullOrEmpty(s.spawnBanner) ? $"The {name} has appeared" : s.spawnBanner, null);
+            else ShowBanner(ally ? $"Your team took the {name}" : $"The enemy took the {name}", ally);
         }
     
         // The Reliquary's mod pick: shown while this hero has an offer waiting.

@@ -124,6 +124,20 @@ namespace Moba.UI
                 else DrawDot(p, WorldToLocal(u.transform.position), radius, c);
             }
 
+            // Objectives that aren't units (Shrines, Essence Shards, the Reliquary), while up: a diamond in the
+            // holder's colour.
+            Objectives.ObjectiveSpawner spawner = Objectives.ObjectiveSpawner.Instance;
+            if (spawner != null)
+                for (int i = 0; i < spawner.spots.Length; i++)
+                {
+                    if (!spawner.spots[i].marker || spawner.SecondsUntil(i) >= 0f) continue;
+                    Team holder = spawner.HolderOf(i);
+                    Color c = holder == Team.Neutral ? NeutralColor : holder == game.playerTeam ? AllyColor : EnemyColor;
+                    Vector2 at = WorldToLocal(spawner.spots[i].position);
+                    DrawDiamond(p, at, 6f, Color.black);
+                    DrawDiamond(p, at, 4.5f, c);
+                }
+
             if (self != null && self.IsAlive)
             {
                 Vector2 pos = WorldToLocal(self.transform.position);
@@ -161,6 +175,18 @@ namespace Moba.UI
             p.fillColor = color;
             p.BeginPath();
             p.Arc(center, radius, Angle.Degrees(0f), Angle.Degrees(360f));
+            p.Fill();
+        }
+
+        static void DrawDiamond(Painter2D p, Vector2 center, float half, Color color)
+        {
+            p.fillColor = color;
+            p.BeginPath();
+            p.MoveTo(center + new Vector2(0f, -half));
+            p.LineTo(center + new Vector2(half, 0f));
+            p.LineTo(center + new Vector2(0f, half));
+            p.LineTo(center + new Vector2(-half, 0f));
+            p.ClosePath();
             p.Fill();
         }
 

@@ -43,8 +43,8 @@ MonoBehaviour:
       - {x: 48, y: 0, z: 48}
   - id: zones
     displayName: Zones
-    description: Two lanes bending through four zones and past an open centre. Zone
-      modifiers will come later; for now the zones are just terrain.
+    description: Two lanes bending through four zones and past an open centre. Each
+      zone's shrine gives the team holding it the zone's buff.
     sceneName: Map_Zones
     blueCore: {x: -55, y: 0, z: 0}
     redCore: {x: 55, y: 0, z: 0}

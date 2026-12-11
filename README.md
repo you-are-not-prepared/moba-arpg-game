@@ -89,14 +89,24 @@ This starts the backend, then the game server. The first start takes a few minut
 | Layout | Lanes | Notes |
 |---|---|---|
 | **Classic** | 3 (top, mid, bottom) | Jungle of rocks between the lanes |
-| **Zones** | 2 | Lanes bend through four zones around an open centre (zone effects come later) |
+| **Zones** | 2 | Lanes bend through four zones (Ember, Grove, Frost, Storm) around an open centre; each zone's shrine gives its buff |
 | **Delve** | 1 | A single lane down a mine shaft and back up |
 
 ### Map objectives
-Neutral objectives to fight over: so far the Juggernaut, the Guardian and the Reliquary (game#51; the plan for all five is in moba-arpg-ideas `maps-and-layouts/mvp-objectives`). The top bar shows each one's countdown ("Juggernaut 2:31", "Juggernaut up", "Juggernaut: yours"), and a banner says when one appears or is taken.
+Five kinds of neutral objective to fight over (game#51; the plan is in moba-arpg-ideas `maps-and-layouts/mvp-objectives`). Each map has three or four of them:
+
+| Map | Essence Shards | Shrines | Juggernaut | Reliquary | Guardian |
+|---|---|---|---|---|---|
+| **Classic** | 2, by the mid lane | 2, near the side lanes' corners | bottom jungle | | top jungle |
+| **Zones** | 2, off the two lanes | 4, one per zone, with the zone's buff | | | the centre |
+| **Delve** | 2, alcoves off the shaft | 1, at the deep core | below the deep core | a chamber between the arms | |
+
+The top bar shows each one's countdown or state ("Juggernaut 2:31", "Essence Shards up (Might)", "Shrines 2–1", "Guardian: yours"), a banner says when one appears or is taken, and the minimap marks the ones that aren't units (diamonds in the holder's colour).
 
 - **Neutrals** (`Team.Neutral`, `UnitKind.Monster`) are enemies of both teams but never start a fight, and towers, creeps, bots and attack-move leave them alone: attack one on purpose. They fight whoever hits them, and walk home healing to full when pulled more than 12m from home or left with no one to fight for 4s (`Scripts/Objectives/NeutralAI.cs`). They show yellow on health bars and the minimap.
 - **Rewards go to the whole team** that lands the last hit: every hero on it gets the full amount, dead or alive.
+- **Essence Shards:** pickups that come in waves: at 1:00, then every 1:30 (a banner warns 10s before). Each wave puts a fresh shard on both spots, replacing one nobody took, so both are always the same kind, in a fixed rotation. Walk over one to take its buff for yourself: **Haste** (+30% movement speed for 30s), **Might** (+20% damage for 30s), **Renewal** (35% of health and mana back over 5s), **Aegis** (a 150 + 15 per level shield for 30s).
+- **Shrines:** stone circles (4m) that open at 2:00. Stand in one with no enemy hero inside to capture it: 8s alone, 6s with two, 5s with three. One the enemy holds takes twice as long (their hold runs down first), and with heroes of both teams inside nothing moves. While held it reveals 12m around it and gives each hero on the team **1 gold and 2 XP a second**; on **Zones** it gives the zone's buff instead: **Ember** +8% damage, **Grove** +4 health a second, **Frost** 8% less damage taken, **Storm** +8% movement speed (a team holding several gets them all). Shrines never go away; they change hands.
 - **Juggernaut** (Classic's bottom jungle, below Delve's deep core): 3500 health, 90 damage hits, and every 6s a **Slam** (1s warning, 3m, 120 damage and a 0.75s stun). Killing it gives each hero on the team 100 gold and 100 XP, and it rises on that team's side to walk the nearest lane: 3000 health, 60 damage, **three times as much to towers and cores**, and it ignores heroes unless they hit it. It appears at 4:00 and again 5:00 after it falls (as an ally or a neutral).
 - **Guardian** (Classic's top jungle, the centre of Zones): the boss. 7000 health, 140 damage hits, **Cleave** (a 1.2s warning, then a 6m, 90° cone for 200), **Shockwave** when 2+ heroes are within 8m (every 10s, 120 damage and a 2m push), and it attacks 25% faster below 30% health. Killing it gives each hero on the team 150 gold and 200 XP, and those alive get the **Guardian's Blessing** for 2:00 (+15% damage, 15% less damage taken, +5 health a second), lost on death. It appears at 8:00 and again 6:00 after it falls.
 - **Reliquary** (Delve, a chamber between the arms): a vault watched by three **Vault Keepers** (900 health, 45 damage; two melee, one ranged) who fight together. Once they are dead the vault glows, and a hero who stands at it for 3s opens it; taking damage starts the opening over, and an enemy hero there pauses it. Every hero on the team gets 150 gold and a **pick of 1 of 3 mods**, drawn from the shop's mods that fit their equipped spells: a panel on the left of the HUD shows them, and the hero takes one for free whenever they like (it waits while the inventory is full; bots take the first). It appears at 5:00 and again 6:00 after it is opened.
@@ -377,7 +387,7 @@ Players get the game once as a zip from the [releases page](https://github.com/y
   Using any cheat marks the match. On the game server the menu works when `MOBA_CHEATS` is `on`.
 - **Test prices:** while `TestPrices` is `true` in `Assets/_Project/Editor/GameBuilder.cs`, every item, spell and mod costs **1 gold**.
 - **Bot shopping:** for now, bots buy only one spell (the shop's first, Bolt) for Q: no items and no mods. Set `fullShopping` on `BotBrain` to bring back spells for every slot, mods and items. With 1-gold prices that means a full inventory at once, and matches end within minutes. The same goes for the bots on the game server. Set it to `false` and rebuild for real prices.
-- **Test objective timers:** while `TestObjectiveTimers` is `true` in `Editor/GameBuilder.Objectives.cs`, every objective appears 20s into the match and comes back 30s after it falls.
+- **Test objective timers:** while `TestObjectiveTimers` is `true` in `Editor/GameBuilder.Objectives.cs`, every objective appears 20s into the match and comes back 30s after it falls (or is taken).
 - **Test colours:** `TestKindColors` colours inventory tiles by kind (items orange, spells blue, mods green).
 
 ---
@@ -400,7 +410,7 @@ Assets/_Project/
     Statuses/   Root, taunt, weaken, affliction, shield, stealth, parry, channel, timed buffs, attack bonuses
     Items/      Inventory, shop, item catalog, loadout (equip/swap rules)
     Match/      Heroes, roster, map layouts, MatchSettings, MatchBootstrap (spawns the lineup)
-    Objectives/ Map objectives: neutral AI, spawner, team rewards, Juggernaut, Guardian, Reliquary and its mod pick
+    Objectives/ Map objectives: neutral AI, spawner, team rewards, shards, shrines, Juggernaut, Guardian, Reliquary and its mod pick
     Net/        Game server: NetSession, GameServer (server boot), GameClient (joining), NetworkUnit/Hero/Match, NetItems (item ids)
     Online/     Backend client, accounts and settings sync, match recording and history
     Settings/   GameSettings (options) and GameInput (rebindable controls)
