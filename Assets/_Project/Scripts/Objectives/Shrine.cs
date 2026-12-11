@@ -41,8 +41,20 @@ namespace Moba.Objectives
         public Vector3 VisionCenter => transform.position;
         public float VisionRadius => revealRadius;
 
-        void OnEnable() => FogOfWar.Areas.Add(this);
-        void OnDisable() => FogOfWar.Areas.Remove(this);
+        // Every shrine on the map (bots look for them).
+        public static readonly System.Collections.Generic.List<Shrine> All = new();
+
+        void OnEnable()
+        {
+            FogOfWar.Areas.Add(this);
+            All.Add(this);
+        }
+
+        void OnDisable()
+        {
+            FogOfWar.Areas.Remove(this);
+            All.Remove(this);
+        }
 
         void Update()
         {

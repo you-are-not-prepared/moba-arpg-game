@@ -331,6 +331,7 @@ namespace Moba.EditorTools
                 ObjectiveKind kind = ObjectiveKinds[o.Kind];
                 return new ObjectiveSpawner.Spot
                 {
+                    id = o.Kind,
                     displayName = kind.Name,
                     prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{PrefabsDir}/{kind.Prefab}.prefab"),
                     position = o.Position,

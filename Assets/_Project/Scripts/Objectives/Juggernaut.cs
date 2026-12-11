@@ -35,7 +35,7 @@ namespace Moba.Objectives
                     networkObject.Spawn(destroyWithScene: true);
                 ObjectiveSpawner.Instance?.Replace(Spot, ally.gameObject);
             }
-            ObjectiveEvents.Raise(ObjectiveEventKind.Taken, Spot, team);
+            ObjectiveEvents.Raise(ObjectiveEventKind.Taken, Spot, team, by: killer);
         }
     }
 }

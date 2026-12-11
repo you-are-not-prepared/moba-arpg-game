@@ -25,6 +25,15 @@ namespace Moba.Objectives
 
         public int Spot { get; set; } = -1;
 
+        // Every Reliquary on the map (bots look for them).
+        public static readonly List<Reliquary> All = new();
+        void OnEnable() => All.Add(this);
+        void OnDisable() => All.Remove(this);
+
+        // The keepers are dead and the vault can be opened by standing next to it.
+        public bool CanOpen => !_opened && !KeepersAlive;
+        public float OpenDistance => radius + openRange;
+
         // -1 while the keepers live; otherwise how far the opening is (0..1).
         public float Progress => KeepersAlive ? -1f : _progress;
 
@@ -114,7 +123,7 @@ namespace Moba.Objectives
             if (_opener != null && !(blue && red))
             {
                 _progress += Time.deltaTime / Mathf.Max(0.1f, openSeconds);
-                if (_progress >= 1f) Open(_opener.team);
+                if (_progress >= 1f) Open(_opener);
             }
             ShowState(_progress);
         }
@@ -126,15 +135,16 @@ namespace Moba.Objectives
             return d.magnitude - radius - u.radius;
         }
 
-        void Open(Team team)
+        void Open(Unit opener)
         {
+            Team team = opener.team;
             _opened = true;
             ObjectiveRewards.PayTeam(team, teamGold, 0f);
             GameManager game = GameManager.Instance;
             if (game != null)
                 foreach (HeroController hero in game.heroes)
                     if (hero != null && hero.Unit.team == team) RelicPicks.Offer(hero);
-            ObjectiveEvents.Raise(ObjectiveEventKind.Taken, Spot, team);
+            ObjectiveEvents.Raise(ObjectiveEventKind.Taken, Spot, team, by: opener);
             Destroy(gameObject);
         }
 

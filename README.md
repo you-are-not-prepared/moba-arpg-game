@@ -83,7 +83,7 @@ This starts the backend, then the game server. The first start takes a few minut
 - **Win** by destroying the enemy core.
   - Each lane has two towers per team; a lane's inner tower is protected while its outer tower stands.
   - The core is protected while any lane's inner tower stands.
-- **End screen:** **Continue** (or R) opens the **match analysis**: both teams with K/D/A, CS, damage, spells, mods and items, the same view as match history, offline too. **Back to menu** returns to the start screen.
+- **End screen:** **Continue** (or R) opens the **match analysis**: both teams with K/D/A, CS, damage, spells, mods and items, then the map objectives taken, the same view as match history, offline too. **Back to menu** returns to the start screen.
 
 ### Maps
 | Layout | Lanes | Notes |
@@ -110,6 +110,8 @@ The top bar shows each one's countdown or state ("Juggernaut 2:31", "Essence Sha
 - **Juggernaut** (Classic's bottom jungle, below Delve's deep core): 3500 health, 90 damage hits, and every 6s a **Slam** (1s warning, 3m, 120 damage and a 0.75s stun). Killing it gives each hero on the team 100 gold and 100 XP, and it rises on that team's side to walk the nearest lane: 3000 health, 60 damage, **three times as much to towers and cores**, and it ignores heroes unless they hit it. It appears at 4:00 and again 5:00 after it falls (as an ally or a neutral).
 - **Guardian** (Classic's top jungle, the centre of Zones): the boss. 7000 health, 140 damage hits, **Cleave** (a 1.2s warning, then a 6m, 90° cone for 200), **Shockwave** when 2+ heroes are within 8m (every 10s, 120 damage and a 2m push), and it attacks 25% faster below 30% health. Killing it gives each hero on the team 150 gold and 200 XP, and those alive get the **Guardian's Blessing** for 2:00 (+15% damage, 15% less damage taken, +5 health a second), lost on death. It appears at 8:00 and again 6:00 after it falls.
 - **Reliquary** (Delve, a chamber between the arms): a vault watched by three **Vault Keepers** (900 health, 45 damage; two melee, one ranged) who fight together. Once they are dead the vault glows, and a hero who stands at it for 3s opens it; taking damage starts the opening over, and an enemy hero there pauses it. Every hero on the team gets 150 gold and a **pick of 1 of 3 mods**, drawn from the shop's mods that fit their equipped spells: a panel on the left of the HUD shows them, and the hero takes one for free whenever they like (it waits while the inventory is full; bots take the first). It appears at 5:00 and again 6:00 after it is opened.
+- **Bots** go for objectives near them when no enemy hero is around: they pick up shards, stand in shrines their team doesn't hold, and open a Reliquary whose keepers are dead. They fight the Juggernaut, the Guardian or the Vault Keepers only with another allied hero there, no enemy hero within 14m, and when a rough damage race (attack damage and health on both sides) says they'd win, so the Guardian waits for a team.
+- **Match history** keeps every take (which objective, the team, the hero who took it or "the team", and when). The match analysis shows a count per team and the takes in order, and the backoffice shows them on the match's page.
 - Spots, timers and prefabs are built by `Editor/GameBuilder.Objectives.cs`; each layout's `ObjectiveSpawner` spawns them (on the game server too, which sends clients the timers and banners).
 
 ### Heroes

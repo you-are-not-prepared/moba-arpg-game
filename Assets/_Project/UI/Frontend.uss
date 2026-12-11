@@ -863,6 +863,37 @@
     color: rgb(235, 110, 100);
 }
 
+.match-objectives__summary {
+    padding: 0;
+    margin: 0 0 2px 0;
+    font-size: 13px;
+    color: var(--text-dim);
+}
+
+.match-objectives {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin: 6px 0 4px 0;
+}
+
+.match-objectives__take {
+    padding: 2px 7px;
+    margin: 0 5px 5px 0;
+    font-size: 12px;
+    border-radius: 3px;
+    border-width: 1px;
+}
+
+.match-objectives__take--ours {
+    background-color: rgba(70, 130, 230, 0.22);
+    border-color: rgba(70, 130, 230, 0.6);
+}
+
+.match-objectives__take--theirs {
+    background-color: rgba(225, 85, 75, 0.2);
+    border-color: rgba(225, 85, 75, 0.6);
+}
+
 .details-row {
     flex-direction: row;
     align-items: center;

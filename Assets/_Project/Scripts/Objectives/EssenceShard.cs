@@ -26,6 +26,11 @@ namespace Moba.Objectives
         public Material[] kindMaterials = System.Array.Empty<Material>();
 
         public int Spot { get; set; } = -1;
+
+        // Every shard on the map (bots look for them).
+        public static readonly System.Collections.Generic.List<EssenceShard> All = new();
+        void OnEnable() => All.Add(this);
+        void OnDisable() => All.Remove(this);
         public byte Variant => (byte)_kind;
 
         Kind _kind;
@@ -66,6 +71,7 @@ namespace Moba.Objectives
                 if (d.magnitude > pickupRange + u.radius) continue;
                 Give(u);
                 _taken = true;
+                ObjectiveEvents.Record(Spot, u.team, u, "shard_" + Names[(int)_kind].ToLowerInvariant());
                 Destroy(gameObject);
                 return;
             }
