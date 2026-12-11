@@ -7,6 +7,8 @@ namespace Moba.Abilities
     [CreateAssetMenu(menuName = "MOBA/Spells/Shield Spell", fileName = "ShieldSpell")]
     public class ShieldSpell : AbilityDefinition
     {
+        public override bool DealsDamage => false;
+
         public float[] shieldByRank = { 80f, 120f, 160f, 200f, 240f };
         public float seconds = 3f;
         [Tooltip("The burst deals this share of the shield's size.")]
@@ -30,14 +32,18 @@ namespace Moba.Abilities
         {
             Unit target = context.Target != null ? context.Target : context.Caster;
             SpellLook.Play(SpellLookKind.Pulse, context.Modifiers.damageType, context.Caster, target.transform.position, Vector3.zero, 1.5f, 0f);
-            Shield.Apply(target, context.Caster, ShieldAt(context.Rank), seconds + HeroAscension.DurationBonusOf(context.Caster),
+            SpellModifiers m = context.Modifiers;
+            float duration = m.Duration(seconds + HeroAscension.DurationBonusOf(context.Caster));
+            if (m.allyDamageReduction > 0f)
+                TimedBuff.Apply(target, "sanctuary", m.allyDamageReductionSeconds, new TimedBuff.Stats { DamageReduction = m.allyDamageReduction });
+            Shield.Apply(target, context.Caster, m.Heal(ShieldAt(context.Rank)), duration,
                 context.Modifiers.damageType, burstFraction, burstRadius);
         }
 
         public override string StatsText => Describe(1, SpellModifiers.None);
 
         public override string Describe(int rank, in SpellModifiers m) =>
-            $"shields an allied hero (or you) for {ShieldAt(rank):0} for {seconds:0.#}s · when it breaks or ends, " +
-            $"{ShieldAt(rank) * burstFraction:0} {DamageWord(m)} to enemies within {burstRadius:0.#}m";
+            $"shields an allied hero (or you) for {m.Heal(ShieldAt(rank)):0} for {m.Duration(seconds):0.#}s · when it breaks or ends, " +
+            $"{m.Heal(ShieldAt(rank)) * burstFraction:0} {DamageWord(m)} to enemies within {burstRadius:0.#}m";
     }
 }

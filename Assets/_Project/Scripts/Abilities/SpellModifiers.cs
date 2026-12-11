@@ -37,9 +37,73 @@ namespace Moba.Abilities
         // Direct hits get the damage type's effect (TypeEffects).
         public bool typeEffects;
 
+        // ---------- Mods (game#49). Bonuses are fractions added up, so 0 = unchanged. ----------
+
+        // Projectiles.
+        public bool pierce;
+        public int chainJumps;
+        public float chainFraction;
+        public float chainRange;
+        public float projectileSpeedBonus;
+        public float projectileRangeBonus;
+        public float projectileSizeBonus;
+        // Melee reach in metres (cones, slams, melee circles).
+        public float reachBonus;
+        // Echo: the spell happens again echoDelay seconds later for echoFraction of its damage.
+        public float echoDelay;
+        public float echoFraction;
+        // Hits push enemies this far from the area's centre (negative: toward it).
+        public float knockback;
+        // Before the hit: more damage against some targets.
+        public float lowHealthBonus;
+        public float lowHealthBelow;
+        public float highHealthBonus;
+        public float highHealthAbove;
+        public float heroBonus;
+        public float nonHeroBonus;
+        // The type effect's strength: 1 = twice as strong.
+        public float typeEffectBonus;
+        // After the hit (direct hits only).
+        public float hitSlow;
+        public float hitSlowSeconds;
+        public float hitStun;
+        public float hitWeaken;
+        public float hitWeakenSeconds;
+        public float bleedFraction;
+        public float bleedSeconds;
+        public float lifesteal;
+        public float sweepFraction;
+        public float sweepRadius;
+        // Costs.
+        public float cooldownBonus;
+        public float manaBonus;
+        // After the cast: movement speed (fading) and damage reduction for the caster.
+        public float afterCastMoveSpeed;
+        public float afterCastMoveSeconds;
+        public float afterCastDamageReduction;
+        public float afterCastSeconds;
+        // Zones, damage over time, buffs, shields, stealth and taunts last longer.
+        public float durationBonus;
+        // Heals and shields; allies healed or shielded also take less damage for a while.
+        public float healBonus;
+        public float allyDamageReduction;
+        public float allyDamageReductionSeconds;
+
         public static SpellModifiers None => new() { damageMultiplier = 1f, radiusMultiplier = 1f };
 
         // `radius` with the area bonus applied.
         public readonly float Radius(float radius) => radius * (radiusMultiplier > 0f ? radiusMultiplier : 1f);
+
+        // Melee reach: the area bonus, then the flat reach bonus.
+        public readonly float Reach(float reach) => Radius(reach) + reachBonus;
+
+        public readonly float Duration(float seconds) => seconds * (1f + durationBonus);
+
+        public readonly float Heal(float amount) => amount * (1f + healBonus);
+
+        // Whether a hit does anything besides damage because of mods (the hit helper's fast path).
+        public readonly bool HasHitRiders =>
+            hitSlow > 0f || hitStun > 0f || hitWeaken > 0f || bleedFraction > 0f || lifesteal > 0f || sweepFraction > 0f
+            || knockback != 0f;
     }
 }

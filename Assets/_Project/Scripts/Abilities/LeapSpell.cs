@@ -48,10 +48,11 @@ namespace Moba.Abilities
             float bladesDuration = bladesSeconds + HeroAscension.DurationBonusOf(caster);
             DamageType type = context.Modifiers.damageType;
             float radius = context.Modifiers.Radius(landingRadius);
-            Leap.Perform(caster, to, leapSeconds, arcHeight, () => Land(caster, damage, type, radius, bladesDuration));
+            SpellModifiers m = context.Modifiers;
+            Leap.Perform(caster, to, leapSeconds, arcHeight, () => Land(caster, damage, type, radius, bladesDuration, m));
         }
 
-        void Land(Unit caster, float damage, DamageType type, float radius, float bladesDuration)
+        void Land(Unit caster, float damage, DamageType type, float radius, float bladesDuration, SpellModifiers m)
         {
             if (caster == null || !caster.IsAlive) return;
             Vector3 center = caster.transform.position;
@@ -65,9 +66,8 @@ namespace Moba.Abilities
             }
             foreach (Unit u in s_Targets)
             {
-                u.TakeDamage(damage, caster, type);
-                SpellEvents.RaiseHit(caster, u, damage);
-                if (u.IsAlive && burnFraction > 0f) Burning.Apply(u, damage * burnFraction / burnSeconds, burnSeconds, caster, type);
+                float dealt = SpellHit.Deal(caster, u, damage, m, center);
+                if (u.IsAlive && burnFraction > 0f) Burning.Apply(u, dealt * burnFraction / burnSeconds, burnSeconds, caster, type);
             }
             s_Targets.Clear();
             SpellExplosion.Spawn(center, radius, landingMaterial);

@@ -86,10 +86,7 @@ namespace Moba.Abilities
         static void Hit(Unit caster, Unit target, float damage, in SpellModifiers m, float stun)
         {
             if (target == null || !target.IsTargetable) return;
-            if (m.typeEffects) damage *= TypeEffects.Multiplier(m.damageType, target);
-            target.TakeDamage(damage, caster, m.damageType);
-            SpellEvents.RaiseHit(caster, target, damage);
-            if (m.typeEffects) TypeEffects.AfterHit(caster, target, damage, m.damageType, caster.transform.position);
+            SpellHit.Deal(caster, target, damage, m, caster.transform.position);
             if (stun > 0f && target.IsAlive) Stun.Apply(target, stun);
         }
 

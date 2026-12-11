@@ -8,6 +8,8 @@ namespace Moba.Abilities
     [CreateAssetMenu(menuName = "MOBA/Spells/Buff Spell", fileName = "BuffSpell")]
     public class BuffSpell : AbilityDefinition
     {
+        public override bool DealsDamage => false;
+
         public float[] durationByRank = { 6f };
         [Tooltip("0.4 = 40% more attack speed.")] public float attackSpeed;
         [Tooltip("Metres added to attack range.")] public float attackRange;

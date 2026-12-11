@@ -7,6 +7,8 @@ namespace Moba.Abilities
     [CreateAssetMenu(menuName = "MOBA/Spells/Heal Spell", fileName = "HealSpell")]
     public class HealSpell : AbilityDefinition
     {
+        public override bool DealsDamage => false;
+
         public float[] healByRank = { 80f, 110f, 140f, 170f, 200f };
         [Tooltip("Heal every allied hero within `radius` of the caster instead of one target.")]
         public bool area;
@@ -28,10 +30,10 @@ namespace Moba.Abilities
         public override void Execute(in AbilityCastContext context)
         {
             Unit caster = context.Caster;
-            float heal = HealAt(context.Rank) * context.Modifiers.damageMultiplier;
+            float heal = context.Modifiers.Heal(HealAt(context.Rank) * context.Modifiers.damageMultiplier);
             if (!area)
             {
-                Heal(caster, context.Target, heal, context.Modifiers.damageType);
+                Heal(caster, context.Target, heal, context.Modifiers);
                 return;
             }
             float r = context.Modifiers.Radius(radius);
@@ -40,15 +42,17 @@ namespace Moba.Abilities
                 if (u.kind != UnitKind.Hero || u.IsEnemyOf(caster) || !u.IsAlive) continue;
                 Vector3 d = u.transform.position - caster.transform.position;
                 d.y = 0f;
-                if (d.magnitude <= r) Heal(caster, u, heal, context.Modifiers.damageType);
+                if (d.magnitude <= r) Heal(caster, u, heal, context.Modifiers);
             }
         }
 
-        static void Heal(Unit caster, Unit target, float amount, DamageType look)
+        static void Heal(Unit caster, Unit target, float amount, in SpellModifiers m)
         {
             if (target == null || !target.IsAlive) return;
             target.Heal(amount);
-            SpellLook.Play(SpellLookKind.Explosion, look, caster, target.transform.position, Vector3.zero, 1.2f, 0f);
+            if (m.allyDamageReduction > 0f)
+                TimedBuff.Apply(target, "sanctuary", m.allyDamageReductionSeconds, new TimedBuff.Stats { DamageReduction = m.allyDamageReduction });
+            SpellLook.Play(SpellLookKind.Explosion, m.damageType, caster, target.transform.position, Vector3.zero, 1.2f, 0f);
         }
 
         public override string StatsText => Describe(1, SpellModifiers.None);

@@ -38,7 +38,7 @@ namespace Moba.Abilities
             AbilityCaster abilities = context.Abilities;
             int slot = context.Slot;
             float damage = DamageAt(context.Rank) * m.damageMultiplier;
-            float r = m.Radius(radius);
+            float r = m.Reach(radius);
             float stun = stunSeconds + HeroAscension.StunBonusOf(caster);
 
             TimedBuff.Apply(caster, "parry", stanceSeconds, new TimedBuff.Stats { MoveSpeed = -slowDuringStance }, showRing: false);
@@ -64,7 +64,7 @@ namespace Moba.Abilities
             var parts = new List<string>
             {
                 $"for {stanceSeconds:0.#}s you block all damage and move at half speed",
-                $"if an enemy hero hit you, then {DamageAt(rank) * m.damageMultiplier:0} {DamageWord(m)} + {blockedFraction * 100f:0}% of what you blocked within {m.Radius(radius):0.#}m, stunning for {stunSeconds:0.#}s",
+                $"if an enemy hero hit you, then {DamageAt(rank) * m.damageMultiplier:0} {DamageWord(m)} + {blockedFraction * 100f:0}% of what you blocked within {m.Reach(radius):0.#}m, stunning for {stunSeconds:0.#}s",
                 $"otherwise {refund * 100f:0}% of the cooldown comes back",
             };
             AddTypeEffect(parts, m);

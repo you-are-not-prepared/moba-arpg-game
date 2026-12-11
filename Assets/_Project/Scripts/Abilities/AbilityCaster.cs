@@ -83,7 +83,17 @@ namespace Moba.Abilities
         public float ManaCostOf(int index)
         {
             Slot s = slots[index];
-            return s.ability != null ? s.ability.ManaCost(s.rank) * _temporaryManaCostMultiplier : 0f;
+            if (s.ability == null) return 0f;
+            return s.ability.ManaCost(s.rank) * _temporaryManaCostMultiplier * Mathf.Max(0f, 1f + ModSum(index, m => m.manaBonus));
+        }
+
+        // A number added up over the slot's active mods (cheaper than BuildModifiers for costs shown every frame).
+        float ModSum(int index, Func<ModDefinition, float> value)
+        {
+            float sum = 0f;
+            for (int i = 0; i < MaxModSockets; i++)
+                if (IsModActive(index, i)) sum += value(slots[index].mods[i]);
+            return sum;
         }
         public Unit Unit => _unit;
         int HeroLevel => _progression != null ? _progression.Level : 1;
@@ -293,9 +303,11 @@ namespace Moba.Abilities
             }
             if (!InCastRange(index, point, target)) return false;
 
+            SpellModifiers m = BuildModifiers(index);
             if (!NoManaCost) Mana -= ManaCostOf(index);
             float ultimate = index == UltimateSlot ? ultimateCooldownMultiplier : 1f;
-            s.cooldownTotal = NoCooldowns ? 0f : a.Cooldown(s.rank) * cooldownMultiplier * ultimate * _temporaryCooldownMultiplier;
+            s.cooldownTotal = NoCooldowns ? 0f : a.Cooldown(s.rank) * cooldownMultiplier * ultimate * _temporaryCooldownMultiplier
+                                                 * Mathf.Max(0.1f, 1f + m.cooldownBonus);
             s.cooldownRemaining = s.cooldownTotal;
 
             Vector3 facing = point - transform.position;
@@ -304,9 +316,36 @@ namespace Moba.Abilities
 
             // Before the spell, so its hit is the ambush (Vanish itself starts a new stealth in Execute).
             Stealth.Break(_unit);
-            a.Execute(new AbilityCastContext(_unit, this, index, s.rank, point, target, BuildModifiers(index)));
+            var context = new AbilityCastContext(_unit, this, index, s.rank, point, target, m);
+            a.Execute(context);
             Casted?.Invoke(index);
+            AfterCast(a, context);
             return true;
+        }
+
+        // Mods that act after the cast: Momentum, Evasive, Echo.
+        void AfterCast(AbilityDefinition a, AbilityCastContext context)
+        {
+            SpellModifiers m = context.Modifiers;
+            if (m.afterCastMoveSpeed > 0f)
+                TimedBuff.Apply(_unit, "mod_momentum", m.afterCastMoveSeconds,
+                    new TimedBuff.Stats { MoveSpeed = m.afterCastMoveSpeed, MoveSpeedSeconds = m.afterCastMoveSeconds }, showRing: false);
+            if (m.afterCastDamageReduction > 0f)
+                TimedBuff.Apply(_unit, "mod_evasive", m.afterCastSeconds, new TimedBuff.Stats { DamageReduction = m.afterCastDamageReduction });
+            if (m.echoDelay <= 0f) return;
+
+            // Echo: the same spell at the same spot, weaker, unless the caster is stunned or dead by then. It doesn't
+            // echo again or repeat the after-cast effects.
+            SpellModifiers echo = m;
+            echo.damageMultiplier *= m.echoFraction;
+            echo.echoDelay = 0f;
+            echo.afterCastMoveSpeed = 0f;
+            echo.afterCastDamageReduction = 0f;
+            var again = new AbilityCastContext(context.Caster, this, context.Slot, context.Rank, context.Point, context.Target, echo);
+            Delayed.Run(m.echoDelay, () =>
+            {
+                if (_unit != null && _unit.IsAlive && !Stun.IsStunned(_unit)) a.Execute(again);
+            });
         }
 
         // ---------- Game-server clients: the server's numbers (see NetworkHero) ----------

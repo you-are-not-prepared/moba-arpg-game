@@ -17,32 +17,33 @@ namespace Moba.Abilities
         public const float PhysicalBonus = 0.15f, PhysicalBelow = 0.4f;
         public const float AirPush = 1f, AirPushSeconds = 0.15f;
 
-        // Before the hit: the damage multiplier for this target (Physical on wounded targets).
-        public static float Multiplier(DamageType type, Unit target) =>
+        // Before the hit: the damage multiplier for this target (Physical on wounded targets). `scale`: the effect's
+        // strength (2 = twice as strong; the Infused mod).
+        public static float Multiplier(DamageType type, Unit target, float scale = 1f) =>
             type == DamageType.Physical && target != null && target.maxHealth > 0f && target.Health < target.maxHealth * PhysicalBelow
-                ? 1f + PhysicalBonus
+                ? 1f + PhysicalBonus * scale
                 : 1f;
 
         // After the hit. `from`: where the hit came from (the caster, or an explosion's centre), for Air's push.
-        public static void AfterHit(Unit caster, Unit target, float damage, DamageType type, Vector3 from)
+        public static void AfterHit(Unit caster, Unit target, float damage, DamageType type, Vector3 from, float scale = 1f)
         {
             if (caster == null || target == null || damage <= 0f) return;
             switch (type)
             {
                 case DamageType.Fire:
-                    if (target.IsAlive) Burning.Apply(target, damage * FireBurn / FireSeconds, FireSeconds, caster, DamageType.Fire);
+                    if (target.IsAlive) Burning.Apply(target, damage * FireBurn * scale / FireSeconds, FireSeconds, caster, DamageType.Fire);
                     break;
                 case DamageType.Frost:
-                    if (target.IsAlive) Slow.Apply(target, FrostSlow, FrostSeconds);
+                    if (target.IsAlive) Slow.Apply(target, Mathf.Min(0.9f, FrostSlow * scale), FrostSeconds);
                     break;
                 case DamageType.Nature:
-                    if (caster.IsAlive) caster.Heal(damage * NatureHeal);
+                    if (caster.IsAlive) caster.Heal(damage * NatureHeal * scale);
                     break;
                 case DamageType.Lightning:
-                    Arc(caster, target, damage * LightningFraction);
+                    Arc(caster, target, damage * LightningFraction * scale);
                     break;
                 case DamageType.Air:
-                    Push(target, from, AirPush);
+                    Push(target, from, AirPush * scale);
                     break;
             }
         }

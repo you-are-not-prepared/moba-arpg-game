@@ -65,6 +65,9 @@ namespace Moba.Abilities
 
         public override float IndicatorRange => maxDistance;
 
+        // How far it flies with the mods' range bonus (Velocity).
+        float MaxDistance(in SpellModifiers m) => maxDistance * Mathf.Max(0.1f, 1f + m.projectileRangeBonus);
+
         public float DamageAt(int rank) => baseDamage + damagePerRank * (Mathf.Max(1, rank) - 1);
 
         public override void Execute(in AbilityCastContext context)
@@ -84,7 +87,7 @@ namespace Moba.Abilities
             }
             // Wind-up: the path flashes, then it fires unless the caster was stunned or died meanwhile.
             Channel.Begin(caster, windup);
-            SpellLook.Play(SpellLookKind.Line, m.damageType, caster, caster.transform.position, dir * maxDistance, 0.25f, 0f);
+            SpellLook.Play(SpellLookKind.Line, m.damageType, caster, caster.transform.position, dir * MaxDistance(m), 0.25f, 0f);
             Delayed.Run(windup, () =>
             {
                 if (caster != null && caster.IsAlive && !Stun.IsStunned(caster)) Fire(caster, m, rank, dir);
@@ -93,7 +96,6 @@ namespace Moba.Abilities
 
         void Fire(Unit caster, SpellModifiers m, int rank, Vector3 dir)
         {
-
             float damage = DamageAt(rank) * m.damageMultiplier;
             var payload = new SpellProjectile.Payload
             {
@@ -106,31 +108,32 @@ namespace Moba.Abilities
                 BurnDuration = m.burnDuration,
                 ForksRemaining = m.forkCount,
                 ForkAngle = m.forkAngle,
-                Pierce = pierce,
+                Pierce = pierce || m.pierce,
                 StunDuration = stunDuration > 0f ? stunDuration + HeroAscension.StunBonusOf(caster) : 0f,
                 Slow = slow,
                 SlowSeconds = slowSeconds,
                 CooldownRefund = cooldownRefund,
-                ChainJumps = chainJumps,
-                ChainFraction = chainFraction,
-                ChainRange = 5f,
+                ChainJumps = chainJumps + m.chainJumps,
+                ChainFraction = chainJumps > 0 ? chainFraction : m.chainFraction,
+                ChainRange = m.chainRange > 0f ? m.chainRange : 5f,
                 BoltMaterial = boltMaterial,
-                Speed = projectileSpeed,
-                MaxDistance = maxDistance,
-                Size = projectileSize,
+                Speed = projectileSpeed * Mathf.Max(0.1f, 1f + m.projectileSpeedBonus),
+                MaxDistance = MaxDistance(m),
+                Size = projectileSize * Mathf.Max(0.1f, 1f + m.projectileSizeBonus),
                 Height = launchHeight,
                 ProjectileMaterial = projectileMaterial,
                 ExplosionMaterial = explosionMaterial,
                 Look = adaptive ? m.damageType : DamageType.None,
                 DistanceBonus = distanceBonus,
                 Root = ValueAt(rootByRank, rank),
-                AfflictTotal = ValueAt(afflictByRank, rank) * m.damageMultiplier,
-                AfflictSeconds = afflictSeconds,
+                AfflictTotal = m.Duration(ValueAt(afflictByRank, rank) * m.damageMultiplier),
+                AfflictSeconds = m.Duration(afflictSeconds),
                 AfflictSpreads = afflictSpreads,
                 AfflictKey = name,
                 PullToCaster = pullToCaster,
-                AllyHeal = ValueAt(allyHealByRank, rank),
+                AllyHeal = m.Heal(ValueAt(allyHealByRank, rank)),
                 TypeEffects = m.typeEffects,
+                Mods = m,
             };
 
             if (caster.TryGetComponent(out StaticCharge charge) && charge.NextIsCharged)
@@ -163,7 +166,10 @@ namespace Moba.Abilities
             };
             int count = 1 + Mathf.Max(0, m.extraProjectiles);
             if (count > 1) parts.Add($"{count} projectiles");
-            if (pierce) parts.Add("pierces");
+            if (pierce || m.pierce) parts.Add("pierces");
+            if (m.chainJumps > 0) parts.Add($"the first hit jumps to {m.chainJumps} more {(m.chainJumps == 1 ? "enemy" : "enemies")} for {m.chainFraction * 100f:0}%");
+            if (m.projectileSpeedBonus != 0f) parts.Add($"{m.projectileSpeedBonus * 100f:+0;-0}% projectile speed");
+            if (m.projectileRangeBonus != 0f) parts.Add($"flies {MaxDistance(m):0.#}m");
             if (stunDuration > 0f) parts.Add($"stuns for {stunDuration:0.#}s");
             if (slow > 0f) parts.Add($"slows {slow * 100f:0}% for {slowSeconds:0.#}s");
             if (chainJumps > 0) parts.Add($"jumps to {chainJumps} more {(chainJumps == 1 ? "enemy" : "enemies")} for {chainFraction * 100f:0}%");
@@ -174,10 +180,10 @@ namespace Moba.Abilities
             if (distanceBonus > 0f) parts.Add($"up to +{distanceBonus * 100f:0}% damage at full range ({maxDistance:0.#}m)");
             if (ValueAt(rootByRank, rank) > 0f) parts.Add($"roots for {ValueAt(rootByRank, rank):0.##}s");
             if (ValueAt(afflictByRank, rank) > 0f)
-                parts.Add($"then {ValueAt(afflictByRank, rank) * m.damageMultiplier:0} over {afflictSeconds:0.#}s"
+                parts.Add($"then {m.Duration(ValueAt(afflictByRank, rank) * m.damageMultiplier):0} over {m.Duration(afflictSeconds):0.#}s"
                           + (afflictSpreads ? ", jumping to a nearby enemy if the target dies" : ""));
             if (pullToCaster) parts.Add("pulls the first enemy hit to you");
-            if (ValueAt(allyHealByRank, rank) > 0f) parts.Add($"heals allied heroes it passes for {ValueAt(allyHealByRank, rank):0}");
+            if (ValueAt(allyHealByRank, rank) > 0f) parts.Add($"heals allied heroes it passes for {m.Heal(ValueAt(allyHealByRank, rank)):0}");
             AddTypeEffect(parts, m);
             return string.Join(" · ", parts);
         }

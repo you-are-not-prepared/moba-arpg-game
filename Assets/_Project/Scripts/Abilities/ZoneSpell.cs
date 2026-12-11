@@ -9,6 +9,8 @@ namespace Moba.Abilities
     [CreateAssetMenu(menuName = "MOBA/Spells/Zone Spell", fileName = "ZoneSpell")]
     public class ZoneSpell : AbilityDefinition
     {
+        public override bool DealsDirectHits => false;
+
         public float radius = 3.5f;
         [Tooltip("Seconds of warning before the zone takes effect.")]
         public float delay;
@@ -53,7 +55,7 @@ namespace Moba.Abilities
             if (freeze > 0f) freeze += HeroAscension.StunBonusOf(caster);
             float damage = DamagePerSecond(context.Rank) * context.Modifiers.damageMultiplier;
             float r = context.Modifiers.Radius(radius);
-            float duration = Duration(context.Rank) + HeroAscension.DurationBonusOf(caster);
+            float duration = context.Modifiers.Duration(Duration(context.Rank) + HeroAscension.DurationBonusOf(caster));
             // Adaptive zones are drawn in the caster's colours (SpellLook) instead of the zone's materials.
             if (adaptive) SpellLook.Play(SpellLookKind.Zone, context.Modifiers.damageType, caster, context.Point, Vector3.zero, r, delay + duration);
             GroundZone.Create(caster, context.Point, r, delay, duration,
@@ -71,7 +73,7 @@ namespace Moba.Abilities
             if (DamagePerSecond(rank) > 0f) parts.Add($"{DamagePerSecond(rank) * modifiers.damageMultiplier:0} {DamageWord(modifiers)}/s to enemies");
             if (AllyHeal(rank) > 0f) parts.Add($"allies heal {AllyHeal(rank) * 100f:0}% max health/s");
             if (allyMoveSpeed > 0f) parts.Add($"+{allyMoveSpeed * 100f:0}% ally movement speed");
-            return $"{radius:0.#}m area for {Duration(rank):0.#}s: " + string.Join(" · ", parts);
+            return $"{modifiers.Radius(radius):0.#}m area for {modifiers.Duration(Duration(rank)):0.#}s: " + string.Join(" · ", parts);
         }
     }
 }

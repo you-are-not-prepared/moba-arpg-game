@@ -8,6 +8,8 @@ namespace Moba.Abilities
     [CreateAssetMenu(menuName = "MOBA/Spells/Rally Spell", fileName = "RallySpell")]
     public class RallySpell : AbilityDefinition
     {
+        public override bool DealsDamage => false;
+
         public float radius = 7f;
         public float seconds = 4f;
         [Tooltip("0.3 = 30% faster, fading to nothing over moveSpeedSeconds.")]
@@ -31,7 +33,7 @@ namespace Moba.Abilities
         {
             Unit caster = context.Caster;
             float r = context.Modifiers.Radius(radius);
-            float duration = seconds + HeroAscension.DurationBonusOf(caster);
+            float duration = context.Modifiers.Duration(seconds + HeroAscension.DurationBonusOf(caster));
             var stats = new TimedBuff.Stats
             {
                 AttackSpeed = AttackSpeedAt(context.Rank),
@@ -52,6 +54,6 @@ namespace Moba.Abilities
 
         public override string Describe(int rank, in SpellModifiers m) =>
             $"you and allied heroes within {m.Radius(radius):0.#}m: +{moveSpeed * 100f:0}% movement speed fading over " +
-            $"{moveSpeedSeconds:0.#}s and +{AttackSpeedAt(rank) * 100f:0}% attack speed for {seconds:0.#}s";
+            $"{moveSpeedSeconds:0.#}s and +{AttackSpeedAt(rank) * 100f:0}% attack speed for {m.Duration(seconds):0.#}s";
     }
 }

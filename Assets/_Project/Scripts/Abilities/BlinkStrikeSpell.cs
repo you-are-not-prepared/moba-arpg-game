@@ -52,7 +52,7 @@ namespace Moba.Abilities
             SpellLook.Play(SpellLookKind.Explosion, m.damageType, caster, hit.position, Vector3.zero, 1f, 0f);
 
             AttackBonus.Apply(caster, "shadowstep", window, BonusAt(context.Rank) * m.damageMultiplier, m.damageType,
-                attacks: 1, missingHealth: missingHealth, typeEffects: m.typeEffects);
+                attacks: 1, missingHealth: missingHealth, typeEffects: m.typeEffects, mods: m);
             if (caster.TryGetComponent(out HeroController hero)) hero.OrderAttack(target);
         }
 

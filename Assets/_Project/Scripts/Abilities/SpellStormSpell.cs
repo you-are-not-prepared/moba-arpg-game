@@ -7,6 +7,8 @@ namespace Moba.Abilities
     [CreateAssetMenu(menuName = "MOBA/Spells/Spell Storm", fileName = "SpellStorm")]
     public class SpellStormSpell : AbilityDefinition
     {
+        public override bool DealsDamage => false;
+
         [Tooltip("Seconds per rank (last entry repeats).")]
         public float[] durationByRank = { 6f, 7f, 8f };
         [Tooltip("0.5 = cooldowns 50% shorter during the storm.")]

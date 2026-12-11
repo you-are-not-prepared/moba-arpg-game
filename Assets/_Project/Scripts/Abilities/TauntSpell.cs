@@ -8,6 +8,8 @@ namespace Moba.Abilities
     [CreateAssetMenu(menuName = "MOBA/Spells/Taunt Spell", fileName = "TauntSpell")]
     public class TauntSpell : AbilityDefinition
     {
+        public override bool DealsDamage => false;
+
         public float radius = 4f;
         public float[] tauntByRank = { 1.25f, 1.4f, 1.5f, 1.6f, 1.75f };
         [Tooltip("0.3 = the caster takes 30% less damage for damageReductionSeconds.")]
@@ -28,8 +30,8 @@ namespace Moba.Abilities
         public override void Execute(in AbilityCastContext context)
         {
             Unit caster = context.Caster;
-            float r = context.Modifiers.Radius(radius);
-            float taunt = TauntAt(context.Rank) + HeroAscension.StunBonusOf(caster);
+            float r = context.Modifiers.Reach(radius);
+            float taunt = context.Modifiers.Duration(TauntAt(context.Rank)) + HeroAscension.StunBonusOf(caster);
             SpellLook.Play(SpellLookKind.Pulse, context.Modifiers.damageType, caster, caster.transform.position, Vector3.zero, r, 0f);
             foreach (Unit u in new List<Unit>(Unit.All))
             {
@@ -38,14 +40,14 @@ namespace Moba.Abilities
                 d.y = 0f;
                 if (d.magnitude - u.radius <= r) Taunt.Apply(u, caster, taunt);
             }
-            TimedBuff.Apply(caster, "challenge", damageReductionSeconds + HeroAscension.DurationBonusOf(caster),
+            TimedBuff.Apply(caster, "challenge", context.Modifiers.Duration(damageReductionSeconds + HeroAscension.DurationBonusOf(caster)),
                 new TimedBuff.Stats { DamageReduction = damageReduction });
         }
 
         public override string StatsText => Describe(1, SpellModifiers.None);
 
         public override string Describe(int rank, in SpellModifiers m) =>
-            $"enemies within {m.Radius(radius):0.#}m can only attack you for {TauntAt(rank):0.##}s · " +
-            $"you take {damageReduction * 100f:0}% less damage for {damageReductionSeconds:0.#}s";
+            $"enemies within {m.Reach(radius):0.#}m can only attack you for {m.Duration(TauntAt(rank)):0.##}s · " +
+            $"you take {damageReduction * 100f:0}% less damage for {m.Duration(damageReductionSeconds):0.#}s";
     }
 }

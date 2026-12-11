@@ -72,8 +72,8 @@ namespace Moba.Abilities
                 Execute = executeFraction,
                 Weaken = weaken,
                 WeakenSeconds = weakenSeconds,
-                AfflictTotal = ValueAt(afflictByRank, context.Rank),
-                AfflictSeconds = afflictSeconds,
+                AfflictTotal = m.Duration(ValueAt(afflictByRank, context.Rank)),
+                AfflictSeconds = m.Duration(afflictSeconds),
                 AfflictStacks = afflictStacks,
                 AfflictKey = name,
             };
@@ -81,7 +81,7 @@ namespace Moba.Abilities
 
             if (lineLength > 0f)
             {
-                float length = m.Radius(lineLength);
+                float length = m.Reach(lineLength);
                 Vector3 forward = dir.normalized;
                 void Slam()
                 {
@@ -103,7 +103,7 @@ namespace Moba.Abilities
 
             if (!lunge)
             {
-                float r = m.Radius(reach);
+                float r = m.Reach(reach);
                 SpellLook.Play(SpellLookKind.Slash, m.damageType, caster, caster.transform.position, dir, caster.radius + r, 0f);
                 if (SpellArea.Cone(caster, dir, r, coneAngle, damage, m, effects) > 0) AddHeat(caster, heat);
                 return;
@@ -134,8 +134,8 @@ namespace Moba.Abilities
             var parts = new List<string>
             {
                 lunge ? $"dash up to {range:0.#}m, then {hit} within {m.Radius(landingRadius):0.#}m"
-                : lineLength > 0f ? $"{hit} in a {m.Radius(lineLength):0.#}m line"
-                : $"{hit} in a {coneAngle:0}° cone, {m.Radius(reach):0.#}m",
+                : lineLength > 0f ? $"{hit} in a {m.Reach(lineLength):0.#}m line"
+                : $"{hit} in a {coneAngle:0}° cone, {m.Reach(reach):0.#}m",
             };
             if (windup > 0f) parts.Add($"{windup:0.##}s wind-up");
             if (stunSeconds > 0f) parts.Add($"stuns for {stunSeconds:0.##}s");
