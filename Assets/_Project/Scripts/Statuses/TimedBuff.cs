@@ -8,7 +8,7 @@ namespace Moba
     // Riposte, Vanish). Unlike Buff (ultimates, one at a time) these stack: one component per key, and casting the
     // same spell again refreshes its own. Movement speed can fade out over its own, shorter time (Rally's burst).
     // A ring under the unit shows the ones that ask for it; game-server clients only show that ring (SyncFromServer).
-    public class TimedBuff : MonoBehaviour
+    public class TimedBuff : MonoBehaviour, IOutgoingDamageModifier
     {
         public struct Stats
         {
@@ -20,6 +20,10 @@ namespace Moba
             public float MoveSpeedSeconds;
             // 0.3 = takes 30% less damage.
             public float DamageReduction;
+            // 0.15 = deals 15% more damage (the Guardian's Blessing).
+            public float Damage;
+            // Health healed every second (on the server, or offline).
+            public float HealthPerSecond;
         }
 
         const string ServerKey = "server";
@@ -116,6 +120,7 @@ namespace Moba
                 enabled = false;
                 return;
             }
+            if (_stats.HealthPerSecond > 0f && !Net.NetSession.IsRemoteClient) _unit.Heal(_stats.HealthPerSecond * Time.deltaTime);
             if (_stats.MoveSpeedSeconds > 0f && _statsApplied)
             {
                 float left = Mathf.Clamp01(1f - _elapsed / _stats.MoveSpeedSeconds);
@@ -133,6 +138,7 @@ namespace Moba
         {
             if (_attacker != null) _attacker.attackSpeedMultiplier *= 1f + _stats.AttackSpeed;
             _unit.incomingDamageMultiplier *= 1f - _stats.DamageReduction;
+            if (_stats.Damage != 0f) _unit.AddDamageModifier(this);
             _speedApplied = 1f;
             SetSpeed(1f + _stats.MoveSpeed);
             _statsApplied = true;
@@ -144,8 +150,11 @@ namespace Moba
             _statsApplied = false;
             if (_attacker != null) _attacker.attackSpeedMultiplier /= 1f + _stats.AttackSpeed;
             if (_stats.DamageReduction < 1f) _unit.incomingDamageMultiplier /= 1f - _stats.DamageReduction;
+            _unit.RemoveDamageModifier(this);
             SetSpeed(1f);
         }
+
+        public float ModifyOutgoingDamage(Unit target, float amount) => amount * (1f + _stats.Damage);
 
         // Swaps this buff's speed multiplier on the agent, keeping every other change (like Slow and Haste).
         void SetSpeed(float multiplier)

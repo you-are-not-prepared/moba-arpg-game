@@ -174,16 +174,16 @@ namespace Moba.Net
         }
 
         // Server, every second: each objective's countdown (-1 = up) and who holds it.
-        public void BroadcastObjectiveTimers(float[] seconds, byte[] holders)
+        public void BroadcastObjectiveTimers(float[] seconds, byte[] holders, float[] progress)
         {
-            if (IsSpawned && IsServer) ObjectiveTimersClientRpc(seconds, holders);
+            if (IsSpawned && IsServer) ObjectiveTimersClientRpc(seconds, holders, progress);
         }
 
         [ClientRpc]
-        void ObjectiveTimersClientRpc(float[] seconds, byte[] holders)
+        void ObjectiveTimersClientRpc(float[] seconds, byte[] holders, float[] progress)
         {
             if (IsServer) return;
-            Objectives.ObjectiveSpawner.Instance?.SetFromServer(seconds, holders);
+            Objectives.ObjectiveSpawner.Instance?.SetFromServer(seconds, holders, progress);
         }
 
         // Server: show an adaptive spell's effect (SpellLook) on every client.

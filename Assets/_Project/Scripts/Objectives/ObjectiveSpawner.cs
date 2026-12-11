@@ -31,6 +31,7 @@ namespace Moba.Objectives
         // Game-server clients: seconds until each spawn (-1 = up) when the server last said, and who holds it.
         float[] _remoteSeconds;
         Team[] _remoteHolder;
+        float[] _remoteProgress;
         float _remoteAt, _nextSync;
 
         void Awake()
@@ -41,6 +42,7 @@ namespace Moba.Objectives
             _nextAt = new float[spots.Length];
             _remoteSeconds = new float[spots.Length];
             _remoteHolder = new Team[spots.Length];
+            _remoteProgress = new float[spots.Length];
             for (int i = 0; i < spots.Length; i++)
             {
                 _nextAt[i] = spots[i].firstSpawn;
@@ -74,12 +76,14 @@ namespace Moba.Objectives
                 _nextSync = Time.unscaledTime + SyncInterval;
                 var seconds = new float[spots.Length];
                 var holders = new byte[spots.Length];
+                var progress = new float[spots.Length];
                 for (int i = 0; i < spots.Length; i++)
                 {
                     seconds[i] = SecondsUntil(i);
                     holders[i] = (byte)HolderOf(i);
+                    progress[i] = ProgressOf(i);
                 }
-                Net.NetworkMatch.Instance?.BroadcastObjectiveTimers(seconds, holders);
+                Net.NetworkMatch.Instance?.BroadcastObjectiveTimers(seconds, holders, progress);
             }
         }
 
@@ -120,11 +124,19 @@ namespace Moba.Objectives
             return _occupant[spot] != null && _occupant[spot].TryGetComponent(out Unit u) ? u.team : Team.Neutral;
         }
 
-        public void SetFromServer(float[] seconds, byte[] holders)
+        // The holder's IObjectiveProgress (the Reliquary's opening): -1 = not ready or none, otherwise 0..1.
+        public float ProgressOf(int spot)
+        {
+            if (Net.NetSession.IsRemoteClient) return _remoteProgress[spot];
+            return _occupant[spot] != null && _occupant[spot].TryGetComponent(out IObjectiveProgress p) ? p.Progress : -1f;
+        }
+
+        public void SetFromServer(float[] seconds, byte[] holders, float[] progress)
         {
             _remoteAt = Time.unscaledTime;
             for (int i = 0; i < spots.Length && i < seconds.Length; i++)
             {
+                _remoteProgress[i] = progress != null && i < progress.Length ? progress[i] : -1f;
                 _remoteSeconds[i] = seconds[i];
                 _remoteHolder[i] = i < holders.Length ? (Team)holders[i] : Team.Neutral;
             }

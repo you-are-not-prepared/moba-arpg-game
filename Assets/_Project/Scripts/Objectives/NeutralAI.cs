@@ -24,6 +24,9 @@ namespace Moba.Objectives
             public int minHeroes = 1;
             [Tooltip("Centred on the neutral itself (a slam); otherwise on its target.")]
             public bool atSelf = true;
+            [Tooltip("Hits push enemies this far from the centre (negative: pull).")]
+            public float knockback;
+            public float damage = 1f;
         }
 
         public float leashRange = 12f;
@@ -33,19 +36,25 @@ namespace Moba.Objectives
         [Tooltip("Attackers count as foes for this long after their last hit.")]
         public float grudgeSeconds = 6f;
         public Ability[] abilities = Array.Empty<Ability>();
+        [Tooltip("Below this fraction of health it attacks faster (0 = never).")]
+        public float enrageBelow;
+        public float enrageAttackSpeed = 0.25f;
+        [Tooltip("Neutrals that fight together: hitting one provokes them all (the Reliquary's keepers). Set at runtime.")]
+        [NonSerialized] public List<NeutralAI> group;
 
         Unit _unit;
         Attacker _attacker;
         NavMeshAgent _agent;
         Vector3 _home;
         Unit _target;
-        bool _resetting, _fighting;
+        bool _resetting, _fighting, _enraged;
         float _noTargetSince;
         float[] _nextCast;
         readonly Dictionary<Unit, float> _foes = new();
         static readonly List<Unit> s_Stale = new();
 
         public bool IsResetting => _resetting;
+        public bool IsEnraged => _enraged;
         public Vector3 Home => _home;
 
         void Awake()
@@ -63,13 +72,21 @@ namespace Moba.Objectives
 
         void OnAnyDamaged(Unit victim, Unit source, float amount)
         {
-            if (victim != _unit || source == null || source.team == _unit.team || _resetting || !enabled) return;
+            if (victim != _unit || source == null || source.team == _unit.team || !enabled) return;
+            Provoke(source);
+            if (group == null) return;
+            foreach (NeutralAI other in group)
+                if (other != null && other != this) other.Provoke(source);
+        }
+
+        // `source` becomes a foe (it hit this neutral or one of its group).
+        public void Provoke(Unit source)
+        {
+            if (_resetting || source == null || !_unit.IsAlive) return;
             _foes[source] = Time.time;
-            if (!_fighting)
-            {
-                _fighting = true;
-                for (int i = 0; i < abilities.Length; i++) _nextCast[i] = Time.time + abilities[i].interval * 0.5f;
-            }
+            if (_fighting) return;
+            _fighting = true;
+            for (int i = 0; i < abilities.Length; i++) _nextCast[i] = Time.time + abilities[i].interval * 0.5f;
         }
 
         void Update()
@@ -78,6 +95,12 @@ namespace Moba.Objectives
             bool stunned = Stun.IsStunned(_unit) || Leap.IsLeaping(_unit);
             if (_agent.isOnNavMesh) _agent.isStopped = stunned || Root.IsRooted(_unit);
             if (stunned) return;
+
+            if (!_enraged && enrageBelow > 0f && _unit.Health < _unit.maxHealth * enrageBelow && !_resetting)
+            {
+                _enraged = true;
+                _attacker.attackSpeedMultiplier *= 1f + enrageAttackSpeed;
+            }
 
             if (_resetting)
             {
@@ -89,6 +112,11 @@ namespace Moba.Objectives
                 }
                 _unit.Heal(_unit.maxHealth);
                 _resetting = false;
+                if (_enraged)
+                {
+                    _enraged = false;
+                    _attacker.attackSpeedMultiplier /= 1f + enrageAttackSpeed;
+                }
                 if (_agent.isOnNavMesh && _agent.hasPath) _agent.ResetPath();
                 return;
             }
@@ -159,6 +187,8 @@ namespace Moba.Objectives
                 _nextCast[i] = Time.time + a.interval;
                 SpellModifiers m = SpellModifiers.None;
                 m.damageType = DamageType.Physical;
+                m.knockback = a.knockback;
+                m.damageMultiplier = a.damage;
                 Vector3 point = a.atSelf ? transform.position : _target.transform.position;
                 a.spell.Execute(new AbilityCastContext(_unit, null, 0, 1, point, _target, m));
             }

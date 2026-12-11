@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 58c68f4fb7f954943a62ae8692b2d819, type: 3}
+  m_Name: Ability_GuardianShockwave
+  m_EditorClassIdentifier: Assembly-CSharp::Moba.Abilities.BurstSpell
+  displayName: Shockwave
+  description: 
+  cost: 300
+  sellsAtFullPrice: 0
+  icon: {fileID: 0}
+  color: {r: 0.45, g: 0.5, b: 0.6, a: 1}
+  glyph: '?'
+  tags: 2
+  damageType: 0
+  adaptive: 0
+  typeNames:
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  typeGlyphs:
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  typeEffects: 0
+  targeting: 1
+  unitFilter: 0
+  range: 9
+  areaRadius: 2.5
+  cooldownByRank:
+  - 8
+  manaCostByRank:
+  - 50
+  radius: 8
+  delay: 0.6
+  damageByRank:
+  - 120
+  count: 1
+  spacing: 3
+  stunSeconds: 0
+  slow: 0
+  slowSeconds: 2
+  burnFraction: 0
+  innerRadius: 0
+  innerStun: 1
+  pull: 0

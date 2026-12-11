@@ -93,11 +93,13 @@ This starts the backend, then the game server. The first start takes a few minut
 | **Delve** | 1 | A single lane down a mine shaft and back up |
 
 ### Map objectives
-Neutral objectives to fight over (game#51; the plan for all five is in moba-arpg-ideas `maps-and-layouts/mvp-objectives`). The top bar shows each one's countdown ("Juggernaut 2:31", "Juggernaut up", "Juggernaut: yours"), and a banner says when one appears or is taken.
+Neutral objectives to fight over: so far the Juggernaut, the Guardian and the Reliquary (game#51; the plan for all five is in moba-arpg-ideas `maps-and-layouts/mvp-objectives`). The top bar shows each one's countdown ("Juggernaut 2:31", "Juggernaut up", "Juggernaut: yours"), and a banner says when one appears or is taken.
 
 - **Neutrals** (`Team.Neutral`, `UnitKind.Monster`) are enemies of both teams but never start a fight, and towers, creeps, bots and attack-move leave them alone: attack one on purpose. They fight whoever hits them, and walk home healing to full when pulled more than 12m from home or left with no one to fight for 4s (`Scripts/Objectives/NeutralAI.cs`). They show yellow on health bars and the minimap.
 - **Rewards go to the whole team** that lands the last hit: every hero on it gets the full amount, dead or alive.
 - **Juggernaut** (Classic's bottom jungle, below Delve's deep core): 3500 health, 90 damage hits, and every 6s a **Slam** (1s warning, 3m, 120 damage and a 0.75s stun). Killing it gives each hero on the team 100 gold and 100 XP, and it rises on that team's side to walk the nearest lane: 3000 health, 60 damage, **three times as much to towers and cores**, and it ignores heroes unless they hit it. It appears at 4:00 and again 5:00 after it falls (as an ally or a neutral).
+- **Guardian** (Classic's top jungle, the centre of Zones): the boss. 7000 health, 140 damage hits, **Cleave** (a 1.2s warning, then a 6m, 90° cone for 200), **Shockwave** when 2+ heroes are within 8m (every 10s, 120 damage and a 2m push), and it attacks 25% faster below 30% health. Killing it gives each hero on the team 150 gold and 200 XP, and those alive get the **Guardian's Blessing** for 2:00 (+15% damage, 15% less damage taken, +5 health a second), lost on death. It appears at 8:00 and again 6:00 after it falls.
+- **Reliquary** (Delve, a chamber between the arms): a vault watched by three **Vault Keepers** (900 health, 45 damage; two melee, one ranged) who fight together. Once they are dead the vault glows, and a hero who stands at it for 3s opens it; taking damage starts the opening over, and an enemy hero there pauses it. Every hero on the team gets 150 gold and a **pick of 1 of 3 mods**, drawn from the shop's mods that fit their equipped spells: a panel on the left of the HUD shows them, and the hero takes one for free whenever they like (it waits while the inventory is full; bots take the first). It appears at 5:00 and again 6:00 after it is opened.
 - Spots, timers and prefabs are built by `Editor/GameBuilder.Objectives.cs`; each layout's `ObjectiveSpawner` spawns them (on the game server too, which sends clients the timers and banners).
 
 ### Heroes
@@ -398,7 +400,7 @@ Assets/_Project/
     Statuses/   Root, taunt, weaken, affliction, shield, stealth, parry, channel, timed buffs, attack bonuses
     Items/      Inventory, shop, item catalog, loadout (equip/swap rules)
     Match/      Heroes, roster, map layouts, MatchSettings, MatchBootstrap (spawns the lineup)
-    Objectives/ Map objectives: neutral AI, spawner, team rewards, the Juggernaut
+    Objectives/ Map objectives: neutral AI, spawner, team rewards, Juggernaut, Guardian, Reliquary and its mod pick
     Net/        Game server: NetSession, GameServer (server boot), GameClient (joining), NetworkUnit/Hero/Match, NetItems (item ids)
     Online/     Backend client, accounts and settings sync, match recording and history
     Settings/   GameSettings (options) and GameInput (rebindable controls)

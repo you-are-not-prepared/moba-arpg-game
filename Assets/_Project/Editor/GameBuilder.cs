@@ -107,8 +107,12 @@ namespace Moba.EditorTools
                 },
                 Ground = new Color(0.22f, 0.36f, 0.2f), Lane = new Color(0.62f, 0.52f, 0.36f),
                 RockCount = 140, RockClearance = 4f, RockMin = 2f, RockMax = 6f,
-                Decor = { Pit("Pit_Juggernaut", P(24, -24), 7f) },
-                Objectives = { new ObjectiveSpot { Kind = "juggernaut", Position = P(24, -24) } },
+                Decor = { Pit("Pit_Juggernaut", P(24, -24), 7f), Pit("Pit_Guardian", P(-24, 24), 8f) },
+                Objectives =
+                {
+                    new ObjectiveSpot { Kind = "juggernaut", Position = P(24, -24) },
+                    new ObjectiveSpot { Kind = "guardian", Position = P(-24, 24) },
+                },
             },
             new LayoutSpec
             {
@@ -131,6 +135,7 @@ namespace Moba.EditorTools
                     new Decor { Name = "Zone_Frost", Center = P(28, -32), Radius = 13f, Color = new Color(0.36f, 0.44f, 0.5f) },
                     new Decor { Name = "Centre", Center = P(0, 0), Radius = 11f, Color = new Color(0.42f, 0.4f, 0.36f) },
                 },
+                Objectives = { new ObjectiveSpot { Kind = "guardian", Position = P(0, 0) } },
             },
             new LayoutSpec
             {
@@ -149,8 +154,13 @@ namespace Moba.EditorTools
                 {
                     new Decor { Name = "DeepCore", Center = P(0, -52), Radius = 12f, Color = new Color(0.3f, 0.26f, 0.34f) },
                     Pit("Pit_Juggernaut", P(0, -63), 6f),
+                    Pit("Pit_Reliquary", P(0, 8), 7f),
                 },
-                Objectives = { new ObjectiveSpot { Kind = "juggernaut", Position = P(0, -63) } },
+                Objectives =
+                {
+                    new ObjectiveSpot { Kind = "juggernaut", Position = P(0, -63) },
+                    new ObjectiveSpot { Kind = "reliquary", Position = P(0, 8) },
+                },
             },
         };
 
