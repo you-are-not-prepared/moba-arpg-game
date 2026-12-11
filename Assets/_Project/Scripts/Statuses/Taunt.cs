@@ -24,7 +24,7 @@ namespace Moba
         public static bool IsTaunted(Unit unit) =>
             unit != null && unit.TryGetComponent(out Taunt taunt) && taunt.enabled && taunt._remaining > 0f;
 
-        // Who `unit` has to attack, or null when it isn't taunted (or its taunter is gone).
+        // Who `unit` has to attack, or null when it isn't taunted (or its taunter is gone this frame).
         public static Unit SourceOf(Unit unit)
         {
             if (!IsTaunted(unit)) return null;
@@ -61,7 +61,9 @@ namespace Moba
         {
             _ring.Tick();
             _remaining -= Time.deltaTime;
-            if (_remaining > 0f) return;
+            // Ends early when the taunter dies or can't be targeted (on game-server clients the server decides).
+            bool sourceGone = !float.IsPositiveInfinity(_remaining) && (_source == null || !_source.IsTargetable);
+            if (_remaining > 0f && !sourceGone) return;
             _remaining = 0f;
             enabled = false;
         }
