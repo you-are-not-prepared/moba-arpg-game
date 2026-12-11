@@ -13,7 +13,7 @@ namespace Moba.EditorTools
     {
         // Testing: every objective appears within the first minute and comes back quickly. Set to false for the
         // real timers.
-        const bool TestObjectiveTimers = true;
+        const bool TestObjectiveTimers = false;
 
         const string NeutralsDir = Root + "/Neutrals";
 

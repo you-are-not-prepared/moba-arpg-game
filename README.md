@@ -389,7 +389,7 @@ Players get the game once as a zip from the [releases page](https://github.com/y
   Using any cheat marks the match. On the game server the menu works when `MOBA_CHEATS` is `on`.
 - **Test prices:** while `TestPrices` is `true` in `Assets/_Project/Editor/GameBuilder.cs`, every item, spell and mod costs **1 gold**.
 - **Bot shopping:** for now, bots buy only one spell (the shop's first, Bolt) for Q: no items and no mods. Set `fullShopping` on `BotBrain` to bring back spells for every slot, mods and items. With 1-gold prices that means a full inventory at once, and matches end within minutes. The same goes for the bots on the game server. Set it to `false` and rebuild for real prices.
-- **Test objective timers:** while `TestObjectiveTimers` is `true` in `Editor/GameBuilder.Objectives.cs`, every objective appears 20s into the match and comes back 30s after it falls (or is taken).
+- **Test objective timers:** off (the real timers above). Set `TestObjectiveTimers` to `true` in `Editor/GameBuilder.Objectives.cs` and rebuild the scenes to have every objective appear 20s into the match and come back 30s after it falls (or is taken).
 - **Test colours:** `TestKindColors` colours inventory tiles by kind (items orange, spells blue, mods green).
 
 ---
