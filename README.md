@@ -118,7 +118,7 @@ Every hero has a **passive**, a **signature spell** in **Q** from the start, and
 
 The kits are built in `Assets/_Project/Editor/GameBuilder.Kits.cs` (signatures, new and shared ultimates) and `GameBuilder.cs` (the original ultimates).
 
-Building blocks the heroes added, ready for new spells and mods: **slows** (a status like stun and burn, shown as an icy border on health bars), **ground zones** (`ZoneSpell`: warning ring, freeze, slow, damage, ally healing and speed), a **leap** (`LeapSpell`), **chain lightning** on spell hits, timed buffs (`SpellStorm`, `StormCloud`, `BurningBlades`, and the generic `BuffSpell`/`Buff`: attack speed, range, movement speed, damage reduction, Heat), self-centred auras (`AuraSpell`), heals (`HealSpell`: one ally or everyone around), incoming damage reduction (`Unit.incomingDamageMultiplier`), and `SpellEvents.Hit` for passives that react to spell hits. Projectile spells can also slow, chain and refund cooldowns; Burst can stun, slow, burn and fire several blasts in a line; melee spells can stun, execute and add Heat.
+Building blocks the heroes added (the shop spells added more, below): **slows** (a status like stun and burn, shown as an icy border on health bars), **ground zones** (`ZoneSpell`: warning ring, freeze, slow, damage, ally healing and speed), a **leap** (`LeapSpell`), **chain lightning** on spell hits, timed buffs (`SpellStorm`, `StormCloud`, `BurningBlades`, and the generic `BuffSpell`/`Buff`: attack speed, range, movement speed, damage reduction, Heat), self-centred auras (`AuraSpell`), heals (`HealSpell`: one ally or everyone around), incoming damage reduction (`Unit.incomingDamageMultiplier`), and `SpellEvents.Hit` for passives that react to spell hits. Projectile spells can also slow, chain and refund cooldowns; Burst can stun, slow, burn and fire several blasts in a line; melee spells can stun, execute and add Heat.
 
 Melee heroes and creeps show each attack as a swing: the model lunges at the target while a slash arc sweeps across in front (`MeleeSwing`, shader `Moba/MeleeSlash`). On the game server, every player sees it.
 
@@ -153,14 +153,33 @@ The trees are in `Assets/_Project/Editor/GameBuilder.Ascension.cs` (first versio
 - **The shop** works only in your base, plus anywhere while you're dead. Selling refunds 70% (signature spells: 100%). Open it with **B** or the Shop button.
 - **The inventory** has 8 slots, rearranged by dragging. Items, spells and mods all take a slot until equipped.
 - **Spells:** drag one from the inventory onto Q, W or E. Ranks belong to the slot, so swapping spells keeps the rank.
-- **Shop spells are blank slates** (`adaptive`): they deal the hero's base damage type, take its name and shape from that type, and its colours from the hero (`HeroDefinition.spellColors`). The shop shows what each becomes for you, e.g. "Projectile → Fireball".
+- **Shop spells are blank slates** (`adaptive`): they deal the hero's base damage type, take its name and shape from that type, and its colours from the hero (`HeroDefinition.spellColors`). The shop shows what each becomes for you, e.g. "Bolt → Firebolt". The 20 spells (game#48, first numbers, to be tuned) are built in `Assets/_Project/Editor/GameBuilder.ShopSpells.cs`:
 
   | Spell | What it does | Fire / Frost / Nature / Lightning / Physical / Air |
   |---|---|---|
-  | **Projectile** (ranged) | Explodes on the first enemy hit | Fireball / Ice Shard / Thorn / Spark / Arrow / Wind Blade |
-  | **Burst** (ranged) | Marks a 2.5m circle; after 0.6s everything inside is hit | Meteor / Ice Spikes / Thornburst / Lightning Strike / Arrow Rain / Cyclone |
-  | **Cleave** (melee) | Hits everything in a 120° cone in front of you | Flame Arc / Frost Arc / Bramble Swipe / Storm Arc / Cleave / Gale Arc |
-  | **Lunge** (melee) | Dashes up to 6m and hits everything around where you land | Flame Dash / Frost Dash / Root Leap / Thunder Dash / Lunge / Gust Dash |
+  | **Bolt** (ranged) | Fast, narrow projectile: hits the first enemy | Firebolt / Frostbolt / Thorn Dart / Spark / Arrow / Wind Dart |
+  | **Lance** (ranged) | 0.35s wind-up, then a very fast piercing line; up to +40% damage at max range | Solar Lance / Glacial Spear / Briar Spear / Lightning Lance / Ballista Bolt / Piercing Gale |
+  | **Eruption** (ranged) | 3m circle erupts after 0.8s: stuns in the middle, slows the rest | Eruption / Ice Burst / Root Burst / Thunderclap / Boulder Drop / Downdraft |
+  | **Blight** (ranged) | Curses the first enemy hit (damage over 5s); jumps to the nearest enemy if it dies cursed | Immolate / Frostbite / Venom / Overload / Barbed Shot / Suffocate |
+  | **Miasma** (ranged) | 3m zone for 4s that damages and slows | Scorched Earth / Hoarfrost / Miasma / Static Field / Caltrops / Dust Storm |
+  | **Snare** (ranged) | Slower projectile that roots the first enemy hit | Cinder Chain / Frost Shackle / Entangle / Static Bind / Bola / Air Shackle |
+  | **Vortex** (ranged) | 3.5m circle: after 0.6s pulls everyone inside to the centre, hits and slows | Firewhirl / Maelstrom / Grasping Vines / Magnetize / Gravity Well / Vortex |
+  | **Hook** (ranged) | Pulls the first enemy hit to you | Ember Chain / Ice Hook / Vine Lash / Arc Tether / Grappling Hook / Downwind |
+  | **Rend** (melee) | Quick 60° strike; enemies bleed, up to 3 bleeds | Searing Cut / Rime Cut / Thorn Rake / Shock Slash / Rend / Razor Wind |
+  | **Sunder** (melee) | 0.4s wind-up, then a 5m slam: stuns and weakens (+15% damage taken) | Magma Slam / Glacier Slam / Earthsplitter / Thunder Slam / Sunder / Sky Hammer |
+  | **Charge** (melee) | Rush 8m; stops at the first enemy hero (damage + stun), pushes creeps aside; 30% less damage taken while charging | Blazing Charge / Frost Rush / Stampede / Thunder Rush / Charge / Gale Rush |
+  | **Challenge** (melee) | Enemies within 4m can only attack you (taunt); you take 30% less damage for 4s | Ember Roar / Frost Roar / Wild Roar / Thunder Roar / Challenge / Howling Gale |
+  | **Shadowstep** (melee) | Teleport behind an enemy; the next attack deals bonus damage + 10% of its missing health | Flame Step / Frost Step / Thicket Step / Blink Strike / Shadowstep / Wind Step |
+  | **Riposte** (melee) | Block all damage for 1s; if a hero hit you, strike back around you and stun, otherwise half the cooldown back | Ember Parry / Ice Parry / Bark Parry / Static Parry / Riposte / Wind Parry |
+  | **Drain Strike** (melee) | Strike an enemy, heal 50% of the damage (25% against non-heroes) | Cinder Drain / Frost Siphon / Life Drain / Siphon Strike / Bloodletting / Breath Thief |
+  | **Mending Wave** (any) | Wide wave through everything: heals allied heroes, damages enemies | Phoenix Wave / Tidal Mend / Verdant Wave / Galvanic Wave / Mending Wave / Zephyr |
+  | **Ward** (any) | Shields an allied hero or you for 3s; bursts on nearby enemies when it ends | Flame Ward / Ice Barrier / Barkskin / Static Shield / Iron Ward / Wind Ward |
+  | **Rally** (any) | You and allied heroes within 7m: movement speed burst (fading) and attack speed for 4s | Battle Fervor / Cold Resolve / Wild Call / Overcharge / Rally / Fair Winds |
+  | **Empower** (any) | 5s of faster attacks with bonus damage of your type; every 3rd one splashes | Flaming Edge / Frost Edge / Venom Edge / Charged Edge / Keen Edge / Wind Edge |
+  | **Vanish** (any) | Invisible to enemies and faster; attacking or casting ends it, and that first hit deals more and slows. Enemy towers within 7m see you; enemy heroes within 4m see a faint shimmer | Smokescreen / Frost Mist / Camouflage / Flicker / Vanish / Fade |
+
+- **Type effects:** the direct hits of the damaging shop spells (not damage over time or zones) add an effect from the damage type (`Scripts/Abilities/TypeEffects.cs`, first version): **Fire** burns for 20% more over 3s, **Frost** slows 15% for 1.5s, **Nature** heals you for 8% of the damage, **Lightning** arcs to one more enemy within 4m for 20%, **Physical** deals 15% more to targets below 40% health, **Air** pushes the target 1m back.
+- **New statuses** (`Scripts/Statuses/`), shown on health bars: **root** (can't move, can still attack and cast; green border), **taunt** (can only attack the taunter; red border), **weaken** (takes more damage; dark red border), **affliction** (typed damage over time like bleeds and curses; purple border), and **shields** (white part after the health). Also stealth, parry, wind-ups (`Channel`), stacking timed buffs (`TimedBuff`) and empowered attacks (`AttackBonus`). On the game server, `NetworkUnit` sends them all to the clients.
 
   The looks are built at runtime (`Scripts/Abilities/SpellLook.cs`, `SpellBurstEffect.cs`) from the tinted materials in `Resources/SpellLooks.asset`; on the game server they reach every client with the caster, so each player sees the right colours.
 - **Mods:** drag one onto a spell to socket it. Each spell has 3 sockets; a mod only works if it suits the spell (e.g. *Volley* needs a projectile spell).
@@ -339,7 +358,7 @@ Players get the game once as a zip from the [releases page](https://github.com/y
 
   Using any cheat marks the match. On the game server the menu works when `MOBA_CHEATS` is `on`.
 - **Test prices:** while `TestPrices` is `true` in `Assets/_Project/Editor/GameBuilder.cs`, every item, spell and mod costs **1 gold**.
-- **Bot shopping:** for now, bots buy only one spell (the shop's first, Projectile) for Q: no items and no mods. Set `fullShopping` on `BotBrain` to bring back spells for every slot, mods and items. With 1-gold prices that means a full inventory at once, and matches end within minutes. The same goes for the bots on the game server. Set it to `false` and rebuild for real prices.
+- **Bot shopping:** for now, bots buy only one spell (the shop's first, Bolt) for Q: no items and no mods. Set `fullShopping` on `BotBrain` to bring back spells for every slot, mods and items. With 1-gold prices that means a full inventory at once, and matches end within minutes. The same goes for the bots on the game server. Set it to `false` and rebuild for real prices.
 - **Test colours:** `TestKindColors` colours inventory tiles by kind (items orange, spells blue, mods green).
 
 ---
@@ -358,6 +377,7 @@ Assets/_Project/
     Abilities/  Spell framework: AbilityCaster, AbilityDefinition, spells, mods, projectiles
     Bots/       BotBrain (hero AI)
     Heroes/     Hero mechanics: ascension, Aegis Wall shield, Bloodrush haste, isolation passive
+    Statuses/   Root, taunt, weaken, affliction, shield, stealth, parry, channel, timed buffs, attack bonuses
     Items/      Inventory, shop, item catalog, loadout (equip/swap rules)
     Match/      Heroes, roster, map layouts, MatchSettings, MatchBootstrap (spawns the lineup)
     Net/        Game server: NetSession, GameServer (server boot), GameClient (joining), NetworkUnit/Hero/Match, NetItems (item ids)

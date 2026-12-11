@@ -4,9 +4,10 @@ using UnityEngine.AI;
 
 namespace Moba
 {
-    // Moves a hero to a point in a quick arc (Oren's Blazing Leap), then calls `landed`. The NavMeshAgent stops
-    // steering meanwhile and is warped to the landing spot. On a game server the arc reaches clients through the
-    // position sync. Orders given during the leap wait until it lands.
+    // Moves a unit to a point in a quick arc (Oren's Blazing Leap), then calls `landed`. With no height it's a dash
+    // (Charge) or forced movement (a pull or a push, see Push). The NavMeshAgent stops steering meanwhile and is warped
+    // to the landing spot. A `stop` check can end it early where the unit is (Charge stopping at a hero). On a game
+    // server the movement reaches clients through the position sync. Orders given during the leap wait until it lands.
     [DisallowMultipleComponent]
     public class Leap : MonoBehaviour
     {
@@ -14,14 +15,29 @@ namespace Moba
         Vector3 _from, _to;
         float _time, _duration, _height;
         Action _landed;
+        Func<bool> _stop;
 
         public static bool IsLeaping(Unit unit) => unit != null && unit.TryGetComponent(out Leap l) && l.enabled;
 
-        public static void Perform(Unit unit, Vector3 to, float duration, float height, Action landed)
+        public static void Perform(Unit unit, Vector3 to, float duration, float height, Action landed, Func<bool> stop = null)
         {
             if (unit == null || !unit.IsAlive) return;
             if (!unit.TryGetComponent(out Leap leap)) leap = unit.gameObject.AddComponent<Leap>();
             leap.Begin(to, duration, height, landed);
+            leap._stop = stop;
+        }
+
+        // Forced movement (pulls, pushes) toward `to`, stopping where walkable ground ends. Skipped for structures,
+        // rooted units and units already moving this way (so a push can't cancel someone's own leap).
+        public static void Push(Unit unit, Vector3 to, float duration)
+        {
+            if (unit == null || !unit.IsAlive || unit.kind == UnitKind.Tower || unit.kind == UnitKind.Core) return;
+            if (IsLeaping(unit) || Root.IsRooted(unit) || !unit.TryGetComponent(out NavMeshAgent agent) || !agent.enabled) return;
+            Vector3 from = unit.transform.position;
+            if (NavMesh.Raycast(from, to, out NavMeshHit hit, NavMesh.AllAreas)) to = hit.position;
+            else if (NavMesh.SamplePosition(to, out hit, 1f, NavMesh.AllAreas)) to = hit.position;
+            else return;
+            Perform(unit, to, duration, 0f, null);
         }
 
         void Awake() => _agent = GetComponent<NavMeshAgent>();
@@ -50,6 +66,13 @@ namespace Moba
             _time += Time.deltaTime;
             float p = Mathf.Clamp01(_time / _duration);
             transform.position = Vector3.Lerp(_from, _to, p) + Vector3.up * (Mathf.Sin(p * Mathf.PI) * _height);
+            if (p < 1f && _stop != null && _stop())
+            {
+                Vector3 here = Vector3.Lerp(_from, _to, p);
+                _to = NavMesh.SamplePosition(here, out NavMeshHit hit, 1.5f, NavMesh.AllAreas) ? hit.position : here;
+                Land();
+                return;
+            }
             if (p < 1f) return;
             Land();
         }
@@ -65,6 +88,7 @@ namespace Moba
             transform.position = _to;
             Action landed = _landed;
             _landed = null;
+            _stop = null;
             landed?.Invoke();
         }
 

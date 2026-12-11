@@ -14,6 +14,13 @@ namespace Moba
         float ModifyOutgoingDamage(Unit target, float amount);
     }
 
+    // Takes damage before health does (a shield, a parry). Registered with Unit.AddAbsorber.
+    public interface IDamageAbsorber
+    {
+        // Returns what's left of `amount` after absorbing.
+        float Absorb(float amount, Unit source);
+    }
+
     // Anything on the map that has a team and health and can be targeted.
     // Pivot is at the unit's feet; distances are measured edge-to-edge on the XZ plane.
     public class Unit : MonoBehaviour
@@ -55,6 +62,7 @@ namespace Moba
         public float xpBounty;
 
         readonly List<IOutgoingDamageModifier> _damageModifiers = new();
+        readonly List<IDamageAbsorber> _absorbers = new();
 
         // Multiplies all damage this unit takes (0.6 = 40% less; timed buffs such as Unbreakable).
         [NonSerialized] public float incomingDamageMultiplier = 1f;
@@ -93,6 +101,9 @@ namespace Moba
             amount *= DamageTypes.Matchup(type, baseDamageType) * Mathf.Max(0f, 1f - Resistance(type)) * incomingDamageMultiplier;
             if (kind == UnitKind.Hero && source != null && source.kind == UnitKind.Hero && source.team != team)
                 _lastHitByHero[source] = Time.time;
+            for (int i = _absorbers.Count - 1; i >= 0 && amount > 0f; i--)
+                if (i < _absorbers.Count) amount = _absorbers[i].Absorb(amount, source);
+            if (amount <= 0f) return;
             float dealt = Mathf.Min(amount, Health); // overkill doesn't count
             Health = Mathf.Max(0f, Health - amount);
             if (dealt > 0f)
@@ -127,6 +138,13 @@ namespace Moba
         }
 
         public void RemoveDamageModifier(IOutgoingDamageModifier modifier) => _damageModifiers.Remove(modifier);
+
+        public void AddAbsorber(IDamageAbsorber absorber)
+        {
+            if (!_absorbers.Contains(absorber)) _absorbers.Add(absorber);
+        }
+
+        public void RemoveAbsorber(IDamageAbsorber absorber) => _absorbers.Remove(absorber);
 
         float ModifyOutgoingDamage(Unit target, float amount)
         {
@@ -172,14 +190,14 @@ namespace Moba
             return d.magnitude - radius - other.radius;
         }
 
-        // Closest targetable enemy within `range` (edge-to-edge), optionally filtered.
+        // Closest targetable enemy within `range` (edge-to-edge), optionally filtered. Stealthed enemies don't count.
         public Unit FindClosestEnemy(float range, Func<Unit, bool> filter = null)
         {
             Unit best = null;
             float bestDist = range;
             foreach (Unit u in s_All)
             {
-                if (u.team == team || !u.IsTargetable) continue;
+                if (u.team == team || !u.IsTargetable || Stealth.IsHiddenFrom(u, team)) continue;
                 if (filter != null && !filter(u)) continue;
                 float d = EdgeDistanceTo(u);
                 if (d <= bestDist)

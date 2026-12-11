@@ -4,9 +4,9 @@ using UnityEngine.AI;
 
 namespace Moba.Abilities
 {
-    // A melee spell, either a swing at everything in a cone in front of the caster (Cleave) or, with a lunge, a quick
-    // dash to a point that hits everything around where it lands (Lunge). Adaptive in the shop: the swing and the
-    // impact take the hero's damage type and colours.
+    // A melee spell: a swing at everything in a cone in front of the caster (Rend), a slam along a line (Sunder), or,
+    // with a lunge, a quick dash to a point that hits everything around where it lands. Adaptive in the shop: the
+    // swing and the impact take the hero's damage type and colours.
     [CreateAssetMenu(menuName = "MOBA/Spells/Melee Spell", fileName = "MeleeSpell")]
     public class MeleeSpell : AbilityDefinition
     {
@@ -17,6 +17,13 @@ namespace Moba.Abilities
         public float reach = 3f;
         [Tooltip("Width of the cone in degrees.")]
         public float coneAngle = 120f;
+
+        [Header("Line (instead of a cone)")]
+        [Tooltip("More than 0: hits a strip this long in front of the caster instead of the cone.")]
+        public float lineLength;
+        public float lineWidth = 1.5f;
+        [Tooltip("Seconds the caster stands still before the hit (a stun cancels it).")]
+        public float windup;
 
         [Header("Lunge")]
         public bool lunge;
@@ -31,6 +38,13 @@ namespace Moba.Abilities
         public float executeFraction;
         [Tooltip("Heat the caster gains when the spell hits anything (Kindled Blade).")]
         public int heatStacks;
+        [Tooltip("0.15 = enemies hit take 15% more damage of every type for weakenSeconds.")]
+        public float weaken;
+        public float weakenSeconds = 4f;
+        [Tooltip("Per rank: damage over time on enemies hit, over afflictSeconds, stacking up to afflictStacks (Rend).")]
+        public float[] afflictByRank = { 0f };
+        public float afflictSeconds = 4f;
+        public int afflictStacks = 1;
 
         void Reset()
         {
@@ -39,7 +53,7 @@ namespace Moba.Abilities
             range = 0f;
         }
 
-        public override float IndicatorRange => lunge ? range : reach;
+        public override float IndicatorRange => lunge ? range : lineLength > 0f ? lineLength : reach;
 
         public float DamageAt(int rank) =>
             damageByRank is { Length: > 0 } ? damageByRank[Mathf.Clamp(rank - 1, 0, damageByRank.Length - 1)] : 0f;
@@ -56,8 +70,36 @@ namespace Moba.Abilities
             {
                 Stun = stunSeconds > 0f ? stunSeconds + HeroAscension.StunBonusOf(caster) : 0f,
                 Execute = executeFraction,
+                Weaken = weaken,
+                WeakenSeconds = weakenSeconds,
+                AfflictTotal = ValueAt(afflictByRank, context.Rank),
+                AfflictSeconds = afflictSeconds,
+                AfflictStacks = afflictStacks,
+                AfflictKey = name,
             };
             int heat = heatStacks;
+
+            if (lineLength > 0f)
+            {
+                float length = m.Radius(lineLength);
+                Vector3 forward = dir.normalized;
+                void Slam()
+                {
+                    if (caster == null || !caster.IsAlive || Stun.IsStunned(caster)) return;
+                    Vector3 origin = caster.transform.position;
+                    SpellLook.Play(SpellLookKind.Line, m.damageType, caster, origin, forward * (caster.radius + length), lineWidth, 0f);
+                    if (SpellArea.Line(caster, origin, forward, caster.radius + length, lineWidth, damage, m, effects) > 0)
+                        AddHeat(caster, heat);
+                }
+                if (windup <= 0f)
+                {
+                    Slam();
+                    return;
+                }
+                Channel.Begin(caster, windup);
+                Delayed.Run(windup, Slam);
+                return;
+            }
 
             if (!lunge)
             {
@@ -91,12 +133,20 @@ namespace Moba.Abilities
             string hit = $"{DamageAt(rank) * m.damageMultiplier:0} {DamageWord(m)}";
             var parts = new List<string>
             {
-                lunge ? $"dash up to {range:0.#}m, then {hit} within {m.Radius(landingRadius):0.#}m" : $"{hit} in a {coneAngle:0}° cone, {m.Radius(reach):0.#}m",
+                lunge ? $"dash up to {range:0.#}m, then {hit} within {m.Radius(landingRadius):0.#}m"
+                : lineLength > 0f ? $"{hit} in a {m.Radius(lineLength):0.#}m line"
+                : $"{hit} in a {coneAngle:0}° cone, {m.Radius(reach):0.#}m",
             };
+            if (windup > 0f) parts.Add($"{windup:0.##}s wind-up");
             if (stunSeconds > 0f) parts.Add($"stuns for {stunSeconds:0.##}s");
             if (executeFraction > 0f) parts.Add($"+{executeFraction * 100f:0}% of the target's missing health");
             if (heatStacks > 0) parts.Add($"+{heatStacks} Heat on hit");
+            if (weaken > 0f) parts.Add($"enemies hit take {weaken * 100f:0}% more damage for {weakenSeconds:0.#}s");
+            if (ValueAt(afflictByRank, rank) > 0f)
+                parts.Add($"then {ValueAt(afflictByRank, rank) * m.damageMultiplier:0} over {afflictSeconds:0.#}s"
+                          + (afflictStacks > 1 ? $", stacking {afflictStacks} times" : ""));
             if (m.burnFraction > 0f) parts.Add($"burns for {DamageAt(rank) * m.damageMultiplier * m.burnFraction:0} over {m.burnDuration:0.#}s");
+            AddTypeEffect(parts, m);
             return string.Join(" · ", parts);
         }
     }

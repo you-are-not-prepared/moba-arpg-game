@@ -519,7 +519,7 @@ namespace Moba.UI
 
                 var info = new VisualElement { pickingMode = PickingMode.Ignore };
                 info.AddToClassList("shop-item__info");
-                // Adaptive spells show what they become for this hero: "Projectile → Fireball".
+                // Adaptive spells show what they become for this hero: "Bolt → Firebolt".
                 string adapted = item.NameFor(Holder);
                 var name = new Label(adapted != item.displayName ? $"{item.displayName} → {adapted}" : item.displayName)
                     { pickingMode = PickingMode.Ignore };

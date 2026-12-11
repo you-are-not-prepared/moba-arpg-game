@@ -36,6 +36,7 @@ MonoBehaviour:
   - 
   - 
   - 
+  typeEffects: 0
   targeting: 2
   unitFilter: 1
   range: 7

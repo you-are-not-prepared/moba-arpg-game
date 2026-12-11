@@ -37,6 +37,7 @@ MonoBehaviour:
   - 
   - 
   - 
+  typeEffects: 0
   targeting: 1
   unitFilter: 0
   range: 7
@@ -53,6 +54,9 @@ MonoBehaviour:
   - 220
   reach: 3
   coneAngle: 120
+  lineLength: 0
+  lineWidth: 1.5
+  windup: 0
   lunge: 1
   lungeSeconds: 0.25
   lungeHeight: 0.8
@@ -60,3 +64,9 @@ MonoBehaviour:
   stunSeconds: 0
   executeFraction: 0.15
   heatStacks: 0
+  weaken: 0
+  weakenSeconds: 4
+  afflictByRank:
+  - 0
+  afflictSeconds: 4
+  afflictStacks: 1

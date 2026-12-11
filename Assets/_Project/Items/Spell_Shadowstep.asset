@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3234d5e1d983b1419712f39a7f3a656, type: 3}
+  m_Name: Spell_Shadowstep
+  m_EditorClassIdentifier: Assembly-CSharp::Moba.Abilities.BlinkStrikeSpell
+  displayName: Shadowstep
+  description: 'Assassin: teleport behind an enemy; your next attack deals bonus
+    damage plus some of its missing health.'
+  cost: 1
+  sellsAtFullPrice: 0
+  icon: {fileID: 0}
+  color: {r: 0.2, g: 0.45, b: 0.95, a: 1}
+  glyph: SH
+  tags: 40
+  damageType: 0
+  adaptive: 1
+  typeNames:
+  - Flame Step
+  - Frost Step
+  - Thicket Step
+  - Blink Strike
+  - Shadowstep
+  - Wind Step
+  typeGlyphs:
+  - FS
+  - FS
+  - TS
+  - BS
+  - SH
+  - WS
+  typeEffects: 1
+  targeting: 2
+  unitFilter: 0
+  range: 7
+  areaRadius: 0
+  cooldownByRank:
+  - 14
+  - 13
+  - 12
+  - 11
+  - 10
+  manaCostByRank:
+  - 60
+  bonusByRank:
+  - 60
+  - 90
+  - 120
+  - 150
+  - 180
+  missingHealth: 0.1
+  window: 3

@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d77555bc80bf5494ab6758be7e7f3d38, type: 3}
+  m_Name: Spell_Challenge
+  m_EditorClassIdentifier: Assembly-CSharp::Moba.Abilities.TauntSpell
+  displayName: Challenge
+  description: 'Tank: a roar that makes nearby enemies attack only you, while you
+    take less damage.'
+  cost: 1
+  sellsAtFullPrice: 0
+  icon: {fileID: 0}
+  color: {r: 0.2, g: 0.45, b: 0.95, a: 1}
+  glyph: CH
+  tags: 26
+  damageType: 0
+  adaptive: 1
+  typeNames:
+  - Ember Roar
+  - Frost Roar
+  - Wild Roar
+  - Thunder Roar
+  - Challenge
+  - Howling Gale
+  typeGlyphs:
+  - ER
+  - FR
+  - WR
+  - TR
+  - CH
+  - HG
+  typeEffects: 0
+  targeting: 0
+  unitFilter: 0
+  range: 0
+  areaRadius: 0
+  cooldownByRank:
+  - 18
+  - 17
+  - 16
+  - 15
+  - 14
+  manaCostByRank:
+  - 80
+  radius: 4
+  tauntByRank:
+  - 1.25
+  - 1.4
+  - 1.5
+  - 1.6
+  - 1.75
+  damageReduction: 0.3
+  damageReductionSeconds: 4

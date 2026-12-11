@@ -27,7 +27,7 @@ namespace Moba.Bots
         public float heroRange = 9f;
         [Tooltip("With this much gold (and something to buy), the bot walks home to shop.")]
         public int recallGold = 1500;
-        [Tooltip("Buy spells for every slot, mods and items. Off for now: bots buy one spell (the shop's first, Fireball) " +
+        [Tooltip("Buy spells for every slot, mods and items. Off for now: bots buy one spell (the shop's first, Bolt) " +
                  "for Q and nothing else, until items and prices are balanced.")]
         public bool fullShopping;
 
@@ -211,6 +211,15 @@ namespace Moba.Bots
                 AbilityDefinition ability = _abilities.GetSlot(slot).ability;
                 switch (ability)
                 {
+                    case ProjectileSpell wave when wave.allyHealByRank is { Length: > 0 } && wave.allyHealByRank[0] > 0f:
+                    {
+                        // Mending Wave: toward a hurt ally, else at an enemy hero.
+                        Unit ally = HurtAlly(wave.maxDistance * 0.85f, 0.75f);
+                        if (ally == _unit) ally = null;
+                        Unit target = ally ?? (enemyHero != null && _unit.EdgeDistanceTo(enemyHero) <= wave.maxDistance * 0.85f ? enemyHero : null);
+                        if (target != null && _hero.OrderCast(slot, target.transform.position, null)) return true;
+                        break;
+                    }
                     case ProjectileSpell spell:
                     {
                         Unit target = enemyHero != null && _unit.EdgeDistanceTo(enemyHero) <= spell.maxDistance * 0.85f
@@ -235,13 +244,42 @@ namespace Moba.Bots
                     case MeleeSpell melee:
                     {
                         // Lunge toward a hero in dash range; swing at whatever is in reach.
-                        float reach = melee.lunge ? melee.range : melee.reach;
+                        float reach = melee.lunge ? melee.range : melee.lineLength > 0f ? melee.lineLength : melee.reach;
                         Unit target = enemyHero != null && _unit.EdgeDistanceTo(enemyHero) <= reach ? enemyHero : null;
                         if (target == null && !melee.lunge && ManaFraction > 0.5f)
                             target = _unit.FindClosestEnemy(reach, u => u.kind == UnitKind.Creep && !IsUnsafe(u.transform.position));
                         if (target != null && _hero.OrderCast(slot, target.transform.position, null)) return true;
                         break;
                     }
+                    case ChargeSpell charge:
+                        if (enemyHero != null && WantsToFight(enemyHero) && _unit.EdgeDistanceTo(enemyHero) <= charge.distance - 1f
+                            && _hero.OrderCast(slot, enemyHero.transform.position, null)) return true;
+                        break;
+                    case TauntSpell taunt:
+                        if (enemyHero != null && _unit.EdgeDistanceTo(enemyHero) <= taunt.radius - 0.5f
+                            && _hero.OrderCast(slot, default, null)) return true;
+                        break;
+                    case ParrySpell:
+                        if (enemyHero != null && _unit.EdgeDistanceTo(enemyHero) <= 3f && _hero.OrderCast(slot, default, null)) return true;
+                        break;
+                    case ShieldSpell shield:
+                    {
+                        Unit ally = HurtAlly(shield.range, 0.7f);
+                        if (ally == null && enemyHero != null && _unit.EdgeDistanceTo(enemyHero) <= 5f) ally = _unit;
+                        if (ally != null && _hero.OrderCast(slot, ally.transform.position, ally)) return true;
+                        break;
+                    }
+                    case RallySpell:
+                        if (enemyHero != null && _unit.EdgeDistanceTo(enemyHero) <= 8f && _hero.OrderCast(slot, default, null)) return true;
+                        break;
+                    case EmpowerSpell:
+                        if (enemyHero != null && _unit.EdgeDistanceTo(enemyHero) <= _attacker.range + 2f && _hero.OrderCast(slot, default, null)) return true;
+                        break;
+                    case StealthSpell:
+                        // To close in on a hero it wants to fight (escaping: UseEscapeAbilities).
+                        if (enemyHero != null && WantsToFight(enemyHero) && _unit.EdgeDistanceTo(enemyHero) > _attacker.range + 2f
+                            && _hero.OrderCast(slot, default, null)) return true;
+                        break;
                     case HealSpell heal when heal.area:
                         if (HurtAlly(heal.radius, 0.6f) != null && _hero.OrderCast(slot, default, null)) return true;
                         break;
@@ -299,7 +337,8 @@ namespace Moba.Bots
             {
                 if (_abilities.GetCastBlock(slot) != CastBlock.None) continue;
                 AbilityDefinition ability = _abilities.GetSlot(slot).ability;
-                if (ability is HasteSpell || ability is ShieldWallSpell) _hero.OrderCast(slot, default, null);
+                if (ability is HasteSpell || ability is ShieldWallSpell || ability is StealthSpell) _hero.OrderCast(slot, default, null);
+                else if (ability is ShieldSpell) _hero.OrderCast(slot, transform.position, _unit);
             }
         }
 

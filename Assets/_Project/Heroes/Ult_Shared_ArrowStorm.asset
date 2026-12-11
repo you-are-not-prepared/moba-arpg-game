@@ -37,6 +37,7 @@ MonoBehaviour:
   - 
   - 
   - 
+  typeEffects: 0
   targeting: 1
   unitFilter: 0
   range: 11
@@ -59,3 +60,6 @@ MonoBehaviour:
   slow: 0.25
   slowSeconds: 1.5
   burnFraction: 0
+  innerRadius: 0
+  innerStun: 1
+  pull: 0

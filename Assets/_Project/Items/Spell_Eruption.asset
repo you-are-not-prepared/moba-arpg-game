@@ -1,0 +1,73 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 58c68f4fb7f954943a62ae8692b2d819, type: 3}
+  m_Name: Spell_Eruption
+  m_EditorClassIdentifier: Assembly-CSharp::Moba.Abilities.BurstSpell
+  displayName: Eruption
+  description: 'Area burst with a bullseye: marks a circle that erupts, stunning
+    enemies in the middle and slowing the rest.'
+  cost: 1
+  sellsAtFullPrice: 0
+  icon: {fileID: 0}
+  color: {r: 0.2, g: 0.45, b: 0.95, a: 1}
+  glyph: ER
+  tags: 2
+  damageType: 0
+  adaptive: 1
+  typeNames:
+  - Eruption
+  - Ice Burst
+  - Root Burst
+  - Thunderclap
+  - Boulder Drop
+  - Downdraft
+  typeGlyphs:
+  - ER
+  - IB
+  - RB
+  - TH
+  - BD
+  - DO
+  typeEffects: 1
+  targeting: 1
+  unitFilter: 0
+  range: 10
+  areaRadius: 3
+  cooldownByRank:
+  - 9
+  - 8.5
+  - 8
+  - 7.5
+  - 7
+  manaCostByRank:
+  - 60
+  - 65
+  - 70
+  - 75
+  - 80
+  radius: 3
+  delay: 0.8
+  damageByRank:
+  - 90
+  - 125
+  - 160
+  - 195
+  - 230
+  count: 1
+  spacing: 3
+  stunSeconds: 0
+  slow: 0.3
+  slowSeconds: 1.5
+  burnFraction: 0
+  innerRadius: 1.2
+  innerStun: 1
+  pull: 0

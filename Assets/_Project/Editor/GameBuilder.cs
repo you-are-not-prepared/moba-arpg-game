@@ -1089,10 +1089,6 @@ namespace Moba.EditorTools
                     "Two hands, no regrets."),
                 Item("Executioner", "Executioner", 3000, 70f, "EX", new Color(0.75f, 0.25f, 0.25f),
                     "The finishing blow, sharpened."),
-                Projectile(m),
-                Burst(),
-                Cleave(),
-                Lunge(),
                 Mod("Mod_Volley", "Volley", 500, "VO", new Color(0.3f, 0.55f, 0.85f),
                     "The spell fires 2 extra projectiles in a fan.",
                     SpellTags.Projectile, mod => mod.extraProjectiles = 2),
@@ -1112,6 +1108,9 @@ namespace Moba.EditorTools
                         mod.burnDuration = 3f;
                     }),
             };
+
+            // The shop spells go between the items and the mods (GameBuilder.ShopSpells.cs).
+            items.InsertRange(items.FindIndex(i => i is ModDefinition), ShopSpells(m));
 
             var catalog = LoadOrCreate<ItemCatalog>(ItemCatalogPath);
             catalog.items = items;
@@ -1142,6 +1141,7 @@ namespace Moba.EditorTools
             library.lines = m.Lightning;
             library.ring = m.FrostWarning;
             library.slash = m.MeleeSlash;
+            library.shield = m.ShieldWall;
             EditorUtility.SetDirty(library);
         }
 
@@ -1165,96 +1165,6 @@ namespace Moba.EditorTools
         // Fire, Frost, Nature, Lightning, Physical, Air.
         static string[] PerType(string fire, string frost, string nature, string lightning, string physical, string air) =>
             new[] { fire, frost, nature, lightning, physical, air };
-
-        static ProjectileSpell Projectile(Mats m)
-        {
-            // Was Spell_Fireball: moving the asset keeps its GUID, so scenes and prefabs still point at it.
-            const string path = ItemsDir + "/Spell_Projectile.asset";
-            if (AssetDatabase.LoadAssetAtPath<ProjectileSpell>(path) == null
-                && AssetDatabase.LoadAssetAtPath<ProjectileSpell>($"{ItemsDir}/Spell_Fireball.asset") != null)
-                AssetDatabase.MoveAsset($"{ItemsDir}/Spell_Fireball.asset", path);
-            var spell = Adaptive<ProjectileSpell>("Spell_Projectile", "Projectile",
-                "Fires a projectile that explodes on the first enemy it hits. It takes your hero's damage type and look.",
-                450, "PR", PerType("Fireball", "Ice Shard", "Thorn", "Spark", "Arrow", "Wind Blade"),
-                PerType("FB", "IS", "TH", "SP", "AR", "WB"));
-            spell.tags = SpellTags.Projectile | SpellTags.AreaOfEffect;
-            spell.targeting = AbilityTargeting.Point;
-            spell.range = 0f; // skillshot: fires immediately toward the clicked point
-            spell.cooldownByRank = new[] { 1.5f, 1.4f, 1.3f, 1.2f, 1f };
-            spell.manaCostByRank = new[] { 30f, 32f, 34f, 36f, 38f };
-            spell.baseDamage = 60f;
-            spell.damagePerRank = 25f;
-            spell.explosionRadius = 2.5f;
-            spell.pierce = false;
-            spell.stunDuration = 0f;
-            spell.projectileSpeed = 18f;
-            spell.maxDistance = 14f;
-            spell.projectileSize = 0.6f;
-            spell.spreadAngle = 15f;
-            spell.projectileMaterial = m.Fire;
-            spell.explosionMaterial = m.Explosion;
-            EditorUtility.SetDirty(spell);
-            return spell;
-        }
-
-        static BurstSpell Burst()
-        {
-            var spell = Adaptive<BurstSpell>("Spell_Burst", "Burst",
-                "Marks a circle; after a moment everything inside is hit. It takes your hero's damage type and look.",
-                500, "BU", PerType("Meteor", "Ice Spikes", "Thornburst", "Lightning Strike", "Arrow Rain", "Cyclone"),
-                PerType("ME", "IC", "TB", "LS", "RA", "CY"));
-            spell.tags = SpellTags.AreaOfEffect;
-            spell.targeting = AbilityTargeting.Point;
-            spell.range = 9f;
-            spell.radius = 2.5f;
-            spell.areaRadius = spell.radius;
-            spell.delay = 0.6f;
-            spell.damageByRank = new[] { 80f, 110f, 140f, 170f, 200f };
-            spell.cooldownByRank = new[] { 6f, 5.5f, 5f, 4.5f, 4f };
-            spell.manaCostByRank = new[] { 50f, 55f, 60f, 65f, 70f };
-            EditorUtility.SetDirty(spell);
-            return spell;
-        }
-
-        static MeleeSpell Cleave()
-        {
-            var spell = Adaptive<MeleeSpell>("Spell_Cleave", "Cleave",
-                "A wide swing that hits every enemy in front of you. It takes your hero's damage type and look.",
-                400, "CL", PerType("Flame Arc", "Frost Arc", "Bramble Swipe", "Storm Arc", "Cleave", "Gale Arc"),
-                PerType("FA", "FR", "BS", "SA", "CL", "GA"));
-            spell.tags = SpellTags.Melee | SpellTags.AreaOfEffect;
-            spell.targeting = AbilityTargeting.Point;
-            spell.range = 0f;
-            spell.lunge = false;
-            spell.reach = 3f;
-            spell.coneAngle = 120f;
-            spell.damageByRank = new[] { 70f, 100f, 130f, 160f, 190f };
-            spell.cooldownByRank = new[] { 4f, 3.75f, 3.5f, 3.25f, 3f };
-            spell.manaCostByRank = new[] { 30f, 33f, 36f, 39f, 42f };
-            EditorUtility.SetDirty(spell);
-            return spell;
-        }
-
-        static MeleeSpell Lunge()
-        {
-            var spell = Adaptive<MeleeSpell>("Spell_Lunge", "Lunge",
-                "Dashes to a point and hits every enemy around where you land. It takes your hero's damage type and look.",
-                450, "LU", PerType("Flame Dash", "Frost Dash", "Root Leap", "Thunder Dash", "Lunge", "Gust Dash"),
-                PerType("FD", "FD", "RL", "TD", "LU", "GD"));
-            spell.tags = SpellTags.Melee | SpellTags.AreaOfEffect;
-            spell.targeting = AbilityTargeting.Point;
-            spell.range = 6f;
-            spell.areaRadius = 2.2f;
-            spell.lunge = true;
-            spell.lungeSeconds = 0.25f;
-            spell.lungeHeight = 0.8f;
-            spell.landingRadius = 2.2f;
-            spell.damageByRank = new[] { 60f, 85f, 110f, 135f, 160f };
-            spell.cooldownByRank = new[] { 8f, 7.5f, 7f, 6.5f, 6f };
-            spell.manaCostByRank = new[] { 40f, 44f, 48f, 52f, 56f };
-            EditorUtility.SetDirty(spell);
-            return spell;
-        }
 
         static ModDefinition Mod(string id, string displayName, int cost, string glyph, Color color, string description,
             SpellTags requiredTags, System.Action<ModDefinition> configure)

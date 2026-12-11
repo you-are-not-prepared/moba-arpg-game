@@ -20,6 +20,11 @@ namespace Moba.Abilities
         public float slowSeconds = 2f;
         [Tooltip("Each hit burns for this fraction of its damage over 3s.")]
         public float burnFraction;
+        [Tooltip("A bullseye (Eruption): enemies within this radius of the centre are stunned for innerStun instead of slowed.")]
+        public float innerRadius;
+        public float innerStun = 1f;
+        [Tooltip("Pulls every enemy inside to the centre before the hit (Vortex).")]
+        public bool pull;
 
         void Reset()
         {
@@ -48,6 +53,8 @@ namespace Moba.Abilities
                 Stun = stunSeconds > 0f ? stunSeconds + HeroAscension.StunBonusOf(caster) : 0f,
                 Slow = slow,
                 SlowSeconds = slowSeconds,
+                InnerRadius = innerRadius,
+                InnerStun = innerStun > 0f ? innerStun + HeroAscension.StunBonusOf(caster) : 0f,
             };
             Vector3 dir = context.Point - caster.transform.position;
             dir.y = 0f;
@@ -58,7 +65,28 @@ namespace Moba.Abilities
                 Vector3 center = count > 1 ? context.Point - dir * spacing * (count - 1 - i) : context.Point;
                 float wait = delay + i * 0.25f;
                 SpellLook.Play(SpellLookKind.Burst, m.damageType, caster, center, Vector3.zero, r, wait);
-                Delayed.Run(wait, () => SpellArea.Circle(caster, center, r, damage, m, effects));
+                SpellHitEffects fx = effects;
+                fx.InnerCenter = center;
+                Delayed.Run(wait, () =>
+                {
+                    if (pull) PullIn(caster, center, r);
+                    SpellArea.Circle(caster, center, r, damage, m, fx);
+                });
+            }
+        }
+
+        // Drags every enemy inside toward the centre.
+        static void PullIn(Unit caster, Vector3 center, float radius)
+        {
+            if (caster == null) return;
+            foreach (Unit u in new List<Unit>(Unit.All))
+            {
+                if (!u.IsEnemyOf(caster) || !u.IsTargetable) continue;
+                Vector3 d = u.transform.position - center;
+                d.y = 0f;
+                if (d.magnitude - u.radius > radius) continue;
+                Vector3 to = center + (d.sqrMagnitude > 0.01f ? d.normalized * Mathf.Min(d.magnitude, 0.6f) : Vector3.zero);
+                Leap.Push(u, to, 0.25f);
             }
         }
 
@@ -68,10 +96,13 @@ namespace Moba.Abilities
         {
             string where = count > 1 ? $"{count} {m.Radius(radius):0.#}m circles in a line" : $"a {m.Radius(radius):0.#}m circle";
             var parts = new List<string> { $"after {delay:0.#}s, {DamageAt(rank) * m.damageMultiplier:0} {DamageWord(m)} in {where}" };
+            if (pull) parts.Add("pulls enemies inside to the centre first");
             if (stunSeconds > 0f) parts.Add($"stuns for {stunSeconds:0.#}s");
-            if (slow > 0f) parts.Add($"slows {slow * 100f:0}% for {slowSeconds:0.#}s");
+            if (innerRadius > 0f) parts.Add($"stuns for {innerStun:0.#}s within {innerRadius:0.#}m of the centre");
+            if (slow > 0f) parts.Add(innerRadius > 0f ? $"slows the rest {slow * 100f:0}% for {slowSeconds:0.#}s" : $"slows {slow * 100f:0}% for {slowSeconds:0.#}s");
             if (burnFraction > 0f && m.burnFraction <= 0f) parts.Add("burns");
             if (m.burnFraction > 0f) parts.Add($"burns for {DamageAt(rank) * m.damageMultiplier * m.burnFraction:0} over {m.burnDuration:0.#}s");
+            AddTypeEffect(parts, m);
             return string.Join(" · ", parts);
         }
     }

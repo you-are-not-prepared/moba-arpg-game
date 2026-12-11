@@ -626,6 +626,7 @@ namespace Moba.UI
         {
             readonly VisualElement _root;
             readonly VisualElement _fill;
+            readonly VisualElement _shield;
             readonly Label _level;
             bool _visible = true;
             int _shownLevel = -1;
@@ -637,6 +638,9 @@ namespace Moba.UI
                 _fill = new VisualElement { pickingMode = PickingMode.Ignore };
                 _fill.AddToClassList("unit-bar__fill");
                 _root.Add(_fill);
+                _shield = new VisualElement { pickingMode = PickingMode.Ignore };
+                _shield.AddToClassList("unit-bar__shield");
+                _root.Add(_shield);
                 _level = new Label { pickingMode = PickingMode.Ignore };
                 _level.AddToClassList("unit-bar__level");
                 _root.Add(_level);
@@ -668,11 +672,20 @@ namespace Moba.UI
                 _root.EnableInClassList("unit-bar--isolated", isolated);
                 _root.style.left = panelPos.x;
                 _root.style.top = panelPos.y;
-                _fill.style.width = Length.Percent(100f * unit.Health / unit.maxHealth);
+                float health = 100f * unit.Health / unit.maxHealth;
+                _fill.style.width = Length.Percent(health);
+                // A shield shows as a white extension after the health, up to the bar's end.
+                float shield = Mathf.Min(100f - health, 100f * Shield.AmountOf(unit) / unit.maxHealth);
+                _shield.style.left = Length.Percent(health);
+                _shield.style.width = Length.Percent(Mathf.Max(0f, shield));
                 _root.EnableInClassList("unit-bar--protected", !unit.IsTargetable);
                 _root.EnableInClassList("unit-bar--burning", Burning.IsBurning(unit));
                 _root.EnableInClassList("unit-bar--stunned", Stun.IsStunned(unit));
                 _root.EnableInClassList("unit-bar--slowed", Slow.IsSlowed(unit));
+                _root.EnableInClassList("unit-bar--rooted", Root.IsRooted(unit));
+                _root.EnableInClassList("unit-bar--taunted", Taunt.IsTaunted(unit));
+                _root.EnableInClassList("unit-bar--weakened", Weaken.IsWeakened(unit));
+                _root.EnableInClassList("unit-bar--afflicted", Affliction.IsAfflicted(unit));
                 if (level > 0 && level != _shownLevel)
                 {
                     _shownLevel = level;

@@ -19,7 +19,7 @@ MonoBehaviour:
   color: {r: 0.65, g: 0.45, b: 0.95, a: 1}
   glyph: V
   prefab: {fileID: 3486567018637327865, guid: 76166ca2d0148e544b0a231e173a9325, type: 3}
-  affinities:
+  resistances:
   - 0.05
   - 0.05
   - -0.1

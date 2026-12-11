@@ -41,6 +41,16 @@ namespace Moba.Abilities
             public float ChainFraction;
             public float ChainRange;
             public Material BoltMaterial;
+            // Shop spells (see ProjectileSpell).
+            public float DistanceBonus;
+            public float Root;
+            public float AfflictTotal;
+            public float AfflictSeconds;
+            public bool AfflictSpreads;
+            public string AfflictKey;
+            public bool PullToCaster;
+            public float AllyHeal;
+            public bool TypeEffects;
         }
 
         static readonly List<Unit> s_Targets = new();
@@ -53,6 +63,7 @@ namespace Moba.Abilities
         Unit _ignore;
         Renderer[] _renderers;
         HashSet<Unit> _pierced;
+        HashSet<Unit> _healed;
         int _netId;
         bool _visualOnly;
 
@@ -137,6 +148,7 @@ namespace Moba.Abilities
                 return;
             }
 
+            if (_p.AllyHeal > 0f) HealAllies(from, to);
             Unit hit = FirstHit(from, to, out float t);
             // A shield in the way stops the projectile before anything behind it is hit.
             if (ProjectileShield.TryBlock(_p.Team, from, hit != null ? Vector3.Lerp(from, to, t) : to, out _))
@@ -183,6 +195,30 @@ namespace Moba.Abilities
             return best;
         }
 
+        // Mending Wave: allied heroes (not the caster) the projectile passes this frame, once each.
+        void HealAllies(Vector3 from, Vector3 to)
+        {
+            var a = new Vector2(from.x, from.z);
+            Vector2 ab = new Vector2(to.x, to.z) - a;
+            float len2 = ab.sqrMagnitude;
+            float radius = _p.Size * 0.5f;
+            foreach (Unit u in Unit.All)
+            {
+                if (u.team != _p.Team || u.kind != UnitKind.Hero || u == _p.Caster || !u.IsAlive) continue;
+                if (_healed != null && _healed.Contains(u)) continue;
+                var c = new Vector2(u.transform.position.x, u.transform.position.z);
+                float t = len2 > 0f ? Mathf.Clamp01(Vector2.Dot(c - a, ab) / len2) : 0f;
+                if ((c - (a + ab * t)).magnitude > u.radius + radius) continue;
+                (_healed ??= new HashSet<Unit>()).Add(u);
+                u.Heal(_p.AllyHeal);
+                SpellLook.Play(SpellLookKind.Pulse, _p.Look, _p.Caster, u.transform.position, Vector3.zero, 1.2f, 0f);
+            }
+        }
+
+        // Damage grows with the distance flown (Lance).
+        float DistanceMultiplier =>
+            _p.DistanceBonus > 0f && _p.MaxDistance > 0f ? 1f + _p.DistanceBonus * Mathf.Clamp01(_travelled / _p.MaxDistance) : 1f;
+
         void OnHit(Unit hit)
         {
             Vector3 hitGround = hit.transform.position;
@@ -203,6 +239,7 @@ namespace Moba.Abilities
             if (_p.ChainJumps > 0 && firstHit) Chain(hit);
             if (_p.CooldownRefund > 0f && firstHit && _p.Caster != null && _p.Caster.TryGetComponent(out AbilityCaster abilities))
                 abilities.ReduceBasicCooldowns(_p.CooldownRefund);
+            if (_p.PullToCaster && firstHit) Pull(hit);
 
             if (_p.Pierce)
             {
@@ -210,6 +247,20 @@ namespace Moba.Abilities
                 return;
             }
             Destroy(gameObject);
+        }
+
+        // Hook: drags the target to just in front of the caster.
+        void Pull(Unit target)
+        {
+            if (_p.Caster == null || !_p.Caster.IsAlive || target == null || !target.IsAlive) return;
+            Vector3 casterPos = _p.Caster.transform.position;
+            Vector3 dir = target.transform.position - casterPos;
+            dir.y = 0f;
+            if (dir.sqrMagnitude < 0.01f) return;
+            Vector3 to = casterPos + dir.normalized * (_p.Caster.radius + target.radius + 0.4f);
+            float seconds = Mathf.Clamp(dir.magnitude / 25f, 0.1f, 0.5f);
+            SpellLook.Play(SpellLookKind.Tether, _p.Look, _p.Caster, target.transform.position, Vector3.zero, 0f, 0f);
+            Leap.Push(target, to, seconds);
         }
 
         // Lightning jumping from the hit target to the nearest enemies not yet struck, one after another.
@@ -259,15 +310,25 @@ namespace Moba.Abilities
                 }
             }
 
-            foreach (Unit u in s_Targets)
-            {
-                u.TakeDamage(_p.Damage, _p.Caster, _p.DamageType);
-                SpellEvents.RaiseHit(_p.Caster, u, _p.Damage);
-                if (_p.BurnDps > 0f && u.IsAlive) Burning.Apply(u, _p.BurnDps, _p.BurnDuration, _p.Caster, _p.DamageType);
-                if (_p.StunDuration > 0f && u.IsAlive) Stun.Apply(u, _p.StunDuration);
-                if (_p.Slow > 0f && u.IsAlive) Slow.Apply(u, _p.Slow, _p.SlowSeconds);
-            }
+            var targets = new List<Unit>(s_Targets);
             s_Targets.Clear();
+            float distance = DistanceMultiplier;
+            Vector3 from = _p.Caster != null ? _p.Caster.transform.position : center - _dir;
+            foreach (Unit u in targets)
+            {
+                if (u == null || !u.IsTargetable) continue;
+                float damage = _p.Damage * distance * (_p.TypeEffects ? TypeEffects.Multiplier(_p.DamageType, u) : 1f);
+                u.TakeDamage(damage, _p.Caster, _p.DamageType);
+                SpellEvents.RaiseHit(_p.Caster, u, damage);
+                if (_p.TypeEffects) TypeEffects.AfterHit(_p.Caster, u, damage, _p.DamageType, _p.ExplosionRadius > 0f ? center : from);
+                if (!u.IsAlive) continue;
+                if (_p.BurnDps > 0f) Burning.Apply(u, _p.BurnDps, _p.BurnDuration, _p.Caster, _p.DamageType);
+                if (_p.StunDuration > 0f) Stun.Apply(u, _p.StunDuration);
+                if (_p.Slow > 0f) Slow.Apply(u, _p.Slow, _p.SlowSeconds);
+                if (_p.Root > 0f) Root.Apply(u, _p.Root);
+                if (_p.AfflictTotal > 0f && _p.AfflictSeconds > 0f)
+                    Affliction.Apply(u, _p.Caster, _p.DamageType, _p.AfflictTotal, _p.AfflictSeconds, _p.AfflictKey, 1, _p.AfflictSpreads);
+            }
 
             if (_p.ExplosionRadius <= 0f) return;
             if (_p.Look != DamageType.None)

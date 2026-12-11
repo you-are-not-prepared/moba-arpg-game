@@ -12,17 +12,32 @@ namespace Moba.Abilities
         public float SlowSeconds;
         // Bonus damage: this fraction of the target's missing health.
         public float Execute;
+        // Seconds the target can't move.
+        public float Root;
+        // 0.15 = the target takes 15% more damage of every type for WeakenSeconds.
+        public float Weaken;
+        public float WeakenSeconds;
+        // Damage over time (Affliction): AfflictTotal over AfflictSeconds, stacking up to AfflictStacks under AfflictKey.
+        public float AfflictTotal;
+        public float AfflictSeconds;
+        public int AfflictStacks;
+        public string AfflictKey;
+        // A bullseye: targets within InnerRadius of InnerCenter are stunned for InnerStun instead of slowed.
+        public Vector3 InnerCenter;
+        public float InnerRadius;
+        public float InnerStun;
     }
 
-    // Damage to every enemy in a circle or a cone, as spells hit: typed damage, the spell-hit event (for passives),
-    // a mod's burn, and stuns, slows or executes. Returns how many enemies were hit.
+    // Damage to every enemy in a circle, a cone or a line, as spells hit: typed damage, the spell-hit event (for
+    // passives), a mod's burn, the damage type's effect (TypeEffects) and the effects above. Returns how many enemies
+    // were hit.
     public static class SpellArea
     {
         static readonly List<Unit> s_Targets = new();
 
         public static int Circle(Unit caster, Vector3 center, float radius, float damage, in SpellModifiers m,
             SpellHitEffects effects = default) =>
-            Hit(caster, damage, m, effects, u => Flat(u.transform.position - center).magnitude - u.radius <= radius);
+            Hit(caster, center, damage, m, effects, u => Flat(u.transform.position - center).magnitude - u.radius <= radius);
 
         // Enemies within `reach` of the caster's edge and `angle` degrees around `direction`.
         public static int Cone(Unit caster, Vector3 direction, float reach, float angle, float damage, in SpellModifiers m,
@@ -30,7 +45,7 @@ namespace Moba.Abilities
         {
             Vector3 origin = caster.transform.position;
             Vector3 forward = Flat(direction).normalized;
-            return Hit(caster, damage, m, effects, u =>
+            return Hit(caster, origin, damage, m, effects, u =>
             {
                 Vector3 to = Flat(u.transform.position - origin);
                 if (to.magnitude - u.radius - caster.radius > reach) return false;
@@ -39,26 +54,57 @@ namespace Moba.Abilities
             });
         }
 
-        static int Hit(Unit caster, float damage, SpellModifiers m, SpellHitEffects fx, System.Func<Unit, bool> inside)
+        // Enemies in a `length` x `width` strip starting at `origin` along `direction`.
+        public static int Line(Unit caster, Vector3 origin, Vector3 direction, float length, float width, float damage,
+            in SpellModifiers m, SpellHitEffects effects = default)
+        {
+            Vector3 forward = Flat(direction).normalized;
+            return Hit(caster, origin, damage, m, effects, u =>
+            {
+                Vector3 to = Flat(u.transform.position - origin);
+                float along = Vector3.Dot(to, forward);
+                if (along < -u.radius || along > length + u.radius) return false;
+                return (to - forward * along).magnitude - u.radius <= width * 0.5f;
+            });
+        }
+
+        static int Hit(Unit caster, Vector3 from, float damage, SpellModifiers m, SpellHitEffects fx, System.Func<Unit, bool> inside)
         {
             if (caster == null) return 0;
             s_Targets.Clear();
             foreach (Unit u in Unit.All)
                 if (u.IsEnemyOf(caster) && u.IsTargetable && inside(u)) s_Targets.Add(u);
             int count = s_Targets.Count;
+            var targets = new List<Unit>(s_Targets);
+            s_Targets.Clear();
             float burnDps = m.burnFraction > 0f && m.burnDuration > 0f ? damage * m.burnFraction / m.burnDuration : 0f;
-            foreach (Unit u in s_Targets)
+            foreach (Unit u in targets)
             {
+                if (u == null || !u.IsTargetable) continue;
                 float hit = damage + (fx.Execute > 0f ? (u.maxHealth - u.Health) * fx.Execute : 0f);
+                if (m.typeEffects) hit *= TypeEffects.Multiplier(m.damageType, u);
                 u.TakeDamage(hit, caster, m.damageType);
                 SpellEvents.RaiseHit(caster, u, hit);
+                if (m.typeEffects) TypeEffects.AfterHit(caster, u, hit, m.damageType, from);
                 if (!u.IsAlive) continue;
-                if (burnDps > 0f) Burning.Apply(u, burnDps, m.burnDuration, caster, m.damageType);
-                if (fx.Stun > 0f) Stun.Apply(u, fx.Stun);
-                if (fx.Slow > 0f && fx.SlowSeconds > 0f) Slow.Apply(u, fx.Slow, fx.SlowSeconds);
+                ApplyEffects(caster, u, m, fx, burnDps);
             }
-            s_Targets.Clear();
             return count;
+        }
+
+        // The non-damage part of a hit, shared with projectiles.
+        public static void ApplyEffects(Unit caster, Unit u, in SpellModifiers m, in SpellHitEffects fx, float burnDps = 0f)
+        {
+            if (burnDps > 0f) Burning.Apply(u, burnDps, m.burnDuration, caster, m.damageType);
+            bool inner = fx.InnerRadius > 0f && Flat(u.transform.position - fx.InnerCenter).magnitude - u.radius <= fx.InnerRadius;
+            if (inner) Stun.Apply(u, fx.InnerStun);
+            if (fx.Stun > 0f) Stun.Apply(u, fx.Stun);
+            if (!inner && fx.Slow > 0f && fx.SlowSeconds > 0f) Slow.Apply(u, fx.Slow, fx.SlowSeconds);
+            if (fx.Root > 0f) Root.Apply(u, fx.Root);
+            if (fx.Weaken > 0f) Weaken.Apply(u, fx.Weaken, fx.WeakenSeconds);
+            if (fx.AfflictTotal > 0f && fx.AfflictSeconds > 0f)
+                Affliction.Apply(u, caster, m.damageType, fx.AfflictTotal * m.damageMultiplier, fx.AfflictSeconds,
+                    fx.AfflictKey ?? "spell", Mathf.Max(1, fx.AfflictStacks));
         }
 
         static Vector3 Flat(Vector3 v) => new(v.x, 0f, v.z);

@@ -151,8 +151,10 @@ namespace Moba
             foreach (Unit u in Unit.All)
             {
                 bool structure = u.kind == UnitKind.Tower || u.kind == UnitKind.Core;
+                // Stealthed enemies stay hidden even in vision (a shimmer shows them up close, see Stealth).
                 // Dead enemy heroes stay hidden (their controller hides them; fog mustn't show them again).
-                bool visible = u.team == _team || structure || (u.IsAlive && SeenBySources(u));
+                bool visible = u.team == _team || structure
+                               || (u.IsAlive && SeenBySources(u) && !Stealth.IsHiddenFrom(u, _team));
                 u.IsVisibleToPlayer = visible;
                 if (u.team == _team || structure)
                 {
