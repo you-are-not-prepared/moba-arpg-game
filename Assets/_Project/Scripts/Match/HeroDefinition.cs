@@ -187,6 +187,7 @@ namespace Moba
                 var bulwark = hero.gameObject.AddComponent<BulwarkPassive>();
                 bulwark.share = bulwarkShare;
                 bulwark.range = bulwarkRange;
+                hero.gameObject.AddComponent<BulwarkRing>();
             }
             if (ambushUnseenSeconds > 0f)
             {
@@ -194,6 +195,7 @@ namespace Moba
                 ambush.unseenSeconds = ambushUnseenSeconds;
                 ambush.bonus = ambushBonus;
                 ambush.silenceSeconds = ambushSilenceSeconds;
+                hero.gameObject.AddComponent<AmbushDim>();
             }
             if (markAttacks > 0)
             {

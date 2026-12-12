@@ -2,6 +2,7 @@ using Moba.Abilities;
 using Moba.Items;
 using Moba.Objectives;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace Moba.Bots
 {
@@ -195,8 +196,7 @@ namespace Moba.Bots
             {
                 Vector3 segment = _lane[_waypoint + 1] - _lane[_waypoint];
                 bool passed = Vector3.Dot(segment, pos - _lane[_waypoint]) > 0f;
-                bool reached = (Flat(pos) - Flat(_lane[_waypoint])).sqrMagnitude < 4f;
-                if (!passed && !reached) break;
+                if (!passed && !Reached(pos, _lane[_waypoint])) break;
                 _waypoint++;
             }
 
@@ -210,6 +210,15 @@ namespace Moba.Bots
                 Hold();
             else
                 MoveTo(goal);
+        }
+
+        // Within 2m of a waypoint, or of the nearest point anyone can stand on: lanes start at the core, and where the
+        // core blocks the ground round its centre (Map_Zones) the bot would otherwise wait in base for good.
+        static bool Reached(Vector3 pos, Vector3 waypoint)
+        {
+            if ((Flat(pos) - Flat(waypoint)).sqrMagnitude < 4f) return true;
+            return NavMesh.SamplePosition(waypoint, out NavMeshHit hit, 4f, NavMesh.AllAreas)
+                   && (Flat(pos) - Flat(hit.position)).sqrMagnitude < 4f;
         }
 
         // ---------- Map objectives ----------
