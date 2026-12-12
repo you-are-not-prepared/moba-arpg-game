@@ -35,7 +35,7 @@ namespace Moba.Abilities
             if (caster == null || target == null || !target.IsTargetable) return 0f;
             damage *= Multiplier(target, m);
             target.TakeDamage(damage, caster, m.damageType);
-            SpellEvents.RaiseHit(caster, target, damage);
+            SpellEvents.RaiseHit(caster, target, damage, m.damageType);
             After(caster, target, damage, m, from);
             return damage;
         }
@@ -69,7 +69,7 @@ namespace Moba.Abilities
             foreach (Unit u in s_Swept)
             {
                 u.TakeDamage(damage, caster, m.damageType);
-                SpellEvents.RaiseHit(caster, u, damage);
+                SpellEvents.RaiseHit(caster, u, damage, m.damageType);
             }
             s_Swept.Clear();
         }

@@ -116,7 +116,7 @@ namespace Moba
                 d.y = 0f;
                 if (d.magnitude - u.radius > e.SplashRadius) continue;
                 u.TakeDamage(e.Damage, _unit, e.Type);
-                SpellEvents.RaiseHit(_unit, u, e.Damage);
+                SpellEvents.RaiseHit(_unit, u, e.Damage, e.Type);
             }
         }
     }

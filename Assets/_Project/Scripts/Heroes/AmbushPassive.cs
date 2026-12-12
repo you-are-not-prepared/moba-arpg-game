@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Moba
 {
     // Ambush (Nyx): once no enemy has seen her for `unseenSeconds` (fog, brush, stealth), her next attack or spell hit
-    // deals `bonus` more and silences the target. The bonus is a second, untyped hit right after. Added by
+    // deals `bonus` more and silences the target. The bonus is a second hit of the same type right after. Added by
     // HeroDefinition.ApplyTo; talents shorten the wait, lengthen the silence and raise the bonus.
     [RequireComponent(typeof(Unit))]
     public class AmbushPassive : MonoBehaviour
@@ -40,13 +40,13 @@ namespace Moba
         void OnEnable()
         {
             SpellEvents.Hit += OnSpellHit;
-            if (_attacker != null) _attacker.Hit += OnAttack;
+            if (_attacker != null) _attacker.Landed += OnAttack;
         }
 
         void OnDisable()
         {
             SpellEvents.Hit -= OnSpellHit;
-            if (_attacker != null) _attacker.Hit -= OnAttack;
+            if (_attacker != null) _attacker.Landed -= OnAttack;
         }
 
         void Update()
@@ -63,18 +63,14 @@ namespace Moba
             if (SeenByEnemies()) _lastSeen = Time.time;
         }
 
-        bool SeenByEnemies()
-        {
-            foreach (Team team in new[] { Team.Blue, Team.Red })
-                if (team != _unit.team && Vision.CanSee(team, _unit)) return true;
-            return false;
-        }
+        bool SeenByEnemies() => Vision.CanSee(_unit.team == Team.Blue ? Team.Red : Team.Blue, _unit);
 
         void OnAttack(Unit target) => Spring(target, _attacker != null ? _attacker.TotalDamage : 0f, DamageType.None);
 
         void OnSpellHit(Unit caster, Unit target, float damage)
         {
-            if (caster == _unit) Spring(target, damage, _unit.baseDamageType);
+            // The bonus takes the hit's own type, so it is 35% of that hit after the target's resistances too.
+            if (caster == _unit) Spring(target, damage, SpellEvents.CurrentType);
         }
 
         void Spring(Unit target, float damage, DamageType type)

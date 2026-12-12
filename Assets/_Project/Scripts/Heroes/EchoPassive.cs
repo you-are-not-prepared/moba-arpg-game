@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Moba
 {
     // Echo (Vesh): `delay` seconds after one of his spells hits, an echo hits the same target again for `fraction` of
-    // the damage (his base damage type; slows, stuns and other effects don't repeat, and echoes don't echo). Added by
+    // the damage (the hit's own type; slows, stuns and other effects don't repeat, and echoes don't echo). Added by
     // HeroDefinition.ApplyTo; talents make echoes stronger and sooner.
     [RequireComponent(typeof(Unit))]
     public class EchoPassive : MonoBehaviour
@@ -26,6 +26,7 @@ namespace Moba
         {
             if (caster != _unit || target == null || damage <= 0f || fraction <= 0f) return;
             float echo = damage * fraction;
+            DamageType type = SpellEvents.CurrentType;
             Unit self = _unit;
             Delayed.Run(Mathf.Max(0.1f, delay), () =>
             {
@@ -35,10 +36,10 @@ namespace Moba
                 {
                     _lastLook[target] = now;
                     if (_lastLook.Count > 64) _lastLook.Clear();
-                    SpellLook.Play(SpellLookKind.Pulse, self.baseDamageType, self, target.transform.position, Vector3.zero,
+                    SpellLook.Play(SpellLookKind.Pulse, type != DamageType.None ? type : self.baseDamageType, self, target.transform.position, Vector3.zero,
                         target.radius + 0.5f, 0f);
                 }
-                target.TakeDamage(echo, self, self.baseDamageType);
+                target.TakeDamage(echo, self, type);
             });
         }
     }

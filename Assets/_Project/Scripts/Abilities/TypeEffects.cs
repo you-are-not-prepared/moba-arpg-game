@@ -65,7 +65,7 @@ namespace Moba.Abilities
             if (next == null) return;
             SpellLook.Play(SpellLookKind.Arc, DamageType.Lightning, caster, from.AimPoint, next.AimPoint - from.AimPoint, 0f, 0f);
             next.TakeDamage(damage, caster, DamageType.Lightning);
-            SpellEvents.RaiseHit(caster, next, damage);
+            SpellEvents.RaiseHit(caster, next, damage, DamageType.Lightning);
         }
 
         // Moves `target` `distance` metres directly away from `from` (heroes and creeps only).

@@ -56,7 +56,11 @@ namespace Moba
             _renderer.enabled = FogOfWar.ShouldShow(_team, transform.position);
             if ((transform.position - aim).sqrMagnitude < 0.04f)
             {
-                if (!_visualOnly) _target.TakeDamage(_damage, _source);
+                if (!_visualOnly)
+                {
+                    _target.TakeDamage(_damage, _source);
+                    if (_source != null && _source.TryGetComponent(out Attacker attacker)) attacker.RaiseLanded(_target);
+                }
                 Destroy(gameObject);
             }
         }

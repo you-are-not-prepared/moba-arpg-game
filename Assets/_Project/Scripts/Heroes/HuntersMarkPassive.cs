@@ -3,7 +3,8 @@ using UnityEngine;
 
 namespace Moba
 {
-    // Hunter's Mark (Kael): every `attacksPerMark`-th attack on a hero and every spell hit on a hero marks it (Mark): his
+    // Hunter's Mark (Kael): every `attacksPerMark`-th attack in a row landing on the same hero and every spell hit on a
+    // hero marks it (Mark): his
     // team sees it through fog and brush, and it takes `damageBonus` more from him. Added by HeroDefinition.ApplyTo;
     // talents lengthen the mark and raise the bonus.
     [RequireComponent(typeof(Unit))]
@@ -17,6 +18,7 @@ namespace Moba
         Unit _unit;
         Attacker _attacker;
         int _attacks;
+        Unit _lastTarget;
 
         void Awake()
         {
@@ -27,20 +29,26 @@ namespace Moba
         void OnEnable()
         {
             SpellEvents.Hit += OnSpellHit;
-            if (_attacker != null) _attacker.Hit += OnAttack;
+            if (_attacker != null) _attacker.Landed += OnAttack;
             _unit.AddDamageModifier(this);
         }
 
         void OnDisable()
         {
             SpellEvents.Hit -= OnSpellHit;
-            if (_attacker != null) _attacker.Hit -= OnAttack;
+            if (_attacker != null) _attacker.Landed -= OnAttack;
             _unit.RemoveDamageModifier(this);
         }
 
         void OnAttack(Unit target)
         {
             if (target == null || target.kind != UnitKind.Hero || !target.IsEnemyOf(_unit)) return;
+            // The count is per target: switching to another hero starts it again.
+            if (target != _lastTarget)
+            {
+                _lastTarget = target;
+                _attacks = 0;
+            }
             if (++_attacks < Mathf.Max(1, attacksPerMark)) return;
             _attacks = 0;
             Mark.Apply(target, _unit.team, markSeconds);
