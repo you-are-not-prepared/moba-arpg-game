@@ -108,6 +108,7 @@ MonoBehaviour:
   projectileOrigin: {x: 0, y: 0, z: 0}
   meleeSwingMaterial: {fileID: 2100000, guid: f9cd73925aa6f3346bdaaf1dcfb6eb45, type: 2}
   faceTarget: 1
+  damageType: 0
 --- !u!195 &6076482080282167964
 NavMeshAgent:
   m_ObjectHideFlags: 0

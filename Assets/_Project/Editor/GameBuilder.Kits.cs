@@ -148,9 +148,20 @@ namespace Moba.EditorTools
             return Done(s);
         }
 
-        static AbilityDefinition BlastCharge(Mats m) => Done(BurnBlast(Blast(Signature<BurstSpell>("BlastCharge", "Blast Charge",
-            "BC", Rgb(0.85f, 0.55f, 0.25f), "Lobs a charge that blows up after a moment and sets everything near it alight.",
-            Ranks(6f, 5.5f, 5f, 4.5f, 4f), Ranks(45f, 48f, 51f, 54f, 57f)), 8f, 2.2f, 0.5f, Ranks(70f, 95f, 120f, 145f, 170f)), 0.3f));
+        static AbilityDefinition DeployTurret(Mats m)
+        {
+            var s = Signature<DeployTurretSpell>("DeployTurret", "Deploy Turret", "DT", Rgb(0.85f, 0.55f, 0.25f),
+                "Places a turret that shoots the nearest enemy creep or hero for a few seconds. Enemies and towers can destroy it.",
+                Ranks(10f, 9.5f, 9f, 8.5f, 8f), Ranks(60f, 64f, 68f, 72f, 76f));
+            s.targeting = AbilityTargeting.Point;
+            s.range = 6f;
+            s.turretPrefab = s_TurretPrefab;
+            s.damageByRank = Ranks(20f, 26f, 32f, 38f, 44f);
+            s.healthByRank = Ranks(250f, 300f, 350f, 400f, 450f);
+            s.seconds = 8f;
+            s.turrets = 1;
+            return Done(s);
+        }
 
         static BurstSpell BurnBlast(BurstSpell spell, float burn)
         {
@@ -213,7 +224,7 @@ namespace Moba.EditorTools
         }
 
         // Signatures that were replaced (game#47): their assets go, so nothing keeps pointing at them.
-        static readonly string[] RemovedKitSpells = { "Sig_GaleShot", "Sig_IceLance" };
+        static readonly string[] RemovedKitSpells = { "Sig_GaleShot", "Sig_IceLance", "Sig_ArcBolt", "Sig_BlastCharge", "Ult_WildGrowth" };
 
         static void RemoveOldKitSpells()
         {
@@ -234,16 +245,18 @@ namespace Moba.EditorTools
             return Done(s);
         }
 
-        static AbilityDefinition ArcBolt(Mats m)
+        static AbilityDefinition StormOrbs(Mats m)
         {
-            var s = Shot(Signature<ProjectileSpell>("ArcBolt", "Arc Bolt", "AB", Rgb(0.65f, 0.45f, 1f),
-                "A bolt that bursts on the first enemy and arcs to one more nearby.",
-                Ranks(4f, 3.75f, 3.5f, 3f, 2.5f), Ranks(30f, 32f, 34f, 36f, 38f)), 55f, 22f, 1.2f, false, 22f, 14f, 0.55f);
-            s.chainJumps = 1;
-            s.chainFraction = 0.6f;
-            s.boltMaterial = m.Lightning;
-            s.projectileMaterial = m.Fire;
-            s.explosionMaterial = m.Explosion;
+            var s = Signature<StormOrbsSpell>("StormOrbs", "Storm Orbs", "SO", Rgb(0.65f, 0.45f, 1f),
+                "Orbs circle you for a few seconds; each hits the first enemy it touches, then is gone.",
+                Ranks(7f, 6.5f, 6f, 5.5f, 5f), Ranks(55f, 58f, 61f, 64f, 67f));
+            s.targeting = AbilityTargeting.Instant;
+            s.damageByRank = Ranks(35f, 47f, 59f, 71f, 83f);
+            s.orbs = 3;
+            s.seconds = 4f;
+            s.orbitRadius = 2.2f;
+            s.turnsPerSecond = 0.45f;
+            s.orbSize = 0.45f;
             return Done(s);
         }
 
@@ -359,16 +372,18 @@ namespace Moba.EditorTools
             return Done(s);
         }
 
-        static AbilityDefinition WildGrowth(Mats m)
+        static AbilityDefinition SecondBloom(Mats m)
         {
-            var s = Ultimate<HealSpell>("WildGrowth", "Wild Growth", "WG", Rgb(0.45f, 0.8f, 0.35f),
-                "Heals every allied hero around you at once.", DamageType.None, false, Ranks(90f, 80f, 70f), 120f);
-            s.targeting = AbilityTargeting.Instant;
+            var s = Ultimate<HealSpell>("SecondBloom", "Second Bloom", "BL", Rgb(0.45f, 0.8f, 0.35f),
+                "Blesses an allied hero (or yourself): a hit that would kill them leaves them at 1 health and heals them instead.",
+                DamageType.None, false, Ranks(90f, 80f, 70f), 100f);
+            s.targeting = AbilityTargeting.Unit;
             s.unitFilter = UnitTargetFilter.Ally;
-            s.range = 0f;
-            s.area = true;
-            s.radius = 12f;
-            s.healByRank = Ranks(150f, 225f, 300f);
+            s.range = 8f;
+            s.area = false;
+            s.healByRank = Ranks(0f, 0f, 0f);
+            s.blessSecondsByRank = Ranks(5f, 5.5f, 6f);
+            s.blessHeal = 0.3f;
             return Done(s);
         }
 

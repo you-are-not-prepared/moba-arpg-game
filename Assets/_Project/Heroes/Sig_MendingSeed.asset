@@ -62,3 +62,5 @@ MonoBehaviour:
   - 190
   area: 0
   radius: 12
+  blessSecondsByRank: []
+  blessHeal: 0.3

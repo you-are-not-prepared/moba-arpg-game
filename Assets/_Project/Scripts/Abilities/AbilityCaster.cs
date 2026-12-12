@@ -46,6 +46,13 @@ namespace Moba.Abilities
         public float cooldownMultiplier = 1f;
         [Tooltip("Extra projectiles added to every projectile spell.")]
         public int passiveExtraProjectiles;
+        [Tooltip("Hero talents for Storm Orbs, Deploy Turret and Second Bloom (ascension; copied into SpellModifiers).")]
+        public int extraOrbs;
+        public float orbSecondsBonus;
+        public int extraTurrets;
+        public float turretSecondsBonus;
+        public float turretDamageBonus;
+        public float blessBonusSeconds;
         [Tooltip("Multiplies the ultimate's cooldown on top of cooldownMultiplier (ascension talents).")]
         public float ultimateCooldownMultiplier = 1f;
         [Tooltip("Multiplies all spell damage (ascension talents).")]
@@ -333,6 +340,12 @@ namespace Moba.Abilities
         {
             SpellModifiers m = SpellModifiers.None;
             m.extraProjectiles += passiveExtraProjectiles;
+            m.extraOrbs = extraOrbs;
+            m.orbSecondsBonus = orbSecondsBonus;
+            m.extraTurrets = extraTurrets;
+            m.turretSecondsBonus = turretSecondsBonus;
+            m.turretDamageBonus = turretDamageBonus;
+            m.blessBonusSeconds = blessBonusSeconds;
             m.damageMultiplier *= spellDamageMultiplier;
             m.damageType = DamageTypeOf(slots[index].ability);
             m.typeEffects = slots[index].ability != null && slots[index].ability.typeEffects;

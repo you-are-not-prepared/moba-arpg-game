@@ -17,27 +17,28 @@ namespace Moba.Net
         readonly NetworkVariable<byte> _team = new();
         readonly NetworkVariable<float> _health = new();
         readonly NetworkVariable<float> _maxHealth = new();
-        readonly NetworkVariable<ushort> _status = new();
+        readonly NetworkVariable<uint> _status = new();
         readonly NetworkVariable<float> _shield = new();
         // Facing in hundredths of a degree (moving units only).
         readonly NetworkVariable<ushort> _yaw = new();
 
-        const ushort StatusStunned = 1;
-        const ushort StatusBurning = 2;
-        const ushort StatusSlowed = 4;
-        const ushort StatusRooted = 8;
-        const ushort StatusTaunted = 16;
-        const ushort StatusWeakened = 32;
-        const ushort StatusAfflicted = 64;
-        const ushort StatusStealthed = 128;
-        const ushort StatusParrying = 256;
-        const ushort StatusBuffed = 512;
-        const ushort StatusExposed = 1024;
+        const uint StatusStunned = 1;
+        const uint StatusBurning = 2;
+        const uint StatusSlowed = 4;
+        const uint StatusRooted = 8;
+        const uint StatusTaunted = 16;
+        const uint StatusWeakened = 32;
+        const uint StatusAfflicted = 64;
+        const uint StatusStealthed = 128;
+        const uint StatusParrying = 256;
+        const uint StatusBuffed = 512;
+        const uint StatusExposed = 1024;
         // Bits 11-13: Chill stacks (0-7).
         const int ChillShift = 11;
-        const ushort StatusSilenced = 16384;
+        const uint StatusSilenced = 16384;
         // Marked (Hunter's Mark) by the unit's enemies.
-        const ushort StatusMarked = 32768;
+        const uint StatusMarked = 32768;
+        const uint StatusBlessed = 65536;
 
         Unit _unit;
         bool _moving;
@@ -93,7 +94,7 @@ namespace Moba.Net
             _team.Value = (byte)_unit.team;
             _health.Value = _unit.Health;
             _maxHealth.Value = _unit.maxHealth;
-            _status.Value = (ushort)((Stun.IsStunned(_unit) ? StatusStunned : 0) | (Burning.IsBurning(_unit) ? StatusBurning : 0)
+            _status.Value = (uint)((Stun.IsStunned(_unit) ? StatusStunned : 0) | (Burning.IsBurning(_unit) ? StatusBurning : 0)
                                      | (Slow.IsSlowed(_unit) ? StatusSlowed : 0) | (Root.IsRooted(_unit) ? StatusRooted : 0)
                                      | (Taunt.IsTaunted(_unit) ? StatusTaunted : 0) | (Weaken.IsWeakened(_unit) ? StatusWeakened : 0)
                                      | (Affliction.IsAfflicted(_unit) ? StatusAfflicted : 0)
@@ -101,9 +102,10 @@ namespace Moba.Net
                                      | (Parry.IsParrying(_unit) ? StatusParrying : 0)
                                      | (TimedBuff.AnyShown(_unit) ? StatusBuffed : 0)
                                      | (Vision.IsExposed(_unit) ? StatusExposed : 0)
-                                     | (Mathf.Min(Chill.StacksOf(_unit), Chill.MaxShown) << ChillShift)
+                                     | ((uint)Mathf.Min(Chill.StacksOf(_unit), Chill.MaxShown) << ChillShift)
                                      | (Silence.IsSilenced(_unit) ? StatusSilenced : 0)
-                                     | (Mark.IsMarked(_unit) ? StatusMarked : 0));
+                                     | (Mark.IsMarked(_unit) ? StatusMarked : 0)
+                                     | (Blessing.IsBlessed(_unit) ? StatusBlessed : 0));
             // Whole points: small changes don't need sending.
             _shield.Value = Mathf.Ceil(Shield.AmountOf(_unit));
             if (_moving) _yaw.Value = (ushort)(Mathf.RoundToInt(Mathf.Repeat(transform.eulerAngles.y, 360f) * 100f) % 36000);
@@ -130,9 +132,10 @@ namespace Moba.Net
             Parry.SetFromServer(_unit, (_status.Value & StatusParrying) != 0);
             TimedBuff.SyncFromServer(_unit, (_status.Value & StatusBuffed) != 0);
             _unit.ExposedFromServer = (_status.Value & StatusExposed) != 0;
-            Chill.SetFromServer(_unit, (_status.Value >> ChillShift) & Chill.MaxShown);
+            Chill.SetFromServer(_unit, (int)((_status.Value >> ChillShift) & (uint)Chill.MaxShown));
             Silence.SetFromServer(_unit, (_status.Value & StatusSilenced) != 0);
             Mark.SetFromServer(_unit, (_status.Value & StatusMarked) != 0);
+            Blessing.SetFromServer(_unit, (_status.Value & StatusBlessed) != 0);
         }
 
         void DisableSimulation()

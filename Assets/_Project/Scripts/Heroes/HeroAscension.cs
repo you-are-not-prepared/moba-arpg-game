@@ -135,12 +135,19 @@ namespace Moba
                 caster.spellDamageMultiplier *= 1f + t.spellDamage;
                 caster.passiveExtraProjectiles += t.extraProjectiles;
                 caster.extraCharges += t.extraCharges;
+                caster.extraOrbs += t.extraOrbs;
+                caster.orbSecondsBonus += t.orbSeconds;
+                caster.extraTurrets += t.extraTurrets;
+                caster.turretSecondsBonus += t.turretSeconds;
+                caster.turretDamageBonus += t.turretDamage;
+                caster.blessBonusSeconds += t.blessSeconds;
             }
             if (t.itemStats != 0f && TryGetComponent(out Inventory inventory))
                 inventory.SetStatMultiplier(inventory.StatMultiplier + t.itemStats);
             if (_progression != null) _progression.healthPerLevel += t.healthPerLevel;
             if (t.isolationDamage != 0f && TryGetComponent(out IsolationPassive isolation)) isolation.damageBonus += t.isolationDamage;
             if (t.heatBurstDamage != 0f && TryGetComponent(out KindledBlade heat)) heat.burstDamage += t.heatBurstDamage;
+            if (t.cauterize != 0f && TryGetComponent(out CauterizePassive cauterize)) cauterize.fraction += t.cauterize;
             if (TryGetComponent(out StaticCharge charge))
             {
                 charge.jumps += t.chainJumps;

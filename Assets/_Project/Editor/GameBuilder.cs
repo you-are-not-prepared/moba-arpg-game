@@ -273,6 +273,8 @@ namespace Moba.EditorTools
             // Bulwark (share of allies' damage taken), Ambush (seconds unseen), Hunter's Mark (attacks per mark), Echo
             // (share of spell damage repeated). 0 = none.
             public float BulwarkShare, AmbushUnseenSeconds, EchoFraction;
+            // Cauterize: share of the hero's burn damage healed back (Oren). 0 = none.
+            public float CauterizeFraction;
             public int MarkAttacks;
             public bool Melee;
             // Fire, Frost, Nature, Lightning, Physical, Air (see Aff); the highest is the base damage type.
@@ -318,12 +320,12 @@ namespace Moba.EditorTools
             new HeroSpec
             {
                 Id = "brann", Name = "Brann", Ascension = BrannAscension, Title = "Artificer", Glyph = "B", Color = new Color(0.85f, 0.55f, 0.25f),
-                Description = "Gets more out of every item and every mod.",
-                Health = 660f, Damage = 30f, Range = 5f, AttacksPerSecond = 1.15f, Speed = 6.4f, Mana = 300f,
+                Description = "Artillery who gets more out of every item and every mod, and holds ground with turrets.",
+                Health = 600f, Damage = 30f, Range = 5.5f, AttacksPerSecond = 1.1f, Speed = 6.4f, Mana = 320f,
                 PassiveName = "Masterwork Gear", PassiveDescription = "Items give 10% more stats.",
                 ItemStatMultiplier = 1.1f,
                 Resistances = Res(25, -20, 0, 10, 5, -10), SpellColors = Colors(Rgb(1f, 0.55f, 0.15f), Rgb(0.85f, 0.65f, 0.3f), Rgb(0.7f, 0.2f, 0.1f)),
-                Signature = m => BlastCharge(m),
+                Signature = m => DeployTurret(m),
             },
             new HeroSpec
             {
@@ -359,9 +361,10 @@ namespace Moba.EditorTools
             {
                 Id = "oren", Name = "Oren", Ascension = OrenAscension, Title = "Ember Duelist", Glyph = "O", Color = new Color(1f, 0.45f, 0.2f),
                 Description = "A melee bruiser who dives onto a target, sticks to it, and burns hotter the longer the fight lasts.",
-                Health = 680f, Damage = 35f, Range = 1f, AttacksPerSecond = 1.15f, Speed = 6.6f, Mana = 300f, Melee = true,
-                PassiveName = "Kindled Blade", PassiveDescription = "Each attack builds Heat (up to 5, +4% attack speed each). At 5, your next attack bursts for 50 fire damage around the target and burns.",
+                Health = 670f, Damage = 35f, Range = 1f, AttacksPerSecond = 1.15f, Speed = 6.6f, Mana = 300f, Melee = true,
+                PassiveName = "Kindled Blade", PassiveDescription = "Each attack builds Heat (up to 5, +4% attack speed each). At 5, your next attack bursts for 50 fire damage around the target and burns. Cauterize: your burns heal you for 50% of their damage.",
                 HeatMaxStacks = 5, HeatAttackSpeed = 0.04f, HeatBurstDamage = 50f, PassiveMaterial = m => m.Explosion,
+                CauterizeFraction = 0.5f,
                 Resistances = Res(25, -20, -5, 5, 10, -10), SpellColors = Colors(Rgb(0.9f, 0.25f, 0.15f), Rgb(1f, 0.55f, 0.15f), Rgb(1f, 0.82f, 0.3f)),
                 Signature = m => SearingStrike(m),
             },
@@ -378,7 +381,7 @@ namespace Moba.EditorTools
             new HeroSpec
             {
                 Id = "maela", Name = "Maela", Ascension = MaelaAscension, Title = "Grovekeeper", Glyph = "M", Color = new Color(0.45f, 0.8f, 0.35f),
-                Description = "A support who heals her allies with every spell she lands, and turns fights with a healing grove.",
+                Description = "A support who heals her allies with every spell she lands, and can save one from death.",
                 Health = 580f, Damage = 25f, Range = 5.5f, AttacksPerSecond = 1f, Speed = 6.5f, Mana = 420f,
                 PassiveName = "Verdant Bond", PassiveDescription = "Your spell hits heal the nearest allied hero (within 8m) for 15% of the damage dealt.",
                 AllyHealFraction = 0.15f,
@@ -388,12 +391,12 @@ namespace Moba.EditorTools
             new HeroSpec
             {
                 Id = "corvin", Name = "Corvin", Ascension = CorvinAscension, Title = "Stormcaller", Glyph = "C", Color = new Color(0.65f, 0.45f, 1f),
-                Description = "A ranged caster whose spells crackle with lightning: the more he casts, the more it strikes.",
+                Description = "A ranged caster wrapped in storm orbs, whose spells crackle with lightning: the more he casts, the more it strikes.",
                 Health = 550f, Damage = 27f, Range = 6f, AttacksPerSecond = 1.1f, Speed = 6.5f, Mana = 380f,
                 PassiveName = "Static Charge", PassiveDescription = "Every 4th spell you cast is charged: its first hit jumps to 1 more enemy within 5m for 50% damage.",
                 ChargeEvery = 4, ChargeJumps = 1, PassiveMaterial = m => m.Lightning,
                 Resistances = Res(0, -5, -15, 25, -10, 15), SpellColors = Colors(Rgb(0.6f, 0.35f, 1f), Rgb(0.65f, 0.85f, 1f), Rgb(0.95f, 0.95f, 1f)),
-                Signature = m => ArcBolt(m),
+                Signature = m => StormOrbs(m),
             },
         };
 
@@ -654,6 +657,7 @@ namespace Moba.EditorTools
             CreateCreepPrefab("Creep_Melee", m, ranged: false);
             CreateCreepPrefab("Creep_Ranged", m, ranged: true);
             CreateObjectivePrefabs(m);
+            s_TurretPrefab = CreateTurretPrefab(m);
             CreateHeroes(m);
             CreateNetworkPrefabs();
             CreatePanelSettings();
@@ -965,6 +969,7 @@ namespace Moba.EditorTools
                 def.ambushUnseenSeconds = spec.AmbushUnseenSeconds;
                 def.markAttacks = spec.MarkAttacks;
                 def.echoFraction = spec.EchoFraction;
+                def.cauterizeFraction = spec.CauterizeFraction;
                 def.resistances = spec.Resistances;
                 def.spellColors = spec.SpellColors ?? Colors(spec.Color, spec.Color, Color.white);
                 def.signature = spec.Signature?.Invoke(m);
@@ -1037,6 +1042,34 @@ namespace Moba.EditorTools
             MakeNetworked(go, moving: true);
 
             return SavePrefab(go, name).GetComponent<CreepAI>();
+        }
+
+        // Brann's turret (Deploy Turret): a summon the server spawns at runtime, so a network prefab.
+        static Turret s_TurretPrefab;
+
+        static Turret CreateTurretPrefab(Mats m)
+        {
+            const float radius = 0.45f, height = 1.1f;
+            GameObject go = UnitRoot("Summon_Turret", radius, height);
+            GameObject body = Visual(PrimitiveType.Capsule, go.transform, new Vector3(0f, height * 0.5f, 0f),
+                new Vector3(radius * 2f, height * 0.5f, radius * 2f), m.Blue);
+            GameObject barrel = Visual(PrimitiveType.Cylinder, go.transform, new Vector3(0f, height * 0.8f, 0.4f),
+                new Vector3(0.2f, 0.3f, 0.2f), m.Fire);
+            barrel.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+
+            Unit unit = ConfigureUnit(go, Team.Blue, UnitKind.Summon, health: 300f, radius: radius, barHeight: height + 0.5f);
+            unit.sightRadius = 6f;
+            unit.goldBounty = 15;
+            unit.xpBounty = 20f;
+            ConfigureAttacker(go, damage: 25f, range: 6f, aps: 1f, projectileSpeed: 20f, size: 0.25f,
+                origin: new Vector3(0f, height * 0.8f, 0.7f), mat: m.Fire);
+            var colors = go.AddComponent<TeamColors>();
+            colors.blue = m.Blue;
+            colors.red = m.Red;
+            colors.only = new[] { body.GetComponent<Renderer>() };
+            go.AddComponent<Turret>();
+            MakeNetworked(go, moving: false);
+            return SavePrefab(go, "Summon_Turret").GetComponent<Turret>();
         }
 
         // ---------- Scene objects ----------

@@ -132,14 +132,14 @@ Every hero has a **passive**, a **signature spell** in **Q** from the start, and
 |---|---|---|---|
 | **Kael**, Ranger | **Hunter's Mark:** every 3rd attack and every spell hit on a hero marks it for 4s (seen through fog and brush, +12% damage from him) | **Piercing Shot:** an arrow through every enemy in its path | **Skybreaker Arrow** (huge piercing, stunning arrow) · **Hawk Eye** (+range, +attack speed) · **Arrow Storm** |
 | **Vesh**, Chronomancer | **Echo:** 1.5s after a spell hits, an echo hits again for 30% | **Chrono Bolt:** a hit shortens his other cooldowns by 1.5s | **Rewind** (resets Q/W/E) · **Time Stop** (freezes an area) · **Thunderstrike** |
-| **Brann**, Artificer | Items give 10% more stats | **Blast Charge:** a burning blast after 0.5s | **Overcharged Sockets** (4th mod socket, passive) · **Bombardment** (3 blasts in a line) · **Meteor** |
+| **Brann**, Artificer | Items give 10% more stats | **Deploy Turret:** a turret that shoots nearby enemy creeps and heroes for 8s (towers shoot it) | **Overcharged Sockets** (4th mod socket, passive) · **Bombardment** (3 blasts in a line) · **Meteor** |
 | **Torvald**, Bulwark (melee) | **Bulwark:** allied heroes within 5m take 15% less; he takes it | **Shield Bash:** a cone that stuns for 0.75s | **Aegis Wall** (blocks projectiles) · **Unbreakable** (40–60% less damage taken) · **Whirlwind** |
 | **Nyx**, Stalker (melee) | **Ambush:** after 2s unseen, the next attack or spell hit deals 35% more and silences for 1s | **Pounce:** a short leap that hits where she lands | **Bloodrush** (speed, refreshed on kills) · **Shadow Execute** (dash; +15% of missing health) · **Whirlwind** |
 | **Thessa**, Windrunner (melee) | Each spell cast: +25% move speed for 2s | **Gale Step:** a dash through enemies, hitting each one; 2 charges | **Eye of the Storm** (free, faster spells; charges recharge twice as fast) · **Gale Force** (wide slowing wave) · **Tempest** |
-| **Oren**, Ember Duelist (melee) | Attacks build Heat; at 5 the next attack bursts | **Searing Strike:** a burning cone that adds 2 Heat | **Blazing Leap** · **Phoenix Form** (attack speed, 2 Heat per attack) · **Inferno** |
+| **Oren**, Ember Duelist (melee) | Attacks build Heat; at 5 the next attack bursts. **Cauterize:** his burns heal him for 50% | **Searing Strike:** a burning cone that adds 2 Heat | **Blazing Leap** · **Phoenix Form** (attack speed, 2 Heat per attack) · **Inferno** |
 | **Ilsa**, Frostwarden (melee) | **Permafrost:** attacks and spell hits add Chill (6% slow each); 5 Chill freezes for 1s | **Frozen Strike:** a cone that adds 2 Chill | **Glacial Prison** (freeze area) · **Avalanche** (wide piercing stun) · **Frost Nova** |
-| **Maela**, Grovekeeper | Spell hits heal the nearest ally for 15% of the damage | **Mending Seed:** heals an allied hero | **Sanctuary** (healing grove) · **Wild Growth** (heals every ally around her) · **Overgrowth** |
-| **Corvin**, Stormcaller | Every 4th spell is charged and chains | **Arc Bolt:** bursts and arcs to one more enemy | **Thunderhead** (storm cloud) · **Chain Storm** (chains 5 times) · **Thunderstrike** |
+| **Maela**, Grovekeeper | Spell hits heal the nearest ally for 15% of the damage | **Mending Seed:** heals an allied hero | **Sanctuary** (healing grove) · **Second Bloom** (an ally survives a killing hit at 1 health and heals 30%) · **Overgrowth** |
+| **Corvin**, Stormcaller | Every 4th spell is charged and chains | **Storm Orbs:** 3 orbs circle him for 4s, each hits the first enemy it touches | **Thunderhead** (storm cloud) · **Chain Storm** (chains 5 times) · **Thunderstrike** |
 
 **Shared ultimates** (by base damage type and range; they take the hero's look):
 
@@ -157,6 +157,10 @@ Building blocks the heroes added (the shop spells added more, below): **slows** 
 - **Silence** (`Silence`, from Nyx's `AmbushPassive`): no spells (`CastBlock.Silenced`); attacks and moving still work. A purple cross after the health bar.
 - **Marks** (`Mark`, from Kael's `HuntersMarkPassive`): the marking team sees the hero through fog and brush (`Vision.CanSee`, `FogOfWar`), not through stealth. A green ring over the bar, for that team only.
 - **Echoes** (`EchoPassive`): a spell hit repeats part of its damage on the same target a moment later.
+- **Healing from burns** (`CauterizePassive`, called from `Burning`): Oren heals for part of what his burns deal, with orange tethers.
+- **Death prevention** (`Blessing`, from Second Bloom's `HealSpell.blessSecondsByRank`): a killing hit leaves the blessed hero at 1 health and heals them, once. A ring of petals while blessed.
+- **Orbiting orbs** (`StormOrbsSpell`, `OrbitingOrbs`): orbs circle the caster and hit the first enemy they touch; one cast for Static Charge. Clients get a look-only copy (`NetworkMatch.BroadcastOrbs`).
+- **Summons** (`DeployTurretSpell`, `Turret`, the `Summon_Turret` network prefab, `UnitKind.Summon`): a turret with its own health that shoots creeps and heroes; towers target it like a creep, and its kills count for its owner (`Turret.Credit`).
 - **Spell charges** (`AbilityDefinition.charges`, Gale Step): the spell holds several casts, each recharging on its own; dots on the slot show the charges ready. Timed cooldown buffs (Eye of the Storm) make them recharge faster, and a talent can add one (`Talent.extraCharges`).
 
 Melee heroes and creeps show each attack as a swing: the model lunges at the target while a slash arc sweeps across in front (`MeleeSwing`, shader `Moba/MeleeSlash`). On the game server, every player sees it.

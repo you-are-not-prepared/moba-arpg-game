@@ -92,6 +92,13 @@ namespace Moba
         [Tooltip("Hunter's Mark: added to the damage bonus on marked heroes (0.05 = +5%).")] public float markDamage;
         [Tooltip("Echo: added to the echo's share of the damage (0.1 = +10%).")] public float echoDamage;
         [Tooltip("Echo: seconds off the echo's delay.")] public float echoSooner;
+        [Tooltip("Cauterize: added to the share of burn damage healed (0.15 = +15%).")] public float cauterize;
+        [Tooltip("Storm Orbs: orbs added.")] public int extraOrbs;
+        [Tooltip("Storm Orbs: seconds added.")] public float orbSeconds;
+        [Tooltip("Deploy Turret: turrets that can stand at once, added.")] public int extraTurrets;
+        [Tooltip("Deploy Turret: seconds added to turrets.")] public float turretSeconds;
+        [Tooltip("Deploy Turret: added to turret damage (0.3 = +30%).")] public float turretDamage;
+        [Tooltip("Second Bloom: seconds added to blessings.")] public float blessSeconds;
 
         public bool IsSet => !string.IsNullOrEmpty(name);
 
@@ -139,6 +146,13 @@ namespace Moba
             Pct(markDamage, "damage to marked heroes");
             Pct(echoDamage, "Echo damage");
             if (echoSooner != 0f) lines.Add($"echoes {echoSooner:0.##}s sooner");
+            Pct(cauterize, "of burn damage healed by Cauterize");
+            if (extraOrbs != 0) lines.Add($"{Signed(extraOrbs)} Storm Orb{(Math.Abs(extraOrbs) == 1 ? "" : "s")}");
+            Secs(orbSeconds, "Storm Orbs duration");
+            if (extraTurrets != 0) lines.Add($"{Signed(extraTurrets)} turret{(Math.Abs(extraTurrets) == 1 ? "" : "s")} at once");
+            Secs(turretSeconds, "turret duration");
+            Pct(turretDamage, "turret damage");
+            Secs(blessSeconds, "blessing duration");
             return lines;
         }
 

@@ -220,6 +220,35 @@ namespace Moba.Net
             Unit.ShowDamageFromServer(Resolve(victim), Resolve(source), amount, (DamageType)type, at);
         }
 
+        // Server: Storm Orbs circling a caster (the clients' copy is look-only).
+        public void BroadcastOrbs(Unit caster, int count, float seconds, float radius, float turnsPerSecond, float size,
+            DamageType type)
+        {
+            if (IsSpawned && IsServer)
+                OrbsClientRpc(Reference(caster), (byte)count, seconds, radius, turnsPerSecond, size, (byte)type);
+        }
+
+        [ClientRpc]
+        void OrbsClientRpc(NetworkObjectReference caster, byte count, float seconds, float radius, float turnsPerSecond,
+            float size, byte type)
+        {
+            if (IsServer) return;
+            OrbitingOrbs.StartFromServer(Resolve(caster), count, seconds, radius, turnsPerSecond, size, (DamageType)type);
+        }
+
+        // Server: one of a caster's orbs hit something and is gone.
+        public void BroadcastOrbSpent(Unit caster, int index)
+        {
+            if (IsSpawned && IsServer) OrbSpentClientRpc(Reference(caster), (byte)index);
+        }
+
+        [ClientRpc]
+        void OrbSpentClientRpc(NetworkObjectReference caster, byte index)
+        {
+            if (IsServer) return;
+            OrbitingOrbs.SpendFromServer(Resolve(caster), index);
+        }
+
         // A unit as an RPC argument (an empty reference if it isn't a spawned network object).
         static NetworkObjectReference Reference(Unit unit) =>
             unit != null && unit.TryGetComponent(out NetworkObject n) && n.IsSpawned ? new NetworkObjectReference(n) : default;
