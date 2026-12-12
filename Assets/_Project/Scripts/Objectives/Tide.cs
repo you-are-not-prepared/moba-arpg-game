@@ -155,19 +155,23 @@ namespace Moba.Objectives
             else if (!open && _barsOpen)
             {
                 _barsOpen = false;
+                // Nobody paths onto a sandbar from now on; everyone on one hops off, then the bars close once they've landed.
+                UpdateAreaMasks();
                 WashAshore();
-                // Close the bars once everyone washed off them has landed.
                 _carveAt = Time.time + 0.75f;
             }
             if (_carveAt > 0f && Time.time >= _carveAt)
             {
                 _carveAt = -1f;
+                WashAshore();
                 SetCarving(true);
             }
             if (Time.time >= _nextMasks)
             {
                 _nextMasks = Time.time + 0.5f;
                 UpdateAreaMasks();
+                // Anyone who still ended up on a closed sandbar (a leap or a push that landed there): wash them off too.
+                if (!open && _carveAt < 0f) WashAshore();
             }
         }
 
@@ -182,7 +186,7 @@ namespace Moba.Objectives
         {
             foreach (Unit u in Unit.All)
             {
-                if (u == null || !u.IsAlive || u.IsStructure || !OnSandbar(u.transform.position)) continue;
+                if (u == null || !u.IsAlive || u.IsStructure || Leap.IsLeaping(u) || !OnSandbar(u.transform.position)) continue;
                 if (!u.TryGetComponent(out NavMeshAgent agent) || !agent.enabled) continue;
                 if (!NearestDry(u.transform.position, out Vector3 to)) continue;
                 float distance = Vector3.Distance(u.transform.position, to);
@@ -210,11 +214,11 @@ namespace Moba.Objectives
             return false;
         }
 
-        // Creeps and monsters never path over sandbars; bots only while there's time to get across. A bot standing
-        // on one keeps it, so it can walk off.
+        // While the tide is in nobody paths over sandbars. While it's out, creeps and monsters still don't, and bots
+        // only while there's time to get across. A bot standing on one keeps it, so it can walk off.
         void UpdateAreaMasks()
         {
-            bool botsMay = SafeForBots;
+            bool open = BarsUp, botsMay = SafeForBots;
             foreach (Unit u in Unit.All)
             {
                 if (u == null || !u.IsAlive || !u.TryGetComponent(out NavMeshAgent agent)) continue;
@@ -222,7 +226,7 @@ namespace Moba.Objectives
                 if (u.kind == UnitKind.Creep || u.kind == UnitKind.Monster) allow = false;
                 else if (u.kind == UnitKind.Hero && u.GetComponent<Bots.BotBrain>() != null)
                     allow = botsMay || OnSandbar(u.transform.position);
-                else allow = true;
+                else allow = open;
                 int mask = allow ? agent.areaMask | SandbarMask : agent.areaMask & ~SandbarMask;
                 if (mask != agent.areaMask) agent.areaMask = mask;
             }
