@@ -46,16 +46,20 @@ namespace Moba.Objectives
         void OnDestroy()
         {
             if (_unit == null || _unit.IsAlive) return;
-            Break();
+            Break(announce: true);
         }
 
-        void Break()
+        // A player rejoining a running match: the wall broke before they came back. Open the gap without a banner
+        // (GameClient then destroys the wall, and OnDestroy finds it already broken).
+        public void BreakQuietly() => Break(announce: false);
+
+        void Break(bool announce)
         {
             if (_broken) return;
             _broken = true;
             if (MapTerrain.Instance != null) MapTerrain.Instance.Open(transform.position, halfSize, transform.rotation);
             if (rubble != null) rubble.SetActive(true);
-            AnyBroken?.Invoke(this);
+            if (announce) AnyBroken?.Invoke(this);
         }
 
         // The wall's corners on the ground (for the minimap).

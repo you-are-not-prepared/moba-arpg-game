@@ -64,7 +64,7 @@ namespace Moba.Net
 
         // Joining (or rejoining) a running match: once the map has synchronized, every unit placed in the scene that the
         // server didn't spawn was destroyed earlier in the match (a tower, a core, a cracked wall). Remove our copy, so
-        // it doesn't stand there with full health; a cracked wall opens its gap as it goes (see CrackedWall).
+        // it doesn't stand there with full health; a cracked wall opens its gap, with no banner (it broke long ago).
         static void OnSceneEvent(SceneEvent sceneEvent)
         {
             NetworkManager manager = NetworkManager.Singleton;
@@ -75,6 +75,7 @@ namespace Moba.Net
                 if (unit == null || !unit.destroyOnDeath || !unit.TryGetComponent(out NetworkObject networkObject)
                     || networkObject.IsSpawned) continue;
                 unit.SetHealthFromServer(0f, unit.maxHealth);
+                if (unit.TryGetComponent(out Objectives.CrackedWall wall)) wall.BreakQuietly();
                 UnityEngine.Object.Destroy(unit.gameObject);
             }
         }
