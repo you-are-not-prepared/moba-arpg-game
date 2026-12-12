@@ -11,16 +11,24 @@ One game server process runs one match, then quits; Docker restarts it for the n
 ```mermaid
 stateDiagram-v2
     [*] --> Queue: server starts<br/>(map: setting or random)
-    Queue --> Queue: last player leaves<br/>(fresh random map)
+    Queue --> Queue: last player leaves<br/>(new map if the setting is random)
     Queue --> Lobby: 15 s after the first player,<br/>or 6 players (full)
-    Lobby --> Loading: 60 s pick time ends,<br/>5 s after everyone locked in,<br/>or a player presses Start now
+    Lobby --> Queue: last player leaves<br/>(new map if the setting is random)
+    Lobby --> Loading: pick time ends (see below)
     Loading --> Match: map loaded, heroes spawned
     Match --> [*]: a core falls<br/>→ record the match, quit 15 s later
 ```
 
+Champion select ends at its deadline, and anyone still picking gets a random hero. The deadline is:
+
+- 60 s after champion select starts;
+- moved up to 5 s from now once every player has locked in;
+- moved up to 1 s from now when a player presses **Start now** (everyone still picking gets a random hero right away);
+- pushed back to at least 20 s from now when a player joins, which also stops a running 5 s countdown.
+
 | Phase | Who can connect |
 |---|---|
-| Queue, Lobby | Anyone, up to 6 players (3 per team) |
+| Queue, Lobby | Anyone, up to 6 players (3 per team). In the Lobby they take a free seat on the team with fewer players, or a bot's seat |
 | Loading | Nobody ("the match is starting") |
 | Match | Only a logged-in player who left this match, to take back their hero |
 
@@ -68,7 +76,15 @@ The server records the match only if it has a backend key and at least one logge
 ```mermaid
 flowchart TD
     L["Player disconnects"] --> Q{"Phase?"}
-    Q -- "Queue / Lobby" --> Q1(["Their seat goes to a bot,<br/>keeping a locked-in pick"])
+    Q -- Queue --> Q1["They leave the queue"]
+    Q -- Lobby --> LB{"Bots on, and their team has<br/>fewer bots than the setting?"}
+    LB -- yes --> LB1["A bot takes their seat,<br/>keeping a locked-in pick"]
+    LB -- no --> LB2["Their seat is freed"]
+    Q1 --> E{"Any players left?"}
+    LB1 --> E
+    LB2 --> E
+    E -- yes --> EY(["Queue or champion select goes on"])
+    E -- no --> EN(["Back to an empty Queue<br/>(new map if the setting is random)"])
     Q -- Match --> M["Their hero stays in the match,<br/>now owned by the server"]
     M --> R["They connect again with a join ticket"]
     R --> R1{"Their account has<br/>a hero left in this match?"}
