@@ -330,6 +330,17 @@ namespace Moba.EditorTools
             spawner.spots = spec.Objectives.Select(o =>
             {
                 ObjectiveKind kind = ObjectiveKinds[o.Kind];
+                // Tidewater: shards wash up with each low tide and are gone when the water is back (the tide warns).
+                if (o.Kind == "shard" && spec.Lagoon != null)
+                    return new ObjectiveSpawner.Spot
+                    {
+                        id = o.Kind, displayName = kind.Name,
+                        prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{PrefabsDir}/{kind.Prefab}.prefab"),
+                        position = o.Position,
+                        firstSpawn = TideFirstLow, respawn = TidePeriod, lifetime = TideLowSeconds + TideReturnSeconds,
+                        group = kind.Group, spawnBanner = "Low tide: Essence Shards have washed up", warnSeconds = 0f,
+                        marker = kind.Marker, fixedWaves = true,
+                    };
                 return new ObjectiveSpawner.Spot
                 {
                     id = o.Kind,

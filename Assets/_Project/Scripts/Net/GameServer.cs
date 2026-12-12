@@ -21,7 +21,7 @@ namespace Moba.Net
     // match ends the server quits after a short delay, and Docker restarts it for the next one.
     //
     // Settings (command line "-map classic" / environment MOBA_MAP=classic):
-    //   map    classic | zones | delve | breach | random (default random, rolled again whenever the queue empties)
+    //   map    classic | zones | delve | breach | tidewater | random (default random, rolled again whenever the queue empties)
     //   port   UDP port to listen on (default 7777)
     //   bots   bots per team for the free seats (default 3; 0 = players only)
     //   cheats on | off: whether players may use the cheat menu (default off; for local testing)

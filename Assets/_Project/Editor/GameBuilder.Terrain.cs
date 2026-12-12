@@ -582,6 +582,7 @@ namespace Moba.EditorTools
                 if (InFloor(spec, p, out Color floor)) c = floor;
                 foreach (Decor d in spec.Decor)
                     if (Vector3.Distance(Flat(p), Flat(d.Center)) <= d.Radius) c = d.Color;
+                if (LagoonColor(spec, p, out Color lagoon)) c = lagoon;
                 foreach (Strip s in spec.Strips)
                     if (DistanceToPolyline(s.Points, p) <= s.Width * 0.5f) c = s.Color;
                 if (spec.Camps.Any(cp => Vector3.Distance(Flat(p), Flat(cp)) <= 3.5f)) c = CampGround;
@@ -624,6 +625,11 @@ namespace Moba.EditorTools
             AssetDatabase.DeleteAsset(meshPath);
             var meshes = new List<Mesh>();
             Transform walls = BuildWalls(spec, solid, map, Mat($"WallTop_{spec.Id}", spec.WallTop), Mat($"WallSide_{spec.Id}", spec.WallSide), meshes);
+            if (spec.Lagoon != null)
+            {
+                BuildLagoonGrids(spec.Lagoon);
+                BuildLagoon(spec, map, meshes);
+            }
             Transform brush = BuildBrush(spec, meshes);
             Transform props = BuildProps(spec, solid, meshes); // before the lighting: braziers move their lamps
             if (meshes.Count > 0)

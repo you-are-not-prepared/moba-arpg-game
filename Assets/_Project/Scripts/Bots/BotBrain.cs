@@ -53,6 +53,10 @@ namespace Moba.Bots
         Shop _enemyShop;
         Vector3[] _lane;
         int _waypoint;
+        // The furthest waypoint headed for while on the lane (see Advance).
+        int _furthest;
+        // Further than this from the lane (its half-width is 5m) counts as off it.
+        const float OffLane = 9f;
         bool _retreating;
         float _nextThink;
         Vector3 _lastMove;
@@ -65,6 +69,7 @@ namespace Moba.Bots
         {
             _lane = lane;
             _waypoint = 0;
+            _furthest = 0;
         }
 
         void Awake()
@@ -100,6 +105,7 @@ namespace Moba.Bots
             {
                 _retreating = false;
                 _waypoint = 0;
+                _furthest = 0;
                 return;
             }
             if (Stun.IsStunned(_unit)) return;
@@ -124,6 +130,7 @@ namespace Moba.Bots
                 {
                     _retreating = false;
                     _waypoint = 0;
+                    _furthest = 0;
                 }
                 else
                 {
@@ -192,12 +199,22 @@ namespace Moba.Bots
         {
             if (_lane == null || _lane.Length == 0) return;
             Vector3 pos = transform.position;
-            while (_waypoint < _lane.Length - 1)
+            // Off the lane (an objective took the bot away): rejoin it at the nearest point, but no further along than
+            // it had got. Seen from the middle of a map whose lanes ring it (Tidewater), every segment looks passed, and
+            // the bot would walk off to wait at the enemy base.
+            int nearest = NearestLaneSegment(pos, out float off);
+            if (off > OffLane)
+                _waypoint = Mathf.Min(nearest + 1, Mathf.Max(_furthest, 1));
+            else
             {
-                Vector3 segment = _lane[_waypoint + 1] - _lane[_waypoint];
-                bool passed = Vector3.Dot(segment, pos - _lane[_waypoint]) > 0f;
-                if (!passed && !Reached(pos, _lane[_waypoint])) break;
-                _waypoint++;
+                while (_waypoint < _lane.Length - 1)
+                {
+                    Vector3 segment = _lane[_waypoint + 1] - _lane[_waypoint];
+                    bool passed = Vector3.Dot(segment, pos - _lane[_waypoint]) > 0f;
+                    if (!passed && !Reached(pos, _lane[_waypoint])) break;
+                    _waypoint++;
+                }
+                _furthest = Mathf.Max(_furthest, _waypoint);
             }
 
             Vector3 goal = _lane[_waypoint];
@@ -270,6 +287,8 @@ namespace Moba.Bots
             {
                 float d = (Flat(s.transform.position) - Flat(pos)).sqrMagnitude;
                 if (d >= best || IsUnsafe(s.transform.position)) continue;
+                // Tidewater: a shard on a sandbar only with time to get there and off before the water is back.
+                if (Tide.Instance != null && Tide.Instance.OnSandbar(s.transform.position) && !Tide.Instance.SafeForBots) continue;
                 best = d;
                 shard = s;
             }
@@ -756,5 +775,22 @@ namespace Moba.Bots
         static float FlatDistance(Vector3 a, Vector3 b) => (Flat(a) - Flat(b)).magnitude;
 
         static Vector3 Flat(Vector3 v) => new(v.x, 0f, v.z);
+
+        // The lane segment nearest `pos` (index of its first waypoint) and how far away it is.
+        int NearestLaneSegment(Vector3 pos, out float distance)
+        {
+            int best = 0;
+            distance = float.MaxValue;
+            for (int i = 0; i < _lane.Length - 1; i++)
+            {
+                Vector3 a = Flat(_lane[i]), ab = Flat(_lane[i + 1]) - a;
+                float t = ab.sqrMagnitude > 0.0001f ? Mathf.Clamp01(Vector3.Dot(Flat(pos) - a, ab) / ab.sqrMagnitude) : 0f;
+                float d = Vector3.Distance(Flat(pos), a + ab * t);
+                if (d >= distance) continue;
+                distance = d;
+                best = i;
+            }
+            return best;
+        }
     }
 }

@@ -30,6 +30,9 @@ namespace Moba.Objectives
             [Tooltip("Spawns in waves every `respawn` seconds from `firstSpawn`, whether or not the last one was taken; " +
                      "a new wave replaces a leftover (Essence Shards: every spot of a wave is the same kind).")]
             public bool fixedWaves;
+            [Tooltip("More than 0 (fixed waves only): a wave nobody took is gone this many seconds after it appeared " +
+                     "(Tidewater's shards, washed away by the tide).")]
+            public float lifetime;
 
             public string Label => string.IsNullOrEmpty(group) ? displayName : group;
         }
@@ -126,6 +129,13 @@ namespace Moba.Objectives
             if (Now < spot.firstSpawn) return;
             int wave = Mathf.FloorToInt((Now - spot.firstSpawn) / Mathf.Max(1f, spot.respawn));
             _nextAt[i] = spot.firstSpawn + (wave + 1) * Mathf.Max(1f, spot.respawn);
+            if (spot.lifetime > 0f && _occupant[i] != null && wave == _wave[i]
+                && Now >= spot.firstSpawn + wave * Mathf.Max(1f, spot.respawn) + spot.lifetime)
+            {
+                Destroy(_occupant[i]);
+                _occupant[i] = null;
+                _occupied[i] = false;
+            }
             if (wave <= _wave[i]) return;
             _wave[i] = wave;
             if (_occupant[i] != null) Destroy(_occupant[i]);

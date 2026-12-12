@@ -20,6 +20,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/Map_Breach.unity
     guid: b7a63c74cad3d6643afbdf0261832acc
+  - enabled: 1
+    path: Assets/_Project/Scenes/Map_Tidewater.unity
+    guid: f1a1aeded54917f4981a7853044e5ebf
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

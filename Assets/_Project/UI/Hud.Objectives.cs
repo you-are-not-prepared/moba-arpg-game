@@ -56,9 +56,16 @@ namespace Moba.UI
             }
 
             ObjectiveSpawner spawner = ObjectiveSpawner.Instance;
+            Tide tide = Tide.Instance;
             bool any = spawner != null && spawner.spots.Length > 0;
-            _objectives.EnableInClassList("hidden", !any);
-            if (!any) return;
+            _objectives.EnableInClassList("hidden", !any && tide == null);
+            _objectiveParts.Clear();
+            if (tide != null) UpdateTide(tide);
+            if (!any)
+            {
+                if (tide != null) SetText(_objectives, string.Join("  ·  ", _objectiveParts));
+                return;
+            }
             if (_lastSeconds == null || _lastSeconds.Length != spawner.spots.Length)
             {
                 _lastSeconds = new float[spawner.spots.Length];
@@ -69,7 +76,6 @@ namespace Moba.UI
                     _isShard[i] = spawner.spots[i].prefab != null && spawner.spots[i].prefab.GetComponent<EssenceShard>() != null;
                 }
             }
-            _objectiveParts.Clear();
             _objectiveGroups.Clear();
             for (int i = 0; i < spawner.spots.Length; i++)
             {
@@ -116,6 +122,26 @@ namespace Moba.UI
             SetText(_objectives, string.Join("  ·  ", _objectiveParts));
         }
 
+        // Tidewater: "Low tide 0:42", "Low tide: 0:31 left", "Tide coming in", and a banner 10s before it goes out
+        // and before it comes back.
+        void UpdateTide(Tide tide)
+        {
+            Tide.Phase phase = tide.Current(out float left);
+            if (phase == _lastTidePhase && _lastTideLeft > tide.warnSeconds && left <= tide.warnSeconds)
+                ShowBanner(phase == Tide.Phase.High ? $"Low tide in {tide.warnSeconds:0}s" : $"The tide comes back in {tide.warnSeconds:0}s", null);
+            _lastTidePhase = phase;
+            _lastTideLeft = left;
+            int s = Mathf.CeilToInt(left);
+            _objectiveParts.Add(phase switch
+            {
+                Tide.Phase.High => $"Low tide {s / 60}:{s % 60:00}",
+                Tide.Phase.Low => $"Low tide: {s / 60}:{s % 60:00} left",
+                _ => "Tide coming in",
+            });
+        }
+
+        Tide.Phase _lastTidePhase;
+        float _lastTideLeft = -1f;
         float[] _lastSeconds;
         bool[] _isShard;
         readonly HashSet<string> _objectiveGroups = new();
