@@ -26,6 +26,7 @@ The proposals and pictures live in moba-arpg-ideas `maps-and-layouts/` (`mvp-lay
 - **Brush** (`Brush4`), **jungle camps** (`Points4`, 4–8 per map), **objectives** (`ObjectiveSpot { Kind, Position }`: `shard`, `shrine`, `shrine_<zone>`, `juggernaut`, `reliquary`, `guardian`).
 - **Light** (`MapLighting`: sun, trilight ambient, post-processing, lamps with braziers or crystals), **colours** (`Ground`, `Lane`, `WallTop`, `WallSide`, `BrushColor`), **props** (`PropTheme`).
 - `Id` is lowercase and stored in match history: don't rename it later. The scene is `Map_<Id>` with the first letter capitalised.
+- **`Description`** (two or three sentences) is what players read about the map in champion select and the **Codex**: write it for them, not for the builder.
 
 ## Fairness: design one part, mirror it
 
@@ -43,10 +44,17 @@ Lay out one team's quarter (or half) and mirror it: `Walls4(first, second, lines
 - **Things in the scene that break** need `MakeNetworked(go, moving: false)` so clients hear about them. A client that **rejoins** a running match removes scene units the server no longer spawns (`GameClient.OnSceneEvent`): make sure its own state (a gap, rubble) follows when that happens, without banners.
 - **Objectives in odd places:** an objective has to stand on the NavMesh where heroes can reach it, and its spot shouldn't be inside a decor pit that a later layer hides.
 
+## The Codex
+
+The start menu's **Codex** (`UI/FrontendController.Codex.cs`) shows every map from `MapLayoutCatalog`: its `Description`, the minimap picture with cores, lanes, objectives and camps drawn on top (`UI/CodexMapPicture.cs`), its lanes, objectives, camps and brush. `GameBuilder.Info(spec)` fills those fields of `MapLayoutInfo` (`Scripts/Match/MapLayout.cs`) on Rebuild All Scenes, so a plain new map needs nothing more. Hand-written text is needed only for what's new:
+- **A new objective kind:** a topic in `CodexText.Objectives` (`UI/CodexText.cs`) whose `Id` is the kind, and a name in `ObjectiveNames` (`FrontendController.Codex.cs`). The Codex then lists the maps that have it.
+- **A new map mechanic** (like `crackedWalls`, `hasTide`): a field on `MapLayoutInfo` set in `GameBuilder.Info`, a topic in `CodexText.Objectives` (if it's something to fight over) or `CodexText.Mechanics`, and a line plus a link in `MapEntry`.
+- **A rule changed** (timers, rewards): the topic's text has the numbers too; keep it in step with the README.
+
 ## Every place that lists the maps
 
 When a map is added, update all of these in the same PR:
-- `Layouts()` in `Editor/GameBuilder.cs` (this also puts it in `MapLayoutCatalog.asset` and the build settings on rebuild);
+- `Layouts()` in `Editor/GameBuilder.cs` (this also puts it in `MapLayoutCatalog.asset`, the build settings and the Codex on rebuild);
 - `Scripts/Net/NetLobby.cs` (the server's random map pool) and the `GameServer.cs` comment;
 - `docker-compose.yml` (the `MOBA_MAP` comment);
 - `README.md`: the status line (map count), the maps table, the objectives table, the props sentence, the `MOBA_MAP` values, and a paragraph for any map mechanic;
@@ -80,6 +88,7 @@ Checklist:
 - **Fair:** path lengths from both bases match; same for each team's camps and near objectives.
 - **Walls and walking:** no unit ever stands inside a wall (or water); every objective, camp and shop is reachable.
 - **Bots at 4x for 6–10 match minutes:** sample hero positions every ~30 match-seconds. A bot that holds one spot for minutes is either waiting for creeps at an enemy tower (normal) or lost (look with `bot <name>`).
+- **The Codex:** `play; codex <map name>`, then `shot`: the picture is right side up (Red at the top), the objectives and camps sit where they are in the scene, the text reads well, and the links open the right topics.
 - **The mechanic:** before, during and after, offline (`matchtime`), including the edge cases (a unit standing in the way, a leap or push landing there, dying there).
 - **On the game server:** `build_server; deploy "$(map_override <id>)"`, `pvp_join`, check the mechanic syncs to the client; **rejoin** (pvp-e2e-test, a `tester_` account) after the map changed, and check the client shows it as it is.
 - **After:** `stop; token_restore; cleanshots; revert_noise; deploy` (back to `random`), `tester_delete …`.
