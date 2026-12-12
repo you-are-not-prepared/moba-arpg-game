@@ -530,10 +530,11 @@ namespace Moba.UI
             public readonly VisualElement Frame;
             public readonly Button LevelUp;
             public readonly VisualElement[] Sockets = new VisualElement[AbilityCaster.MaxModSockets];
-            readonly VisualElement _root, _icon, _cooldown, _pips;
+            readonly VisualElement _root, _icon, _cooldown, _pips, _charges;
             readonly Label _cooldownText, _cost, _glyph;
             AbilityDefinition _shownAbility;
             int _shownMaxRank = -1, _shownRank = -1;
+            int _shownMaxCharges, _shownCharges = -1;
 
             readonly Label _key;
 
@@ -545,6 +546,7 @@ namespace Moba.UI
                 _icon = _root.Q("icon");
                 _cooldown = _root.Q("cooldown");
                 _pips = _root.Q("pips");
+                _charges = _root.Q("charges");
                 _cooldownText = _root.Q<Label>("cooldownText");
                 _cost = _root.Q<Label>("cost");
                 _key = _root.Q<Label>("key");
@@ -608,6 +610,23 @@ namespace Moba.UI
 
                 float cost = a != null && slot.rank > 0 ? caster.ManaCostOf(index) : 0f;
                 SetText(_cost, cost > 0f ? cost.ToString("0") : "");
+
+                int maxCharges = slot.rank > 0 ? caster.MaxChargesOf(index) : 0;
+                if (maxCharges != _shownMaxCharges || slot.charges != _shownCharges) RebuildCharges(maxCharges, slot.charges);
+            }
+
+            void RebuildCharges(int max, int ready)
+            {
+                _shownMaxCharges = max;
+                _shownCharges = ready;
+                _charges.Clear();
+                for (int i = 0; i < max; i++)
+                {
+                    var pip = new VisualElement { pickingMode = PickingMode.Ignore };
+                    pip.AddToClassList("charge-pip");
+                    pip.EnableInClassList("charge-pip--ready", i < ready);
+                    _charges.Add(pip);
+                }
             }
 
             void RebuildPips(int maxRank, int rank)
@@ -630,9 +649,11 @@ namespace Moba.UI
             readonly VisualElement _root;
             readonly VisualElement _fill;
             readonly VisualElement _shield;
+            readonly VisualElement _chill;
             readonly Label _level;
             bool _visible = true;
             int _shownLevel = -1;
+            int _shownChill;
 
             public UnitBar(VisualElement layer)
             {
@@ -647,6 +668,10 @@ namespace Moba.UI
                 _level = new Label { pickingMode = PickingMode.Ignore };
                 _level.AddToClassList("unit-bar__level");
                 _root.Add(_level);
+                // Chill (Permafrost): one frost pip per stack, under the bar.
+                _chill = new VisualElement { pickingMode = PickingMode.Ignore };
+                _chill.AddToClassList("unit-bar__chill");
+                _root.Add(_chill);
                 layer.Add(_root);
             }
 
@@ -691,6 +716,18 @@ namespace Moba.UI
                 _root.EnableInClassList("unit-bar--taunted", Taunt.IsTaunted(unit));
                 _root.EnableInClassList("unit-bar--weakened", Weaken.IsWeakened(unit));
                 _root.EnableInClassList("unit-bar--afflicted", Affliction.IsAfflicted(unit));
+                int chill = Chill.StacksOf(unit);
+                if (chill != _shownChill)
+                {
+                    _shownChill = chill;
+                    _chill.Clear();
+                    for (int i = 0; i < chill; i++)
+                    {
+                        var pip = new VisualElement { pickingMode = PickingMode.Ignore };
+                        pip.AddToClassList("chill-pip");
+                        _chill.Add(pip);
+                    }
+                }
                 if (level > 0 && level != _shownLevel)
                 {
                     _shownLevel = level;

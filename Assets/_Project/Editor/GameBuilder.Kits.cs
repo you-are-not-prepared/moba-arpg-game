@@ -171,15 +171,23 @@ namespace Moba.EditorTools
             "Leaps onto a spot and rakes everything where you land.",
             Ranks(7f, 6.5f, 6f, 5.5f, 5f), Ranks(40f, 42f, 44f, 46f, 48f)), Ranks(65f, 90f, 115f, 140f, 165f), true, 5f, 1.8f));
 
-        static AbilityDefinition GaleShot(Mats m)
+        // Thessa: a dash with charges (two, each recharging on its own).
+        static AbilityDefinition GaleStep(Mats m)
         {
-            var s = Shot(Signature<ProjectileSpell>("GaleShot", "Gale Shot", "GS", Rgb(0.4f, 0.85f, 0.8f),
-                "A blade of wind that cuts through every enemy in its path and slows them.",
-                Ranks(4f, 3.75f, 3.5f, 3f, 2.5f), Ranks(30f, 32f, 34f, 36f, 38f)), 55f, 22f, 0f, true, 22f, 14f, 0.9f);
-            s.slow = 0.2f;
-            s.slowSeconds = 1f;
-            s.projectileMaterial = m.Arrow;
-            s.explosionMaterial = m.Explosion;
+            var s = Signature<ChargeSpell>("GaleStep", "Gale Step", "GS", Rgb(0.4f, 0.85f, 0.8f),
+                "Dash through enemies, hitting everything you pass. Holds 2 charges, each recharging on its own.",
+                Ranks(8f, 7.5f, 7f, 6.5f, 6f), Ranks(25f, 27f, 29f, 31f, 33f));
+            s.tags = SpellTags.Melee | SpellTags.Movement;
+            s.targeting = AbilityTargeting.Point;
+            s.range = 0f;
+            s.damageByRank = Ranks(50f, 70f, 90f, 110f, 130f);
+            s.distance = 6f;
+            s.speed = 22f;
+            s.stunSeconds = 0f;
+            s.damageReduction = 0f;
+            s.hitRadius = 0.6f;
+            s.passThrough = true;
+            s.charges = 2;
             return Done(s);
         }
 
@@ -192,16 +200,26 @@ namespace Moba.EditorTools
             return Done(s);
         }
 
-        static AbilityDefinition IceLance(Mats m)
+        // Ilsa: a frozen sweep that adds 2 Chill (1 from Permafrost's spell hit, 1 of its own).
+        static AbilityDefinition FrozenStrike(Mats m)
         {
-            var s = Shot(Signature<ProjectileSpell>("IceLance", "Ice Lance", "IL", Rgb(0.55f, 0.8f, 1f),
-                "A lance of ice that hits the first enemy and slows it heavily.",
-                Ranks(5f, 4.5f, 4f, 3.75f, 3.5f), Ranks(35f, 37f, 39f, 41f, 43f)), 60f, 25f, 0f, false, 22f, 14f, 0.7f);
-            s.slow = 0.35f;
-            s.slowSeconds = 2f;
-            s.projectileMaterial = m.Arrow;
-            s.explosionMaterial = m.Explosion;
+            var s = Strike(Signature<MeleeSpell>("FrozenStrike", "Frozen Strike", "FS", Rgb(0.55f, 0.8f, 1f),
+                "A frozen sweep in front of you that adds 2 Chill to everything it hits.",
+                Ranks(6f, 5.5f, 5f, 4.5f, 4f), Ranks(35f, 37f, 39f, 41f, 43f)), Ranks(60f, 85f, 110f, 135f, 160f), false, 2.5f, 100f);
+            s.chillStacks = 1;
+            s.slow = 0.25f;
+            s.slowSeconds = 1.5f;
             return Done(s);
+        }
+
+        // Signatures that were replaced (game#47): their assets go, so nothing keeps pointing at them.
+        static readonly string[] RemovedKitSpells = { "Sig_GaleShot", "Sig_IceLance" };
+
+        static void RemoveOldKitSpells()
+        {
+            foreach (string id in RemovedKitSpells)
+                if (AssetDatabase.LoadAssetAtPath<AbilityDefinition>($"{HeroesDir}/{id}.asset") != null)
+                    AssetDatabase.DeleteAsset($"{HeroesDir}/{id}.asset");
         }
 
         static AbilityDefinition MendingSeed(Mats m)
@@ -456,6 +474,36 @@ namespace Moba.EditorTools
             s.allyMoveSpeed = 0f;
             s.warningMaterial = null;
             s.zoneMaterial = m.FrostField;
+            return Done(s);
+        }
+
+        static AbilityDefinition Tempest(Mats m)
+        {
+            var s = Ultimate<AuraSpell>("Shared_Tempest", "Tempest", "TP", SharedColor,
+                "Air, melee. Winds rage around you for a few seconds, hitting everything near you twice a second and slowing it.",
+                DamageType.Air, true, Ranks(70f, 60f, 50f), 80f);
+            s.tags = SpellTags.Melee | SpellTags.AreaOfEffect;
+            s.targeting = AbilityTargeting.Instant;
+            s.range = 0f;
+            s.durationByRank = Ranks(4f);
+            s.radius = 3.5f;
+            s.interval = 0.5f;
+            s.damageByRank = Ranks(35f, 50f, 65f);
+            s.moveSpeed = 0f;
+            s.burnFraction = 0f;
+            s.slow = 0.3f;
+            return Done(s);
+        }
+
+        static AbilityDefinition FrostNova(Mats m)
+        {
+            var s = Strike(Ultimate<MeleeSpell>("Shared_FrostNova", "Frost Nova", "FN", SharedColor,
+                "Frost, melee. Ice bursts out all around you: heavy damage and 3 Chill to everything near you (a 35% slow from heroes without Permafrost).",
+                DamageType.Frost, true, Ranks(70f, 60f, 50f), 90f), Ranks(160f, 240f, 320f), false, 4f, 360f);
+            s.targeting = AbilityTargeting.Instant;
+            s.chillStacks = 2;
+            s.slow = 0.35f;
+            s.slowSeconds = 2f;
             return Done(s);
         }
 

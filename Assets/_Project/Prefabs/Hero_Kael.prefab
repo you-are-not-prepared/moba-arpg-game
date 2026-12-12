@@ -304,6 +304,7 @@ MonoBehaviour:
   spellDamageMultiplier: 1
   ultimateDamageMultiplier: 1
   ultimateRadiusMultiplier: 1
+  extraCharges: 0
   ultimateLocked: 0
 --- !u!114 &6890794106207938690
 MonoBehaviour:

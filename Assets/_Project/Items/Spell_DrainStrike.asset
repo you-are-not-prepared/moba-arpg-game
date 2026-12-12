@@ -54,6 +54,7 @@ MonoBehaviour:
   - 50
   - 55
   - 60
+  charges: 0
   damageByRank:
   - 80
   - 120

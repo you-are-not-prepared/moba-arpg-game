@@ -50,6 +50,7 @@ MonoBehaviour:
   - 14
   manaCostByRank:
   - 80
+  charges: 0
   radius: 4
   tauntByRank:
   - 1.25

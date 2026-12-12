@@ -48,6 +48,7 @@ MonoBehaviour:
   - 60
   manaCostByRank:
   - 0
+  charges: 0
   durationByRank:
   - 6
   - 7

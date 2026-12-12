@@ -51,6 +51,8 @@ MonoBehaviour:
   chargeEvery: 0
   chargeJumps: 1
   passiveEffectMaterial: {fileID: 0}
+  chillFreezeAt: 0
+  chillSlowPerStack: 0.06
   ascension:
     paths:
     - ultimate: {fileID: 11400000, guid: 7bd2db61be6dec244ba12523ec7649a7, type: 2}
@@ -84,6 +86,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       second:
       - id: kael_a1
         name: Crushing Skybreaker Arrow
@@ -113,6 +117,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       - id: kael_a2
         name: Empowered Skybreaker Arrow
         flavor: 'Quick hands: 15% more attack speed.'
@@ -141,6 +147,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       third:
       - id: kael_a3
         name: Mighty Skybreaker Arrow
@@ -170,6 +178,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       - id: kael_a4
         name: Ever-Ready Skybreaker Arrow
         flavor: 'Split Shot: your arrows hit 20% harder.'
@@ -198,6 +208,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
     - ultimate: {fileID: 11400000, guid: 2b99c3432877b6841aed48c82f70a917, type: 2}
       root:
         id: kael_b
@@ -229,6 +241,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       second:
       - id: kael_b1
         name: Lasting Hawk Eye
@@ -258,6 +272,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       - id: kael_b2
         name: Swift Hawk Eye
         flavor: 'Quick hands: 15% more attack speed.'
@@ -286,6 +302,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       third:
       - id: kael_b3
         name: Endless Hawk Eye
@@ -315,6 +333,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       - id: kael_b4
         name: Ever-Ready Hawk Eye
         flavor: 'Split Shot: your arrows hit 20% harder.'
@@ -343,6 +363,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
     - ultimate: {fileID: 11400000, guid: 25bd07efaeef9c34da3a7eda8f07a324, type: 2}
       root:
         id: kael_c
@@ -374,6 +396,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       second:
       - id: kael_c1
         name: Wide Arrow Storm
@@ -403,6 +427,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       - id: kael_c2
         name: Empowered Arrow Storm
         flavor: 'Quick hands: 15% more attack speed.'
@@ -431,6 +457,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       third:
       - id: kael_c3
         name: Sweeping Arrow Storm
@@ -460,6 +488,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       - id: kael_c4
         name: Mighty Arrow Storm
         flavor: 'Split Shot: your arrows hit 20% harder.'
@@ -488,4 +518,6 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
   signature: {fileID: 11400000, guid: 635a2e86736471945a8188c8c31f06a4, type: 2}

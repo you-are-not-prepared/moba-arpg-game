@@ -51,6 +51,8 @@ MonoBehaviour:
   chargeEvery: 0
   chargeJumps: 1
   passiveEffectMaterial: {fileID: 0}
+  chillFreezeAt: 0
+  chillSlowPerStack: 0.06
   ascension:
     paths:
     - ultimate: {fileID: 11400000, guid: cb951955d797dd4439aefaf6063a5678, type: 2}
@@ -85,6 +87,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       second:
       - id: torvald_a1
         name: Lasting Aegis Wall
@@ -114,6 +118,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       - id: torvald_a2
         name: Swift Aegis Wall
         flavor: 'Thick skin: +150 max health.'
@@ -142,6 +148,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       third:
       - id: torvald_a3
         name: Endless Aegis Wall
@@ -171,6 +179,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       - id: torvald_a4
         name: Ever-Ready Aegis Wall
         flavor: 'Light on your feet: 8% faster.'
@@ -199,6 +209,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
     - ultimate: {fileID: 11400000, guid: 0e9eedbb68dade74faf7667482141615, type: 2}
       root:
         id: torvald_b
@@ -229,6 +241,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       second:
       - id: torvald_b1
         name: Lasting Unbreakable
@@ -258,6 +272,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       - id: torvald_b2
         name: Swift Unbreakable
         flavor: 'Thick skin: +150 max health.'
@@ -286,6 +302,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       third:
       - id: torvald_b3
         name: Endless Unbreakable
@@ -315,6 +333,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       - id: torvald_b4
         name: Ever-Ready Unbreakable
         flavor: 'Light on your feet: 8% faster.'
@@ -343,6 +363,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
     - ultimate: {fileID: 11400000, guid: 27f0291f6d610d046a5040ea773a103d, type: 2}
       root:
         id: torvald_c
@@ -374,6 +396,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       second:
       - id: torvald_c1
         name: Lasting Whirlwind
@@ -403,6 +427,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       - id: torvald_c2
         name: Empowered Whirlwind
         flavor: 'Thick skin: +150 max health.'
@@ -431,6 +457,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       third:
       - id: torvald_c3
         name: Sweeping Whirlwind
@@ -460,6 +488,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       - id: torvald_c4
         name: Mighty Whirlwind
         flavor: 'Light on your feet: 8% faster.'
@@ -488,4 +518,6 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
   signature: {fileID: 11400000, guid: 60b38f90168bdd54b933ab60ed039617, type: 2}

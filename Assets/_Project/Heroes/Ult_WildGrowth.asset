@@ -47,6 +47,7 @@ MonoBehaviour:
   - 70
   manaCostByRank:
   - 120
+  charges: 0
   healByRank:
   - 150
   - 225

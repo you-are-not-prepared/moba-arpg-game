@@ -62,6 +62,8 @@ namespace Moba.Net
         readonly NetworkVariable<float> _buffEnd = new();
         // Cheat toggles: 1 = no mana cost, 2 = no cooldowns.
         readonly NetworkVariable<byte> _cheatToggles = new();
+        // Charges ready per slot, 2 bits each (spells with charges: Gale Step).
+        readonly NetworkVariable<byte> _charges = new();
         NetworkList<short> _kit;
         // Per slot: the server time the cooldown ends (0 = ready), then its full length.
         NetworkList<float> _cooldowns;
@@ -244,9 +246,11 @@ namespace Moba.Net
 
             for (int i = 0; i < Inventory.SlotCount; i++) WriteKit(i, NetItems.Id(_inventory.Get(i)));
             float now = ServerNow;
+            int charges = 0;
             for (int s = 0; s < AbilityCaster.SlotCount; s++)
             {
                 AbilityCaster.Slot slot = _caster.GetSlot(s);
+                charges |= Mathf.Clamp(slot.charges, 0, 3) << (s * 2);
                 WriteKit(KitSpells + s, NetItems.Id(slot.ability));
                 for (int k = 0; k < AbilityCaster.MaxModSockets; k++)
                     WriteKit(KitMods + s * AbilityCaster.MaxModSockets + k, NetItems.Id(slot.mods[k]));
@@ -256,6 +260,7 @@ namespace Moba.Net
                 if (_cooldowns[s * 2] != end) _cooldowns[s * 2] = end;
                 if (_cooldowns[s * 2 + 1] != slot.cooldownTotal) _cooldowns[s * 2 + 1] = slot.cooldownTotal;
             }
+            if (_charges.Value != charges) _charges.Value = (byte)charges;
             WriteKit(KitSkillPoints, (short)_caster.SkillPoints);
             Objectives.RelicPicks picks = Objectives.RelicPicks.Find(this, ref _relicPicks, ref _relicPicksSeen);
             Abilities.ModDefinition[] offer = picks != null ? picks.Current : null;
@@ -308,6 +313,7 @@ namespace Moba.Net
                 {
                     float end = _cooldowns[s * 2];
                     _caster.SetCooldownFromServer(s, end > 0f ? Mathf.Max(0f, end - now) : 0f, _cooldowns[s * 2 + 1]);
+                    _caster.SetChargesFromServer(s, (_charges.Value >> (s * 2)) & 3);
                 }
 
             if (_kit.Count == KitSize && Time.unscaledTime >= _predictUntil) ApplyKit();

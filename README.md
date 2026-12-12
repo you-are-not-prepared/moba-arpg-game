@@ -135,21 +135,25 @@ Every hero has a **passive**, a **signature spell** in **Q** from the start, and
 | **Brann**, Artificer | Items give 10% more stats | **Blast Charge:** a burning blast after 0.5s | **Overcharged Sockets** (4th mod socket, passive) · **Bombardment** (3 blasts in a line) · **Meteor** |
 | **Torvald**, Bulwark (melee) | +50 max HP per level, 15% slower | **Shield Bash:** a cone that stuns for 0.75s | **Aegis Wall** (blocks projectiles) · **Unbreakable** (40–60% less damage taken) · **Whirlwind** |
 | **Nyx**, Stalker (melee) | +15% damage to isolated targets | **Pounce:** a short leap that hits where she lands | **Bloodrush** (speed, refreshed on kills) · **Shadow Execute** (dash; +15% of missing health) · **Whirlwind** |
-| **Thessa**, Windrunner | Each spell cast: +25% move speed for 2s | **Gale Shot:** a piercing wind blade that slows | **Eye of the Storm** (free, faster spells) · **Gale Force** (wide slowing wave) · **Cyclone** |
+| **Thessa**, Windrunner (melee) | Each spell cast: +25% move speed for 2s | **Gale Step:** a dash through enemies, hitting each one; 2 charges | **Eye of the Storm** (free, faster spells; charges recharge twice as fast) · **Gale Force** (wide slowing wave) · **Tempest** |
 | **Oren**, Ember Duelist (melee) | Attacks build Heat; at 5 the next attack bursts | **Searing Strike:** a burning cone that adds 2 Heat | **Blazing Leap** · **Phoenix Form** (attack speed, 2 Heat per attack) · **Inferno** |
-| **Ilsa**, Frostwarden | Spell hits slow 20%; slowed enemies take 10% more from her | **Ice Lance:** a heavy 35% slow | **Glacial Prison** (freeze area) · **Avalanche** (wide piercing stun) · **Blizzard** |
+| **Ilsa**, Frostwarden (melee) | **Permafrost:** attacks and spell hits add Chill (6% slow each); 5 Chill freezes for 1s | **Frozen Strike:** a cone that adds 2 Chill | **Glacial Prison** (freeze area) · **Avalanche** (wide piercing stun) · **Frost Nova** |
 | **Maela**, Grovekeeper | Spell hits heal the nearest ally for 15% of the damage | **Mending Seed:** heals an allied hero | **Sanctuary** (healing grove) · **Wild Growth** (heals every ally around her) · **Overgrowth** |
 | **Corvin**, Stormcaller | Every 4th spell is charged and chains | **Arc Bolt:** bursts and arcs to one more enemy | **Thunderhead** (storm cloud) · **Chain Storm** (chains 5 times) · **Thunderstrike** |
 
 **Shared ultimates** (by base damage type and range; they take the hero's look):
 
-| Physical, ranged | Physical, melee | Lightning, ranged | Fire, ranged | Fire, melee | Air, ranged | Frost, ranged | Nature, ranged |
+| Physical, ranged | Physical, melee | Lightning, ranged | Fire, ranged | Fire, melee | Air, melee | Frost, melee | Nature, ranged |
 |---|---|---|---|---|---|---|---|
-| Arrow Storm: a wide area, slows | Whirlwind: hits all around twice a second, +15% speed | Thunderstrike: an area stun | Meteor: a big area, burns | Inferno: a burning aura | Cyclone: a wide area, 50% slow | Blizzard: a damaging, slowing area | Overgrowth: roots an area |
+| Arrow Storm: a wide area, slows | Whirlwind: hits all around twice a second, +15% speed | Thunderstrike: an area stun | Meteor: a big area, burns | Inferno: a burning aura | Tempest: winds all around for 4s, 30% slow | Frost Nova: a burst all around, 3 Chill (a 35% slow without Permafrost) | Overgrowth: roots an area |
+
+Cyclone (Air, ranged) and Blizzard (Frost, ranged) stay in the game for a future ranged hero of those types.
 
 The kits are built in `Assets/_Project/Editor/GameBuilder.Kits.cs` (signatures, new and shared ultimates) and `GameBuilder.cs` (the original ultimates).
 
-Building blocks the heroes added (the shop spells added more, below): **slows** (a status like stun and burn, shown as an icy border on health bars), **ground zones** (`ZoneSpell`: warning ring, freeze, slow, damage, ally healing and speed), a **leap** (`LeapSpell`), **chain lightning** on spell hits, timed buffs (`SpellStorm`, `StormCloud`, `BurningBlades`, and the generic `BuffSpell`/`Buff`: attack speed, range, movement speed, damage reduction, Heat), self-centred auras (`AuraSpell`), heals (`HealSpell`: one ally or everyone around), incoming damage reduction (`Unit.incomingDamageMultiplier`), and `SpellEvents.Hit` for passives that react to spell hits. Projectile spells can also slow, chain and refund cooldowns; Burst can stun, slow, burn and fire several blasts in a line; melee spells can stun, execute and add Heat.
+Building blocks the heroes added (the shop spells added more, below): **slows** (a status like stun and burn, shown as an icy border on health bars), **ground zones** (`ZoneSpell`: warning ring, freeze, slow, damage, ally healing and speed), a **leap** (`LeapSpell`), **chain lightning** on spell hits, timed buffs (`SpellStorm`, `StormCloud`, `BurningBlades`, and the generic `BuffSpell`/`Buff`: attack speed, range, movement speed, damage reduction, Heat), self-centred auras (`AuraSpell`), heals (`HealSpell`: one ally or everyone around), incoming damage reduction (`Unit.incomingDamageMultiplier`), and `SpellEvents.Hit` for passives that react to spell hits. Projectile spells can also slow, chain and refund cooldowns; Burst can stun, slow, burn and fire several blasts in a line; melee spells can stun, execute, slow, add Heat and add Chill.
+- **Chill** (`Chill`, from Ilsa's `PermafrostPassive`): stacks that slow a little more each, shown as frost pips under the health bar; enough of them freeze the target (a stun), then it can't be chilled for 4s.
+- **Spell charges** (`AbilityDefinition.charges`, Gale Step): the spell holds several casts, each recharging on its own; dots on the slot show the charges ready. Timed cooldown buffs (Eye of the Storm) make them recharge faster, and a talent can add one (`Talent.extraCharges`).
 
 Melee heroes and creeps show each attack as a swing: the model lunges at the target while a slash arc sweeps across in front (`MeleeSwing`, shader `Moba/MeleeSlash`). On the game server, every player sees it.
 

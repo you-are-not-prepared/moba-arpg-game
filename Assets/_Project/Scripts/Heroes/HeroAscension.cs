@@ -134,6 +134,7 @@ namespace Moba
                 caster.ultimateRadiusMultiplier *= 1f + t.ultimateRadius;
                 caster.spellDamageMultiplier *= 1f + t.spellDamage;
                 caster.passiveExtraProjectiles += t.extraProjectiles;
+                caster.extraCharges += t.extraCharges;
             }
             if (t.itemStats != 0f && TryGetComponent(out Inventory inventory))
                 inventory.SetStatMultiplier(inventory.StatMultiplier + t.itemStats);
@@ -145,6 +146,8 @@ namespace Moba
                 charge.jumps += t.chainJumps;
                 charge.every = Mathf.Max(1, charge.every - t.chargeSooner);
             }
+            if (t.freezeSooner != 0 && TryGetComponent(out PermafrostPassive permafrost))
+                permafrost.freezeAt = Mathf.Max(2, permafrost.freezeAt - t.freezeSooner);
             if (TryGetComponent(out SpellHitPassive onHit))
             {
                 onHit.slow += t.spellSlow;

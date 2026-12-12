@@ -54,6 +54,7 @@ MonoBehaviour:
   - 70
   - 75
   - 80
+  charges: 0
   radius: 3
   delay: 0.8
   damageByRank:

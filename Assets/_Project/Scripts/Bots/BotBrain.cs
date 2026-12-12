@@ -403,9 +403,17 @@ namespace Moba.Bots
                         break;
                     }
                     case ChargeSpell charge:
+                    {
                         if (enemyHero != null && WantsToFight(enemyHero) && _unit.EdgeDistanceTo(enemyHero) <= charge.distance - 1f
                             && _hero.OrderCast(slot, enemyHero.transform.position, null)) return true;
+                        // A dash through enemies (Gale Step) also clears creeps, keeping a charge back to escape with.
+                        if (!charge.passThrough || slot == AbilityCaster.UltimateSlot || ManaFraction <= 0.5f
+                            || _abilities.GetSlot(slot).charges < _abilities.MaxChargesOf(slot)) break;
+                        Unit creep = _unit.FindClosestEnemy(charge.distance * 0.7f,
+                            u => u.kind == UnitKind.Creep && !IsUnsafe(u.transform.position));
+                        if (creep != null && _hero.OrderCast(slot, creep.transform.position, null)) return true;
                         break;
+                    }
                     case TauntSpell taunt:
                         if (enemyHero != null && _unit.EdgeDistanceTo(enemyHero) <= taunt.radius - 0.5f
                             && _hero.OrderCast(slot, default, null)) return true;
@@ -490,6 +498,13 @@ namespace Moba.Bots
                 AbilityDefinition ability = _abilities.GetSlot(slot).ability;
                 if (ability is HasteSpell || ability is ShieldWallSpell || ability is StealthSpell) _hero.OrderCast(slot, default, null);
                 else if (ability is ShieldSpell) _hero.OrderCast(slot, transform.position, _unit);
+                // A dash that goes through enemies (Gale Step): straight away from the enemy hero.
+                else if (ability is ChargeSpell { passThrough: true } dash)
+                {
+                    Vector3 away = Flat(transform.position) - Flat(enemyHero.transform.position);
+                    if (away.sqrMagnitude < 0.01f) away = -transform.forward;
+                    _hero.OrderCast(slot, transform.position + away.normalized * dash.distance, null);
+                }
             }
         }
 

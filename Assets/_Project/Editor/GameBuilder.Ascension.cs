@@ -141,14 +141,14 @@ namespace Moba.EditorTools
 
         static AscensionTree ThessaAscension(Mats m) => Tree("thessa", new[]
             {
-                P("Tailwind: another +10% movement speed.", t => t.tailwindSpeed = 0.1f),
+                P("Gale Step: a third charge.", t => t.extraCharges = 1),
                 P("Tailwind: lasts 1s longer.", t => t.tailwindDuration = 1f),
                 P("Tailwind: +20% attack speed while it lasts.", t => t.tailwindAttackSpeed = 0.2f),
-                P("Tailwind: another +15% movement speed.", t => t.tailwindSpeed = 0.15f),
+                P("Second Wind: spells recharge 15% faster.", t => t.cooldownReduction = 0.15f),
             },
             (EyeOfTheStorm(m), Ups(U(Up.Duration, 1f), U(Up.Cooldown, 0.15f), U(Up.Duration, 2f), U(Up.Cooldown, 0.25f))),
             (GaleForce(m), Ups(U(Up.Damage, 0.2f), U(Up.Cooldown, 0.15f), U(Up.Damage, 0.3f), U(Up.Cooldown, 0.25f))),
-            (Cyclone(m), Ups(U(Up.Radius, 0.2f), U(Up.Damage, 0.2f), U(Up.Radius, 0.25f), U(Up.Damage, 0.3f))));
+            (Tempest(m), Ups(U(Up.Duration, 1f), U(Up.Damage, 0.2f), U(Up.Radius, 0.25f), U(Up.Damage, 0.3f))));
 
         static AscensionTree OrenAscension(Mats m) => Tree("oren", new[]
             {
@@ -163,14 +163,14 @@ namespace Moba.EditorTools
 
         static AscensionTree IlsaAscension(Mats m) => Tree("ilsa", new[]
             {
-                P("Chilling Touch: spell hits slow 5% more.", t => t.spellSlow = 0.05f),
-                P("Chilling Touch: slows last 0.5s longer.", t => t.spellSlowSeconds = 0.5f),
-                P("Chilling Touch: spell hits slow 10% more.", t => t.spellSlow = 0.1f),
-                P("Shatter: spells deal 15% more damage.", t => t.spellDamage = 0.15f),
+                P("Permafrost: enemies freeze at 1 less Chill.", t => t.freezeSooner = 1),
+                P("Deep Freeze: freezes last 0.5s longer.", t => t.stunDuration = 0.5f),
+                P("Glacier: +250 max health.", t => t.maxHealth = 250f),
+                P("Permafrost: enemies freeze at 1 less Chill.", t => t.freezeSooner = 1),
             },
             (GlacialPrison(m), Ups(U(Up.Stun, 0.25f), U(Up.Radius, 0.2f), U(Up.Stun, 0.5f), U(Up.Cooldown, 0.2f))),
             (Avalanche(m), Ups(U(Up.Stun, 0.25f), U(Up.Damage, 0.2f), U(Up.Stun, 0.5f), U(Up.Damage, 0.3f))),
-            (Blizzard(m), Ups(U(Up.Duration, 1f), U(Up.Radius, 0.2f), U(Up.Damage, 0.3f), U(Up.Radius, 0.25f))));
+            (FrostNova(m), Ups(U(Up.Radius, 0.2f), U(Up.Damage, 0.2f), U(Up.Radius, 0.25f), U(Up.Damage, 0.3f))));
 
         static AscensionTree MaelaAscension(Mats m) => Tree("maela", new[]
             {

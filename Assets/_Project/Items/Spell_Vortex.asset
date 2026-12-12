@@ -50,6 +50,7 @@ MonoBehaviour:
   - 12
   manaCostByRank:
   - 90
+  charges: 0
   radius: 3.5
   delay: 0.6
   damageByRank:

@@ -48,6 +48,7 @@ MonoBehaviour:
   - 50
   manaCostByRank:
   - 100
+  charges: 0
   damageByRank:
   - 150
   - 225

@@ -54,6 +54,7 @@ MonoBehaviour:
   - 39
   - 41
   - 43
+  charges: 0
   baseDamage: 55
   damagePerRank: 25
   explosionRadius: 1.5

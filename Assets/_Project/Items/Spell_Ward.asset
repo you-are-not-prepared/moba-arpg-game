@@ -54,6 +54,7 @@ MonoBehaviour:
   - 70
   - 75
   - 80
+  charges: 0
   shieldByRank:
   - 80
   - 120

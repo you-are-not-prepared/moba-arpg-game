@@ -48,6 +48,7 @@ MonoBehaviour:
   - 50
   manaCostByRank:
   - 80
+  charges: 0
   durationByRank:
   - 4
   radius: 3.5
@@ -58,3 +59,4 @@ MonoBehaviour:
   - 65
   moveSpeed: 0
   burnFraction: 0.5
+  slow: 0

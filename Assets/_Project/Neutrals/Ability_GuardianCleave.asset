@@ -45,6 +45,7 @@ MonoBehaviour:
   - 8
   manaCostByRank:
   - 50
+  charges: 0
   damageByRank:
   - 200
   reach: 6
@@ -59,6 +60,9 @@ MonoBehaviour:
   stunSeconds: 0
   executeFraction: 0
   heatStacks: 0
+  chillStacks: 0
+  slow: 0
+  slowSeconds: 1.5
   weaken: 0
   weakenSeconds: 4
   afflictByRank:

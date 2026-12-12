@@ -63,6 +63,9 @@ namespace Moba
         public int chargeJumps = 1;
         [Tooltip("Effects the passive spawns (e.g. the Heat burst's explosion).")]
         public Material passiveEffectMaterial;
+        [Tooltip("Permafrost: attacks and spell hits add Chill (chillSlowPerStack each); this many stacks freeze. 0 = none.")]
+        public int chillFreezeAt;
+        public float chillSlowPerStack = 0.06f;
 
         [Header("Ascension")]
         [Tooltip("Choices at levels 6, 11 and 18: the first picks a path, whose ultimate goes into R; then two talents " +
@@ -155,6 +158,12 @@ namespace Moba
                 onHit.slowSeconds = spellSlowSeconds;
                 onHit.slowedDamageBonus = slowedDamageBonus;
                 onHit.healFraction = allyHealFraction;
+            }
+            if (chillFreezeAt > 0)
+            {
+                var permafrost = hero.gameObject.AddComponent<PermafrostPassive>();
+                permafrost.freezeAt = chillFreezeAt;
+                permafrost.slowPerStack = chillSlowPerStack;
             }
             if (ascension != null && ascension.IsComplete) hero.gameObject.AddComponent<HeroAscension>().Init(ascension);
             if (signature != null) caster.SetAbility(0, signature);
