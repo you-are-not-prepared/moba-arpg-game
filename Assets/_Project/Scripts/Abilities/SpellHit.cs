@@ -77,7 +77,7 @@ namespace Moba.Abilities
         // Positive: away from `from`. Negative: toward it, stopping short of the centre.
         static void Knock(Unit target, Vector3 from, float distance)
         {
-            if (target.kind == UnitKind.Tower || target.kind == UnitKind.Core) return;
+            if (target.IsStructure) return;
             Vector3 dir = target.transform.position - from;
             dir.y = 0f;
             if (dir.sqrMagnitude < 0.01f) return;

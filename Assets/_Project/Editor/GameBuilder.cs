@@ -85,6 +85,10 @@ namespace Moba.EditorTools
             public List<WallLine> Walls = new();
             public bool Cave;
             public List<WallLine> Carve = new();
+            // Cracked walls (Breach): neutral units heroes can break, each standing in a gap of the walls.
+            public List<WallLine> Cracked = new();
+            // Ground colour patches walls may stand on (Breach's city paving).
+            public List<Floor> Floors = new();
             public Color WallTop = new(0.5f, 0.48f, 0.43f), WallSide = new(0.38f, 0.36f, 0.33f);
             public List<Strip> Strips = new();
             public List<BrushSpot> Brush = new();
@@ -249,6 +253,7 @@ namespace Moba.EditorTools
                     new ObjectiveSpot { Kind = "reliquary", Position = P(0, 8) },
                 },
             },
+            BreachLayout(),
         };
 
         // ---------- Heroes ----------
@@ -716,6 +721,7 @@ namespace Moba.EditorTools
             var map = new GameObject("Map");
             Primitive(PrimitiveType.Plane, "Ground", map.transform, Vector3.zero, new Vector3(MapHalfSize / 5f, 1f, MapHalfSize / 5f),
                 Mat($"Ground_{spec.Id}", spec.Ground)).isStatic = true;
+            BuildFloors(spec, map.transform);
             BuildLanes(spec, map.transform, Mat($"Lane_{spec.Id}", spec.Lane));
             foreach (Decor d in spec.Decor)
                 // Ground layers, bottom to top: strips (river, paths) 3mm, decor (zones, pits) 6mm, lanes 10mm, base pads.
@@ -750,6 +756,8 @@ namespace Moba.EditorTools
             }
             blueCore.protectedBy = blueInners.ToArray();
             redCore.protectedBy = redInners.ToArray();
+            var cracked = new GameObject("CrackedWalls").transform;
+            CreateCrackedWalls(spec, cracked);
 
             // --- Creep spawners: one per lane per team ---
             CreepSpawner playerSpawner = null;
@@ -780,7 +788,7 @@ namespace Moba.EditorTools
             game.gameObject.AddComponent<MapLayout>().info = Info(spec);
 
             CreateObjectiveSpawner(spec);
-            CreateFogOfWar(terrain.Concat(new[] { structures, blueShop.transform, redShop.transform }).ToArray());
+            CreateFogOfWar(terrain.Concat(new[] { structures, cracked, blueShop.transform, redShop.transform }).ToArray());
 
             var hudGo = new GameObject("HUD");
             var document = hudGo.AddComponent<UIDocument>();

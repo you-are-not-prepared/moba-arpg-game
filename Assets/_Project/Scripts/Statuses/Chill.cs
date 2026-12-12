@@ -26,7 +26,7 @@ namespace Moba
             float freezeSeconds, float immuneSeconds)
         {
             if (target == null || !target.IsAlive || stacks <= 0) return false;
-            if (target.kind == UnitKind.Tower || target.kind == UnitKind.Core) return false;
+            if (target.IsStructure) return false;
             if (!target.TryGetComponent(out Chill chill)) chill = target.gameObject.AddComponent<Chill>();
             if (chill.enabled && chill._immune > 0f) return false;
             if (!chill.enabled) chill._stacks = 0;

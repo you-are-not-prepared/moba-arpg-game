@@ -164,7 +164,7 @@ namespace Moba
         {
             foreach (Unit u in Unit.All)
             {
-                bool structure = u.kind == UnitKind.Tower || u.kind == UnitKind.Core;
+                bool structure = u.IsStructure;
                 // Stealthed enemies stay hidden even in vision (a shimmer shows them up close, see Stealth).
                 // Dead enemy heroes stay hidden (their controller hides them; fog mustn't show them again).
                 // Brush hides enemies too, unless someone of ours is in it or right next to them.
@@ -246,8 +246,9 @@ namespace Moba
             }
         }
 
-        // Walls on the fog grid (from MapTerrain), built on first use.
+        // Walls on the fog grid (from MapTerrain), built on first use and again when the terrain changes (a wall broke).
         bool[] _walls;
+        int _wallsVersion;
         // What each sight circle revealed last, reused while its centre stays in the same texel (towers never move).
         readonly Dictionary<(int Texel, float Radius), Revealed> _revealCache = new();
         readonly HashSet<(int, float)> _usedReveals = new();
@@ -264,7 +265,8 @@ namespace Moba
 
         bool[] Walls(MapTerrain terrain)
         {
-            if (_walls != null) return _walls;
+            if (_walls != null && _wallsVersion == terrain.Version) return _walls;
+            _wallsVersion = terrain.Version;
             _walls = new bool[resolution * resolution];
             float cellX = (worldMax.x - worldMin.x) / resolution, cellZ = (worldMax.y - worldMin.y) / resolution;
             for (int z = 0; z < resolution; z++)
@@ -279,6 +281,7 @@ namespace Moba
         // Casts rays out from the centre; each stops at the first wall texel, which it still lights (so walls show).
         void RevealAroundWalls(MapTerrain terrain, Vector3 p, float r, float cellX, float cellZ)
         {
+            if (_walls != null && _wallsVersion != terrain.Version) ForgetReveals();
             float fx = (p.x - worldMin.x) / cellX, fz = (p.z - worldMin.y) / cellZ;
             int startX = Mathf.FloorToInt(fx), startZ = Mathf.FloorToInt(fz);
             int startTexel = startZ * resolution + startX;
@@ -325,6 +328,19 @@ namespace Moba
                 _visible[i] = true;
                 if (revealed.Darkness[n] < _target[i]) _target[i] = revealed.Darkness[n];
             }
+        }
+
+        // The terrain changed: every cached circle may now reach further.
+        void ForgetReveals()
+        {
+            foreach (Revealed stale in _revealCache.Values)
+            {
+                stale.Texels.Clear();
+                stale.Darkness.Clear();
+                _revealPool.Push(stale);
+            }
+            _revealCache.Clear();
+            _walls = null;
         }
 
         void UpdateGrid()

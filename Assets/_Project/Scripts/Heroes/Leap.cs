@@ -34,7 +34,7 @@ namespace Moba
         // it takes over from a push already running (a Hook's pull beats the Air type effect's push).
         public static void Push(Unit unit, Vector3 to, float duration, bool replacePush = false)
         {
-            if (unit == null || !unit.IsAlive || unit.kind == UnitKind.Tower || unit.kind == UnitKind.Core) return;
+            if (unit == null || !unit.IsAlive || unit.IsStructure) return;
             if (IsLeaping(unit) && !(replacePush && unit.GetComponent<Leap>()._forced)) return;
             if (Root.IsRooted(unit) || !unit.TryGetComponent(out NavMeshAgent agent) || !agent.enabled) return;
             Vector3 from = unit.transform.position;

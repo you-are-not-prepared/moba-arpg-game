@@ -26,7 +26,7 @@ namespace Moba.Abilities
         public float BonusAt(int rank) => ValueAt(bonusByRank, rank);
 
         public override bool IsValidTarget(Unit caster, Unit target) =>
-            base.IsValidTarget(caster, target) && target.kind != UnitKind.Tower && target.kind != UnitKind.Core;
+            base.IsValidTarget(caster, target) && !target.IsStructure;
 
         public override void Execute(in AbilityCastContext context)
         {

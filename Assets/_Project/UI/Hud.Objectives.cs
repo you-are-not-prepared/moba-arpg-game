@@ -30,9 +30,21 @@ namespace Moba.UI
             _objectives = _root.Q<Label>("objectivesLabel");
             _objectiveBanner = _root.Q<Label>("objectiveBanner");
             ObjectiveEvents.Raised += OnObjectiveEvent;
+            CrackedWall.AnyBroken += OnWallBroken;
         }
 
-        void TearDownObjectives() => ObjectiveEvents.Raised -= OnObjectiveEvent;
+        void TearDownObjectives()
+        {
+            ObjectiveEvents.Raised -= OnObjectiveEvent;
+            CrackedWall.AnyBroken -= OnWallBroken;
+        }
+
+        // Breach: a cracked wall broke (the gap stays open for the rest of the match).
+        void OnWallBroken(CrackedWall wall)
+        {
+            if (wall == null) return;
+            ShowBanner(wall.transform.position.z >= 0f ? "The north wall is breached" : "The south wall is breached", null);
+        }
 
         void UpdateObjectives()
         {

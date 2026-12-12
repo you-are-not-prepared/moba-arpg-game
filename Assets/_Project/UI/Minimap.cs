@@ -15,6 +15,9 @@ namespace Moba.UI
         static readonly Color AllyColor = new(0.3f, 0.6f, 1f);
         static readonly Color EnemyColor = new(0.95f, 0.3f, 0.25f);
         static readonly Color NeutralColor = new(0.95f, 0.76f, 0.3f);
+        // Breach's cracked walls, while they stand (the map picture shows the gap they leave).
+        static readonly Color CrackedWallColor = new(0.88f, 0.48f, 0.18f);
+        readonly Vector3[] _corners = new Vector3[4];
         static readonly Color SelfColor = new(1f, 0.85f, 0.25f);
         static readonly Color ViewColor = new(1f, 1f, 1f, 0.85f);
 
@@ -115,10 +118,22 @@ namespace Moba.UI
             if (game == null) return;
             Painter2D p = ctx.painter2D;
 
+            foreach (Objectives.CrackedWall wall in Objectives.CrackedWall.All)
+            {
+                if (!wall.IsStanding) continue;
+                wall.Corners(_corners);
+                p.fillColor = CrackedWallColor;
+                p.BeginPath();
+                p.MoveTo(WorldToLocal(_corners[0]));
+                for (int i = 1; i < 4; i++) p.LineTo(WorldToLocal(_corners[i]));
+                p.ClosePath();
+                p.Fill();
+            }
+
             Unit self = game.hero != null ? game.hero.Unit : null;
             foreach (Unit u in Unit.All)
             {
-                if (!u.IsAlive || u == self || !u.IsVisibleToPlayer) continue;
+                if (!u.IsAlive || u == self || !u.IsVisibleToPlayer || u.kind == UnitKind.Wall) continue;
                 Color c = u.team == Team.Neutral ? NeutralColor : u.team == game.playerTeam ? AllyColor : EnemyColor;
                 float radius = u.kind switch
                 {

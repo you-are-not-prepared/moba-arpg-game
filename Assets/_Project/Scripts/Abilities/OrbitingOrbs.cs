@@ -135,7 +135,7 @@ namespace Moba.Abilities
                 foreach (Unit u in Unit.All)
                 {
                     if (!u.IsTargetable || !u.IsEnemyOf(_caster) || Stealth.IsHiddenFrom(u, _caster.team)) continue;
-                    if (u.kind == UnitKind.Tower || u.kind == UnitKind.Core) continue;
+                    if (u.IsStructure) continue;
                     Vector3 d = u.transform.position - p;
                     d.y = 0f;
                     if (d.magnitude <= u.radius + _size * 0.6f)

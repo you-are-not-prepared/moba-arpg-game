@@ -89,3 +89,32 @@ MonoBehaviour:
       - {x: 44, y: 0, z: -4}
       - {x: 32, y: 0, z: 26}
       - {x: 50, y: 0, z: 50}
+  - id: breach
+    displayName: Breach
+    description: Three lanes; mid runs through a walled ruined city with the Reliquary
+      in its vault and the Juggernaut in its armoury. The city is sealed but for
+      the mid gates, and its six cracked walls can be broken by heroes for good.
+    sceneName: Map_Breach
+    blueCore: {x: -56, y: 0, z: 0}
+    redCore: {x: 56, y: 0, z: 0}
+    lanes:
+    - name: North
+      points:
+      - {x: -56, y: 0, z: 0}
+      - {x: -50, y: 0, z: 38}
+      - {x: -36, y: 0, z: 54}
+      - {x: 36, y: 0, z: 54}
+      - {x: 50, y: 0, z: 38}
+      - {x: 56, y: 0, z: 0}
+    - name: Mid
+      points:
+      - {x: -56, y: 0, z: 0}
+      - {x: 56, y: 0, z: 0}
+    - name: South
+      points:
+      - {x: -56, y: 0, z: 0}
+      - {x: -50, y: 0, z: -38}
+      - {x: -36, y: 0, z: -54}
+      - {x: 36, y: 0, z: -54}
+      - {x: 50, y: 0, z: -38}
+      - {x: 56, y: 0, z: 0}

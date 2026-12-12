@@ -31,6 +31,8 @@ namespace Moba.EditorTools
         {
             public Vector3[] Points;
             public float Width = 4.5f;
+            // A ruined house's wall (Breach): roofs on top instead of battlements.
+            public bool House;
         }
 
         // A flat strip on the ground: a river or a path. Walls keep out of it.
@@ -577,6 +579,7 @@ namespace Moba.EditorTools
             {
                 var p = new Vector3(-MapHalfSize + (x + 0.5f) / MinimapPixelsPerMetre, 0f, -MapHalfSize + (z + 0.5f) / MinimapPixelsPerMetre);
                 Color c = spec.Ground;
+                if (InFloor(spec, p, out Color floor)) c = floor;
                 foreach (Decor d in spec.Decor)
                     if (Vector3.Distance(Flat(p), Flat(d.Center)) <= d.Radius) c = d.Color;
                 foreach (Strip s in spec.Strips)
@@ -635,7 +638,7 @@ namespace Moba.EditorTools
             terrain.cellSize = 1f;
             terrain.width = sightSize;
             terrain.height = sightSize;
-            terrain.sightBlocked = SightGrid(solid, sightSize);
+            terrain.sightBlocked = SightGrid(WithCrackedWalls(spec, solid), sightSize);
             terrain.brush = spec.Brush.Select(b => new MapTerrain.BrushPatch { center = b.Center, radius = b.Radius }).ToArray();
             terrain.minimap = BuildMinimap(spec, solid);
 

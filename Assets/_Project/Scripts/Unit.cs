@@ -9,7 +9,8 @@ namespace Moba
     public enum Team { Blue, Red, Neutral }
 
     // Monster: a neutral objective's unit (the Juggernaut, the Guardian...).
-    public enum UnitKind { Hero, Creep, Tower, Core, Monster, Summon }
+    // Wall: a cracked wall that heroes can break (Breach, game#82); neutral, and only heroes and summons hurt it.
+    public enum UnitKind { Hero, Creep, Tower, Core, Monster, Summon, Wall }
 
     // Changes the damage a unit deals (e.g. a hero passive). Registered with Unit.AddDamageModifier.
     public interface IOutgoingDamageModifier
@@ -81,6 +82,8 @@ namespace Moba
         // Game-server clients: the server says the unit is exposed.
         [NonSerialized] public bool ExposedFromServer;
         public bool IsTargetable => IsAlive && !IsProtected;
+        // Towers, cores and cracked walls: they never move, are always seen, and statuses don't affect them.
+        public bool IsStructure => kind == UnitKind.Tower || kind == UnitKind.Core || kind == UnitKind.Wall;
 
         bool IsProtected
         {

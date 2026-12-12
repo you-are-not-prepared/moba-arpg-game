@@ -36,7 +36,7 @@ server_log        # [GameServer]/[Matches] lines and real errors only
 
 | Setting | Values |
 |---|---|
-| `MOBA_MAP` | `classic`, `zones`, `delve`, `random` (default) |
+| `MOBA_MAP` | `classic`, `zones`, `delve`, `breach`, `random` (default) |
 | `MOBA_BOTS` | bots per team for the seats players don't fill in champion select (0 = players only) |
 | `MOBA_CHEATS` | `on` lets players use the cheat menu; **must be `off` before anyone else plays** |
 | `MOBA_BACKEND_URL` / `MOBA_BACKEND_KEY` | where finished matches are recorded; the key must equal moba-arpg-backend's `GAME_SERVER_KEY` |

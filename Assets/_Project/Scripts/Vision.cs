@@ -28,12 +28,12 @@ namespace Moba
         public static bool HiddenInBrush(Unit target, Team team)
         {
             MapTerrain terrain = MapTerrain.Instance;
-            if (terrain == null || target.team == team || target.kind == UnitKind.Tower || target.kind == UnitKind.Core) return false;
+            if (terrain == null || target.team == team || target.IsStructure) return false;
             int patch = terrain.BrushAt(target.transform.position);
             if (patch < 0 || IsExposed(target)) return false;
             foreach (Unit u in Unit.All)
             {
-                if (u.team != team || !u.IsAlive || u.kind == UnitKind.Tower || u.kind == UnitKind.Core) continue;
+                if (u.team != team || !u.IsAlive || u.IsStructure) continue;
                 if (u.EdgeDistanceTo(target) <= BrushPeek || terrain.BrushAt(u.transform.position) == patch) return false;
             }
             return true;
@@ -44,7 +44,7 @@ namespace Moba
         public static bool CanSee(Team team, Unit target)
         {
             if (target == null) return false;
-            if (target.team == team || target.kind == UnitKind.Tower || target.kind == UnitKind.Core) return true;
+            if (target.team == team || target.IsStructure) return true;
             if (!target.IsAlive || Stealth.IsHiddenFrom(target, team)) return false;
             // Hunter's Mark: seen through fog and brush.
             if (Mark.IsMarkedBy(target, team)) return true;

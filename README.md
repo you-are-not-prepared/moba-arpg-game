@@ -3,7 +3,7 @@
 A MOBA with ARPG builds, made in Unity. It has classic MOBA structure (lanes, creeps, towers, destroy the enemy core) with Path of Exile–style buildcrafting: heroes buy spells in the shop, put them on Q/W/E, and socket mods that change how they behave.
 
 **Status:** early prototype.
-- **Playable:** PvE (3v3 against bots), 5 heroes, 3 map layouts, accounts with match history.
+- **Playable:** PvE (3v3 against bots), 5 heroes, 4 map layouts, accounts with match history.
 - **Game server (stage 4b):** PvP finds a match on a local game server in Docker. It has a queue and a shared champion select, runs the whole match, and records it on your account (see below).
 
 The backend (accounts, settings sync, match history) lives in a separate repo: [you-are-not-prepared/moba-arpg-backend](https://github.com/you-are-not-prepared/moba-arpg-backend).
@@ -27,7 +27,7 @@ git clone https://github.com/you-are-not-prepared/moba-arpg-game.git
 3. Press **Play**. Log in, create an account, or click **Play offline**.
 4. **Find a match → PvE**, pick a hero and **Lock in**.
 
-You can also open a map scene (`Map_Classic`, `Map_Zones`, `Map_Delve`) and press Play to jump straight into a match. It starts with only your hero (the roster's first) and no bots.
+You can also open a map scene (`Map_Classic`, `Map_Zones`, `Map_Delve`, `Map_Breach`) and press Play to jump straight into a match. It starts with only your hero (the roster's first) and no bots.
 
 ### Running the backend and game server (Docker)
 
@@ -91,15 +91,17 @@ This starts the backend, then the game server. The first start takes a few minut
 | **Classic** | 3 (top, mid, bottom) | A river runs corner to corner through every objective; each team has two walled jungle rooms on each side of mid, 8 jungle camps, brush at the entrances and by the river. Warm afternoon light |
 | **Zones** | 2 | Lanes bend through four zones (Ember, Grove, Frost, Storm), each with its own light; a middle path runs from each base to the Guardian, and outer paths lead round to the shard pits. 4 jungle camps, brush in the inner and outer jungle |
 | **Delve** | 1 | A cave: solid rock with a mine shaft down to the deep core and back up, side chambers for the shards, the Juggernaut and the Reliquary, and a back tunnel from each base to the Reliquary. Dark, lit by torches and crystals |
+| **Breach** | 3 (north, mid, south) | Mid runs through a walled ruined city: a plaza, alleys between ruined houses, the Reliquary in the vault and the Juggernaut in the armoury. The city is sealed at the start except for the mid gates; its **six cracked walls** can be broken (see below). 4 jungle camps and brush in the outskirts. Low dusk light, braziers in the city |
 
 The terrain is built from each layout's data (game#50; the plan is in moba-arpg-ideas `maps-and-layouts/mvp-layouts`), mirrored so both teams get the same map:
 - **Walls and cliffs** block movement and **sight**: fog of war stops at them, and a unit behind one is hidden. Each base has a rim wall, open where the lanes (and paths) leave.
 - **Brush** (Classic and Zones): a unit inside is hidden from enemies outside it, unless one of them is in the same patch or within 3m. Attacking or casting from brush shows the attacker for 1.5s. Towers don't see into brush. Bots treat walls and brush like fog: they don't go after heroes they can't see.
 - **Jungle camps** (Classic and Zones): two monsters (300 health, 15 damage each) that fight together, first at 1:00 and back 1:30 after the camp is cleared. Each pays **35 gold and 60 XP** to the hero that lands the last hit. Bots take camps alone once they can win the fight (about level 3).
+- **Cracked walls** (Breach, game#82; the plan is in moba-arpg-ideas `maps-and-layouts/tidewater-and-breach`): three in the city's north wall and three in its south wall, marked by glowing cracks and drawn orange on the minimap. Each has **1200 health** and only heroes and their summons damage it (creeps, towers and bots leave it alone). It blocks walking and sight while it stands; when it breaks, a banner says so and the gap stays open for the rest of the match, with rubble in it. The side ones open shortcuts from the outer lanes into the city; the middle ones open the vault and the armoury from outside. A cracked wall is a neutral unit (`UnitKind.Wall`, `Scripts/Objectives/CrackedWall.cs`) placed in the scene outside the baked NavMesh, with a carving obstacle; its cells are in the sight grid and open when it breaks (`MapTerrain.Open`). A player who rejoins a running match gets the map as it is: towers, cores and cracked walls destroyed before they rejoined stay gone (`Net/GameClient.cs`).
 - **Lighting:** each map has its own sun, ambient light, lamps and post-processing (colour grading, bloom, vignette).
 - **Minimap:** shows the map's picture: walls, river, paths, zones, brush and lanes.
 - One solid grid (0.5m) gives the wall meshes, the NavMesh, the sight grid (`MapTerrain`, 1m) and the minimap picture, so they always agree (`Editor/GameBuilder.Terrain.cs`).
-- **Props** are low-poly shapes made in code (`Editor/GameBuilder.Props.cs`), on the wall tops or small enough to walk over, so they never change walking or sight: trees and rocks on Classic; each zone's own on Zones (Grove trees, Ember glowing crystals, Frost snowy pines and ice, Storm stone pillars); stalagmites, braziers at the torches and glowing crystals on Delve. Grass tufts and pebbles cover open ground outdoors.
+- **Props** are low-poly shapes made in code (`Editor/GameBuilder.Props.cs`), on the wall tops or small enough to walk over, so they never change walking or sight: trees and rocks on Classic; each zone's own on Zones (Grove trees, Ember glowing crystals, Frost snowy pines and ice, Storm stone pillars); stalagmites, braziers at the torches and glowing crystals on Delve; tiled roofs on the houses, battlements and broken columns on the city wall, sandstone rocks and dry bushes on Breach. Grass tufts and pebbles cover open ground outdoors.
 
 ### Map objectives
 Five kinds of neutral objective to fight over (game#51; the plan is in moba-arpg-ideas `maps-and-layouts/mvp-objectives`). Each map has three or four of them:
@@ -109,6 +111,7 @@ Five kinds of neutral objective to fight over (game#51; the plan is in moba-arpg
 | **Classic** | 2, by the mid lane | 2, near the side lanes' corners | bottom jungle | | top jungle |
 | **Zones** | 2, off the two lanes | 4, one per zone, with the zone's buff | | | the centre |
 | **Delve** | 2, alcoves off the shaft | 1, at the deep core | below the deep core | a chamber between the arms | |
+| **Breach** | 2, in the outskirts north and south | | the armoury (south of the plaza) | the vault (north of the plaza) | |
 
 The top bar shows each one's countdown or state ("Juggernaut 2:31", "Essence Shards up (Might)", "Shrines 2–1", "Guardian: yours"), a banner says when one appears or is taken, and the minimap marks the ones that aren't units (diamonds in the holder's colour).
 
@@ -333,7 +336,7 @@ unity build --target StandaloneLinux64 --execute-method Moba.EditorTools.GameBui
 - It listens on UDP 7777, bound to `127.0.0.1`, so only this PC can join.
 
 **Settings** (in `docker-compose.yml`)
-- `MOBA_MAP`: `classic`, `zones`, `delve` or `random`.
+- `MOBA_MAP`: `classic`, `zones`, `delve`, `breach` or `random`.
 - `MOBA_BOTS`: bots per team for the seats players don't fill (0 = players only).
 - `MOBA_PORT`: the UDP port.
 - `MOBA_CHEATS`: `on` lets players use the cheat menu (without game speed). On in `docker-compose.yml` for local testing; set it to `off` before others play.
