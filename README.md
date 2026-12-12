@@ -98,7 +98,8 @@ The terrain is built from each layout's data (game#50; the plan is in moba-arpg-
 - **Jungle camps** (Classic and Zones): two monsters (300 health, 15 damage each) that fight together, first at 1:00 and back 1:30 after the camp is cleared. Each pays **35 gold and 60 XP** to the hero that lands the last hit. Bots take camps alone once they can win the fight (about level 3).
 - **Lighting:** each map has its own sun, ambient light, lamps and post-processing (colour grading, bloom, vignette).
 - **Minimap:** shows the map's picture: walls, river, paths, zones, brush and lanes.
-- One solid grid (0.5m) gives the wall meshes, the NavMesh, the sight grid (`MapTerrain`, 1m) and the minimap picture, so they always agree (`Editor/GameBuilder.Terrain.cs`). Props are simple shapes for now; art from CC0 packs comes later.
+- One solid grid (0.5m) gives the wall meshes, the NavMesh, the sight grid (`MapTerrain`, 1m) and the minimap picture, so they always agree (`Editor/GameBuilder.Terrain.cs`).
+- **Props** are low-poly shapes made in code (`Editor/GameBuilder.Props.cs`), on the wall tops or small enough to walk over, so they never change walking or sight: trees and rocks on Classic; each zone's own on Zones (Grove trees, Ember glowing crystals, Frost snowy pines and ice, Storm stone pillars); stalagmites, braziers at the torches and glowing crystals on Delve. Grass tufts and pebbles cover open ground outdoors.
 
 ### Map objectives
 Five kinds of neutral objective to fight over (game#51; the plan is in moba-arpg-ideas `maps-and-layouts/mvp-objectives`). Each map has three or four of them:

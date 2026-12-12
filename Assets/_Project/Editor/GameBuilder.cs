@@ -91,6 +91,7 @@ namespace Moba.EditorTools
             public Color BrushColor = new(0.3f, 0.56f, 0.22f);
             public List<Vector3> Camps = new();
             public MapLighting Light = new();
+            public PropTheme Props; // trees, rocks, crystals... made in code (GameBuilder.Props.cs)
             // Map objectives (GameBuilder.Objectives.cs), each in a clearing added to Decor.
             public List<ObjectiveSpot> Objectives = new();
             public string SceneName => $"Map_{char.ToUpperInvariant(Id[0])}{Id.Substring(1)}";
@@ -104,7 +105,7 @@ namespace Moba.EditorTools
         {
             new LayoutSpec
             {
-                Id = "classic", Name = "Classic",
+                Id = "classic", Name = "Classic", Props = PropTheme.Forest,
                 Description = "Three lanes, a river running corner to corner through every objective, and walled jungle " +
                               "rooms between the lanes. Two towers per lane per team; losing any lane's inner tower exposes the core.",
                 BlueCore = P(-48, -48), RedCore = P(48, 48),
@@ -146,7 +147,7 @@ namespace Moba.EditorTools
             },
             new LayoutSpec
             {
-                Id = "zones", Name = "Zones",
+                Id = "zones", Name = "Zones", Props = PropTheme.Zones,
                 Description = "Two lanes bending through four zones (Ember, Grove, Frost, Storm), and a middle path from each " +
                               "base to the Guardian. Each zone's shrine gives the team holding it the zone's buff.",
                 BlueCore = P(-55, 0), RedCore = P(55, 0),
@@ -196,7 +197,7 @@ namespace Moba.EditorTools
             },
             new LayoutSpec
             {
-                Id = "delve", Name = "Delve",
+                Id = "delve", Name = "Delve", Props = PropTheme.Cave,
                 Description = "One lane down a mine shaft to the deep core and back up the other side, carved out of solid " +
                               "rock. Side chambers hold the shards and the Reliquary; back tunnels lead from each base to it.",
                 BlueCore = P(-50, 50), RedCore = P(50, 50),
