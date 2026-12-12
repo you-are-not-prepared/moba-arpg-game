@@ -88,9 +88,17 @@ This starts the backend, then the game server. The first start takes a few minut
 ### Maps
 | Layout | Lanes | Notes |
 |---|---|---|
-| **Classic** | 3 (top, mid, bottom) | Jungle of rocks between the lanes |
-| **Zones** | 2 | Lanes bend through four zones (Ember, Grove, Frost, Storm) around an open centre; each zone's shrine gives its buff |
-| **Delve** | 1 | A single lane down a mine shaft and back up |
+| **Classic** | 3 (top, mid, bottom) | A river runs corner to corner through every objective; each team has two walled jungle rooms on each side of mid, 8 jungle camps, brush at the entrances and by the river. Warm afternoon light |
+| **Zones** | 2 | Lanes bend through four zones (Ember, Grove, Frost, Storm), each with its own light; a middle path runs from each base to the Guardian, and outer paths lead round to the shard pits. 4 jungle camps, brush in the inner and outer jungle |
+| **Delve** | 1 | A cave: solid rock with a mine shaft down to the deep core and back up, side chambers for the shards, the Juggernaut and the Reliquary, and a back tunnel from each base to the Reliquary. Dark, lit by torches and crystals |
+
+The terrain is built from each layout's data (game#50; the plan is in moba-arpg-ideas `maps-and-layouts/mvp-layouts`), mirrored so both teams get the same map:
+- **Walls and cliffs** block movement and **sight**: fog of war stops at them, and a unit behind one is hidden. Each base has a rim wall, open where the lanes (and paths) leave.
+- **Brush** (Classic and Zones): a unit inside is hidden from enemies outside it, unless one of them is in the same patch or within 3m. Attacking or casting from brush shows the attacker for 1.5s. Towers don't see into brush. Bots treat walls and brush like fog: they don't go after heroes they can't see.
+- **Jungle camps** (Classic and Zones): two monsters (300 health, 15 damage each) that fight together, first at 1:00 and back 1:30 after the camp is cleared. Each pays **35 gold and 60 XP** to the hero that lands the last hit. Bots take camps alone once they can win the fight (about level 3).
+- **Lighting:** each map has its own sun, ambient light, lamps and post-processing (colour grading, bloom, vignette).
+- **Minimap:** shows the map's picture: walls, river, paths, zones, brush and lanes.
+- One solid grid (0.5m) gives the wall meshes, the NavMesh, the sight grid (`MapTerrain`, 1m) and the minimap picture, so they always agree (`Editor/GameBuilder.Terrain.cs`). Props are simple shapes for now; art from CC0 packs comes later.
 
 ### Map objectives
 Five kinds of neutral objective to fight over (game#51; the plan is in moba-arpg-ideas `maps-and-layouts/mvp-objectives`). Each map has three or four of them:
@@ -223,7 +231,7 @@ The trees are in `Assets/_Project/Editor/GameBuilder.Ascension.cs` (first versio
 - **Ability ranks:** basic spells unlock ranks at levels 1/3/5/7/9 (a skill point every level except 6, 11 and 16); the ultimate ranks up with each ascension at 6/11/16.
 - **Fountain:** standing in your own base restores 10% of health and mana per second.
 - **Respawn:** after 5 seconds.
-- **Fog of war:** you see what your team sees. Enemy units in the fog are hidden.
+- **Fog of war:** you see what your team sees: sight stops at walls, and brush hides enemies (see Maps). Enemy units in the fog are hidden.
 
 ### Scoreboard (hold Tab)
 - One row per hero: level, K/D/A, CS, the four spells with their mod sockets, and the inventory.
@@ -404,19 +412,21 @@ Assets/_Project/
   Neutrals/    Spell assets for the neutral objectives (generated)
   Materials/   (generated)
   Prefabs/     Hero and creep prefabs (generated)
-  Scenes/      Frontend + one scene per map layout, each with a baked NavMesh (generated)
+  Scenes/      Frontend + one scene per map layout, each with a baked NavMesh, terrain meshes, minimap picture and
+               post-processing profile (generated)
   Scripts/
     Abilities/  Spell framework: AbilityCaster, AbilityDefinition, spells, mods, projectiles
     Bots/       BotBrain (hero AI)
     Heroes/     Hero mechanics: ascension, Aegis Wall shield, Bloodrush haste, isolation passive
     Statuses/   Root, taunt, weaken, affliction, shield, stealth, parry, channel, timed buffs, attack bonuses
     Items/      Inventory, shop, item catalog, loadout (equip/swap rules)
-    Match/      Heroes, roster, map layouts, MatchSettings, MatchBootstrap (spawns the lineup)
-    Objectives/ Map objectives: neutral AI, spawner, team rewards, shards, shrines, Juggernaut, Guardian, Reliquary and its mod pick
+    Match/      Heroes, roster, map layouts and their terrain (MapTerrain: sight grid, brush), MatchSettings, MatchBootstrap
+    Objectives/ Map objectives: neutral AI, spawner, team rewards, shards, shrines, Juggernaut, Guardian, Reliquary and its mod pick,
+                jungle camps
     Net/        Game server: NetSession, GameServer (server boot), GameClient (joining), NetworkUnit/Hero/Match, NetItems (item ids)
     Online/     Backend client, accounts and settings sync, match recording and history
     Settings/   GameSettings (options) and GameInput (rebindable controls)
-    *.cs        Core: Unit, Attacker, HeroController, CreepAI, TowerAI, FogOfWar, GameManager...
+    *.cs        Core: Unit, Attacker, HeroController, CreepAI, TowerAI, FogOfWar, Vision (walls and brush), GameManager...
   Resources/   NetworkPrefabs (generated): prefabs the game server spawns
   Shaders/     Fog of war overlay, shield wall, ground ring
   UI/          UI Toolkit: HUD (+ inventory, cheats, scoreboard), options menu, frontend (+ history)

@@ -58,7 +58,7 @@ namespace Moba.EditorTools
 
         class Mats
         {
-            public Material Rock, Stone, Blue, Red, BluePad, RedPad, Marker, AttackMarker, RangeIndicator, Fire, Explosion, Arrow,
+            public Material Stone, Blue, Red, BluePad, RedPad, Marker, AttackMarker, RangeIndicator, Fire, Explosion, Arrow,
                 ShieldWall, ShieldFlash, HasteAura, StormAura, MeleeSlash, FrostWarning, FrostField, Grove,
                 Lightning, StormCloud;
         }
@@ -79,9 +79,18 @@ namespace Moba.EditorTools
             public Vector3 BlueCore, RedCore;
             public List<LanePath> Lanes = new();
             public Color Ground, Lane;
-            public int RockCount;
-            public float RockClearance, RockMin, RockMax;
             public List<Decor> Decor = new();
+            // Terrain (GameBuilder.Terrain.cs): walls from data, or a cave (solid rock with the lanes, Carve lines and
+            // bases carved out); river and path strips; brush; jungle camps; lighting.
+            public List<WallLine> Walls = new();
+            public bool Cave;
+            public List<WallLine> Carve = new();
+            public Color WallTop = new(0.5f, 0.48f, 0.43f), WallSide = new(0.38f, 0.36f, 0.33f);
+            public List<Strip> Strips = new();
+            public List<BrushSpot> Brush = new();
+            public Color BrushColor = new(0.3f, 0.56f, 0.22f);
+            public List<Vector3> Camps = new();
+            public MapLighting Light = new();
             // Map objectives (GameBuilder.Objectives.cs), each in a clearing added to Decor.
             public List<ObjectiveSpot> Objectives = new();
             public string SceneName => $"Map_{char.ToUpperInvariant(Id[0])}{Id.Substring(1)}";
@@ -96,8 +105,8 @@ namespace Moba.EditorTools
             new LayoutSpec
             {
                 Id = "classic", Name = "Classic",
-                Description = "Three lanes (top, middle, bottom) with jungle between them. Two towers per lane per team; " +
-                              "losing any lane's inner tower exposes the core.",
+                Description = "Three lanes, a river running corner to corner through every objective, and walled jungle " +
+                              "rooms between the lanes. Two towers per lane per team; losing any lane's inner tower exposes the core.",
                 BlueCore = P(-48, -48), RedCore = P(48, 48),
                 Lanes =
                 {
@@ -106,7 +115,19 @@ namespace Moba.EditorTools
                     Lane("Bot", P(-48, -48), P(-30, -58), P(50, -58), P(58, -50), P(58, 30), P(48, 48)),
                 },
                 Ground = new Color(0.22f, 0.36f, 0.2f), Lane = new Color(0.62f, 0.52f, 0.36f),
-                RockCount = 140, RockClearance = 4f, RockMin = 2f, RockMax = 6f,
+                // Designed for one team's top jungle, then mirrored across mid and through the centre.
+                Walls = Walls4(MirrorDiagonal, PointFlip,
+                    Line(P(-40, -24), P(-26, -10)), Line(P(-53, 4), P(-40, 2)), Line(P(-29, 0), P(-21, -5)),
+                    Line(P(-47, 27), P(-40, 20)), Line(P(-17, 8), P(-11, 1))),
+                Strips = { new Strip { Name = "River", Points = Line(P(-66, 66), P(66, -66)), Width = 8f, Color = new Color(0.22f, 0.43f, 0.55f) } },
+                Brush = Brush4(MirrorDiagonal, PointFlip, (-48, -20, 3.5f), (-34, 2, 3f), (-16, 17, 3.5f), (-31, 33, 3.5f)),
+                Camps = Points4(MirrorDiagonal, PointFlip, P(-42, -9), P(-34, 15)),
+                Light = new MapLighting
+                {
+                    Sun = new Color(1f, 0.94f, 0.84f), SunIntensity = 1.3f, SunAngles = new Vector3(50f, -40f, 0f),
+                    Sky = new Color(0.55f, 0.62f, 0.75f), Equator = new Color(0.46f, 0.48f, 0.44f), GroundLight = new Color(0.3f, 0.28f, 0.22f),
+                    Contrast = 10f, Saturation = 12f,
+                },
                 Decor =
                 {
                     Pit("Pit_Juggernaut", P(24, -24), 7f), Pit("Pit_Guardian", P(-24, 24), 8f),
@@ -126,8 +147,8 @@ namespace Moba.EditorTools
             new LayoutSpec
             {
                 Id = "zones", Name = "Zones",
-                Description = "Two lanes bending through four zones and past an open centre. " +
-                              "Each zone's shrine gives the team holding it the zone's buff.",
+                Description = "Two lanes bending through four zones (Ember, Grove, Frost, Storm), and a middle path from each " +
+                              "base to the Guardian. Each zone's shrine gives the team holding it the zone's buff.",
                 BlueCore = P(-55, 0), RedCore = P(55, 0),
                 Lanes =
                 {
@@ -135,7 +156,25 @@ namespace Moba.EditorTools
                     Lane("South", P(-55, 0), P(-40, -22), P(-18, -30), P(0, -16), P(18, -30), P(40, -22), P(55, 0)),
                 },
                 Ground = new Color(0.24f, 0.33f, 0.24f), Lane = new Color(0.6f, 0.53f, 0.4f),
-                RockCount = 110, RockClearance = 4f, RockMin = 2f, RockMax = 6f,
+                // Designed for Blue's north quarter, then mirrored north-south and Blue-Red.
+                Walls = Walls4(MirrorZ, MirrorX,
+                    Line(P(-40, 8), P(-27, 6)), Line(P(-21, 12), P(-14, 7)), Line(P(-62, 34), P(-50, 44)),
+                    Line(P(-44, 56), P(-30, 52), P(-20, 56)), Line(P(-14, 46), P(-8, 54))),
+                Strips = ZonesPaths(),
+                Brush = Brush4(MirrorZ, MirrorX, (-31, 15, 3.5f), (-14, 22, 3f), (-38, 46, 3.5f), (-10, 62, 3f)),
+                Camps = Points4(MirrorZ, MirrorX, P(-43, 41)),
+                WallTop = new Color(0.47f, 0.46f, 0.44f), WallSide = new Color(0.36f, 0.35f, 0.34f),
+                Light = new MapLighting
+                {
+                    Sun = new Color(1f, 0.97f, 0.92f), SunIntensity = 1.15f,
+                    Lamps =
+                    {
+                        new Lamp { Position = P(-28, -32), Color = new Color(1f, 0.5f, 0.25f), Range = 20f, Intensity = 1.5f },
+                        new Lamp { Position = P(-28, 32), Color = new Color(0.45f, 1f, 0.5f), Range = 20f, Intensity = 1.2f },
+                        new Lamp { Position = P(28, -32), Color = new Color(0.6f, 0.85f, 1f), Range = 20f, Intensity = 1.5f },
+                        new Lamp { Position = P(28, 32), Color = new Color(0.7f, 0.5f, 1f), Range = 20f, Intensity = 1.5f },
+                    },
+                },
                 Decor =
                 {
                     new Decor { Name = "Zone_Grove", Center = P(-28, 32), Radius = 13f, Color = new Color(0.22f, 0.42f, 0.36f) },
@@ -158,16 +197,41 @@ namespace Moba.EditorTools
             new LayoutSpec
             {
                 Id = "delve", Name = "Delve",
-                Description = "One lane down a mine shaft to the deep core and back up the other side. " +
-                              "Rock walls on every side; the fights happen in the tunnel.",
+                Description = "One lane down a mine shaft to the deep core and back up the other side, carved out of solid " +
+                              "rock. Side chambers hold the shards and the Reliquary; back tunnels lead from each base to it.",
                 BlueCore = P(-50, 50), RedCore = P(50, 50),
                 Lanes =
                 {
                     Lane("Shaft", P(-50, 50), P(-32, 26), P(-44, -4), P(-14, -44), P(0, -52),
                         P(14, -44), P(44, -4), P(32, 26), P(50, 50)),
                 },
-                Ground = new Color(0.17f, 0.16f, 0.18f), Lane = new Color(0.42f, 0.36f, 0.3f),
-                RockCount = 320, RockClearance = 2.5f, RockMin = 3f, RockMax = 7f,
+                // A lit floor between dark rock.
+                Ground = new Color(0.27f, 0.25f, 0.24f), Lane = new Color(0.46f, 0.39f, 0.32f),
+                Cave = true,
+                Carve =
+                {
+                    // Tunnels: to the shard alcoves, from the shaft to the Reliquary, and a back way from each base to it.
+                    new WallLine { Points = Line(P(-32, -20), P(-24, -14)), Width = 6f },
+                    new WallLine { Points = Line(P(32, -20), P(24, -14)), Width = 6f },
+                    new WallLine { Points = Line(P(-36, 14), P(-7, 9)), Width = 6f },
+                    new WallLine { Points = Line(P(36, 14), P(7, 9)), Width = 6f },
+                    new WallLine { Points = Line(P(-40, 36), P(-22, 44), P(-6, 36), P(-2, 15)), Width = 6f },
+                    new WallLine { Points = Line(P(40, 36), P(22, 44), P(6, 36), P(2, 15)), Width = 6f },
+                    // Chambers: the deep core, the Juggernaut's den, the shard alcoves, the Reliquary.
+                    new WallLine { Points = Line(P(0, -52)), Width = 24f },
+                    new WallLine { Points = Line(P(0, -63)), Width = 13f },
+                    new WallLine { Points = Line(P(-24, -14)), Width = 9f },
+                    new WallLine { Points = Line(P(24, -14)), Width = 9f },
+                    new WallLine { Points = Line(P(0, 8)), Width = 16f },
+                },
+                WallTop = new Color(0.13f, 0.12f, 0.13f), WallSide = new Color(0.3f, 0.26f, 0.23f),
+                Light = new MapLighting
+                {
+                    Sun = new Color(0.55f, 0.62f, 0.85f), SunIntensity = 0.3f,
+                    Sky = new Color(0.27f, 0.27f, 0.34f), Equator = new Color(0.21f, 0.2f, 0.23f), GroundLight = new Color(0.12f, 0.11f, 0.1f),
+                    Exposure = 0.5f, Bloom = 0.8f, Vignette = 0.25f,
+                    Lamps = DelveLamps(),
+                },
                 Decor =
                 {
                     new Decor { Name = "DeepCore", Center = P(0, -52), Radius = 12f, Color = new Color(0.3f, 0.26f, 0.34f) },
@@ -642,13 +706,14 @@ namespace Moba.EditorTools
                 Mat($"Ground_{spec.Id}", spec.Ground)).isStatic = true;
             BuildLanes(spec, map.transform, Mat($"Lane_{spec.Id}", spec.Lane));
             foreach (Decor d in spec.Decor)
-                Visual(PrimitiveType.Cylinder, map.transform, d.Center + Vector3.up * 0.006f,
-                    new Vector3(d.Radius * 2f, 0.01f, d.Radius * 2f), Mat($"Decor_{d.Name}", d.Color)).name = d.Name;
+                // Ground layers, bottom to top: strips (river, paths) 3mm, decor (zones, pits) 6mm, lanes 10mm, base pads.
+                Visual(PrimitiveType.Cylinder, map.transform, d.Center + Vector3.up * 0.003f,
+                    new Vector3(d.Radius * 2f, 0.003f, d.Radius * 2f), Mat($"Decor_{d.Name}", d.Color)).name = d.Name;
             Visual(PrimitiveType.Cylinder, map.transform, spec.BlueCore + Vector3.up * 0.01f,
                 new Vector3(BaseRadius * 2f, 0.01f, BaseRadius * 2f), m.BluePad).name = "BluePad";
             Visual(PrimitiveType.Cylinder, map.transform, spec.RedCore + Vector3.up * 0.01f,
                 new Vector3(BaseRadius * 2f, 0.01f, BaseRadius * 2f), m.RedPad).name = "RedPad";
-            Transform rocks = ScatterRocks(spec, map.transform, m.Rock);
+            Transform[] terrain = BuildTerrain(spec, map.transform, Camera.main);
 
             var surface = map.AddComponent<NavMeshSurface>();
             surface.collectObjects = CollectObjects.Children;
@@ -703,7 +768,7 @@ namespace Moba.EditorTools
             game.gameObject.AddComponent<MapLayout>().info = Info(spec);
 
             CreateObjectiveSpawner(spec);
-            CreateFogOfWar(new[] { rocks, structures, blueShop.transform, redShop.transform });
+            CreateFogOfWar(terrain.Concat(new[] { structures, blueShop.transform, redShop.transform }).ToArray());
 
             var hudGo = new GameObject("HUD");
             var document = hudGo.AddComponent<UIDocument>();
@@ -749,10 +814,6 @@ namespace Moba.EditorTools
             bootstrap.game = game;
             bootstrap.cameraRig = rig;
 
-            // --- Lighting ---
-            var sun = Object.FindFirstObjectByType<Light>();
-            if (sun != null) sun.transform.rotation = Quaternion.Euler(55f, -35f, 0f);
-
             // --- Save, bake, save again ---
             EditorSceneManager.SaveScene(scene, scenePath);
             surface.BuildNavMesh();
@@ -784,34 +845,6 @@ namespace Moba.EditorTools
                     Visual(PrimitiveType.Cylinder, lanes, pts[i] + Vector3.up * 0.005f,
                         new Vector3(LaneHalfWidth * 2f, 0.005f, LaneHalfWidth * 2f), mat).name = $"{lane.name}_joint_{i}";
             }
-        }
-
-        static Transform ScatterRocks(LayoutSpec spec, Transform parent, Material mat)
-        {
-            var rocks = new GameObject("Rocks").transform;
-            rocks.SetParent(parent);
-            // Seeded from the layout id (string.GetHashCode isn't stable between runs), so rocks never move on a rebuild.
-            var rng = new System.Random(spec.Id.Aggregate(17, (h, c) => unchecked(h * 31 + c)) & 0x7fffffff);
-            float Range(float a, float b) => a + (float)rng.NextDouble() * (b - a);
-            float limit = MapHalfSize - 4f;
-
-            int placed = 0;
-            for (int attempt = 0; attempt < spec.RockCount * 8 && placed < spec.RockCount; attempt++)
-            {
-                var pos = new Vector3(Range(-limit, limit), 0f, Range(-limit, limit));
-                var size = new Vector3(Range(spec.RockMin, spec.RockMax), Range(1.2f, 3.5f), Range(spec.RockMin, spec.RockMax));
-                float footprint = Mathf.Max(size.x, size.z) * 0.6f;
-                if (DistanceToLanes(spec, pos) < LaneHalfWidth + spec.RockClearance + footprint) continue;
-                if (Vector3.Distance(pos, spec.BlueCore) < BaseRadius + 3f + footprint
-                    || Vector3.Distance(pos, spec.RedCore) < BaseRadius + 3f + footprint) continue;
-                if (spec.Decor.Any(d => Vector3.Distance(pos, d.Center) < d.Radius + footprint)) continue;
-
-                GameObject rock = Primitive(PrimitiveType.Cube, $"Rock_{placed:000}", rocks, pos + Vector3.up * (size.y * 0.5f), size, mat);
-                rock.transform.rotation = Quaternion.Euler(0f, Range(0f, 360f), 0f);
-                rock.isStatic = true;
-                placed++;
-            }
-            return rocks;
         }
 
         static float DistanceToLanes(LayoutSpec spec, Vector3 p)
@@ -1058,6 +1091,8 @@ namespace Moba.EditorTools
             var fog = new GameObject("FogOfWar").AddComponent<FogOfWar>();
             fog.worldMin = new Vector2(-MapHalfSize, -MapHalfSize);
             fog.worldMax = new Vector2(MapHalfSize, MapHalfSize);
+            // One texel per metre, like the sight grid (MapTerrain), so fog stops where walls are.
+            fog.resolution = (int)(MapHalfSize * 2f);
             fog.tintRoots = tintRoots;
 
             GameObject quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
@@ -1292,7 +1327,6 @@ namespace Moba.EditorTools
 
         static Mats CreateMaterials() => new()
         {
-            Rock = Mat("Rock", new Color(0.36f, 0.33f, 0.3f)),
             Stone = Mat("Stone", new Color(0.72f, 0.72f, 0.7f)),
             Blue = Mat("Team_Blue", new Color(0.2f, 0.45f, 1f)),
             Red = Mat("Team_Red", new Color(0.95f, 0.25f, 0.2f)),

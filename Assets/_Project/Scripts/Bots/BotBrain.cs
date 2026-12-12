@@ -109,7 +109,8 @@ namespace Moba.Bots
 
         void Think()
         {
-            Unit enemyHero = _unit.FindClosestEnemy(heroRange, u => u.kind == UnitKind.Hero);
+            // Only heroes the team can see: walls and brush hide them from bots too (Vision).
+            Unit enemyHero = _unit.FindClosestEnemy(heroRange, u => u.kind == UnitKind.Hero && Vision.CanSee(_unit.team, u));
 
             if (HealthFraction < retreatHealth) _retreating = true;
             // Go home to spend a pile of gold when no enemy hero is around.
@@ -221,7 +222,8 @@ namespace Moba.Bots
             Vector3 pos = transform.position;
             float range = objectiveRange * objectiveRange;
 
-            // A neutral monster: only as a group, with no enemy hero near it. Keep at it once the fight started.
+            // A neutral monster: only as a group (a jungle camp alone), with no enemy hero near it. Keep at it once the
+            // fight started.
             Unit monster = null;
             float best = range;
             foreach (Unit u in Unit.All)
@@ -230,7 +232,8 @@ namespace Moba.Bots
                 float d = (Flat(u.transform.position) - Flat(pos)).sqrMagnitude;
                 if (d >= best || !SafeToTake(u.transform.position)) continue;
                 bool engaged = _hero.AttackTarget == u;
-                if (!engaged && (!fresh || AlliesNear(u.transform.position) < objectiveGroup)) continue;
+                int group = u.TryGetComponent(out CampMonster _) ? 1 : objectiveGroup;
+                if (!engaged && (!fresh || AlliesNear(u.transform.position) < group)) continue;
                 if (!Winnable(u)) continue;
                 best = d;
                 monster = u;

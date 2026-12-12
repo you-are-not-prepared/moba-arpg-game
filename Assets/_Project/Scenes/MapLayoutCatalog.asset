@@ -15,8 +15,9 @@ MonoBehaviour:
   layouts:
   - id: classic
     displayName: Classic
-    description: Three lanes (top, middle, bottom) with jungle between them. Two
-      towers per lane per team; losing any lane's inner tower exposes the core.
+    description: Three lanes, a river running corner to corner through every objective,
+      and walled jungle rooms between the lanes. Two towers per lane per team; losing
+      any lane's inner tower exposes the core.
     sceneName: Map_Classic
     blueCore: {x: -48, y: 0, z: -48}
     redCore: {x: 48, y: 0, z: 48}
@@ -43,8 +44,9 @@ MonoBehaviour:
       - {x: 48, y: 0, z: 48}
   - id: zones
     displayName: Zones
-    description: Two lanes bending through four zones and past an open centre. Each
-      zone's shrine gives the team holding it the zone's buff.
+    description: Two lanes bending through four zones (Ember, Grove, Frost, Storm),
+      and a middle path from each base to the Guardian. Each zone's shrine gives
+      the team holding it the zone's buff.
     sceneName: Map_Zones
     blueCore: {x: -55, y: 0, z: 0}
     redCore: {x: 55, y: 0, z: 0}
@@ -70,7 +72,8 @@ MonoBehaviour:
   - id: delve
     displayName: Delve
     description: One lane down a mine shaft to the deep core and back up the other
-      side. Rock walls on every side; the fights happen in the tunnel.
+      side, carved out of solid rock. Side chambers hold the shards and the Reliquary;
+      back tunnels lead from each base to it.
     sceneName: Map_Delve
     blueCore: {x: -50, y: 0, z: 50}
     redCore: {x: 50, y: 0, z: 50}

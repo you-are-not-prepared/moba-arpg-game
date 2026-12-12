@@ -3,8 +3,8 @@ using UnityEngine;
 
 namespace Moba
 {
-    // MOBA-style fog of war for the local player's team: allies reveal circles (Unit.sightRadius); everything
-    // else is fogged. Enemy heroes/creeps in fog are hidden and unclickable; structures stay visible but dimmed.
+    // MOBA-style fog of war for the local player's team: allies reveal circles (Unit.sightRadius) that stop at
+    // walls (MapTerrain); everything else is fogged. Brush hides enemies inside it (see Vision). Enemy heroes/creeps in fog are hidden and unclickable; structures stay visible but dimmed.
     // A low-res texture (alpha = darkness) drives the ground overlay and the minimap; props are dimmed to match.
     [DefaultExecutionOrder(-60)] // before HeroController and the HUD read visibility
     public class FogOfWar : MonoBehaviour
@@ -149,13 +149,13 @@ namespace Moba
             {
                 Vector3 d = p - s.transform.position;
                 d.y = 0f;
-                if (d.magnitude - target.radius <= s.sightRadius) return true;
+                if (d.magnitude - target.radius <= s.sightRadius && Vision.HasLineOfSight(s.transform.position, p)) return true;
             }
             foreach ((Vector3 c, float r) in _areas)
             {
                 Vector3 d = p - c;
                 d.y = 0f;
-                if (d.magnitude - target.radius <= r) return true;
+                if (d.magnitude - target.radius <= r && Vision.HasLineOfSight(c, p)) return true;
             }
             return false;
         }
@@ -167,8 +167,9 @@ namespace Moba
                 bool structure = u.kind == UnitKind.Tower || u.kind == UnitKind.Core;
                 // Stealthed enemies stay hidden even in vision (a shimmer shows them up close, see Stealth).
                 // Dead enemy heroes stay hidden (their controller hides them; fog mustn't show them again).
+                // Brush hides enemies too, unless someone of ours is in it or right next to them.
                 bool visible = u.team == _team || structure
-                               || (u.IsAlive && SeenBySources(u) && !Stealth.IsHiddenFrom(u, _team));
+                               || (u.IsAlive && SeenBySources(u) && !Stealth.IsHiddenFrom(u, _team) && !Vision.HiddenInBrush(u, _team));
                 u.IsVisibleToPlayer = visible;
                 if (u.team == _team || structure)
                 {
@@ -212,9 +213,14 @@ namespace Moba
             foreach (Collider c in visual.Colliders) if (c != null) c.enabled = shown;
         }
 
-        // Clears fog in a circle (a unit's sight, or a vision area).
+        // Clears fog in a circle (a unit's sight, or a vision area); with walls on the map, only what the centre can see.
         void Reveal(Vector3 p, float r, float cellX, float cellZ)
         {
+            if (MapTerrain.Instance != null)
+            {
+                RevealAroundWalls(MapTerrain.Instance, p, r, cellX, cellZ);
+                return;
+            }
             float inner = Mathf.Max(0f, r - edgeSoftness);
             int x0 = Mathf.Max(0, Mathf.FloorToInt((p.x - r - worldMin.x) / cellX));
             int x1 = Mathf.Min(resolution - 1, Mathf.FloorToInt((p.x + r - worldMin.x) / cellX));
@@ -239,6 +245,87 @@ namespace Moba
             }
         }
 
+        // Walls on the fog grid (from MapTerrain), built on first use.
+        bool[] _walls;
+        // What each sight circle revealed last, reused while its centre stays in the same texel (towers never move).
+        readonly Dictionary<(int Texel, float Radius), Revealed> _revealCache = new();
+        readonly HashSet<(int, float)> _usedReveals = new();
+        readonly List<(int, float)> _staleReveals = new();
+        // Reused so moving sources don't make garbage: forgotten circles go back to the pool, and one scratch map.
+        readonly Stack<Revealed> _revealPool = new();
+        readonly Dictionary<int, float> _best = new();
+
+        sealed class Revealed
+        {
+            public readonly List<int> Texels = new();
+            public readonly List<float> Darkness = new();
+        }
+
+        bool[] Walls(MapTerrain terrain)
+        {
+            if (_walls != null) return _walls;
+            _walls = new bool[resolution * resolution];
+            float cellX = (worldMax.x - worldMin.x) / resolution, cellZ = (worldMax.y - worldMin.y) / resolution;
+            for (int z = 0; z < resolution; z++)
+            for (int x = 0; x < resolution; x++)
+            {
+                terrain.CellOf(new Vector3(worldMin.x + (x + 0.5f) * cellX, 0f, worldMin.y + (z + 0.5f) * cellZ), out int tx, out int tz);
+                _walls[z * resolution + x] = terrain.IsBlocked(tx, tz);
+            }
+            return _walls;
+        }
+
+        // Casts rays out from the centre; each stops at the first wall texel, which it still lights (so walls show).
+        void RevealAroundWalls(MapTerrain terrain, Vector3 p, float r, float cellX, float cellZ)
+        {
+            float fx = (p.x - worldMin.x) / cellX, fz = (p.z - worldMin.y) / cellZ;
+            int startX = Mathf.FloorToInt(fx), startZ = Mathf.FloorToInt(fz);
+            int startTexel = startZ * resolution + startX;
+            var key = (startTexel, r);
+            _usedReveals.Add(key);
+            if (!_revealCache.TryGetValue(key, out Revealed revealed))
+            {
+                revealed = _revealPool.Count > 0 ? _revealPool.Pop() : new Revealed();
+                _revealCache[key] = revealed;
+                bool[] walls = Walls(terrain);
+                float inner = Mathf.Max(0f, r - edgeSoftness);
+                // Measured in texels from here on (the centre of the start texel, so the result fits anyone in it).
+                float rt = r / Mathf.Min(cellX, cellZ);
+                float innerT = inner / Mathf.Min(cellX, cellZ);
+                const float step = 0.7f;
+                int rays = Mathf.Max(16, Mathf.CeilToInt(2f * Mathf.PI * rt / step));
+                int steps = Mathf.CeilToInt(rt / step);
+                Dictionary<int, float> best = _best;
+                best.Clear();
+                for (int k = 0; k < rays; k++)
+                {
+                    float angle = k * (2f * Mathf.PI / rays);
+                    float dx = Mathf.Cos(angle), dz = Mathf.Sin(angle);
+                    for (int st = 0; st <= steps; st++)
+                    {
+                        float d = Mathf.Min(st * step, rt);
+                        int x = (int)Mathf.Floor(startX + 0.5f + dx * d), z = (int)Mathf.Floor(startZ + 0.5f + dz * d);
+                        if (x < 0 || z < 0 || x >= resolution || z >= resolution) break;
+                        int i = z * resolution + x;
+                        float darkness = d <= innerT ? 0f : fogDarkness * Mathf.InverseLerp(innerT, rt, d);
+                        if (!best.TryGetValue(i, out float b) || darkness < b) best[i] = darkness;
+                        if (i != startTexel && walls[i]) break;
+                    }
+                }
+                foreach (KeyValuePair<int, float> pair in best)
+                {
+                    revealed.Texels.Add(pair.Key);
+                    revealed.Darkness.Add(pair.Value);
+                }
+            }
+            for (int n = 0; n < revealed.Texels.Count; n++)
+            {
+                int i = revealed.Texels[n];
+                _visible[i] = true;
+                if (revealed.Darkness[n] < _target[i]) _target[i] = revealed.Darkness[n];
+            }
+        }
+
         void UpdateGrid()
         {
             System.Array.Clear(_visible, 0, _visible.Length);
@@ -246,8 +333,24 @@ namespace Moba
             float cellX = (worldMax.x - worldMin.x) / resolution;
             float cellZ = (worldMax.y - worldMin.y) / resolution;
 
+            _usedReveals.Clear();
             foreach (Unit s in _sources) Reveal(s.transform.position, s.sightRadius, cellX, cellZ);
             foreach ((Vector3 c, float r) in _areas) Reveal(c, r, cellX, cellZ);
+            // Forget circles nobody stands in any more.
+            if (_revealCache.Count > _usedReveals.Count + 64)
+            {
+                _staleReveals.Clear();
+                foreach ((int, float) key in _revealCache.Keys)
+                    if (!_usedReveals.Contains(key)) _staleReveals.Add(key);
+                foreach ((int, float) key in _staleReveals)
+                {
+                    Revealed stale = _revealCache[key];
+                    stale.Texels.Clear();
+                    stale.Darkness.Clear();
+                    _revealPool.Push(stale);
+                    _revealCache.Remove(key);
+                }
+            }
 
             float step = fadeSpeed * fogDarkness * Time.unscaledDeltaTime;
             for (int i = 0; i < _shown.Length; i++)
