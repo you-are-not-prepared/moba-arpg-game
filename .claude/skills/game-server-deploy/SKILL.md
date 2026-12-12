@@ -41,7 +41,7 @@ server_log        # [GameServer]/[Matches] lines and real errors only
 | `MOBA_CHEATS` | `on` lets players use the cheat menu; **must be `off` before anyone else plays** |
 | `MOBA_BACKEND_URL` / `MOBA_BACKEND_KEY` | where finished matches are recorded; the key must equal moba-arpg-backend's `GAME_SERVER_KEY` |
 
-For a test without bots, don't edit the file: `deploy "$(nobots_override)"`, and plain `deploy` afterwards to put the normal server back.
+For a test without bots, don't edit the file: `deploy "$(nobots_override)"`, and plain `deploy` afterwards to put the normal server back. For one map: `deploy "$(map_override tidewater)"` (a second argument sets the bots per team, default 1).
 
 ## Behaviour worth knowing
 

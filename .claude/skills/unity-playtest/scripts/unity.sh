@@ -124,5 +124,79 @@ probe_wait() {
   echo "still running: $r"; return 1
 }
 
+# ---------- Matches, maps and bots ----------
+
+# Rebuilds every scene (MOBA > Rebuild All Scenes) and waits for it. The eval call itself times out after 5 s while the
+# build carries on, so this waits for the builder's "Built N scenes" line. Not in play mode.
+rebuild_scenes() {
+  local line
+  clearconsole
+  ev 'Moba.EditorTools.GameBuilder.BuildAll(); return "built";' >/dev/null 2>&1
+  for i in $(seq 1 90); do
+    line=$(unity command console --no-banner 2>&1 | grep -oE '\[GameBuilder\] Built [0-9]+ scenes[^"]{0,200}' | tail -1)
+    [ -n "$line" ] && { echo "$line"; errors | grep -v "timed out\|Pipeline" | head -5; return 0; }
+    sleep 5
+  done
+  echo "no 'Built N scenes' line after 7.5 min: check the console"; return 1
+}
+
+# Starts an offline PvE match (in play mode). $1 = map id (classic, zones, delve, breach, tidewater), then heroes:
+# the first half play Blue, the rest Red; the first is yours, the others bots. Default: kael against vesh.
+#   play; pve tidewater kael oren ilsa vesh torvald nyx
+pve() {
+  local map="$1"; shift
+  local heroes=("$@")
+  [ $# -eq 0 ] && heroes=(kael vesh)
+  local n=${#heroes[@]} blue=$(( (${#heroes[@]} + 1) / 2 )) adds="" i
+  for i in $(seq 0 $((n - 1))); do
+    local team=Blue; [ "$i" -ge "$blue" ] && team=Red
+    local bot=true; [ "$i" -eq 0 ] && bot=false
+    adds+="Moba.MatchSettings.Lineup.Add(new Moba.LobbySlot { team = Moba.Team.$team, heroId = \"${heroes[$i]}\", isBot = $bot, isLocal = $([ "$i" -eq 0 ] && echo true || echo false) }); "
+  done
+  local scene="Map_${map^}"
+  ev "Moba.MatchSettings.Mode = Moba.MatchMode.PvE; Moba.MatchSettings.Lineup.Clear(); $adds UnityEngine.SceneManagement.SceneManager.LoadScene(\"$scene\"); return \"loading $scene\";" >/dev/null
+  local r
+  for i in $(seq 1 20); do
+    sleep 2
+    r=$(evv "if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != \"$scene\" || Moba.GameManager.Instance == null || Moba.GameManager.Instance.heroes.Count == 0) return \"loading\"; return \"$scene: \" + Moba.GameManager.Instance.heroes.Count + \" heroes\";")
+    [ "$r" != "loading" ] && { echo "$r"; return 0; }
+  done
+  echo "$scene didn't load in 40 s: $r"; return 1
+}
+
+# Offline only: jumps the match clock to $1 seconds (objective timers, Tidewater's tide). On a game server the clock is
+# the server's.
+matchtime() { evv "Moba.GameManager.Instance.SetMatchTimeFromServer(${1}f); return \"match time \" + Moba.GameManager.Instance.MatchTime.ToString(\"0\");"; }
+
+# Game speed (Time.timeScale): fast 4 to watch bots play, fast 1 to go back.
+fast() { evv "UnityEngine.Time.timeScale = ${1:-1}f; return \"time scale \" + UnityEngine.Time.timeScale;"; }
+
+# A NavMesh path: status and length from "x,z" to "x,z". $3 = area mask (default all; -9 leaves out Tidewater's sandbars).
+#   navpath "0,-48" "0,4"
+navpath() {
+  evv "UnityEngine.Vector3 a = new UnityEngine.Vector3($(echo "$1" | cut -d, -f1)f, 0f, $(echo "$1" | cut -d, -f2)f), b = new UnityEngine.Vector3($(echo "$2" | cut -d, -f1)f, 0f, $(echo "$2" | cut -d, -f2)f);
+    int mask = ${3:--1}; UnityEngine.AI.NavMeshHit ha, hb;
+    if (!UnityEngine.AI.NavMesh.SamplePosition(a, out ha, 2f, mask)) return \"start isn't on the NavMesh\";
+    if (!UnityEngine.AI.NavMesh.SamplePosition(b, out hb, 2f, mask)) return \"end isn't on the NavMesh\";
+    var p = new UnityEngine.AI.NavMeshPath();
+    if (!UnityEngine.AI.NavMesh.CalculatePath(ha.position, hb.position, mask, p)) return \"no path\";
+    float d = 0f; for (int i = 1; i < p.corners.Length; i++) d += UnityEngine.Vector3.Distance(p.corners[i - 1], p.corners[i]);
+    return p.status + \" \" + d.ToString(\"0\") + \"m, ends at \" + p.corners[p.corners.Length - 1].ToString(\"0\");"
+}
+
+# A bot's state (name as on its hero, e.g. oren): position, health, lane waypoint, retreating, order, attack target.
+bot() {
+  evv "Moba.Bots.BotBrain b = null; foreach (var h in Moba.GameManager.Instance.heroes) if (h.name.ToLower().StartsWith(\"${1,,}\")) b = h.GetComponent<Moba.Bots.BotBrain>();
+    if (b == null) return \"no bot called ${1}\";
+    var f = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance; var T = typeof(Moba.Bots.BotBrain);
+    var lane = (UnityEngine.Vector3[])T.GetField(\"_lane\", f).GetValue(b); int wp = (int)T.GetField(\"_waypoint\", f).GetValue(b);
+    string way = lane == null || lane.Length == 0 ? \"no lane yet\" : \"waypoint \" + wp + \"/\" + (lane.Length - 1) + \" \" + lane[UnityEngine.Mathf.Clamp(wp, 0, lane.Length - 1)].ToString(\"0\");
+    var u = b.GetComponent<Moba.Unit>(); var ag = b.GetComponent<UnityEngine.AI.NavMeshAgent>(); var hc = b.GetComponent<Moba.HeroController>();
+    return b.name + (u.IsAlive ? \" at \" + b.transform.position.ToString(\"0\") : \" (dead)\") + \", health \" + (u.Health / u.maxHealth).ToString(\"0%\")
+      + \", \" + way + \" (furthest \" + T.GetField(\"_furthest\", f).GetValue(b) + \")\"
+      + \", retreating \" + T.GetField(\"_retreating\", f).GetValue(b) + \", heading for \" + (ag.hasPath ? ag.destination.ToString(\"0\") : \"nothing\")
+      + \", attacking \" + (hc.AttackTarget != null ? hc.AttackTarget.name : \"nothing\");"
+}
+
 # Settings Unity flips by itself (Unity Services toggle on builds/play). Never commit them.
 revert_noise() { git -C "$MOBA_TEST" checkout -q -- ProjectSettings/UnityConnectSettings.asset 2>/dev/null; git -C "$MOBA_TEST" status --short ProjectSettings; }

@@ -24,6 +24,11 @@ source .claude/skills/unity-playtest/scripts/unity.sh   # from the moba-arpg-gam
 | `shot name` / `cleanshots` | Game view → `Assets/Temp/name.png` (read it) / delete them |
 | `probe_wait secs` | Waits for a probe (see below) and prints its result |
 | `revert_noise` | Reverts Unity's own settings flips before committing |
+| `rebuild_scenes` | MOBA > Rebuild All Scenes, waits for the "Built N scenes" line (not in play mode) |
+| `pve <map> [heroes…]` | Offline PvE match on `<map>` (in play mode): first half Blue, rest Red, the first hero yours, the rest bots; default `kael vesh` |
+| `matchtime <s>` / `fast <x>` | Jump the offline match clock (objective timers, the tide) / set the game speed (`fast 4` for bots, `fast 1` back) |
+| `navpath "x,z" "x,z" [mask]` | NavMesh path status and length (`-9` leaves out Tidewater's sandbars) |
+| `bot <name>` | A bot's position, health, lane waypoint, retreat, order and attack target |
 
 ## Workflow
 
