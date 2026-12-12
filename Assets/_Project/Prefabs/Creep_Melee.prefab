@@ -198,6 +198,7 @@ MonoBehaviour:
   projectileOrigin: {x: 0, y: 0, z: 0}
   meleeSwingMaterial: {fileID: 2100000, guid: f9cd73925aa6f3346bdaaf1dcfb6eb45, type: 2}
   faceTarget: 1
+  damageType: 0
 --- !u!195 &6202014239707562514
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -250,6 +251,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Moba.TeamColors
   blue: {fileID: 2100000, guid: 104b8f16e059a8e4c979032f16ffe594, type: 2}
   red: {fileID: 2100000, guid: cdd7af010030d684dbe346f39d710d56, type: 2}
+  only: []
 --- !u!114 &2142496083689663487
 MonoBehaviour:
   m_ObjectHideFlags: 0

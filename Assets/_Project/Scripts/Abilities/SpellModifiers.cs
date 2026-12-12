@@ -86,6 +86,13 @@ namespace Moba.Abilities
         public float durationBonus;
         // Heals and shields; allies healed or shielded also take less damage for a while.
         public float healBonus;
+        // Hero talents for Storm Orbs, Deploy Turret and Second Bloom (AbilityCaster, set by HeroAscension).
+        public int extraOrbs;
+        public float orbSecondsBonus;
+        public int extraTurrets;
+        public float turretSecondsBonus;
+        public float turretDamageBonus;
+        public float blessBonusSeconds;
         public float allyDamageReduction;
         public float allyDamageReductionSeconds;
 

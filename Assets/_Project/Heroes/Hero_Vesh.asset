@@ -54,6 +54,7 @@ MonoBehaviour:
   passiveEffectMaterial: {fileID: 0}
   chillFreezeAt: 0
   chillSlowPerStack: 0.06
+  cauterizeFraction: 0
   bulwarkShare: 0
   bulwarkRange: 5
   ambushUnseenSeconds: 0
@@ -107,6 +108,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       second:
       - id: vesh_a1
         name: Swift Rewind
@@ -147,6 +155,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0.1
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       - id: vesh_a2
         name: Swift Rewind
         flavor: 'Quickened Mind: cooldowns 10% shorter.'
@@ -186,6 +201,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       third:
       - id: vesh_a3
         name: Ever-Ready Rewind
@@ -226,6 +248,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0.5
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       - id: vesh_a4
         name: Ever-Ready Rewind
         flavor: 'Quickened Mind: cooldowns 15% shorter.'
@@ -265,6 +294,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
     - ultimate: {fileID: 11400000, guid: d1582d70cc3c2104cb59e85b93decdb1, type: 2}
       root:
         id: vesh_b
@@ -306,6 +342,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       second:
       - id: vesh_b1
         name: Crushing Time Stop
@@ -346,6 +389,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0.1
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       - id: vesh_b2
         name: Wide Time Stop
         flavor: 'Quickened Mind: cooldowns 10% shorter.'
@@ -385,6 +435,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       third:
       - id: vesh_b3
         name: Paralyzing Time Stop
@@ -425,6 +482,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0.5
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       - id: vesh_b4
         name: Ever-Ready Time Stop
         flavor: 'Quickened Mind: cooldowns 15% shorter.'
@@ -464,6 +528,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
     - ultimate: {fileID: 11400000, guid: e85940b504925b443b6226405b9d4f72, type: 2}
       root:
         id: vesh_c
@@ -506,6 +577,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       second:
       - id: vesh_c1
         name: Crushing Thunderstrike
@@ -546,6 +624,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0.1
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       - id: vesh_c2
         name: Empowered Thunderstrike
         flavor: 'Quickened Mind: cooldowns 10% shorter.'
@@ -585,6 +670,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       third:
       - id: vesh_c3
         name: Sweeping Thunderstrike
@@ -625,6 +717,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0.5
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       - id: vesh_c4
         name: Mighty Thunderstrike
         flavor: 'Quickened Mind: cooldowns 15% shorter.'
@@ -664,4 +763,11 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
   signature: {fileID: 11400000, guid: af2138e9449ae2d40a01a686cfc36a5e, type: 2}

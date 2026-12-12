@@ -203,6 +203,7 @@ MonoBehaviour:
   projectileOrigin: {x: 0, y: 1.4, z: 0.5}
   meleeSwingMaterial: {fileID: 0}
   faceTarget: 1
+  damageType: 0
 --- !u!195 &4810373747046612573
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -300,6 +301,12 @@ MonoBehaviour:
   manaRegenPerSecond: 2
   cooldownMultiplier: 1
   passiveExtraProjectiles: 0
+  extraOrbs: 0
+  orbSecondsBonus: 0
+  extraTurrets: 0
+  turretSecondsBonus: 0
+  turretDamageBonus: 0
+  blessBonusSeconds: 0
   ultimateCooldownMultiplier: 1
   spellDamageMultiplier: 1
   ultimateDamageMultiplier: 1

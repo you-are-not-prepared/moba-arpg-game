@@ -15,8 +15,8 @@ MonoBehaviour:
   id: corvin
   displayName: Corvin
   title: Stormcaller
-  description: 'A ranged caster whose spells crackle with lightning: the more he
-    casts, the more it strikes.'
+  description: 'A ranged caster wrapped in storm orbs, whose spells crackle with
+    lightning: the more he casts, the more it strikes.'
   color: {r: 0.65, g: 0.45, b: 1, a: 1}
   glyph: C
   prefab: {fileID: 3355695303883840071, guid: fe484096f79b13148ae15ec3d4062084, type: 3}
@@ -55,6 +55,7 @@ MonoBehaviour:
   passiveEffectMaterial: {fileID: 2100000, guid: fb47ad1f20172274daa9629526717469, type: 2}
   chillFreezeAt: 0
   chillSlowPerStack: 0.06
+  cauterizeFraction: 0
   bulwarkShare: 0
   bulwarkRange: 5
   ambushUnseenSeconds: 0
@@ -109,10 +110,17 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       second:
       - id: corvin_a1
         name: Lasting Thunderhead
-        flavor: 'Static Charge: charged hits jump to 1 more enemy.'
+        flavor: 'Storm Orbs: a 4th orb.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
@@ -136,7 +144,7 @@ MonoBehaviour:
         spellSlow: 0
         spellSlowSeconds: 0
         allyHeal: 0
-        chainJumps: 1
+        chainJumps: 0
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
@@ -149,6 +157,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 1
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       - id: corvin_a2
         name: Empowered Thunderhead
         flavor: 'Static Charge: charged one cast sooner.'
@@ -188,10 +203,17 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       third:
       - id: corvin_a3
         name: Endless Thunderhead
-        flavor: 'Static Charge: charged hits jump to 1 more enemy.'
+        flavor: 'Storm Orbs: orbs last 2s longer.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
@@ -215,7 +237,7 @@ MonoBehaviour:
         spellSlow: 0
         spellSlowSeconds: 0
         allyHeal: 0
-        chainJumps: 1
+        chainJumps: 0
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
@@ -228,6 +250,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 2
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       - id: corvin_a4
         name: Sweeping Thunderhead
         flavor: 'Voltage: spells deal 15% more damage.'
@@ -267,6 +296,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
     - ultimate: {fileID: 11400000, guid: 00bad632b1b3b10488c771703bd24e7c, type: 2}
       root:
         id: corvin_b
@@ -309,10 +345,17 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       second:
       - id: corvin_b1
         name: Empowered Chain Storm
-        flavor: 'Static Charge: charged hits jump to 1 more enemy.'
+        flavor: 'Storm Orbs: a 4th orb.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
@@ -336,7 +379,7 @@ MonoBehaviour:
         spellSlow: 0
         spellSlowSeconds: 0
         allyHeal: 0
-        chainJumps: 1
+        chainJumps: 0
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
@@ -349,6 +392,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 1
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       - id: corvin_b2
         name: Swift Chain Storm
         flavor: 'Static Charge: charged one cast sooner.'
@@ -388,10 +438,17 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       third:
       - id: corvin_b3
         name: Mighty Chain Storm
-        flavor: 'Static Charge: charged hits jump to 1 more enemy.'
+        flavor: 'Storm Orbs: orbs last 2s longer.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
@@ -415,7 +472,7 @@ MonoBehaviour:
         spellSlow: 0
         spellSlowSeconds: 0
         allyHeal: 0
-        chainJumps: 1
+        chainJumps: 0
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
@@ -428,6 +485,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 2
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       - id: corvin_b4
         name: Ever-Ready Chain Storm
         flavor: 'Voltage: spells deal 15% more damage.'
@@ -467,6 +531,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
     - ultimate: {fileID: 11400000, guid: e85940b504925b443b6226405b9d4f72, type: 2}
       root:
         id: corvin_c
@@ -509,10 +580,17 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       second:
       - id: corvin_c1
         name: Crushing Thunderstrike
-        flavor: 'Static Charge: charged hits jump to 1 more enemy.'
+        flavor: 'Storm Orbs: a 4th orb.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
@@ -536,7 +614,7 @@ MonoBehaviour:
         spellSlow: 0
         spellSlowSeconds: 0
         allyHeal: 0
-        chainJumps: 1
+        chainJumps: 0
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
@@ -549,6 +627,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 1
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       - id: corvin_c2
         name: Empowered Thunderstrike
         flavor: 'Static Charge: charged one cast sooner.'
@@ -588,10 +673,17 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       third:
       - id: corvin_c3
         name: Sweeping Thunderstrike
-        flavor: 'Static Charge: charged hits jump to 1 more enemy.'
+        flavor: 'Storm Orbs: orbs last 2s longer.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
@@ -615,7 +707,7 @@ MonoBehaviour:
         spellSlow: 0
         spellSlowSeconds: 0
         allyHeal: 0
-        chainJumps: 1
+        chainJumps: 0
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
@@ -628,6 +720,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 2
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       - id: corvin_c4
         name: Mighty Thunderstrike
         flavor: 'Voltage: spells deal 15% more damage.'
@@ -667,4 +766,11 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
-  signature: {fileID: 11400000, guid: de389febd76ce714c96faf82a5085978, type: 2}
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+  signature: {fileID: 11400000, guid: 3ced1cd20e6ed0a43b2a99c6d4f0f733, type: 2}

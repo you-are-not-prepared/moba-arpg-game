@@ -8,11 +8,18 @@ namespace Moba
     {
         public Material blue;
         public Material red;
+        [Tooltip("Only these renderers take the team colour (empty = all), and the shots keep their own material.")]
+        public Renderer[] only;
 
         public void Apply(Team team)
         {
             Material material = team == Team.Blue ? blue : red;
             if (material == null) return;
+            if (only is { Length: > 0 })
+            {
+                foreach (Renderer r in only) if (r != null) r.sharedMaterial = material;
+                return;
+            }
             foreach (Renderer r in GetComponentsInChildren<Renderer>(true)) r.sharedMaterial = material;
             if (TryGetComponent(out Attacker attacker) && attacker.projectileSpeed > 0f) attacker.projectileMaterial = material;
         }

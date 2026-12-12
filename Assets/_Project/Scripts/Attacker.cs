@@ -23,6 +23,8 @@ namespace Moba
         [Tooltip("Melee only: the swing arc's material (Moba/MeleeSlash). None = no swing shown.")]
         public Material meleeSwingMaterial;
         public bool faceTarget = true;
+        [Tooltip("The attacks' damage type (None for normal attacks; Brann's turret shoots his).")]
+        public DamageType damageType;
 
         Unit _self;
         float _nextAttackTime;
@@ -60,7 +62,7 @@ namespace Moba
 
             if (projectileSpeed <= 0f)
             {
-                target.TakeDamage(TotalDamage, _self);
+                target.TakeDamage(TotalDamage, _self, damageType);
                 BurningBlades.BurnOnHit(_self, target);
                 Landed?.Invoke(target);
                 // A headless game server shows nothing itself; its clients see the swing (below).
@@ -70,7 +72,7 @@ namespace Moba
             else
             {
                 Projectile.Launch(transform.TransformPoint(projectileOrigin), _self, target, TotalDamage,
-                    projectileSpeed, projectileSize, projectileMaterial);
+                    projectileSpeed, projectileSize, projectileMaterial, type: damageType);
                 // On the game server, clients see the shot too.
                 Net.NetworkMatch.Instance?.BroadcastProjectile(_self, target);
             }

@@ -108,10 +108,10 @@ namespace Moba.EditorTools
 
         static AscensionTree BrannAscension(Mats m) => Tree("brann", new[]
             {
+                P("Deploy Turret: turrets last 3s longer.", t => t.turretSeconds = 3f),
                 P("Masterwork Gear: items give another 5% more.", t => t.itemStats = 0.05f),
-                P("Weighted tools: +10 attack damage.", t => t.attackDamage = 10f),
-                P("Masterwork Gear: items give another 10% more.", t => t.itemStats = 0.1f),
-                P("Reinforced plating: +200 max health.", t => t.maxHealth = 200f),
+                P("Deploy Turret: a second turret can stand at once.", t => t.extraTurrets = 1),
+                P("Deploy Turret: turrets deal 30% more damage.", t => t.turretDamage = 0.3f),
             },
             (OverchargedSockets(), Ups(U(Up.Items, 0.05f), U(Up.Items, 0.05f), U(Up.Items, 0.1f), U(Up.Items, 0.1f))),
             (Bombardment(m), Ups(U(Up.Damage, 0.2f), U(Up.Radius, 0.2f), U(Up.Damage, 0.3f), U(Up.Cooldown, 0.25f))),
@@ -152,10 +152,10 @@ namespace Moba.EditorTools
 
         static AscensionTree OrenAscension(Mats m) => Tree("oren", new[]
             {
-                P("Kindled Blade: Heat bursts deal +25 damage.", t => t.heatBurstDamage = 25f),
+                P("Cauterize: your burns heal you for 15% more of their damage.", t => t.cauterize = 0.15f),
                 P("Stoked: 10% more attack speed.", t => t.attackSpeed = 0.1f),
                 P("Kindled Blade: Heat bursts deal +50 damage.", t => t.heatBurstDamage = 50f),
-                P("Forge heart: +200 max health.", t => t.maxHealth = 200f),
+                P("Cauterize: your burns heal you for 25% more of their damage.", t => t.cauterize = 0.25f),
             },
             (BlazingLeap(m), Ups(U(Up.Damage, 0.2f), U(Up.Duration, 2f), U(Up.Damage, 0.3f), U(Up.Cooldown, 0.25f))),
             (PhoenixForm(m), Ups(U(Up.Duration, 1f), U(Up.Cooldown, 0.15f), U(Up.Duration, 2f), U(Up.Cooldown, 0.25f))),
@@ -176,18 +176,18 @@ namespace Moba.EditorTools
             {
                 P("Verdant Bond: heals 5% more of the damage dealt.", t => t.allyHeal = 0.05f),
                 P("Sap: +150 max mana.", t => t.maxMana = 150f),
-                P("Verdant Bond: heals 10% more of the damage dealt.", t => t.allyHeal = 0.1f),
+                P("Second Bloom: blessings last 2s longer.", t => t.blessSeconds = 2f),
                 P("Wildgrowth: spells deal (and heal) 15% more.", t => t.spellDamage = 0.15f),
             },
             (Sanctuary(m), Ups(U(Up.Duration, 1f), U(Up.Radius, 0.2f), U(Up.Duration, 2f), U(Up.Cooldown, 0.25f))),
-            (WildGrowth(m), Ups(U(Up.Damage, 0.2f), U(Up.Radius, 0.2f), U(Up.Damage, 0.3f), U(Up.Cooldown, 0.25f))),
+            (SecondBloom(m), Ups(U(Up.Duration, 1f), U(Up.Cooldown, 0.15f), U(Up.Duration, 1f), U(Up.Cooldown, 0.25f))),
             (Overgrowth(m), Ups(U(Up.Stun, 0.25f), U(Up.Radius, 0.2f), U(Up.Stun, 0.5f), U(Up.Damage, 0.3f))));
 
         static AscensionTree CorvinAscension(Mats m) => Tree("corvin", new[]
             {
-                P("Static Charge: charged hits jump to 1 more enemy.", t => t.chainJumps = 1),
+                P("Storm Orbs: a 4th orb.", t => t.extraOrbs = 1),
                 P("Static Charge: charged one cast sooner.", t => t.chargeSooner = 1),
-                P("Static Charge: charged hits jump to 1 more enemy.", t => t.chainJumps = 1),
+                P("Storm Orbs: orbs last 2s longer.", t => t.orbSeconds = 2f),
                 P("Voltage: spells deal 15% more damage.", t => t.spellDamage = 0.15f),
             },
             (Thunderhead(m), Ups(U(Up.Duration, 1f), U(Up.Damage, 0.2f), U(Up.Duration, 2f), U(Up.Radius, 0.25f))),

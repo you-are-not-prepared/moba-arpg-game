@@ -55,6 +55,7 @@ MonoBehaviour:
   passiveEffectMaterial: {fileID: 0}
   chillFreezeAt: 0
   chillSlowPerStack: 0.06
+  cauterizeFraction: 0
   bulwarkShare: 0.15
   bulwarkRange: 5
   ambushUnseenSeconds: 0
@@ -110,6 +111,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       second:
       - id: torvald_a1
         name: Lasting Aegis Wall
@@ -150,6 +158,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       - id: torvald_a2
         name: Swift Aegis Wall
         flavor: 'Thick skin: +200 max health.'
@@ -189,6 +204,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       third:
       - id: torvald_a3
         name: Endless Aegis Wall
@@ -229,6 +251,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       - id: torvald_a4
         name: Ever-Ready Aegis Wall
         flavor: 'Iron Hide: +20 max health per level.'
@@ -268,6 +297,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
     - ultimate: {fileID: 11400000, guid: 0e9eedbb68dade74faf7667482141615, type: 2}
       root:
         id: torvald_b
@@ -309,6 +345,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       second:
       - id: torvald_b1
         name: Lasting Unbreakable
@@ -349,6 +392,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       - id: torvald_b2
         name: Swift Unbreakable
         flavor: 'Thick skin: +200 max health.'
@@ -388,6 +438,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       third:
       - id: torvald_b3
         name: Endless Unbreakable
@@ -428,6 +485,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       - id: torvald_b4
         name: Ever-Ready Unbreakable
         flavor: 'Iron Hide: +20 max health per level.'
@@ -467,6 +531,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
     - ultimate: {fileID: 11400000, guid: 27f0291f6d610d046a5040ea773a103d, type: 2}
       root:
         id: torvald_c
@@ -509,6 +580,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       second:
       - id: torvald_c1
         name: Lasting Whirlwind
@@ -549,6 +627,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       - id: torvald_c2
         name: Empowered Whirlwind
         flavor: 'Thick skin: +200 max health.'
@@ -588,6 +673,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       third:
       - id: torvald_c3
         name: Sweeping Whirlwind
@@ -628,6 +720,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       - id: torvald_c4
         name: Mighty Whirlwind
         flavor: 'Iron Hide: +20 max health per level.'
@@ -667,4 +766,11 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
   signature: {fileID: 11400000, guid: 60b38f90168bdd54b933ab60ed039617, type: 2}

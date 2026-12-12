@@ -75,7 +75,11 @@ namespace Moba
             _tick = 0f;
             float damage = _pending;
             _pending = 0f;
+            float before = _unit.Health;
             _unit.TakeDamage(damage, _source, _type);
+            // Cauterize: the burn's source heals from what it dealt.
+            if (_source != null && _source.TryGetComponent(out CauterizePassive cauterize))
+                cauterize.BurnDealt(_unit, before - _unit.Health);
         }
     }
 }

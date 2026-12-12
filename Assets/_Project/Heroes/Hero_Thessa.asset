@@ -55,6 +55,7 @@ MonoBehaviour:
   passiveEffectMaterial: {fileID: 0}
   chillFreezeAt: 0
   chillSlowPerStack: 0.06
+  cauterizeFraction: 0
   bulwarkShare: 0
   bulwarkRange: 5
   ambushUnseenSeconds: 0
@@ -109,6 +110,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       second:
       - id: thessa_a1
         name: Lasting Eye of the Storm
@@ -149,6 +157,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       - id: thessa_a2
         name: Swift Eye of the Storm
         flavor: 'Tailwind: lasts 1s longer.'
@@ -188,6 +203,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       third:
       - id: thessa_a3
         name: Endless Eye of the Storm
@@ -228,6 +250,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       - id: thessa_a4
         name: Ever-Ready Eye of the Storm
         flavor: 'Second Wind: spells recharge 15% faster.'
@@ -267,6 +296,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
     - ultimate: {fileID: 11400000, guid: 565f836717fba3a4390aecec03cefc02, type: 2}
       root:
         id: thessa_b
@@ -309,6 +345,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       second:
       - id: thessa_b1
         name: Empowered Gale Force
@@ -349,6 +392,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       - id: thessa_b2
         name: Swift Gale Force
         flavor: 'Tailwind: lasts 1s longer.'
@@ -388,6 +438,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       third:
       - id: thessa_b3
         name: Mighty Gale Force
@@ -428,6 +485,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       - id: thessa_b4
         name: Ever-Ready Gale Force
         flavor: 'Second Wind: spells recharge 15% faster.'
@@ -467,6 +531,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
     - ultimate: {fileID: 11400000, guid: 516acc685433cc546b22e7838fa39f11, type: 2}
       root:
         id: thessa_c
@@ -509,6 +580,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       second:
       - id: thessa_c1
         name: Lasting Tempest
@@ -549,6 +627,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       - id: thessa_c2
         name: Empowered Tempest
         flavor: 'Tailwind: lasts 1s longer.'
@@ -588,6 +673,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       third:
       - id: thessa_c3
         name: Sweeping Tempest
@@ -628,6 +720,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       - id: thessa_c4
         name: Mighty Tempest
         flavor: 'Second Wind: spells recharge 15% faster.'
@@ -667,4 +766,11 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
   signature: {fileID: 11400000, guid: 16a8ed867e5a4b44c87cced1a098a1f0, type: 2}

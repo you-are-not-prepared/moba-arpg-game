@@ -55,6 +55,7 @@ MonoBehaviour:
   passiveEffectMaterial: {fileID: 0}
   chillFreezeAt: 0
   chillSlowPerStack: 0.06
+  cauterizeFraction: 0
   bulwarkShare: 0
   bulwarkRange: 5
   ambushUnseenSeconds: 2
@@ -109,6 +110,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       second:
       - id: nyx_a1
         name: Lasting Bloodrush
@@ -149,6 +157,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       - id: nyx_a2
         name: Swift Bloodrush
         flavor: 'Frenzy: 10% more attack speed.'
@@ -188,6 +203,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       third:
       - id: nyx_a3
         name: Endless Bloodrush
@@ -228,6 +250,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       - id: nyx_a4
         name: Ever-Ready Bloodrush
         flavor: 'Ambush: deals another 15% more.'
@@ -267,6 +296,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
     - ultimate: {fileID: 11400000, guid: aebcbffa345aa9943ac0906c0b911194, type: 2}
       root:
         id: nyx_b
@@ -309,6 +345,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       second:
       - id: nyx_b1
         name: Empowered Shadow Execute
@@ -349,6 +392,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       - id: nyx_b2
         name: Swift Shadow Execute
         flavor: 'Frenzy: 10% more attack speed.'
@@ -388,6 +438,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       third:
       - id: nyx_b3
         name: Mighty Shadow Execute
@@ -428,6 +485,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       - id: nyx_b4
         name: Ever-Ready Shadow Execute
         flavor: 'Ambush: deals another 15% more.'
@@ -467,6 +531,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
     - ultimate: {fileID: 11400000, guid: 27f0291f6d610d046a5040ea773a103d, type: 2}
       root:
         id: nyx_c
@@ -509,6 +580,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       second:
       - id: nyx_c1
         name: Lasting Whirlwind
@@ -549,6 +627,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       - id: nyx_c2
         name: Empowered Whirlwind
         flavor: 'Frenzy: 10% more attack speed.'
@@ -588,6 +673,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       third:
       - id: nyx_c3
         name: Sweeping Whirlwind
@@ -628,6 +720,13 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       - id: nyx_c4
         name: Mighty Whirlwind
         flavor: 'Ambush: deals another 15% more.'
@@ -667,4 +766,11 @@ MonoBehaviour:
         markDamage: 0
         echoDamage: 0
         echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
   signature: {fileID: 11400000, guid: 430f9a5bac2beca4b96f96f33ee87cc7, type: 2}

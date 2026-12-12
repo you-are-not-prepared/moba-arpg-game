@@ -66,6 +66,8 @@ namespace Moba
         [Tooltip("Permafrost: attacks and spell hits add Chill (chillSlowPerStack each); this many stacks freeze. 0 = none.")]
         public int chillFreezeAt;
         public float chillSlowPerStack = 0.06f;
+        [Tooltip("Cauterize: the hero's burns heal them for this share of their damage (0.5 = 50%). 0 = none.")]
+        public float cauterizeFraction;
         [Tooltip("Bulwark: allied heroes within bulwarkRange take this share (0.15 = 15%) less; the hero takes it. 0 = none.")]
         public float bulwarkShare;
         public float bulwarkRange = 5f;
@@ -179,6 +181,7 @@ namespace Moba
                 permafrost.freezeAt = chillFreezeAt;
                 permafrost.slowPerStack = chillSlowPerStack;
             }
+            if (cauterizeFraction > 0f) hero.gameObject.AddComponent<CauterizePassive>().fraction = cauterizeFraction;
             if (bulwarkShare > 0f)
             {
                 var bulwark = hero.gameObject.AddComponent<BulwarkPassive>();

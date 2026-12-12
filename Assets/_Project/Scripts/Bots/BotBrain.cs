@@ -439,6 +439,36 @@ namespace Moba.Bots
                         if (enemyHero != null && WantsToFight(enemyHero) && _unit.EdgeDistanceTo(enemyHero) > _attacker.range + 2f
                             && _hero.OrderCast(slot, default, null)) return true;
                         break;
+                    case HealSpell bless when bless.blessSecondsByRank is { Length: > 0 }:
+                    {
+                        // Second Bloom: on a badly hurt ally (or itself) in a fight.
+                        Unit ally = enemyHero != null ? HurtAlly(bless.range, 0.35f) : null;
+                        if (ally != null && !Blessing.IsBlessed(ally) && _hero.OrderCast(slot, ally.transform.position, ally)) return true;
+                        break;
+                    }
+                    case StormOrbsSpell orbs:
+                    {
+                        // Storm Orbs: when a hero is close enough to walk into them, or to clear creeps.
+                        if (OrbitingOrbs.OrbsLeft(_unit) > 0) break;
+                        bool hero = enemyHero != null && _unit.EdgeDistanceTo(enemyHero) <= orbs.orbitRadius + 1.5f;
+                        bool creeps = !hero && slot != AbilityCaster.UltimateSlot && ManaFraction > 0.5f
+                                      && _unit.FindClosestEnemy(orbs.orbitRadius + 0.5f,
+                                          u => u.kind == UnitKind.Creep && !IsUnsafe(u.transform.position)) != null;
+                        if ((hero || creeps) && _hero.OrderCast(slot, default, null)) return true;
+                        break;
+                    }
+                    case DeployTurretSpell turret:
+                    {
+                        // Deploy Turret: between the bot and an enemy hero, or by a creep wave it is pushing.
+                        Unit target = enemyHero != null && _unit.EdgeDistanceTo(enemyHero) <= turret.range + 4f ? enemyHero : null;
+                        if (target == null && ManaFraction > 0.5f)
+                            target = _unit.FindClosestEnemy(turret.range, u => u.kind == UnitKind.Creep && !IsUnsafe(u.transform.position));
+                        if (target == null) break;
+                        Vector3 to = Flat(target.transform.position) - Flat(transform.position);
+                        Vector3 point = transform.position + Vector3.ClampMagnitude(to, turret.range - 0.5f);
+                        if (_hero.OrderCast(slot, point, null)) return true;
+                        break;
+                    }
                     case HealSpell heal when heal.area:
                         if (HurtAlly(heal.radius, 0.6f) != null && _hero.OrderCast(slot, default, null)) return true;
                         break;

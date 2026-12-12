@@ -9,7 +9,7 @@ namespace Moba
     public enum Team { Blue, Red, Neutral }
 
     // Monster: a neutral objective's unit (the Juggernaut, the Guardian...).
-    public enum UnitKind { Hero, Creep, Tower, Core, Monster }
+    public enum UnitKind { Hero, Creep, Tower, Core, Monster, Summon }
 
     // Changes the damage a unit deals (e.g. a hero passive). Registered with Unit.AddDamageModifier.
     public interface IOutgoingDamageModifier
@@ -115,10 +115,14 @@ namespace Moba
             if (!shared && kind == UnitKind.Hero && source != null && source.team != team)
                 amount = BulwarkPassive.TakeShare(this, amount, source, type);
             amount *= DamageTypes.Matchup(type, baseDamageType) * Mathf.Max(0f, 1f - Resistance(type)) * incomingDamageMultiplier;
-            if (kind == UnitKind.Hero && source != null && source.kind == UnitKind.Hero && source.team != team)
-                _lastHitByHero[source] = Time.time;
+            Unit credited = Turret.Credit(source);
+            if (kind == UnitKind.Hero && credited != null && credited.kind == UnitKind.Hero && credited.team != team)
+                _lastHitByHero[credited] = Time.time;
             for (int i = _absorbers.Count - 1; i >= 0 && amount > 0f; i--)
                 if (i < _absorbers.Count) amount = _absorbers[i].Absorb(amount, source);
+            if (amount <= 0f) return;
+            // Second Bloom: a blessed unit survives a killing hit.
+            if (amount >= Health) amount = Blessing.Save(this, amount);
             if (amount <= 0f) return;
             float dealt = Mathf.Min(amount, Health); // overkill doesn't count
             Health = Mathf.Max(0f, Health - amount);
@@ -127,7 +131,7 @@ namespace Moba
                 AnyDamaged?.Invoke(this, source, dealt);
                 AnyDamageNumber?.Invoke(this, source, dealt, type, AimPoint);
             }
-            if (Health <= 0f) Die(source);
+            if (Health <= 0f) Die(credited);
         }
 
         // 0.25 for a +25% resistance; 0 for untyped damage and units without resistances.
