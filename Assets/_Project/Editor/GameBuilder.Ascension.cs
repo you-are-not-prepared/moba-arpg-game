@@ -122,7 +122,7 @@ namespace Moba.EditorTools
                 P("Bulwark: takes 5% more of allies' damage.", t => t.bulwarkShare = 0.05f),
                 P("Thick skin: +200 max health.", t => t.maxHealth = 200f),
                 P("Bulwark: covers allies 2m further away.", t => t.bulwarkRange = 2f),
-                P("Iron Hide: +20 max health per level.", t => t.healthPerLevel = 20f),
+                P("Stalwart: +20 max health per level.", t => t.healthPerLevel = 20f),
             },
             (AegisWall(m), Ups(U(Up.Duration, 1f), U(Up.Cooldown, 0.15f), U(Up.Duration, 2f), U(Up.Cooldown, 0.25f))),
             (Unbreakable(m), Ups(U(Up.Duration, 1f), U(Up.Cooldown, 0.15f), U(Up.Duration, 2f), U(Up.Cooldown, 0.25f))),

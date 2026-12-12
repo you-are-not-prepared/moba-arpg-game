@@ -130,7 +130,7 @@ Every hero has a **passive**, a **signature spell** in **Q** from the start, and
 
 | Hero | Passive | Signature (Q) | Ultimates (level 6) |
 |---|---|---|---|
-| **Kael**, Ranger | **Hunter's Mark:** every 3rd attack and every spell hit on a hero marks it for 4s (seen through fog and brush, +12% damage from him) | **Piercing Shot:** an arrow through every enemy in its path | **Skybreaker Arrow** (huge piercing, stunning arrow) · **Hawk Eye** (+range, +attack speed) · **Arrow Storm** |
+| **Kael**, Ranger | **Hunter's Mark:** every 3rd attack and every spell hit on a hero marks it for 4s (seen through fog and brush, +12% damage from him) | **Piercing Shot:** an arrow through every enemy in its path | **Skybreaker Arrow** (huge piercing, stunning arrow; 0.5s longer on a marked hero) · **Hawk Eye** (+range, +attack speed) · **Arrow Storm** |
 | **Vesh**, Chronomancer | **Echo:** 1.5s after a spell hits, an echo hits again for 30% | **Chrono Bolt:** a hit shortens his other cooldowns by 1.5s | **Rewind** (resets Q/W/E) · **Time Stop** (freezes an area) · **Thunderstrike** |
 | **Brann**, Artificer | Items give 10% more stats | **Deploy Turret:** a turret that shoots nearby enemy creeps and heroes for 8s (towers shoot it) | **Overcharged Sockets** (4th mod socket, passive) · **Bombardment** (3 blasts in a line) · **Meteor** |
 | **Torvald**, Bulwark (melee) | **Bulwark:** allied heroes within 5m take 15% less; he takes it | **Shield Bash:** a cone that stuns for 0.75s | **Aegis Wall** (blocks projectiles) · **Unbreakable** (40–60% less damage taken) · **Whirlwind** |

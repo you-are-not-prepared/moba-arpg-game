@@ -54,6 +54,7 @@ MonoBehaviour:
   explosionRadius: 0
   pierce: 1
   stunDuration: 0
+  markedStunBonus: 0
   slow: 0.4
   slowSeconds: 2
   chainJumps: 0

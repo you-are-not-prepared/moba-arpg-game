@@ -19,6 +19,8 @@ namespace Moba.Abilities
         public bool pierce;
         [Tooltip("Seconds each enemy hit is stunned. 0 = no stun.")]
         public float stunDuration;
+        [Tooltip("Seconds added to the stun on a target the caster's team had marked before the hit (Skybreaker Arrow, Hunter's Mark).")]
+        public float markedStunBonus;
         [Tooltip("0.4 = enemies hit move 40% slower for slowSeconds. 0 = no slow.")]
         [Range(0f, 0.9f)] public float slow;
         public float slowSeconds = 2f;
@@ -110,6 +112,7 @@ namespace Moba.Abilities
                 ForkAngle = m.forkAngle,
                 Pierce = pierce || m.pierce,
                 StunDuration = stunDuration > 0f ? stunDuration + HeroAscension.StunBonusOf(caster) : 0f,
+                MarkedStunBonus = stunDuration > 0f ? markedStunBonus : 0f,
                 Slow = slow,
                 SlowSeconds = slowSeconds,
                 CooldownRefund = cooldownRefund,
@@ -170,7 +173,7 @@ namespace Moba.Abilities
             if (m.chainJumps > 0) parts.Add($"the first hit jumps to {m.chainJumps} more {(m.chainJumps == 1 ? "enemy" : "enemies")} for {m.chainFraction * 100f:0}%");
             if (m.projectileSpeedBonus != 0f) parts.Add($"{m.projectileSpeedBonus * 100f:+0;-0}% projectile speed");
             if (m.projectileRangeBonus != 0f) parts.Add($"flies {MaxDistance(m):0.#}m");
-            if (stunDuration > 0f) parts.Add($"stuns for {stunDuration:0.#}s");
+            if (stunDuration > 0f) parts.Add($"stuns for {stunDuration:0.#}s" + (markedStunBonus > 0f ? $" ({stunDuration + markedStunBonus:0.#}s on a marked hero)" : ""));
             if (slow > 0f) parts.Add($"slows {slow * 100f:0}% for {slowSeconds:0.#}s");
             if (chainJumps > 0) parts.Add($"jumps to {chainJumps} more {(chainJumps == 1 ? "enemy" : "enemies")} for {chainFraction * 100f:0}%");
             if (cooldownRefund > 0f) parts.Add($"a hit shortens your other cooldowns by {cooldownRefund:0.#}s");

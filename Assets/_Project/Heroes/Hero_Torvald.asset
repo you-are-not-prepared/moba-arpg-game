@@ -260,7 +260,7 @@ MonoBehaviour:
         blessSeconds: 0
       - id: torvald_a4
         name: Ever-Ready Aegis Wall
-        flavor: 'Iron Hide: +20 max health per level.'
+        flavor: 'Stalwart: +20 max health per level.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
@@ -494,7 +494,7 @@ MonoBehaviour:
         blessSeconds: 0
       - id: torvald_b4
         name: Ever-Ready Unbreakable
-        flavor: 'Iron Hide: +20 max health per level.'
+        flavor: 'Stalwart: +20 max health per level.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
@@ -729,7 +729,7 @@ MonoBehaviour:
         blessSeconds: 0
       - id: torvald_c4
         name: Mighty Whirlwind
-        flavor: 'Iron Hide: +20 max health per level.'
+        flavor: 'Stalwart: +20 max health per level.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
