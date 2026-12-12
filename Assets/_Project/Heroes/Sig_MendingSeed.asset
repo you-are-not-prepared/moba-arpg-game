@@ -53,6 +53,7 @@ MonoBehaviour:
   - 58
   - 62
   - 66
+  charges: 0
   healByRank:
   - 70
   - 100

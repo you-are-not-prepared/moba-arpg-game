@@ -47,6 +47,7 @@ MonoBehaviour:
   - 60
   manaCostByRank:
   - 80
+  charges: 0
   durationByRank:
   - 5
   attackSpeed: 0

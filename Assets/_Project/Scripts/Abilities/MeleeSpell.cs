@@ -38,6 +38,11 @@ namespace Moba.Abilities
         public float executeFraction;
         [Tooltip("Heat the caster gains when the spell hits anything (Kindled Blade).")]
         public int heatStacks;
+        [Tooltip("Chill stacks each hit adds in all, from a caster with Permafrost (Frozen Strike, Frost Nova).")]
+        public int chillStacks;
+        [Tooltip("0.3 = enemies hit are 30% slower for slowSeconds (with chillStacks: only from a caster without Permafrost).")]
+        public float slow;
+        public float slowSeconds = 1.5f;
         [Tooltip("0.15 = enemies hit take 15% more damage of every type for weakenSeconds.")]
         public float weaken;
         public float weakenSeconds = 4f;
@@ -76,6 +81,9 @@ namespace Moba.Abilities
                 AfflictSeconds = m.Duration(afflictSeconds),
                 AfflictStacks = afflictStacks,
                 AfflictKey = name,
+                Chill = chillStacks,
+                Slow = slow,
+                SlowSeconds = slowSeconds,
             };
             int heat = heatStacks;
 
@@ -107,7 +115,11 @@ namespace Moba.Abilities
                 void Swing()
                 {
                     if (caster == null || !caster.IsAlive || Stun.IsStunned(caster)) return;
-                    SpellLook.Play(SpellLookKind.Slash, m.damageType, caster, caster.transform.position, dir, caster.radius + r, 0f);
+                    // A full circle (Frost Nova) bursts out from the caster; a cone is a swing.
+                    if (coneAngle >= 360f)
+                        SpellLook.Play(SpellLookKind.Explosion, m.damageType, caster, caster.transform.position, dir, caster.radius + r, 0f);
+                    else
+                        SpellLook.Play(SpellLookKind.Slash, m.damageType, caster, caster.transform.position, dir, caster.radius + r, 0f);
                     if (SpellArea.Cone(caster, dir, r, coneAngle, damage, m, effects) > 0) AddHeat(caster, heat);
                 }
                 if (windup <= 0f)
@@ -149,12 +161,15 @@ namespace Moba.Abilities
             {
                 lunge ? $"dash up to {range:0.#}m, then {hit} within {m.Radius(landingRadius):0.#}m"
                 : lineLength > 0f ? $"{hit} in a {m.Reach(lineLength):0.#}m line"
+                : coneAngle >= 360f ? $"{hit} to everything within {m.Reach(reach):0.#}m"
                 : $"{hit} in a {coneAngle:0}° cone, {m.Reach(reach):0.#}m",
             };
             if (windup > 0f) parts.Add($"{windup:0.##}s wind-up");
             if (stunSeconds > 0f) parts.Add($"stuns for {stunSeconds:0.##}s");
             if (executeFraction > 0f) parts.Add($"+{executeFraction * 100f:0}% of the target's missing health");
             if (heatStacks > 0) parts.Add($"+{heatStacks} Heat on hit");
+            if (chillStacks > 0) parts.Add($"+{chillStacks} Chill (Permafrost; otherwise slows {slow * 100f:0}% for {slowSeconds:0.#}s)");
+            else if (slow > 0f) parts.Add($"slows {slow * 100f:0}% for {slowSeconds:0.#}s");
             if (weaken > 0f) parts.Add($"enemies hit take {weaken * 100f:0}% more damage for {weakenSeconds:0.#}s");
             if (ValueAt(afflictByRank, rank) > 0f)
                 parts.Add($"then {ValueAt(afflictByRank, rank) * m.damageMultiplier:0} over {afflictSeconds:0.#}s"

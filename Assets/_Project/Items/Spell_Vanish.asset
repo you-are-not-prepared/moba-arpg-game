@@ -50,6 +50,7 @@ MonoBehaviour:
   - 18
   manaCostByRank:
   - 70
+  charges: 0
   secondsByRank:
   - 3
   - 3.25

@@ -9,8 +9,10 @@ namespace Moba.Abilities
         Unit _unit;
         float _remaining, _interval, _next, _radius, _damage, _angle;
         SpellModifiers _modifiers;
+        SpellHitEffects _effects;
 
-        public static void Apply(Unit unit, float duration, float interval, float radius, float damage, in SpellModifiers m)
+        public static void Apply(Unit unit, float duration, float interval, float radius, float damage, in SpellModifiers m,
+            SpellHitEffects effects = default)
         {
             if (unit == null || !unit.IsAlive || duration <= 0f) return;
             if (!unit.TryGetComponent(out Aura aura)) aura = unit.gameObject.AddComponent<Aura>();
@@ -21,6 +23,7 @@ namespace Moba.Abilities
             aura._radius = radius;
             aura._damage = damage;
             aura._modifiers = m;
+            aura._effects = effects;
             aura.enabled = true;
         }
 
@@ -38,7 +41,7 @@ namespace Moba.Abilities
             _angle += 140f;
             Vector3 dir = Quaternion.Euler(0f, _angle, 0f) * Vector3.forward;
             SpellLook.Play(SpellLookKind.Slash, _modifiers.damageType, _unit, transform.position, dir, _radius, 0f);
-            SpellArea.Circle(_unit, transform.position, _radius, _damage, _modifiers);
+            SpellArea.Circle(_unit, transform.position, _radius, _damage, _modifiers, _effects);
         }
     }
 }

@@ -48,6 +48,7 @@ MonoBehaviour:
   - 50
   manaCostByRank:
   - 100
+  charges: 0
   baseDamage: 150
   damagePerRank: 75
   explosionRadius: 0

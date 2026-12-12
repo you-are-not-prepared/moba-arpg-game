@@ -50,6 +50,7 @@ MonoBehaviour:
   - 10
   manaCostByRank:
   - 50
+  charges: 0
   seconds: 5
   attackSpeed: 0.2
   bonusByRank:

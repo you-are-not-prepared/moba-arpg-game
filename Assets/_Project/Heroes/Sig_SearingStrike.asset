@@ -53,6 +53,7 @@ MonoBehaviour:
   - 39
   - 41
   - 43
+  charges: 0
   damageByRank:
   - 60
   - 85
@@ -71,6 +72,9 @@ MonoBehaviour:
   stunSeconds: 0
   executeFraction: 0
   heatStacks: 2
+  chillStacks: 0
+  slow: 0
+  slowSeconds: 1.5
   weaken: 0
   weakenSeconds: 4
   afflictByRank:

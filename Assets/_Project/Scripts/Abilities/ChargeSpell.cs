@@ -6,6 +6,8 @@ namespace Moba.Abilities
 {
     // Rush forward (Charge). The caster stops at the first enemy hero it reaches, which takes the damage and is stunned;
     // creeps in the way are pushed aside and take the same damage. The caster takes less damage while charging.
+    // With passThrough (Thessa's Gale Step) the caster dashes the full distance through everything, hitting each enemy
+    // it passes once; it usually has charges (AbilityDefinition.charges).
     [CreateAssetMenu(menuName = "MOBA/Spells/Charge Spell", fileName = "ChargeSpell")]
     public class ChargeSpell : AbilityDefinition
     {
@@ -17,6 +19,8 @@ namespace Moba.Abilities
         public float stunSeconds = 1f;
         [Tooltip("0.3 = takes 30% less damage while charging.")]
         public float damageReduction = 0.3f;
+        [Tooltip("Dash through every enemy instead of stopping at the first hero; each one passed is hit once.")]
+        public bool passThrough;
         [Tooltip("How close (edge to edge) a unit has to be to the caster to be hit.")]
         public float hitRadius = 0.6f;
 
@@ -36,7 +40,7 @@ namespace Moba.Abilities
             Unit caster = context.Caster;
             SpellModifiers m = context.Modifiers;
             float damage = DamageAt(context.Rank) * m.damageMultiplier;
-            float stun = stunSeconds + HeroAscension.StunBonusOf(caster);
+            float stun = stunSeconds > 0f ? stunSeconds + HeroAscension.StunBonusOf(caster) : 0f;
 
             Vector3 from = caster.transform.position;
             Vector3 dir = context.Point - from;
@@ -46,7 +50,8 @@ namespace Moba.Abilities
             if (NavMesh.Raycast(from, to, out NavMeshHit wall, NavMesh.AllAreas)) to = wall.position;
             float seconds = Mathf.Max(0.1f, (to - from).magnitude / speed);
 
-            TimedBuff.Apply(caster, "charge", seconds + 0.1f, new TimedBuff.Stats { DamageReduction = damageReduction }, showRing: false);
+            if (damageReduction > 0f)
+                TimedBuff.Apply(caster, "charge", seconds + 0.1f, new TimedBuff.Stats { DamageReduction = damageReduction }, showRing: false);
             var struck = new HashSet<Unit>();
             Unit hero = null;
             SpellLook.Play(SpellLookKind.Line, m.damageType, caster, from, to - from, 0.6f, 0f);
@@ -60,6 +65,11 @@ namespace Moba.Abilities
                     if (u.kind == UnitKind.Tower || u.kind == UnitKind.Core) continue;
                     if (caster.EdgeDistanceTo(u) > hitRadius) continue;
                     struck.Add(u);
+                    if (passThrough)
+                    {
+                        Hit(caster, u, damage, m, stun);
+                        continue;
+                    }
                     if (u.kind == UnitKind.Hero)
                     {
                         hero = u;
@@ -94,12 +104,19 @@ namespace Moba.Abilities
 
         public override string Describe(int rank, in SpellModifiers m)
         {
-            var parts = new List<string>
+            var parts = new List<string>();
+            if (passThrough)
             {
-                $"charge {distance:0.#}m; the first enemy hero reached takes {DamageAt(rank) * m.damageMultiplier:0} {DamageWord(m)} and is stunned for {stunSeconds:0.#}s",
-                "creeps in the way are pushed aside and take the same damage",
-                $"{damageReduction * 100f:0}% less damage taken while charging",
-            };
+                parts.Add($"dash {distance:0.#}m through enemies; each one passed takes {DamageAt(rank) * m.damageMultiplier:0} {DamageWord(m)}");
+                if (stunSeconds > 0f) parts.Add($"and is stunned for {stunSeconds:0.#}s");
+            }
+            else
+            {
+                parts.Add($"charge {distance:0.#}m; the first enemy hero reached takes {DamageAt(rank) * m.damageMultiplier:0} {DamageWord(m)} and is stunned for {stunSeconds:0.#}s");
+                parts.Add("creeps in the way are pushed aside and take the same damage");
+            }
+            if (damageReduction > 0f) parts.Add($"{damageReduction * 100f:0}% less damage taken while charging");
+            if (charges > 1) parts.Add($"{charges} charges, each recharging on its own");
             AddTypeEffect(parts, m);
             return string.Join(" · ", parts);
         }

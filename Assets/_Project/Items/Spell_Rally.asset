@@ -50,6 +50,7 @@ MonoBehaviour:
   - 16
   manaCostByRank:
   - 80
+  charges: 0
   radius: 7
   seconds: 4
   moveSpeed: 0.3

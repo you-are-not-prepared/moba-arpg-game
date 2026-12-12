@@ -26,6 +26,9 @@ namespace Moba.Abilities
         public Vector3 InnerCenter;
         public float InnerRadius;
         public float InnerStun;
+        // Chill stacks this hit adds in all from a caster with Permafrost (Frozen Strike, Frost Nova). A caster without
+        // Permafrost gets the plain slow above instead.
+        public int Chill;
     }
 
     // Damage to every enemy in a circle, a cone or a line, as spells hit: each hit goes through SpellHit (damage bonuses,
@@ -96,7 +99,8 @@ namespace Moba.Abilities
             bool inner = fx.InnerRadius > 0f && Flat(u.transform.position - fx.InnerCenter).magnitude - u.radius <= fx.InnerRadius;
             if (inner) Stun.Apply(u, fx.InnerStun);
             if (fx.Stun > 0f) Stun.Apply(u, fx.Stun);
-            if (!inner && fx.Slow > 0f && fx.SlowSeconds > 0f) Slow.Apply(u, fx.Slow, fx.SlowSeconds);
+            bool chilled = fx.Chill > 0 && PermafrostPassive.TryChill(caster, u, fx.Chill);
+            if (!inner && !chilled && fx.Slow > 0f && fx.SlowSeconds > 0f) Slow.Apply(u, fx.Slow, fx.SlowSeconds);
             if (fx.Root > 0f) Root.Apply(u, fx.Root);
             if (fx.Weaken > 0f) Weaken.Apply(u, fx.Weaken, fx.WeakenSeconds);
             if (fx.AfflictTotal > 0f && fx.AfflictSeconds > 0f)

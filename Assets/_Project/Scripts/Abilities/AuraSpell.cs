@@ -19,6 +19,8 @@ namespace Moba.Abilities
         public float moveSpeed;
         [Tooltip("Each hit also burns for this fraction of its damage over 2s.")]
         public float burnFraction;
+        [Tooltip("0.3 = each hit slows by 30% for a moment (Tempest).")]
+        public float slow;
 
         void Reset()
         {
@@ -44,7 +46,8 @@ namespace Moba.Abilities
                 m.burnDuration = 2f;
             }
             float duration = Duration(context.Rank) + HeroAscension.DurationBonusOf(context.Caster);
-            Aura.Apply(context.Caster, duration, interval, m.Radius(radius), DamageAt(context.Rank) * m.damageMultiplier, m);
+            var effects = new SpellHitEffects { Slow = slow, SlowSeconds = interval + 0.5f };
+            Aura.Apply(context.Caster, duration, interval, m.Radius(radius), DamageAt(context.Rank) * m.damageMultiplier, m, effects);
             if (moveSpeed > 0f) Buff.Apply(context.Caster, duration, new Buff.Stats { MoveSpeed = moveSpeed });
         }
 
@@ -58,6 +61,7 @@ namespace Moba.Abilities
             };
             if (moveSpeed > 0f) parts.Add($"+{moveSpeed * 100f:0}% movement speed");
             if (burnFraction > 0f) parts.Add("burns");
+            if (slow > 0f) parts.Add($"slows by {slow * 100f:0}%");
             return string.Join(" · ", parts);
         }
     }

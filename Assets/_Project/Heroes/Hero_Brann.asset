@@ -51,6 +51,8 @@ MonoBehaviour:
   chargeEvery: 0
   chargeJumps: 1
   passiveEffectMaterial: {fileID: 0}
+  chillFreezeAt: 0
+  chillSlowPerStack: 0.06
   ascension:
     paths:
     - ultimate: {fileID: 11400000, guid: bae89fe7b40dd634b9c21c569170aa15, type: 2}
@@ -83,6 +85,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       second:
       - id: brann_a1
         name: Tuned Overcharged Sockets
@@ -112,6 +116,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       - id: brann_a2
         name: Tuned Overcharged Sockets
         flavor: 'Weighted tools: +10 attack damage.'
@@ -140,6 +146,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       third:
       - id: brann_a3
         name: Masterwork Overcharged Sockets
@@ -169,6 +177,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       - id: brann_a4
         name: Masterwork Overcharged Sockets
         flavor: 'Reinforced plating: +200 max health.'
@@ -197,6 +207,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
     - ultimate: {fileID: 11400000, guid: 20488a8c61041c34684e11f845c341a4, type: 2}
       root:
         id: brann_b
@@ -228,6 +240,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       second:
       - id: brann_b1
         name: Empowered Bombardment
@@ -257,6 +271,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       - id: brann_b2
         name: Wide Bombardment
         flavor: 'Weighted tools: +10 attack damage.'
@@ -285,6 +301,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       third:
       - id: brann_b3
         name: Mighty Bombardment
@@ -314,6 +332,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       - id: brann_b4
         name: Ever-Ready Bombardment
         flavor: 'Reinforced plating: +200 max health.'
@@ -342,6 +362,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
     - ultimate: {fileID: 11400000, guid: aade13204fd24c14b90e992a514f1778, type: 2}
       root:
         id: brann_c
@@ -373,6 +395,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       second:
       - id: brann_c1
         name: Wide Meteor
@@ -402,6 +426,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       - id: brann_c2
         name: Empowered Meteor
         flavor: 'Weighted tools: +10 attack damage.'
@@ -430,6 +456,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       third:
       - id: brann_c3
         name: Mighty Meteor
@@ -459,6 +487,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       - id: brann_c4
         name: Ever-Ready Meteor
         flavor: 'Reinforced plating: +200 max health.'
@@ -487,4 +517,6 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
   signature: {fileID: 11400000, guid: 30c02c1c5a2ae674096558c38870a1e2, type: 2}

@@ -13,6 +13,7 @@
             <ui:Label name="cooldownText" class="ability-slot__cooldown-text" picking-mode="Ignore" />
             <ui:Label name="key" class="ability-slot__key" text="Q" picking-mode="Ignore" />
             <ui:Label name="cost" class="ability-slot__cost" picking-mode="Ignore" />
+            <ui:VisualElement name="charges" class="ability-slot__charges" picking-mode="Ignore" />
         </ui:VisualElement>
         <ui:VisualElement name="pips" class="ability-slot__pips" picking-mode="Ignore" />
         <ui:Button name="levelUp" class="ability-slot__level-up" text="+" />

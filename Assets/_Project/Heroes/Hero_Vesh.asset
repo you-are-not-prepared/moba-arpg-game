@@ -51,6 +51,8 @@ MonoBehaviour:
   chargeEvery: 0
   chargeJumps: 1
   passiveEffectMaterial: {fileID: 0}
+  chillFreezeAt: 0
+  chillSlowPerStack: 0.06
   ascension:
     paths:
     - ultimate: {fileID: 11400000, guid: 8deedc423caf0c74e950a697aa570909, type: 2}
@@ -83,6 +85,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       second:
       - id: vesh_a1
         name: Swift Rewind
@@ -112,6 +116,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       - id: vesh_a2
         name: Swift Rewind
         flavor: 'Deep reserves: +150 max mana.'
@@ -140,6 +146,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       third:
       - id: vesh_a3
         name: Ever-Ready Rewind
@@ -169,6 +177,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       - id: vesh_a4
         name: Ever-Ready Rewind
         flavor: 'Folded time: spells deal 15% more damage.'
@@ -197,6 +207,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
     - ultimate: {fileID: 11400000, guid: d1582d70cc3c2104cb59e85b93decdb1, type: 2}
       root:
         id: vesh_b
@@ -227,6 +239,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       second:
       - id: vesh_b1
         name: Crushing Time Stop
@@ -256,6 +270,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       - id: vesh_b2
         name: Wide Time Stop
         flavor: 'Deep reserves: +150 max mana.'
@@ -284,6 +300,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       third:
       - id: vesh_b3
         name: Paralyzing Time Stop
@@ -313,6 +331,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       - id: vesh_b4
         name: Ever-Ready Time Stop
         flavor: 'Folded time: spells deal 15% more damage.'
@@ -341,6 +361,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
     - ultimate: {fileID: 11400000, guid: e85940b504925b443b6226405b9d4f72, type: 2}
       root:
         id: vesh_c
@@ -372,6 +394,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       second:
       - id: vesh_c1
         name: Crushing Thunderstrike
@@ -401,6 +425,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       - id: vesh_c2
         name: Empowered Thunderstrike
         flavor: 'Deep reserves: +150 max mana.'
@@ -429,6 +455,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       third:
       - id: vesh_c3
         name: Sweeping Thunderstrike
@@ -458,6 +486,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       - id: vesh_c4
         name: Mighty Thunderstrike
         flavor: 'Folded time: spells deal 15% more damage.'
@@ -486,4 +516,6 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
   signature: {fileID: 11400000, guid: af2138e9449ae2d40a01a686cfc36a5e, type: 2}

@@ -47,6 +47,8 @@ namespace Moba.Abilities
         public float[] cooldownByRank = { 8f };
         [Tooltip("Mana cost per rank (last entry repeats).")]
         public float[] manaCostByRank = { 50f };
+        [Tooltip("More than 1: the spell holds this many casts, each recharging on its own over the cooldown (Gale Step).")]
+        public int charges;
 
         public override string KindLabel => "Spell";
 

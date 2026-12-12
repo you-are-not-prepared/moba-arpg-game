@@ -53,6 +53,8 @@ MonoBehaviour:
   chargeEvery: 0
   chargeJumps: 1
   passiveEffectMaterial: {fileID: 0}
+  chillFreezeAt: 0
+  chillSlowPerStack: 0.06
   ascension:
     paths:
     - ultimate: {fileID: 11400000, guid: 6868062af2eb1b3489a088ddbd33aff8, type: 2}
@@ -86,6 +88,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       second:
       - id: nyx_a1
         name: Lasting Bloodrush
@@ -115,6 +119,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       - id: nyx_a2
         name: Swift Bloodrush
         flavor: 'Frenzy: 10% more attack speed.'
@@ -143,6 +149,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       third:
       - id: nyx_a3
         name: Endless Bloodrush
@@ -172,6 +180,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       - id: nyx_a4
         name: Ever-Ready Bloodrush
         flavor: 'Sharpened claws: +15 attack damage.'
@@ -200,6 +210,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
     - ultimate: {fileID: 11400000, guid: aebcbffa345aa9943ac0906c0b911194, type: 2}
       root:
         id: nyx_b
@@ -231,6 +243,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       second:
       - id: nyx_b1
         name: Empowered Shadow Execute
@@ -260,6 +274,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       - id: nyx_b2
         name: Swift Shadow Execute
         flavor: 'Frenzy: 10% more attack speed.'
@@ -288,6 +304,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       third:
       - id: nyx_b3
         name: Mighty Shadow Execute
@@ -317,6 +335,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       - id: nyx_b4
         name: Ever-Ready Shadow Execute
         flavor: 'Sharpened claws: +15 attack damage.'
@@ -345,6 +365,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
     - ultimate: {fileID: 11400000, guid: 27f0291f6d610d046a5040ea773a103d, type: 2}
       root:
         id: nyx_c
@@ -376,6 +398,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       second:
       - id: nyx_c1
         name: Lasting Whirlwind
@@ -405,6 +429,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       - id: nyx_c2
         name: Empowered Whirlwind
         flavor: 'Frenzy: 10% more attack speed.'
@@ -433,6 +459,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       third:
       - id: nyx_c3
         name: Sweeping Whirlwind
@@ -462,6 +490,8 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
       - id: nyx_c4
         name: Mighty Whirlwind
         flavor: 'Sharpened claws: +15 attack damage.'
@@ -490,4 +520,6 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
   signature: {fileID: 11400000, guid: 430f9a5bac2beca4b96f96f33ee87cc7, type: 2}

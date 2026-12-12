@@ -81,6 +81,8 @@ namespace Moba
         [Tooltip("Added to the healing from spell damage (0.1 = 10% more of the damage).")] public float allyHeal;
         [Tooltip("More enemies a charged spell's hit jumps to.")] public int chainJumps;
         [Tooltip("Charged spells come this many casts sooner (every 4th -> every 3rd).")] public int chargeSooner;
+        [Tooltip("Permafrost: this many fewer Chill stacks to freeze.")] public int freezeSooner;
+        [Tooltip("Charges added to spells with charges (Gale Step).")] public int extraCharges;
 
         public bool IsSet => !string.IsNullOrEmpty(name);
 
@@ -117,6 +119,8 @@ namespace Moba
             Pct(allyHeal, "of spell damage healed to allies");
             if (chainJumps != 0) lines.Add($"{Signed(chainJumps)} chain jump{(Math.Abs(chainJumps) == 1 ? "" : "s")} on charged spells");
             if (chargeSooner != 0) lines.Add($"charged spells {chargeSooner} cast{(chargeSooner == 1 ? "" : "s")} sooner");
+            if (freezeSooner != 0) lines.Add($"freeze at {freezeSooner} fewer Chill");
+            if (extraCharges != 0) lines.Add($"{Signed(extraCharges)} charge{(Math.Abs(extraCharges) == 1 ? "" : "s")} on spells with charges");
             return lines;
         }
 

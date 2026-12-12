@@ -268,6 +268,8 @@ namespace Moba.EditorTools
             public System.Func<Mats, Material> PassiveMaterial;
             public float SpellSlow, SpellSlowSeconds = 1.5f, SlowedDamageBonus, AllyHealFraction;
             public int ChargeEvery, ChargeJumps = 1;
+            // Permafrost: Chill stacks to freeze (0 = none).
+            public int ChillFreezeAt;
             public bool Melee;
             // Fire, Frost, Nature, Lightning, Physical, Air (see Aff); the highest is the base damage type.
             public float[] Resistances = new float[DamageTypes.Count];
@@ -342,12 +344,12 @@ namespace Moba.EditorTools
             new HeroSpec
             {
                 Id = "thessa", Name = "Thessa", Ascension = ThessaAscension, Title = "Windrunner", Glyph = "Th", Color = new Color(0.4f, 0.85f, 0.8f),
-                Description = "A ranged skirmisher who casts, repositions and casts again; her ultimate turns a fight into a spell storm.",
-                Health = 550f, Damage = 30f, Range = 6f, AttacksPerSecond = 1.2f, Speed = 6.8f, Mana = 320f,
+                Description = "A melee skirmisher who dashes through fights, faster with every spell she casts; her ultimate turns a fight into a spell storm.",
+                Health = 610f, Damage = 32f, Range = 1f, AttacksPerSecond = 1.25f, Speed = 6.8f, Mana = 320f, Melee = true,
                 PassiveName = "Tailwind", PassiveDescription = "Each spell you cast gives 25% movement speed for 2s (casting again refreshes it).",
                 TailwindSpeed = 0.25f, TailwindDuration = 2f,
                 Resistances = Res(-10, 5, 5, 15, -10, 25), SpellColors = Colors(Rgb(0.4f, 0.85f, 0.8f), Rgb(0.8f, 0.97f, 0.95f), Rgb(0.7f, 0.75f, 0.78f)),
-                Signature = m => GaleShot(m),
+                Signature = m => GaleStep(m),
             },
             new HeroSpec
             {
@@ -362,12 +364,12 @@ namespace Moba.EditorTools
             new HeroSpec
             {
                 Id = "ilsa", Name = "Ilsa", Ascension = IlsaAscension, Title = "Frostwarden", Glyph = "I", Color = new Color(0.55f, 0.8f, 1f),
-                Description = "A ranged mage who slows everything she hits and freezes whole groups for her team.",
-                Health = 540f, Damage = 26f, Range = 6f, AttacksPerSecond = 1f, Speed = 6.4f, Mana = 400f,
-                PassiveName = "Chilling Touch", PassiveDescription = "Your spell hits slow enemies by 20% for 1.5s. Slowed enemies take 10% more damage from you.",
-                SpellSlow = 0.2f, SpellSlowSeconds = 1.5f, SlowedDamageBonus = 0.1f,
-                Resistances = Res(-20, 25, 5, 0, -10, 10), SpellColors = Colors(Rgb(0.15f, 0.45f, 0.95f), Rgb(0.45f, 0.8f, 1f), Rgb(0.95f, 0.98f, 1f)),
-                Signature = m => IceLance(m),
+                Description = "A melee tank who chills everything she hits until it freezes solid, holding enemies in place for her team.",
+                Health = 700f, Damage = 30f, Range = 1f, AttacksPerSecond = 1f, Speed = 6.4f, Mana = 320f, Melee = true,
+                PassiveName = "Permafrost", PassiveDescription = "Your attacks and spell hits add Chill: each stack slows by 6% for 3s. At 5 Chill the enemy freezes for 1s, then can't be chilled for 4s.",
+                ChillFreezeAt = 5,
+                Resistances = Res(-20, 25, 5, 0, -5, 10), SpellColors = Colors(Rgb(0.15f, 0.45f, 0.95f), Rgb(0.45f, 0.8f, 1f), Rgb(0.95f, 0.98f, 1f)),
+                Signature = m => FrozenStrike(m),
             },
             new HeroSpec
             {
@@ -921,6 +923,7 @@ namespace Moba.EditorTools
 
         static HeroRoster CreateHeroes(Mats m)
         {
+            RemoveOldKitSpells();
             var roster = LoadOrCreate<HeroRoster>(RosterPath);
             roster.heroes = new List<HeroDefinition>();
             foreach (HeroSpec spec in Heroes())
@@ -953,6 +956,7 @@ namespace Moba.EditorTools
                 def.allyHealFraction = spec.AllyHealFraction;
                 def.chargeEvery = spec.ChargeEvery;
                 def.chargeJumps = spec.ChargeJumps;
+                def.chillFreezeAt = spec.ChillFreezeAt;
                 def.resistances = spec.Resistances;
                 def.spellColors = spec.SpellColors ?? Colors(spec.Color, spec.Color, Color.white);
                 def.signature = spec.Signature?.Invoke(m);
