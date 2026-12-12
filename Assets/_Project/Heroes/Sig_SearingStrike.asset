@@ -55,11 +55,11 @@ MonoBehaviour:
   - 43
   charges: 0
   damageByRank:
-  - 60
-  - 85
+  - 50
+  - 70
+  - 90
   - 110
-  - 135
-  - 160
+  - 130
   reach: 2.5
   coneAngle: 100
   lineLength: 0

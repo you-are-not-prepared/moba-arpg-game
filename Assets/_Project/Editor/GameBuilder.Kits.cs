@@ -131,7 +131,7 @@ namespace Moba.EditorTools
         {
             var s = Shot(Signature<ProjectileSpell>("PiercingShot", "Piercing Shot", "PS", Rgb(0.35f, 0.78f, 0.45f),
                 "A long arrow that flies through every enemy in its path.",
-                Ranks(5f, 4.5f, 4f, 3.5f, 3f), Ranks(30f, 32f, 34f, 36f, 38f)), 60f, 25f, 0f, true, 24f, 16f, 0.6f);
+                Ranks(5f, 4.75f, 4.5f, 4.25f, 4f), Ranks(30f, 32f, 34f, 36f, 38f)), 60f, 25f, 0f, true, 24f, 16f, 0.6f);
             s.projectileMaterial = m.Arrow;
             s.explosionMaterial = m.Explosion;
             return Done(s);
@@ -141,7 +141,7 @@ namespace Moba.EditorTools
         {
             var s = Shot(Signature<ProjectileSpell>("ChronoBolt", "Chrono Bolt", "CB", Rgb(0.65f, 0.45f, 0.95f),
                 "A bolt that explodes on the first enemy; a hit winds your other cooldowns forward.",
-                Ranks(4f, 3.75f, 3.5f, 3f, 2.5f), Ranks(35f, 37f, 39f, 41f, 43f)), 55f, 25f, 1.5f, false, 20f, 14f, 0.55f);
+                Ranks(5f, 4.5f, 4f, 3.75f, 3.5f), Ranks(35f, 37f, 39f, 41f, 43f)), 55f, 21f, 1.5f, false, 20f, 14f, 0.55f);
             s.cooldownRefund = 1.5f;
             s.projectileMaterial = m.Fire;
             s.explosionMaterial = m.Explosion;
@@ -156,7 +156,7 @@ namespace Moba.EditorTools
             s.targeting = AbilityTargeting.Point;
             s.range = 6f;
             s.turretPrefab = s_TurretPrefab;
-            s.damageByRank = Ranks(20f, 26f, 32f, 38f, 44f);
+            s.damageByRank = Ranks(20f, 25f, 30f, 35f, 40f);
             s.healthByRank = Ranks(250f, 300f, 350f, 400f, 450f);
             s.seconds = 8f;
             s.turrets = 1;
@@ -173,14 +173,14 @@ namespace Moba.EditorTools
         {
             var s = Strike(Signature<MeleeSpell>("ShieldBash", "Shield Bash", "SB", Rgb(0.55f, 0.68f, 0.85f),
                 "Slams the shield into everything in front of you, stunning them for a moment.",
-                Ranks(8f, 7.5f, 7f, 6.5f, 6f), Ranks(40f, 42f, 44f, 46f, 48f)), Ranks(55f, 75f, 95f, 115f, 135f), false, 2.5f, 90f);
-            s.stunSeconds = 0.75f;
+                Ranks(8f, 7.5f, 7f, 6.5f, 6f), Ranks(40f, 42f, 44f, 46f, 48f)), Ranks(60f, 85f, 110f, 135f, 160f), false, 2.5f, 90f);
+            s.stunSeconds = 1f;
             return Done(s);
         }
 
         static AbilityDefinition Pounce(Mats m) => Done(Strike(Signature<MeleeSpell>("Pounce", "Pounce", "PO", Rgb(0.85f, 0.25f, 0.4f),
             "Leaps onto a spot and rakes everything where you land.",
-            Ranks(7f, 6.5f, 6f, 5.5f, 5f), Ranks(40f, 42f, 44f, 46f, 48f)), Ranks(65f, 90f, 115f, 140f, 165f), true, 5f, 1.8f));
+            Ranks(7f, 6.5f, 6f, 5f, 4.5f), Ranks(40f, 42f, 44f, 46f, 48f)), Ranks(65f, 90f, 115f, 140f, 165f), true, 5f, 1.8f));
 
         // Thessa: a dash with charges (two, each recharging on its own).
         static AbilityDefinition GaleStep(Mats m)
@@ -206,7 +206,7 @@ namespace Moba.EditorTools
         {
             var s = Strike(Signature<MeleeSpell>("SearingStrike", "Searing Strike", "SS", Rgb(1f, 0.45f, 0.2f),
                 "A burning sweep in front of you. Hitting anything stokes 2 Heat.",
-                Ranks(6f, 5.5f, 5f, 4.5f, 4f), Ranks(35f, 37f, 39f, 41f, 43f)), Ranks(60f, 85f, 110f, 135f, 160f), false, 2.5f, 100f);
+                Ranks(6f, 5.5f, 5f, 4.5f, 4f), Ranks(35f, 37f, 39f, 41f, 43f)), Ranks(50f, 70f, 90f, 110f, 130f), false, 2.5f, 100f);
             s.heatStacks = 2;
             return Done(s);
         }
@@ -241,7 +241,7 @@ namespace Moba.EditorTools
             s.unitFilter = UnitTargetFilter.Ally;
             s.range = 7f;
             s.area = false;
-            s.healByRank = Ranks(70f, 100f, 130f, 160f, 190f);
+            s.healByRank = Ranks(80f, 110f, 140f, 170f, 200f);
             return Done(s);
         }
 
@@ -251,10 +251,10 @@ namespace Moba.EditorTools
                 "Orbs circle you for a few seconds; each hits the first enemy it touches, then is gone.",
                 Ranks(7f, 6.5f, 6f, 5.5f, 5f), Ranks(55f, 58f, 61f, 64f, 67f));
             s.targeting = AbilityTargeting.Instant;
-            s.damageByRank = Ranks(35f, 47f, 59f, 71f, 83f);
+            s.damageByRank = Ranks(40f, 53f, 66f, 79f, 92f);
             s.orbs = 3;
-            s.seconds = 4f;
-            s.orbitRadius = 2.2f;
+            s.seconds = 5f;
+            s.orbitRadius = 2.6f;
             s.turnsPerSecond = 0.45f;
             s.orbSize = 0.45f;
             return Done(s);

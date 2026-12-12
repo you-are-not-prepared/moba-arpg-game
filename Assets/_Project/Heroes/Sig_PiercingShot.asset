@@ -43,10 +43,10 @@ MonoBehaviour:
   areaRadius: 0
   cooldownByRank:
   - 5
+  - 4.75
   - 4.5
+  - 4.25
   - 4
-  - 3.5
-  - 3
   manaCostByRank:
   - 30
   - 32

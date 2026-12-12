@@ -55,11 +55,11 @@ MonoBehaviour:
   - 66
   charges: 0
   healByRank:
-  - 70
-  - 100
-  - 130
-  - 160
-  - 190
+  - 80
+  - 110
+  - 140
+  - 170
+  - 200
   area: 0
   radius: 12
   blessSecondsByRank: []

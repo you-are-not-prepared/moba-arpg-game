@@ -32,9 +32,9 @@ MonoBehaviour:
   - {r: 1, g: 0.55, b: 0.15, a: 1}
   - {r: 1, g: 0.82, b: 0.3, a: 1}
   passiveName: Kindled Blade
-  passiveDescription: 'Each attack builds Heat (up to 5, +4% attack speed each).
+  passiveDescription: 'Each attack builds Heat (up to 5, +3% attack speed each).
     At 5, your next attack bursts for 50 fire damage around the target and burns.
-    Cauterize: your burns heal you for 50% of their damage.'
+    Cauterize: your burns heal you for 40% of their damage.'
   extraProjectiles: 0
   cooldownMultiplier: 1
   itemStatMultiplier: 1
@@ -45,7 +45,7 @@ MonoBehaviour:
   tailwindSpeed: 0
   tailwindDuration: 2
   heatMaxStacks: 5
-  heatAttackSpeed: 0.04
+  heatAttackSpeed: 0.03
   heatBurstDamage: 50
   spellSlow: 0
   spellSlowSeconds: 1.5
@@ -56,7 +56,7 @@ MonoBehaviour:
   passiveEffectMaterial: {fileID: 2100000, guid: 83fa0e9ef5907c2428d52873ef3ed591, type: 2}
   chillFreezeAt: 0
   chillSlowPerStack: 0.06
-  cauterizeFraction: 0.5
+  cauterizeFraction: 0.4
   bulwarkShare: 0
   bulwarkRange: 5
   ambushUnseenSeconds: 0
