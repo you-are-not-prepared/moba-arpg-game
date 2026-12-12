@@ -251,6 +251,9 @@ namespace Moba
         readonly Dictionary<(int Texel, float Radius), Revealed> _revealCache = new();
         readonly HashSet<(int, float)> _usedReveals = new();
         readonly List<(int, float)> _staleReveals = new();
+        // Reused so moving sources don't make garbage: forgotten circles go back to the pool, and one scratch map.
+        readonly Stack<Revealed> _revealPool = new();
+        readonly Dictionary<int, float> _best = new();
 
         sealed class Revealed
         {
@@ -282,7 +285,7 @@ namespace Moba
             _usedReveals.Add(key);
             if (!_revealCache.TryGetValue(key, out Revealed revealed))
             {
-                revealed = new Revealed();
+                revealed = _revealPool.Count > 0 ? _revealPool.Pop() : new Revealed();
                 _revealCache[key] = revealed;
                 bool[] walls = Walls(terrain);
                 float inner = Mathf.Max(0f, r - edgeSoftness);
@@ -292,7 +295,8 @@ namespace Moba
                 const float step = 0.7f;
                 int rays = Mathf.Max(16, Mathf.CeilToInt(2f * Mathf.PI * rt / step));
                 int steps = Mathf.CeilToInt(rt / step);
-                var best = new Dictionary<int, float>();
+                Dictionary<int, float> best = _best;
+                best.Clear();
                 for (int k = 0; k < rays; k++)
                 {
                     float angle = k * (2f * Mathf.PI / rays);
@@ -338,7 +342,14 @@ namespace Moba
                 _staleReveals.Clear();
                 foreach ((int, float) key in _revealCache.Keys)
                     if (!_usedReveals.Contains(key)) _staleReveals.Add(key);
-                foreach ((int, float) key in _staleReveals) _revealCache.Remove(key);
+                foreach ((int, float) key in _staleReveals)
+                {
+                    Revealed stale = _revealCache[key];
+                    stale.Texels.Clear();
+                    stale.Darkness.Clear();
+                    _revealPool.Push(stale);
+                    _revealCache.Remove(key);
+                }
             }
 
             float step = fadeSpeed * fogDarkness * Time.unscaledDeltaTime;
