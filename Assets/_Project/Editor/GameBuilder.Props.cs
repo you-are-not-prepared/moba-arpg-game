@@ -108,36 +108,38 @@ namespace Moba.EditorTools
             public IEnumerable<((Material, int, int) Key, MeshBuilder Builder)> All => _batches.Select(p => (p.Key, p.Value));
         }
 
+        // The map's prop materials, each made the first time a prop uses it (so a map only gets the ones it needs).
         sealed class PropMats
         {
-            public Material Trunk, Leaves, LeavesDark, Rock, Grass, Pebble;
-            public Material Ember, EmberRock, Ice, Snow, Pillar, StormCrystal, Grove;
-            public Material Stalagmite, Rubble, Iron, Flame;
-        }
+            readonly LayoutSpec _spec;
+            readonly Dictionary<string, Material> _made = new();
 
-        static PropMats MakePropMats(LayoutSpec spec)
-        {
-            string id = spec.Id;
-            return new PropMats
+            public PropMats(LayoutSpec spec) => _spec = spec;
+
+            Material Get(string name, Color color, float glow = 0f)
             {
-                Trunk = Mat($"Prop_{id}_Trunk", new Color(0.33f, 0.24f, 0.16f)),
-                Leaves = Mat($"Prop_{id}_Leaves", new Color(0.27f, 0.47f, 0.21f)),
-                LeavesDark = Mat($"Prop_{id}_LeavesDark", new Color(0.18f, 0.35f, 0.19f)),
-                Rock = Mat($"Prop_{id}_Rock", spec.WallSide * 1.1f),
-                Grass = Mat($"Prop_{id}_Grass", Color.Lerp(spec.Ground, spec.BrushColor, 0.6f)),
-                Pebble = Mat($"Prop_{id}_Pebble", Color.Lerp(spec.Ground, spec.WallTop, 0.6f)),
-                Ember = EmissiveMat($"Prop_{id}_Ember", new Color(1f, 0.42f, 0.12f), 2f),
-                EmberRock = Mat($"Prop_{id}_EmberRock", new Color(0.2f, 0.16f, 0.15f)),
-                Ice = EmissiveMat($"Prop_{id}_Ice", new Color(0.72f, 0.9f, 0.98f), 0.5f),
-                Snow = Mat($"Prop_{id}_Snow", new Color(0.78f, 0.86f, 0.88f)),
-                Pillar = Mat($"Prop_{id}_Pillar", new Color(0.4f, 0.39f, 0.46f)),
-                StormCrystal = EmissiveMat($"Prop_{id}_StormCrystal", new Color(0.72f, 0.55f, 1f), 1.6f),
-                Grove = Mat($"Prop_{id}_Grove", new Color(0.24f, 0.52f, 0.33f)),
-                Stalagmite = Mat($"Prop_{id}_Stalagmite", new Color(0.26f, 0.23f, 0.23f)),
-                Rubble = Mat($"Prop_{id}_Rubble", new Color(0.21f, 0.19f, 0.2f)),
-                Iron = Mat($"Prop_{id}_Iron", new Color(0.16f, 0.15f, 0.15f)),
-                Flame = EmissiveMat($"Prop_{id}_Flame", new Color(1f, 0.6f, 0.25f), 3f),
-            };
+                if (_made.TryGetValue(name, out Material mat)) return mat;
+                string path = $"Prop_{_spec.Id}_{name}";
+                return _made[name] = glow > 0f ? EmissiveMat(path, color, glow) : Mat(path, color);
+            }
+
+            public Material Trunk => Get("Trunk", new Color(0.33f, 0.24f, 0.16f));
+            public Material Leaves => Get("Leaves", new Color(0.27f, 0.47f, 0.21f));
+            public Material LeavesDark => Get("LeavesDark", new Color(0.18f, 0.35f, 0.19f));
+            public Material Rock => Get("Rock", _spec.WallSide * 1.1f);
+            public Material Grass => Get("Grass", Color.Lerp(_spec.Ground, _spec.BrushColor, 0.6f));
+            public Material Pebble => Get("Pebble", Color.Lerp(_spec.Ground, _spec.WallTop, 0.6f));
+            public Material Ember => Get("Ember", new Color(1f, 0.42f, 0.12f), 2f);
+            public Material EmberRock => Get("EmberRock", new Color(0.2f, 0.16f, 0.15f));
+            public Material Ice => Get("Ice", new Color(0.72f, 0.9f, 0.98f), 0.5f);
+            public Material Snow => Get("Snow", new Color(0.78f, 0.86f, 0.88f));
+            public Material Pillar => Get("Pillar", new Color(0.4f, 0.39f, 0.46f));
+            public Material StormCrystal => Get("StormCrystal", new Color(0.72f, 0.55f, 1f), 1.6f);
+            public Material Grove => Get("Grove", new Color(0.24f, 0.52f, 0.33f));
+            public Material Stalagmite => Get("Stalagmite", new Color(0.26f, 0.23f, 0.23f));
+            public Material Rubble => Get("Rubble", new Color(0.21f, 0.19f, 0.2f));
+            public Material Iron => Get("Iron", new Color(0.16f, 0.15f, 0.15f));
+            public Material Flame => Get("Flame", new Color(1f, 0.6f, 0.25f), 3f);
         }
 
         // How far each solid cell is from open ground, in cells (8-way); outside the map counts as solid.
@@ -178,7 +180,7 @@ namespace Moba.EditorTools
         static Transform BuildProps(LayoutSpec spec, bool[] solid, List<Mesh> meshes)
         {
             if (spec.Props == PropTheme.None) return null;
-            PropMats m = MakePropMats(spec);
+            var m = new PropMats(spec);
             var batches = new PropBatches();
             var rng = new System.Random(spec.Id.Aggregate(7, (h, c) => unchecked(h * 31 + c)) & 0x7fffffff);
             float Range(float a, float b) => a + (float)rng.NextDouble() * (b - a);
