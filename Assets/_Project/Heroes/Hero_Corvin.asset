@@ -55,6 +55,16 @@ MonoBehaviour:
   passiveEffectMaterial: {fileID: 2100000, guid: fb47ad1f20172274daa9629526717469, type: 2}
   chillFreezeAt: 0
   chillSlowPerStack: 0.06
+  bulwarkShare: 0
+  bulwarkRange: 5
+  ambushUnseenSeconds: 0
+  ambushBonus: 0.35
+  ambushSilenceSeconds: 1
+  markAttacks: 0
+  markSeconds: 4
+  markDamageBonus: 0.12
+  echoFraction: 0
+  echoDelay: 1.5
   ascension:
     paths:
     - ultimate: {fileID: 11400000, guid: 7c84d4484da79814db468c3440cdd4d4, type: 2}
@@ -90,6 +100,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       second:
       - id: corvin_a1
         name: Lasting Thunderhead
@@ -121,6 +140,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       - id: corvin_a2
         name: Empowered Thunderhead
         flavor: 'Static Charge: charged one cast sooner.'
@@ -151,6 +179,15 @@ MonoBehaviour:
         chargeSooner: 1
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       third:
       - id: corvin_a3
         name: Endless Thunderhead
@@ -182,6 +219,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       - id: corvin_a4
         name: Sweeping Thunderhead
         flavor: 'Voltage: spells deal 15% more damage.'
@@ -212,6 +258,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
     - ultimate: {fileID: 11400000, guid: 00bad632b1b3b10488c771703bd24e7c, type: 2}
       root:
         id: corvin_b
@@ -245,6 +300,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       second:
       - id: corvin_b1
         name: Empowered Chain Storm
@@ -276,6 +340,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       - id: corvin_b2
         name: Swift Chain Storm
         flavor: 'Static Charge: charged one cast sooner.'
@@ -306,6 +379,15 @@ MonoBehaviour:
         chargeSooner: 1
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       third:
       - id: corvin_b3
         name: Mighty Chain Storm
@@ -337,6 +419,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       - id: corvin_b4
         name: Ever-Ready Chain Storm
         flavor: 'Voltage: spells deal 15% more damage.'
@@ -367,6 +458,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
     - ultimate: {fileID: 11400000, guid: e85940b504925b443b6226405b9d4f72, type: 2}
       root:
         id: corvin_c
@@ -400,6 +500,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       second:
       - id: corvin_c1
         name: Crushing Thunderstrike
@@ -431,6 +540,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       - id: corvin_c2
         name: Empowered Thunderstrike
         flavor: 'Static Charge: charged one cast sooner.'
@@ -461,6 +579,15 @@ MonoBehaviour:
         chargeSooner: 1
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       third:
       - id: corvin_c3
         name: Sweeping Thunderstrike
@@ -492,6 +619,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       - id: corvin_c4
         name: Mighty Thunderstrike
         flavor: 'Voltage: spells deal 15% more damage.'
@@ -522,4 +658,13 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
   signature: {fileID: 11400000, guid: de389febd76ce714c96faf82a5085978, type: 2}

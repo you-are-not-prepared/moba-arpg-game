@@ -66,6 +66,20 @@ namespace Moba
         [Tooltip("Permafrost: attacks and spell hits add Chill (chillSlowPerStack each); this many stacks freeze. 0 = none.")]
         public int chillFreezeAt;
         public float chillSlowPerStack = 0.06f;
+        [Tooltip("Bulwark: allied heroes within bulwarkRange take this share (0.15 = 15%) less; the hero takes it. 0 = none.")]
+        public float bulwarkShare;
+        public float bulwarkRange = 5f;
+        [Tooltip("Ambush: after this many seconds unseen, the next hit deals ambushBonus more and silences. 0 = none.")]
+        public float ambushUnseenSeconds;
+        public float ambushBonus = 0.35f;
+        public float ambushSilenceSeconds = 1f;
+        [Tooltip("Hunter's Mark: every this-many attacks and every spell hit on a hero marks it. 0 = none.")]
+        public int markAttacks;
+        public float markSeconds = 4f;
+        public float markDamageBonus = 0.12f;
+        [Tooltip("Echo: spell hits repeat this share of their damage after echoDelay. 0 = none.")]
+        public float echoFraction;
+        public float echoDelay = 1.5f;
 
         [Header("Ascension")]
         [Tooltip("Choices at levels 6, 11 and 18: the first picks a path, whose ultimate goes into R; then two talents " +
@@ -164,6 +178,32 @@ namespace Moba
                 var permafrost = hero.gameObject.AddComponent<PermafrostPassive>();
                 permafrost.freezeAt = chillFreezeAt;
                 permafrost.slowPerStack = chillSlowPerStack;
+            }
+            if (bulwarkShare > 0f)
+            {
+                var bulwark = hero.gameObject.AddComponent<BulwarkPassive>();
+                bulwark.share = bulwarkShare;
+                bulwark.range = bulwarkRange;
+            }
+            if (ambushUnseenSeconds > 0f)
+            {
+                var ambush = hero.gameObject.AddComponent<AmbushPassive>();
+                ambush.unseenSeconds = ambushUnseenSeconds;
+                ambush.bonus = ambushBonus;
+                ambush.silenceSeconds = ambushSilenceSeconds;
+            }
+            if (markAttacks > 0)
+            {
+                var mark = hero.gameObject.AddComponent<HuntersMarkPassive>();
+                mark.attacksPerMark = markAttacks;
+                mark.markSeconds = markSeconds;
+                mark.damageBonus = markDamageBonus;
+            }
+            if (echoFraction > 0f)
+            {
+                var echo = hero.gameObject.AddComponent<EchoPassive>();
+                echo.fraction = echoFraction;
+                echo.delay = echoDelay;
             }
             if (ascension != null && ascension.IsComplete) hero.gameObject.AddComponent<HeroAscension>().Init(ascension);
             if (signature != null) caster.SetAbility(0, signature);

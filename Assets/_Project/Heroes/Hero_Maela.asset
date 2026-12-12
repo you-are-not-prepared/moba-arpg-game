@@ -55,6 +55,16 @@ MonoBehaviour:
   passiveEffectMaterial: {fileID: 0}
   chillFreezeAt: 0
   chillSlowPerStack: 0.06
+  bulwarkShare: 0
+  bulwarkRange: 5
+  ambushUnseenSeconds: 0
+  ambushBonus: 0.35
+  ambushSilenceSeconds: 1
+  markAttacks: 0
+  markSeconds: 4
+  markDamageBonus: 0.12
+  echoFraction: 0
+  echoDelay: 1.5
   ascension:
     paths:
     - ultimate: {fileID: 11400000, guid: 5830483e9e259b948a8255391d092ca9, type: 2}
@@ -90,6 +100,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       second:
       - id: maela_a1
         name: Lasting Sanctuary
@@ -121,6 +140,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       - id: maela_a2
         name: Wide Sanctuary
         flavor: 'Sap: +150 max mana.'
@@ -151,6 +179,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       third:
       - id: maela_a3
         name: Endless Sanctuary
@@ -182,6 +219,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       - id: maela_a4
         name: Ever-Ready Sanctuary
         flavor: 'Wildgrowth: spells deal (and heal) 15% more.'
@@ -212,6 +258,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
     - ultimate: {fileID: 11400000, guid: d3a1173161f28fb4293ccc0e876c3882, type: 2}
       root:
         id: maela_b
@@ -244,6 +299,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       second:
       - id: maela_b1
         name: Empowered Wild Growth
@@ -275,6 +339,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       - id: maela_b2
         name: Wide Wild Growth
         flavor: 'Sap: +150 max mana.'
@@ -305,6 +378,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       third:
       - id: maela_b3
         name: Mighty Wild Growth
@@ -336,6 +418,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       - id: maela_b4
         name: Ever-Ready Wild Growth
         flavor: 'Wildgrowth: spells deal (and heal) 15% more.'
@@ -366,6 +457,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
     - ultimate: {fileID: 11400000, guid: c15a7eb4d04f8494a9e31e80889e96d1, type: 2}
       root:
         id: maela_c
@@ -399,6 +499,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       second:
       - id: maela_c1
         name: Crushing Overgrowth
@@ -430,6 +539,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       - id: maela_c2
         name: Wide Overgrowth
         flavor: 'Sap: +150 max mana.'
@@ -460,6 +578,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       third:
       - id: maela_c3
         name: Paralyzing Overgrowth
@@ -491,6 +618,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       - id: maela_c4
         name: Mighty Overgrowth
         flavor: 'Wildgrowth: spells deal (and heal) 15% more.'
@@ -521,4 +657,13 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
   signature: {fileID: 11400000, guid: 60e450418c0dccd4b974cdf376f8b291, type: 2}

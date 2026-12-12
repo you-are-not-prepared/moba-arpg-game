@@ -173,7 +173,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Moba.Unit
   team: 0
   kind: 0
-  maxHealth: 580
+  maxHealth: 570
   radius: 0.5
   barHeight: 2.6
   protectedBy: []

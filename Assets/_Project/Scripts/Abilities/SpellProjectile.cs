@@ -293,7 +293,7 @@ namespace Moba.Abilities
                 if (_p.BoltMaterial != null) LightningBolt.Spawn(previous.AimPoint, next.AimPoint, _p.BoltMaterial, _p.Team);
                 else SpellLook.Play(SpellLookKind.Arc, _p.Look, _p.Caster, previous.AimPoint, next.AimPoint - previous.AimPoint, 0f, 0f);
                 next.TakeDamage(damage, _p.Caster, _p.DamageType);
-                SpellEvents.RaiseHit(_p.Caster, next, damage);
+                SpellEvents.RaiseHit(_p.Caster, next, damage, _p.DamageType);
                 previous = next;
             }
         }

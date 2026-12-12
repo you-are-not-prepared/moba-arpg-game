@@ -102,7 +102,7 @@ namespace Moba
                 if (_damagePerSecond > 0f && _caster != null)
                 {
                     u.TakeDamage(_damagePerSecond * Tick, _caster, _damageType);
-                    SpellEvents.RaiseHit(_caster, u, _damagePerSecond * Tick);
+                    SpellEvents.RaiseHit(_caster, u, _damagePerSecond * Tick, _damageType);
                 }
             }
 

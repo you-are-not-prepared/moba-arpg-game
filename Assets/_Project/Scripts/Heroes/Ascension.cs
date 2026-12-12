@@ -83,6 +83,15 @@ namespace Moba
         [Tooltip("Charged spells come this many casts sooner (every 4th -> every 3rd).")] public int chargeSooner;
         [Tooltip("Permafrost: this many fewer Chill stacks to freeze.")] public int freezeSooner;
         [Tooltip("Charges added to spells with charges (Gale Step).")] public int extraCharges;
+        [Tooltip("Bulwark: added to the share of allies' damage taken (0.05 = 5%).")] public float bulwarkShare;
+        [Tooltip("Bulwark: metres added to its range.")] public float bulwarkRange;
+        [Tooltip("Ambush: seconds off the wait.")] public float ambushSooner;
+        [Tooltip("Ambush: added to the bonus (0.1 = +10% damage).")] public float ambushBonus;
+        [Tooltip("Ambush: seconds added to the silence.")] public float silenceSeconds;
+        [Tooltip("Hunter's Mark: seconds added to marks.")] public float markSeconds;
+        [Tooltip("Hunter's Mark: added to the damage bonus on marked heroes (0.05 = +5%).")] public float markDamage;
+        [Tooltip("Echo: added to the echo's share of the damage (0.1 = +10%).")] public float echoDamage;
+        [Tooltip("Echo: seconds off the echo's delay.")] public float echoSooner;
 
         public bool IsSet => !string.IsNullOrEmpty(name);
 
@@ -121,6 +130,15 @@ namespace Moba
             if (chargeSooner != 0) lines.Add($"charged spells {chargeSooner} cast{(chargeSooner == 1 ? "" : "s")} sooner");
             if (freezeSooner != 0) lines.Add($"freeze at {freezeSooner} fewer Chill");
             if (extraCharges != 0) lines.Add($"{Signed(extraCharges)} charge{(Math.Abs(extraCharges) == 1 ? "" : "s")} on spells with charges");
+            Pct(bulwarkShare, "of allies' damage taken by Bulwark");
+            if (bulwarkRange != 0f) lines.Add($"{Signed(bulwarkRange)}m Bulwark range");
+            if (ambushSooner != 0f) lines.Add($"Ambush ready {ambushSooner:0.##}s sooner");
+            Pct(ambushBonus, "Ambush damage");
+            Secs(silenceSeconds, "silence duration");
+            Secs(markSeconds, "mark duration");
+            Pct(markDamage, "damage to marked heroes");
+            Pct(echoDamage, "Echo damage");
+            if (echoSooner != 0f) lines.Add($"echoes {echoSooner:0.##}s sooner");
             return lines;
         }
 

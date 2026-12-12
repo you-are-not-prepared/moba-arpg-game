@@ -100,11 +100,20 @@ namespace Moba
         void OnDisable() => s_All.Remove(this);
 
         // `type`: the hit's damage type (None for auto attacks and untyped damage).
-        public void TakeDamage(float amount, Unit source, DamageType type = DamageType.None)
+        public void TakeDamage(float amount, Unit source, DamageType type = DamageType.None) =>
+            ApplyDamage(amount, source, type, false);
+
+        // Damage an ally passed on (Torvald's Bulwark): the source's bonuses are already in it, and it isn't passed on again.
+        public void TakeSharedDamage(float amount, Unit source, DamageType type) => ApplyDamage(amount, source, type, true);
+
+        void ApplyDamage(float amount, Unit source, DamageType type, bool shared)
         {
             // On a game-server client the server deals all damage; health arrives through NetworkUnit.
             if (!IsTargetable || Net.NetSession.IsRemoteClient) return;
-            if (source != null) amount = source.ModifyOutgoingDamage(this, amount);
+            if (source != null && !shared) amount = source.ModifyOutgoingDamage(this, amount);
+            // A hero hit by an enemy near a Bulwark ally takes only part of it.
+            if (!shared && kind == UnitKind.Hero && source != null && source.team != team)
+                amount = BulwarkPassive.TakeShare(this, amount, source, type);
             amount *= DamageTypes.Matchup(type, baseDamageType) * Mathf.Max(0f, 1f - Resistance(type)) * incomingDamageMultiplier;
             if (kind == UnitKind.Hero && source != null && source.kind == UnitKind.Hero && source.team != team)
                 _lastHitByHero[source] = Time.time;

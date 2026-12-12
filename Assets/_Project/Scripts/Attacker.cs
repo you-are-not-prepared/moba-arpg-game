@@ -29,6 +29,10 @@ namespace Moba
 
         // (target) after every attack: a melee hit, or a ranged shot leaving (passives count these, e.g. Oren's Heat).
         public event System.Action<Unit> Hit;
+        // (target) when an attack lands: a melee hit at once, a ranged shot when it reaches the target (Projectile).
+        public event System.Action<Unit> Landed;
+
+        public void RaiseLanded(Unit target) => Landed?.Invoke(target);
 
         public float TotalDamage => damage + bonusDamage;
 
@@ -58,6 +62,7 @@ namespace Moba
             {
                 target.TakeDamage(TotalDamage, _self);
                 BurningBlades.BurnOnHit(_self, target);
+                Landed?.Invoke(target);
                 // A headless game server shows nothing itself; its clients see the swing (below).
                 if (!Net.NetSession.IsNetworked) MeleeSwing.Play(_self, target, meleeSwingMaterial);
                 Net.NetworkMatch.Instance?.BroadcastMelee(_self, target);

@@ -55,6 +55,16 @@ MonoBehaviour:
   passiveEffectMaterial: {fileID: 2100000, guid: 83fa0e9ef5907c2428d52873ef3ed591, type: 2}
   chillFreezeAt: 0
   chillSlowPerStack: 0.06
+  bulwarkShare: 0
+  bulwarkRange: 5
+  ambushUnseenSeconds: 0
+  ambushBonus: 0.35
+  ambushSilenceSeconds: 1
+  markAttacks: 0
+  markSeconds: 4
+  markDamageBonus: 0.12
+  echoFraction: 0
+  echoDelay: 1.5
   ascension:
     paths:
     - ultimate: {fileID: 11400000, guid: 8ad6fec8cad2c3645bd89f169f497816, type: 2}
@@ -90,6 +100,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       second:
       - id: oren_a1
         name: Empowered Blazing Leap
@@ -121,6 +140,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       - id: oren_a2
         name: Lasting Blazing Leap
         flavor: 'Stoked: 10% more attack speed.'
@@ -151,6 +179,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       third:
       - id: oren_a3
         name: Mighty Blazing Leap
@@ -182,6 +219,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       - id: oren_a4
         name: Ever-Ready Blazing Leap
         flavor: 'Forge heart: +200 max health.'
@@ -212,6 +258,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
     - ultimate: {fileID: 11400000, guid: e0c514f21d59cc742bd6d65de1c06670, type: 2}
       root:
         id: oren_b
@@ -245,6 +300,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       second:
       - id: oren_b1
         name: Lasting Phoenix Form
@@ -276,6 +340,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       - id: oren_b2
         name: Swift Phoenix Form
         flavor: 'Stoked: 10% more attack speed.'
@@ -306,6 +379,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       third:
       - id: oren_b3
         name: Endless Phoenix Form
@@ -337,6 +419,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       - id: oren_b4
         name: Ever-Ready Phoenix Form
         flavor: 'Forge heart: +200 max health.'
@@ -367,6 +458,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
     - ultimate: {fileID: 11400000, guid: a8694e91bebf6d54da604b550435b275, type: 2}
       root:
         id: oren_c
@@ -400,6 +500,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       second:
       - id: oren_c1
         name: Lasting Inferno
@@ -431,6 +540,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       - id: oren_c2
         name: Empowered Inferno
         flavor: 'Stoked: 10% more attack speed.'
@@ -461,6 +579,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       third:
       - id: oren_c3
         name: Sweeping Inferno
@@ -492,6 +619,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       - id: oren_c4
         name: Mighty Inferno
         flavor: 'Forge heart: +200 max health.'
@@ -522,4 +658,13 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
   signature: {fileID: 11400000, guid: 077c3c29aca9bc44885fd62afb21c840, type: 2}

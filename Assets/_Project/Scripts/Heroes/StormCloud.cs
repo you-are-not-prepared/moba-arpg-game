@@ -136,7 +136,7 @@ namespace Moba
             s_Candidates.Clear();
             LightningBolt.Spawn(_cloud.position, target.AimPoint, _bolt, _unit.team);
             target.TakeDamage(_damage, _unit, _damageType);
-            SpellEvents.RaiseHit(_unit, target, _damage);
+            SpellEvents.RaiseHit(_unit, target, _damage, _damageType);
         }
     }
 }
