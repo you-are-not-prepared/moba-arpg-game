@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Moba.Abilities
 {
-    public enum CastBlock { None, Dead, Stunned, Empty, NotLearned, Passive, OnCooldown, NotEnoughMana, Busy, Taunted, Rooted }
+    public enum CastBlock { None, Dead, Stunned, Empty, NotLearned, Passive, OnCooldown, NotEnoughMana, Busy, Taunted, Rooted, Silenced }
 
     // Four spell slots (Q/W/E/R), mana and cooldowns for one unit. Each slot holds an equipped spell and
     // three mod sockets. Ranks belong to the slot (learned with skill points from HeroProgression), so
@@ -355,6 +355,7 @@ namespace Moba.Abilities
             if (Stun.IsStunned(_unit)) return CastBlock.Stunned;
             if (Channel.IsChanneling(_unit)) return CastBlock.Busy;
             if (Taunt.IsTaunted(_unit)) return CastBlock.Taunted;
+            if (Silence.IsSilenced(_unit)) return CastBlock.Silenced;
             if (s.ability == null) return CastBlock.Empty;
             if (Root.IsRooted(_unit) && (s.ability.tags & SpellTags.Movement) != 0) return CastBlock.Rooted;
             if (s.rank <= 0) return CastBlock.NotLearned;

@@ -35,6 +35,9 @@ namespace Moba.Net
         const ushort StatusExposed = 1024;
         // Bits 11-13: Chill stacks (0-7).
         const int ChillShift = 11;
+        const ushort StatusSilenced = 16384;
+        // Marked (Hunter's Mark) by the unit's enemies.
+        const ushort StatusMarked = 32768;
 
         Unit _unit;
         bool _moving;
@@ -98,7 +101,9 @@ namespace Moba.Net
                                      | (Parry.IsParrying(_unit) ? StatusParrying : 0)
                                      | (TimedBuff.AnyShown(_unit) ? StatusBuffed : 0)
                                      | (Vision.IsExposed(_unit) ? StatusExposed : 0)
-                                     | (Mathf.Min(Chill.StacksOf(_unit), Chill.MaxShown) << ChillShift));
+                                     | (Mathf.Min(Chill.StacksOf(_unit), Chill.MaxShown) << ChillShift)
+                                     | (Silence.IsSilenced(_unit) ? StatusSilenced : 0)
+                                     | (Mark.IsMarked(_unit) ? StatusMarked : 0));
             // Whole points: small changes don't need sending.
             _shield.Value = Mathf.Ceil(Shield.AmountOf(_unit));
             if (_moving) _yaw.Value = (ushort)(Mathf.RoundToInt(Mathf.Repeat(transform.eulerAngles.y, 360f) * 100f) % 36000);
@@ -126,6 +131,8 @@ namespace Moba.Net
             TimedBuff.SyncFromServer(_unit, (_status.Value & StatusBuffed) != 0);
             _unit.ExposedFromServer = (_status.Value & StatusExposed) != 0;
             Chill.SetFromServer(_unit, (_status.Value >> ChillShift) & Chill.MaxShown);
+            Silence.SetFromServer(_unit, (_status.Value & StatusSilenced) != 0);
+            Mark.SetFromServer(_unit, (_status.Value & StatusMarked) != 0);
         }
 
         void DisableSimulation()

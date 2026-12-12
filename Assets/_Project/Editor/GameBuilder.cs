@@ -270,6 +270,10 @@ namespace Moba.EditorTools
             public int ChargeEvery, ChargeJumps = 1;
             // Permafrost: Chill stacks to freeze (0 = none).
             public int ChillFreezeAt;
+            // Bulwark (share of allies' damage taken), Ambush (seconds unseen), Hunter's Mark (attacks per mark), Echo
+            // (share of spell damage repeated). 0 = none.
+            public float BulwarkShare, AmbushUnseenSeconds, EchoFraction;
+            public int MarkAttacks;
             public bool Melee;
             // Fire, Frost, Nature, Lightning, Physical, Air (see Aff); the highest is the base damage type.
             public float[] Resistances = new float[DamageTypes.Count];
@@ -294,20 +298,20 @@ namespace Moba.EditorTools
             new HeroSpec
             {
                 Id = "kael", Name = "Kael", Ascension = KaelAscension, Title = "Ranger", Glyph = "K", Color = new Color(0.35f, 0.78f, 0.45f),
-                Description = "Floods the lane with projectiles and pins enemies down from long range.",
-                Health = 560f, Damage = 32f, Range = 6.5f, AttacksPerSecond = 1.25f, Speed = 6.6f, Mana = 300f,
-                PassiveName = "Split Shot", PassiveDescription = "Your projectile spells fire 1 extra projectile.",
-                ExtraProjectiles = 1,
+                Description = "A marksman who marks his prey from long range, showing it to his team and hitting it harder.",
+                Health = 560f, Damage = 34f, Range = 6.5f, AttacksPerSecond = 1.25f, Speed = 6.6f, Mana = 300f,
+                PassiveName = "Hunter's Mark", PassiveDescription = "Every 3rd attack and every spell hit on a hero marks it for 4s: your team sees it through fog and brush, and it takes 12% more damage from you.",
+                MarkAttacks = 3,
                 Resistances = Res(-5, -5, 15, -10, 25, 5), SpellColors = Colors(Rgb(0.33f, 0.6f, 0.22f), Rgb(0.62f, 0.85f, 0.4f), Rgb(0.66f, 0.68f, 0.72f)),
                 Signature = m => PiercingShot(m),
             },
             new HeroSpec
             {
                 Id = "vesh", Name = "Vesh", Ascension = VeshAscension, Title = "Chronomancer", Glyph = "V", Color = new Color(0.65f, 0.45f, 0.95f),
-                Description = "Casts more often than anyone, then does it all again.",
-                Health = 580f, Damage = 27f, Range = 5.5f, AttacksPerSecond = 1.1f, Speed = 6.5f, Mana = 400f,
-                PassiveName = "Quickened Mind", PassiveDescription = "All your cooldowns are 20% shorter.",
-                CooldownMultiplier = 0.8f,
+                Description = "A mage whose spells strike twice: every hit echoes a moment later.",
+                Health = 570f, Damage = 27f, Range = 5.5f, AttacksPerSecond = 1.1f, Speed = 6.5f, Mana = 400f,
+                PassiveName = "Echo", PassiveDescription = "1.5s after one of your spells hits, an echo hits the same target again for 30% of the damage (without its slows or stuns).",
+                EchoFraction = 0.3f,
                 Resistances = Res(5, 5, -10, 25, -5, 10), SpellColors = Colors(Rgb(0.55f, 0.35f, 0.95f), Rgb(0.8f, 0.65f, 1f), Rgb(0.88f, 0.92f, 1f)),
                 Signature = m => ChronoBolt(m),
             },
@@ -324,20 +328,20 @@ namespace Moba.EditorTools
             new HeroSpec
             {
                 Id = "torvald", Name = "Torvald", Ascension = TorvaldAscension, Title = "Bulwark", Glyph = "T", Color = new Color(0.55f, 0.68f, 0.85f),
-                Description = "A slow, unbreakable melee tank who walls off enemy projectiles.",
-                Health = 720f, Damage = 30f, Range = 1f, AttacksPerSecond = 1f, Speed = 6.5f, Mana = 300f, Melee = true,
-                PassiveName = "Iron Hide", PassiveDescription = "+50 max health per level, but moves 15% slower.",
-                HealthPerLevelBonus = 50f, MoveSpeedMultiplier = 0.85f,
+                Description = "A melee tank who shields his team: he takes part of every hit his allies take, and walls off enemy projectiles.",
+                Health = 740f, Damage = 30f, Range = 1f, AttacksPerSecond = 0.95f, Speed = 6.3f, Mana = 300f, Melee = true,
+                PassiveName = "Bulwark", PassiveDescription = "Allied heroes within 5m of you take 15% less damage; you take that 15% instead (through your own resistances).",
+                BulwarkShare = 0.15f,
                 Resistances = Res(-10, 10, 5, -10, 25, -5), SpellColors = Colors(Rgb(0.55f, 0.68f, 0.85f), Rgb(0.82f, 0.85f, 0.9f), Rgb(0.95f, 0.8f, 0.35f)),
                 Signature = m => ShieldBash(m),
             },
             new HeroSpec
             {
                 Id = "nyx", Name = "Nyx", Ascension = NyxAscension, Title = "Stalker", Glyph = "N", Color = new Color(0.85f, 0.25f, 0.4f),
-                Description = "A melee hunter who picks off lone targets and snowballs from kill to kill.",
-                Health = 590f, Damage = 34f, Range = 1f, AttacksPerSecond = 1.2f, Speed = 6.7f, Mana = 300f, Melee = true,
-                PassiveName = "Lone Prey", PassiveDescription = "Deal 15% more damage to targets with no allied hero within 7m of them.",
-                IsolationDamageBonus = 0.15f, IsolationRadius = 7f,
+                Description = "A melee assassin who waits unseen, then strikes out of the fog with a silencing ambush.",
+                Health = 590f, Damage = 36f, Range = 1f, AttacksPerSecond = 1.2f, Speed = 6.8f, Mana = 300f, Melee = true,
+                PassiveName = "Ambush", PassiveDescription = "When no enemy has seen you for 2s (fog, brush, stealth), your next attack or spell hit deals 35% more and silences the target for 1s.",
+                AmbushUnseenSeconds = 2f,
                 Resistances = Res(0, -5, 10, -10, 25, 10), SpellColors = Colors(Rgb(0.85f, 0.2f, 0.35f), Rgb(0.32f, 0.1f, 0.2f), Rgb(1f, 0.55f, 0.65f)),
                 Signature = m => Pounce(m),
             },
@@ -957,6 +961,10 @@ namespace Moba.EditorTools
                 def.chargeEvery = spec.ChargeEvery;
                 def.chargeJumps = spec.ChargeJumps;
                 def.chillFreezeAt = spec.ChillFreezeAt;
+                def.bulwarkShare = spec.BulwarkShare;
+                def.ambushUnseenSeconds = spec.AmbushUnseenSeconds;
+                def.markAttacks = spec.MarkAttacks;
+                def.echoFraction = spec.EchoFraction;
                 def.resistances = spec.Resistances;
                 def.spellColors = spec.SpellColors ?? Colors(spec.Color, spec.Color, Color.white);
                 def.signature = spec.Signature?.Invoke(m);

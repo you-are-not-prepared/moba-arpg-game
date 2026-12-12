@@ -15,8 +15,8 @@ MonoBehaviour:
   id: nyx
   displayName: Nyx
   title: Stalker
-  description: A melee hunter who picks off lone targets and snowballs from kill
-    to kill.
+  description: A melee assassin who waits unseen, then strikes out of the fog with
+    a silencing ambush.
   color: {r: 0.85, g: 0.25, b: 0.4, a: 1}
   glyph: N
   prefab: {fileID: 723370757552622355, guid: f4b646396f898584ea93dc24d69b3328, type: 3}
@@ -31,15 +31,15 @@ MonoBehaviour:
   - {r: 0.85, g: 0.2, b: 0.35, a: 1}
   - {r: 0.32, g: 0.1, b: 0.2, a: 1}
   - {r: 1, g: 0.55, b: 0.65, a: 1}
-  passiveName: Lone Prey
-  passiveDescription: Deal 15% more damage to targets with no allied hero within
-    7m of them.
+  passiveName: Ambush
+  passiveDescription: When no enemy has seen you for 2s (fog, brush, stealth), your
+    next attack or spell hit deals 35% more and silences the target for 1s.
   extraProjectiles: 0
   cooldownMultiplier: 1
   itemStatMultiplier: 1
   healthPerLevelBonus: 0
   moveSpeedMultiplier: 1
-  isolationDamageBonus: 0.15
+  isolationDamageBonus: 0
   isolationRadius: 7
   tailwindSpeed: 0
   tailwindDuration: 2
@@ -55,6 +55,16 @@ MonoBehaviour:
   passiveEffectMaterial: {fileID: 0}
   chillFreezeAt: 0
   chillSlowPerStack: 0.06
+  bulwarkShare: 0
+  bulwarkRange: 5
+  ambushUnseenSeconds: 2
+  ambushBonus: 0.35
+  ambushSilenceSeconds: 1
+  markAttacks: 0
+  markSeconds: 4
+  markDamageBonus: 0.12
+  echoFraction: 0
+  echoDelay: 1.5
   ascension:
     paths:
     - ultimate: {fileID: 11400000, guid: 6868062af2eb1b3489a088ddbd33aff8, type: 2}
@@ -90,10 +100,19 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       second:
       - id: nyx_a1
         name: Lasting Bloodrush
-        flavor: 'Lone Prey: another +5% damage to isolated targets.'
+        flavor: 'Ambush: ready 0.5s sooner.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
@@ -107,7 +126,7 @@ MonoBehaviour:
         extraProjectiles: 0
         itemStats: 0
         healthPerLevel: 0
-        isolationDamage: 0.05
+        isolationDamage: 0
         ultimateDuration: 1.5
         stunDuration: 0
         tailwindSpeed: 0
@@ -121,6 +140,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0.5
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       - id: nyx_a2
         name: Swift Bloodrush
         flavor: 'Frenzy: 10% more attack speed.'
@@ -151,10 +179,19 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       third:
       - id: nyx_a3
         name: Endless Bloodrush
-        flavor: 'Lone Prey: another +10% damage to isolated targets.'
+        flavor: 'Ambush: silences 0.5s longer.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
@@ -168,7 +205,7 @@ MonoBehaviour:
         extraProjectiles: 0
         itemStats: 0
         healthPerLevel: 0
-        isolationDamage: 0.1
+        isolationDamage: 0
         ultimateDuration: 2
         stunDuration: 0
         tailwindSpeed: 0
@@ -182,12 +219,21 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0.5
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       - id: nyx_a4
         name: Ever-Ready Bloodrush
-        flavor: 'Sharpened claws: +15 attack damage.'
+        flavor: 'Ambush: deals another 15% more.'
         maxHealth: 0
         maxMana: 0
-        attackDamage: 15
+        attackDamage: 0
         attackSpeed: 0
         moveSpeed: 0
         cooldownReduction: 0
@@ -212,6 +258,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0.15
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
     - ultimate: {fileID: 11400000, guid: aebcbffa345aa9943ac0906c0b911194, type: 2}
       root:
         id: nyx_b
@@ -245,10 +300,19 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       second:
       - id: nyx_b1
         name: Empowered Shadow Execute
-        flavor: 'Lone Prey: another +5% damage to isolated targets.'
+        flavor: 'Ambush: ready 0.5s sooner.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
@@ -262,7 +326,7 @@ MonoBehaviour:
         extraProjectiles: 0
         itemStats: 0
         healthPerLevel: 0
-        isolationDamage: 0.05
+        isolationDamage: 0
         ultimateDuration: 0
         stunDuration: 0
         tailwindSpeed: 0
@@ -276,6 +340,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0.5
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       - id: nyx_b2
         name: Swift Shadow Execute
         flavor: 'Frenzy: 10% more attack speed.'
@@ -306,10 +379,19 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       third:
       - id: nyx_b3
         name: Mighty Shadow Execute
-        flavor: 'Lone Prey: another +10% damage to isolated targets.'
+        flavor: 'Ambush: silences 0.5s longer.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
@@ -323,7 +405,7 @@ MonoBehaviour:
         extraProjectiles: 0
         itemStats: 0
         healthPerLevel: 0
-        isolationDamage: 0.1
+        isolationDamage: 0
         ultimateDuration: 0
         stunDuration: 0
         tailwindSpeed: 0
@@ -337,12 +419,21 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0.5
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       - id: nyx_b4
         name: Ever-Ready Shadow Execute
-        flavor: 'Sharpened claws: +15 attack damage.'
+        flavor: 'Ambush: deals another 15% more.'
         maxHealth: 0
         maxMana: 0
-        attackDamage: 15
+        attackDamage: 0
         attackSpeed: 0
         moveSpeed: 0
         cooldownReduction: 0
@@ -367,6 +458,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0.15
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
     - ultimate: {fileID: 11400000, guid: 27f0291f6d610d046a5040ea773a103d, type: 2}
       root:
         id: nyx_c
@@ -400,10 +500,19 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       second:
       - id: nyx_c1
         name: Lasting Whirlwind
-        flavor: 'Lone Prey: another +5% damage to isolated targets.'
+        flavor: 'Ambush: ready 0.5s sooner.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
@@ -417,7 +526,7 @@ MonoBehaviour:
         extraProjectiles: 0
         itemStats: 0
         healthPerLevel: 0
-        isolationDamage: 0.05
+        isolationDamage: 0
         ultimateDuration: 1
         stunDuration: 0
         tailwindSpeed: 0
@@ -431,6 +540,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0.5
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       - id: nyx_c2
         name: Empowered Whirlwind
         flavor: 'Frenzy: 10% more attack speed.'
@@ -461,10 +579,19 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       third:
       - id: nyx_c3
         name: Sweeping Whirlwind
-        flavor: 'Lone Prey: another +10% damage to isolated targets.'
+        flavor: 'Ambush: silences 0.5s longer.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
@@ -478,7 +605,7 @@ MonoBehaviour:
         extraProjectiles: 0
         itemStats: 0
         healthPerLevel: 0
-        isolationDamage: 0.1
+        isolationDamage: 0
         ultimateDuration: 0
         stunDuration: 0
         tailwindSpeed: 0
@@ -492,12 +619,21 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0.5
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       - id: nyx_c4
         name: Mighty Whirlwind
-        flavor: 'Sharpened claws: +15 attack damage.'
+        flavor: 'Ambush: deals another 15% more.'
         maxHealth: 0
         maxMana: 0
-        attackDamage: 15
+        attackDamage: 0
         attackSpeed: 0
         moveSpeed: 0
         cooldownReduction: 0
@@ -522,4 +658,13 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0.15
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
   signature: {fileID: 11400000, guid: 430f9a5bac2beca4b96f96f33ee87cc7, type: 2}

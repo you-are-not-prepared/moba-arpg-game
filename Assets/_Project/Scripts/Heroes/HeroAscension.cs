@@ -146,6 +146,27 @@ namespace Moba
                 charge.jumps += t.chainJumps;
                 charge.every = Mathf.Max(1, charge.every - t.chargeSooner);
             }
+            if (TryGetComponent(out BulwarkPassive bulwark))
+            {
+                bulwark.share += t.bulwarkShare;
+                bulwark.range += t.bulwarkRange;
+            }
+            if (TryGetComponent(out AmbushPassive ambush))
+            {
+                ambush.unseenSeconds = Mathf.Max(0.5f, ambush.unseenSeconds - t.ambushSooner);
+                ambush.bonus += t.ambushBonus;
+                ambush.silenceSeconds += t.silenceSeconds;
+            }
+            if (TryGetComponent(out HuntersMarkPassive mark))
+            {
+                mark.markSeconds += t.markSeconds;
+                mark.damageBonus += t.markDamage;
+            }
+            if (TryGetComponent(out EchoPassive echo))
+            {
+                echo.fraction += t.echoDamage;
+                echo.delay = Mathf.Max(0.3f, echo.delay - t.echoSooner);
+            }
             if (t.freezeSooner != 0 && TryGetComponent(out PermafrostPassive permafrost))
                 permafrost.freezeAt = Mathf.Max(2, permafrost.freezeAt - t.freezeSooner);
             if (TryGetComponent(out SpellHitPassive onHit))

@@ -45,7 +45,10 @@ namespace Moba
         {
             if (target == null) return false;
             if (target.team == team || target.kind == UnitKind.Tower || target.kind == UnitKind.Core) return true;
-            if (!target.IsAlive || Stealth.IsHiddenFrom(target, team) || HiddenInBrush(target, team)) return false;
+            if (!target.IsAlive || Stealth.IsHiddenFrom(target, team)) return false;
+            // Hunter's Mark: seen through fog and brush.
+            if (Mark.IsMarkedBy(target, team)) return true;
+            if (HiddenInBrush(target, team)) return false;
             Vector3 p = target.transform.position;
             foreach (Unit u in Unit.All)
             {

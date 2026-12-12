@@ -15,7 +15,8 @@ MonoBehaviour:
   id: torvald
   displayName: Torvald
   title: Bulwark
-  description: A slow, unbreakable melee tank who walls off enemy projectiles.
+  description: 'A melee tank who shields his team: he takes part of every hit his
+    allies take, and walls off enemy projectiles.'
   color: {r: 0.55, g: 0.68, b: 0.85, a: 1}
   glyph: T
   prefab: {fileID: 1353840264158424968, guid: 9bcbb793f915c874eadae9ecb3420f82, type: 3}
@@ -30,13 +31,14 @@ MonoBehaviour:
   - {r: 0.55, g: 0.68, b: 0.85, a: 1}
   - {r: 0.82, g: 0.85, b: 0.9, a: 1}
   - {r: 0.95, g: 0.8, b: 0.35, a: 1}
-  passiveName: Iron Hide
-  passiveDescription: +50 max health per level, but moves 15% slower.
+  passiveName: Bulwark
+  passiveDescription: Allied heroes within 5m of you take 15% less damage; you take
+    that 15% instead (through your own resistances).
   extraProjectiles: 0
   cooldownMultiplier: 1
   itemStatMultiplier: 1
-  healthPerLevelBonus: 50
-  moveSpeedMultiplier: 0.85
+  healthPerLevelBonus: 0
+  moveSpeedMultiplier: 1
   isolationDamageBonus: 0
   isolationRadius: 7
   tailwindSpeed: 0
@@ -53,6 +55,16 @@ MonoBehaviour:
   passiveEffectMaterial: {fileID: 0}
   chillFreezeAt: 0
   chillSlowPerStack: 0.06
+  bulwarkShare: 0.15
+  bulwarkRange: 5
+  ambushUnseenSeconds: 0
+  ambushBonus: 0.35
+  ambushSilenceSeconds: 1
+  markAttacks: 0
+  markSeconds: 4
+  markDamageBonus: 0.12
+  echoFraction: 0
+  echoDelay: 1.5
   ascension:
     paths:
     - ultimate: {fileID: 11400000, guid: cb951955d797dd4439aefaf6063a5678, type: 2}
@@ -89,10 +101,19 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       second:
       - id: torvald_a1
         name: Lasting Aegis Wall
-        flavor: 'Iron Hide: +15 more max health per level.'
+        flavor: 'Bulwark: takes 5% more of allies'' damage.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
@@ -105,7 +126,7 @@ MonoBehaviour:
         spellDamage: 0
         extraProjectiles: 0
         itemStats: 0
-        healthPerLevel: 15
+        healthPerLevel: 0
         isolationDamage: 0
         ultimateDuration: 1
         stunDuration: 0
@@ -120,10 +141,19 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0.05
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       - id: torvald_a2
         name: Swift Aegis Wall
-        flavor: 'Thick skin: +150 max health.'
-        maxHealth: 150
+        flavor: 'Thick skin: +200 max health.'
+        maxHealth: 200
         maxMana: 0
         attackDamage: 0
         attackSpeed: 0
@@ -150,10 +180,19 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       third:
       - id: torvald_a3
         name: Endless Aegis Wall
-        flavor: 'Iron Hide: +25 more max health per level.'
+        flavor: 'Bulwark: covers allies 2m further away.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
@@ -166,7 +205,7 @@ MonoBehaviour:
         spellDamage: 0
         extraProjectiles: 0
         itemStats: 0
-        healthPerLevel: 25
+        healthPerLevel: 0
         isolationDamage: 0
         ultimateDuration: 2
         stunDuration: 0
@@ -181,14 +220,23 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 2
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       - id: torvald_a4
         name: Ever-Ready Aegis Wall
-        flavor: 'Light on your feet: 8% faster.'
+        flavor: 'Iron Hide: +20 max health per level.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
         attackSpeed: 0
-        moveSpeed: 0.08
+        moveSpeed: 0
         cooldownReduction: 0
         ultimateCooldownReduction: 0.25
         ultimateDamage: 0
@@ -196,7 +244,7 @@ MonoBehaviour:
         spellDamage: 0
         extraProjectiles: 0
         itemStats: 0
-        healthPerLevel: 0
+        healthPerLevel: 20
         isolationDamage: 0
         ultimateDuration: 0
         stunDuration: 0
@@ -211,6 +259,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
     - ultimate: {fileID: 11400000, guid: 0e9eedbb68dade74faf7667482141615, type: 2}
       root:
         id: torvald_b
@@ -243,10 +300,19 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       second:
       - id: torvald_b1
         name: Lasting Unbreakable
-        flavor: 'Iron Hide: +15 more max health per level.'
+        flavor: 'Bulwark: takes 5% more of allies'' damage.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
@@ -259,7 +325,7 @@ MonoBehaviour:
         spellDamage: 0
         extraProjectiles: 0
         itemStats: 0
-        healthPerLevel: 15
+        healthPerLevel: 0
         isolationDamage: 0
         ultimateDuration: 1
         stunDuration: 0
@@ -274,10 +340,19 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0.05
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       - id: torvald_b2
         name: Swift Unbreakable
-        flavor: 'Thick skin: +150 max health.'
-        maxHealth: 150
+        flavor: 'Thick skin: +200 max health.'
+        maxHealth: 200
         maxMana: 0
         attackDamage: 0
         attackSpeed: 0
@@ -304,10 +379,19 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       third:
       - id: torvald_b3
         name: Endless Unbreakable
-        flavor: 'Iron Hide: +25 more max health per level.'
+        flavor: 'Bulwark: covers allies 2m further away.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
@@ -320,7 +404,7 @@ MonoBehaviour:
         spellDamage: 0
         extraProjectiles: 0
         itemStats: 0
-        healthPerLevel: 25
+        healthPerLevel: 0
         isolationDamage: 0
         ultimateDuration: 2
         stunDuration: 0
@@ -335,14 +419,23 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 2
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       - id: torvald_b4
         name: Ever-Ready Unbreakable
-        flavor: 'Light on your feet: 8% faster.'
+        flavor: 'Iron Hide: +20 max health per level.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
         attackSpeed: 0
-        moveSpeed: 0.08
+        moveSpeed: 0
         cooldownReduction: 0
         ultimateCooldownReduction: 0.25
         ultimateDamage: 0
@@ -350,7 +443,7 @@ MonoBehaviour:
         spellDamage: 0
         extraProjectiles: 0
         itemStats: 0
-        healthPerLevel: 0
+        healthPerLevel: 20
         isolationDamage: 0
         ultimateDuration: 0
         stunDuration: 0
@@ -365,6 +458,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
     - ultimate: {fileID: 11400000, guid: 27f0291f6d610d046a5040ea773a103d, type: 2}
       root:
         id: torvald_c
@@ -398,10 +500,19 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       second:
       - id: torvald_c1
         name: Lasting Whirlwind
-        flavor: 'Iron Hide: +15 more max health per level.'
+        flavor: 'Bulwark: takes 5% more of allies'' damage.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
@@ -414,7 +525,7 @@ MonoBehaviour:
         spellDamage: 0
         extraProjectiles: 0
         itemStats: 0
-        healthPerLevel: 15
+        healthPerLevel: 0
         isolationDamage: 0
         ultimateDuration: 1
         stunDuration: 0
@@ -429,10 +540,19 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0.05
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       - id: torvald_c2
         name: Empowered Whirlwind
-        flavor: 'Thick skin: +150 max health.'
-        maxHealth: 150
+        flavor: 'Thick skin: +200 max health.'
+        maxHealth: 200
         maxMana: 0
         attackDamage: 0
         attackSpeed: 0
@@ -459,10 +579,19 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       third:
       - id: torvald_c3
         name: Sweeping Whirlwind
-        flavor: 'Iron Hide: +25 more max health per level.'
+        flavor: 'Bulwark: covers allies 2m further away.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
@@ -472,36 +601,6 @@ MonoBehaviour:
         ultimateCooldownReduction: 0
         ultimateDamage: 0
         ultimateRadius: 0.25
-        spellDamage: 0
-        extraProjectiles: 0
-        itemStats: 0
-        healthPerLevel: 25
-        isolationDamage: 0
-        ultimateDuration: 0
-        stunDuration: 0
-        tailwindSpeed: 0
-        tailwindDuration: 0
-        tailwindAttackSpeed: 0
-        heatBurstDamage: 0
-        spellSlow: 0
-        spellSlowSeconds: 0
-        allyHeal: 0
-        chainJumps: 0
-        chargeSooner: 0
-        freezeSooner: 0
-        extraCharges: 0
-      - id: torvald_c4
-        name: Mighty Whirlwind
-        flavor: 'Light on your feet: 8% faster.'
-        maxHealth: 0
-        maxMana: 0
-        attackDamage: 0
-        attackSpeed: 0
-        moveSpeed: 0.08
-        cooldownReduction: 0
-        ultimateCooldownReduction: 0
-        ultimateDamage: 0.3
-        ultimateRadius: 0
         spellDamage: 0
         extraProjectiles: 0
         itemStats: 0
@@ -520,4 +619,52 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 2
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+      - id: torvald_c4
+        name: Mighty Whirlwind
+        flavor: 'Iron Hide: +20 max health per level.'
+        maxHealth: 0
+        maxMana: 0
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0
+        ultimateDamage: 0.3
+        ultimateRadius: 0
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0
+        healthPerLevel: 20
+        isolationDamage: 0
+        ultimateDuration: 0
+        stunDuration: 0
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
   signature: {fileID: 11400000, guid: 60b38f90168bdd54b933ab60ed039617, type: 2}

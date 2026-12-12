@@ -650,7 +650,10 @@ namespace Moba.UI
             readonly VisualElement _fill;
             readonly VisualElement _shield;
             readonly VisualElement _chill;
+            readonly VisualElement _mark;
+            readonly Label _silenced;
             readonly Label _level;
+            bool _isEnemy;
             bool _visible = true;
             int _shownLevel = -1;
             int _shownChill;
@@ -672,6 +675,14 @@ namespace Moba.UI
                 _chill = new VisualElement { pickingMode = PickingMode.Ignore };
                 _chill.AddToClassList("unit-bar__chill");
                 _root.Add(_chill);
+                // Hunter's Mark: a ring over a hero the player's team marked.
+                _mark = new VisualElement { pickingMode = PickingMode.Ignore };
+                _mark.AddToClassList("unit-bar__mark");
+                _root.Add(_mark);
+                // Silence: a crossed mark after the bar.
+                _silenced = new Label("×") { pickingMode = PickingMode.Ignore };
+                _silenced.AddToClassList("unit-bar__silenced");
+                _root.Add(_silenced);
                 layer.Add(_root);
             }
 
@@ -686,6 +697,7 @@ namespace Moba.UI
                 _root.EnableInClassList("unit-bar--monster", unit.kind == UnitKind.Monster);
                 _level.EnableInClassList("hidden", unit.kind != UnitKind.Hero);
                 _shownLevel = -1;
+                _isEnemy = !isAlly && !isSelf && unit.team != Team.Neutral;
             }
 
             public void SetScale(float scale) => _root.style.scale = new Scale(Vector2.one * scale);
@@ -716,6 +728,9 @@ namespace Moba.UI
                 _root.EnableInClassList("unit-bar--taunted", Taunt.IsTaunted(unit));
                 _root.EnableInClassList("unit-bar--weakened", Weaken.IsWeakened(unit));
                 _root.EnableInClassList("unit-bar--afflicted", Affliction.IsAfflicted(unit));
+                _root.EnableInClassList("unit-bar--silenced", Silence.IsSilenced(unit));
+                // Marks only come from the unit's enemies, so the player's team made the ones on enemy bars.
+                _root.EnableInClassList("unit-bar--marked", _isEnemy && Mark.IsMarked(unit));
                 int chill = Chill.StacksOf(unit);
                 if (chill != _shownChill)
                 {

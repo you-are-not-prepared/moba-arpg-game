@@ -15,7 +15,8 @@ MonoBehaviour:
   id: kael
   displayName: Kael
   title: Ranger
-  description: Floods the lane with projectiles and pins enemies down from long range.
+  description: A marksman who marks his prey from long range, showing it to his team
+    and hitting it harder.
   color: {r: 0.35, g: 0.78, b: 0.45, a: 1}
   glyph: K
   prefab: {fileID: 2743056027716994260, guid: f72166844e96afa46b5e89a06b1b8bd2, type: 3}
@@ -30,9 +31,11 @@ MonoBehaviour:
   - {r: 0.33, g: 0.6, b: 0.22, a: 1}
   - {r: 0.62, g: 0.85, b: 0.4, a: 1}
   - {r: 0.66, g: 0.68, b: 0.72, a: 1}
-  passiveName: Split Shot
-  passiveDescription: Your projectile spells fire 1 extra projectile.
-  extraProjectiles: 1
+  passiveName: Hunter's Mark
+  passiveDescription: 'Every 3rd attack and every spell hit on a hero marks it for
+    4s: your team sees it through fog and brush, and it takes 12% more damage from
+    you.'
+  extraProjectiles: 0
   cooldownMultiplier: 1
   itemStatMultiplier: 1
   healthPerLevelBonus: 0
@@ -53,6 +56,16 @@ MonoBehaviour:
   passiveEffectMaterial: {fileID: 0}
   chillFreezeAt: 0
   chillSlowPerStack: 0.06
+  bulwarkShare: 0
+  bulwarkRange: 5
+  ambushUnseenSeconds: 0
+  ambushBonus: 0.35
+  ambushSilenceSeconds: 1
+  markAttacks: 3
+  markSeconds: 4
+  markDamageBonus: 0.12
+  echoFraction: 0
+  echoDelay: 1.5
   ascension:
     paths:
     - ultimate: {fileID: 11400000, guid: 7bd2db61be6dec244ba12523ec7649a7, type: 2}
@@ -88,10 +101,19 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       second:
       - id: kael_a1
         name: Crushing Skybreaker Arrow
-        flavor: 'Split Shot: your arrows hit 10% harder.'
+        flavor: 'Hunter''s Mark: marks last 2s longer.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
@@ -101,7 +123,7 @@ MonoBehaviour:
         ultimateCooldownReduction: 0
         ultimateDamage: 0
         ultimateRadius: 0
-        spellDamage: 0.1
+        spellDamage: 0
         extraProjectiles: 0
         itemStats: 0
         healthPerLevel: 0
@@ -119,6 +141,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 2
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       - id: kael_a2
         name: Empowered Skybreaker Arrow
         flavor: 'Quick hands: 15% more attack speed.'
@@ -149,6 +180,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       third:
       - id: kael_a3
         name: Mighty Skybreaker Arrow
@@ -180,9 +220,18 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       - id: kael_a4
         name: Ever-Ready Skybreaker Arrow
-        flavor: 'Split Shot: your arrows hit 20% harder.'
+        flavor: 'Hunter''s Mark: marked heroes take another 8% more from you.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
@@ -192,7 +241,7 @@ MonoBehaviour:
         ultimateCooldownReduction: 0.25
         ultimateDamage: 0
         ultimateRadius: 0
-        spellDamage: 0.2
+        spellDamage: 0
         extraProjectiles: 0
         itemStats: 0
         healthPerLevel: 0
@@ -210,6 +259,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0.08
+        echoDamage: 0
+        echoSooner: 0
     - ultimate: {fileID: 11400000, guid: 2b99c3432877b6841aed48c82f70a917, type: 2}
       root:
         id: kael_b
@@ -243,10 +301,19 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       second:
       - id: kael_b1
         name: Lasting Hawk Eye
-        flavor: 'Split Shot: your arrows hit 10% harder.'
+        flavor: 'Hunter''s Mark: marks last 2s longer.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
@@ -256,7 +323,7 @@ MonoBehaviour:
         ultimateCooldownReduction: 0
         ultimateDamage: 0
         ultimateRadius: 0
-        spellDamage: 0.1
+        spellDamage: 0
         extraProjectiles: 0
         itemStats: 0
         healthPerLevel: 0
@@ -274,6 +341,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 2
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       - id: kael_b2
         name: Swift Hawk Eye
         flavor: 'Quick hands: 15% more attack speed.'
@@ -304,6 +380,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       third:
       - id: kael_b3
         name: Endless Hawk Eye
@@ -335,9 +420,18 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       - id: kael_b4
         name: Ever-Ready Hawk Eye
-        flavor: 'Split Shot: your arrows hit 20% harder.'
+        flavor: 'Hunter''s Mark: marked heroes take another 8% more from you.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
@@ -347,7 +441,7 @@ MonoBehaviour:
         ultimateCooldownReduction: 0.25
         ultimateDamage: 0
         ultimateRadius: 0
-        spellDamage: 0.2
+        spellDamage: 0
         extraProjectiles: 0
         itemStats: 0
         healthPerLevel: 0
@@ -365,6 +459,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0.08
+        echoDamage: 0
+        echoSooner: 0
     - ultimate: {fileID: 11400000, guid: 25bd07efaeef9c34da3a7eda8f07a324, type: 2}
       root:
         id: kael_c
@@ -398,10 +501,19 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       second:
       - id: kael_c1
         name: Wide Arrow Storm
-        flavor: 'Split Shot: your arrows hit 10% harder.'
+        flavor: 'Hunter''s Mark: marks last 2s longer.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
@@ -411,7 +523,7 @@ MonoBehaviour:
         ultimateCooldownReduction: 0
         ultimateDamage: 0
         ultimateRadius: 0.2
-        spellDamage: 0.1
+        spellDamage: 0
         extraProjectiles: 0
         itemStats: 0
         healthPerLevel: 0
@@ -429,6 +541,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 2
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       - id: kael_c2
         name: Empowered Arrow Storm
         flavor: 'Quick hands: 15% more attack speed.'
@@ -459,6 +580,15 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       third:
       - id: kael_c3
         name: Sweeping Arrow Storm
@@ -490,9 +620,18 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
       - id: kael_c4
         name: Mighty Arrow Storm
-        flavor: 'Split Shot: your arrows hit 20% harder.'
+        flavor: 'Hunter''s Mark: marked heroes take another 8% more from you.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
@@ -502,7 +641,7 @@ MonoBehaviour:
         ultimateCooldownReduction: 0
         ultimateDamage: 0.3
         ultimateRadius: 0
-        spellDamage: 0.2
+        spellDamage: 0
         extraProjectiles: 0
         itemStats: 0
         healthPerLevel: 0
@@ -520,4 +659,13 @@ MonoBehaviour:
         chargeSooner: 0
         freezeSooner: 0
         extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0.08
+        echoDamage: 0
+        echoSooner: 0
   signature: {fileID: 11400000, guid: 635a2e86736471945a8188c8c31f06a4, type: 2}

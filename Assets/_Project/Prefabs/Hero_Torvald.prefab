@@ -173,7 +173,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Moba.Unit
   team: 0
   kind: 0
-  maxHealth: 720
+  maxHealth: 740
   radius: 0.5
   barHeight: 2.6
   protectedBy: []
@@ -196,7 +196,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Moba.Attacker
   damage: 30
   range: 1
-  attacksPerSecond: 1
+  attacksPerSecond: 0.95
   projectileSpeed: 0
   projectileSize: 0.35
   projectileMaterial: {fileID: 2100000, guid: bbd055b62fab88f48809ff4b9e785045, type: 2}
@@ -213,7 +213,7 @@ NavMeshAgent:
   m_Enabled: 1
   m_AgentTypeID: 0
   m_Radius: 0.5
-  m_Speed: 6.5
+  m_Speed: 6.3
   m_Acceleration: 1000
   avoidancePriority: 50
   m_AngularSpeed: 900

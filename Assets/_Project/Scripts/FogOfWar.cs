@@ -169,7 +169,8 @@ namespace Moba
                 // Dead enemy heroes stay hidden (their controller hides them; fog mustn't show them again).
                 // Brush hides enemies too, unless someone of ours is in it or right next to them.
                 bool visible = u.team == _team || structure
-                               || (u.IsAlive && SeenBySources(u) && !Stealth.IsHiddenFrom(u, _team) && !Vision.HiddenInBrush(u, _team));
+                               || (u.IsAlive && !Stealth.IsHiddenFrom(u, _team)
+                                   && (Mark.IsMarkedBy(u, _team) || SeenBySources(u) && !Vision.HiddenInBrush(u, _team)));
                 u.IsVisibleToPlayer = visible;
                 if (u.team == _team || structure)
                 {
