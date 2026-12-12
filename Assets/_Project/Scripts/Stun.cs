@@ -11,7 +11,7 @@ namespace Moba
         public static void Apply(Unit target, float duration)
         {
             if (target == null || !target.IsAlive || duration <= 0f) return;
-            if (target.kind == UnitKind.Tower || target.kind == UnitKind.Core) return;
+            if (target.IsStructure) return;
             if (!target.TryGetComponent(out Stun stun)) stun = target.gameObject.AddComponent<Stun>();
             stun._remaining = Mathf.Max(stun._remaining, duration);
             stun.enabled = true;

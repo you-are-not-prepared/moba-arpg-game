@@ -84,6 +84,16 @@
     height: 9px;
 }
 
+/* A cracked wall (Breach): orange like its cracks. */
+.unit-bar--wall {
+    width: 96px;
+    height: 7px;
+}
+
+.unit-bar--wall > .unit-bar__fill {
+    background-color: rgb(224, 123, 46);
+}
+
 .unit-bar--ally > .unit-bar__fill {
     background-color: var(--ally);
 }

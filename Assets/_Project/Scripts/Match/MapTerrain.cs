@@ -31,6 +31,9 @@ namespace Moba
         // The brush patch each cell is in (-1 = none).
         short[] _brushCell;
 
+        // Goes up whenever sight opens during the match (a cracked wall breaks), so caches of the grid know to rebuild.
+        public int Version { get; private set; }
+
         void Awake()
         {
             Instance = this;
@@ -89,6 +92,29 @@ namespace Moba
                 if (IsBlocked(x, z)) return false;
             }
             return true;
+        }
+
+        // Clears the sight cells inside a rectangle (centre, half size along its own x and z, turned by `rotation`):
+        // a cracked wall broke. The scene's grid is a copy per match, so this lasts only until the scene unloads.
+        public void Open(Vector3 center, Vector2 halfSize, Quaternion rotation)
+        {
+            Quaternion inverse = Quaternion.Inverse(rotation);
+            float reach = halfSize.magnitude + cellSize;
+            CellOf(center - new Vector3(reach, 0f, reach), out int x0, out int z0);
+            CellOf(center + new Vector3(reach, 0f, reach), out int x1, out int z1);
+            bool changed = false;
+            for (int z = Mathf.Max(0, z0); z <= Mathf.Min(height - 1, z1); z++)
+            for (int x = Mathf.Max(0, x0); x <= Mathf.Min(width - 1, x1); x++)
+            {
+                Vector3 local = inverse * (CellCenter(x, z) - new Vector3(center.x, 0f, center.z));
+                // Half a cell of slack, so cells the wall only partly covered open too.
+                if (Mathf.Abs(local.x) > halfSize.x + cellSize * 0.5f || Mathf.Abs(local.z) > halfSize.y + cellSize * 0.5f) continue;
+                int i = z * width + x;
+                if ((i >> 3) >= sightBlocked.Length || (sightBlocked[i >> 3] & (1 << (i & 7))) == 0) continue;
+                sightBlocked[i >> 3] &= (byte)~(1 << (i & 7));
+                changed = true;
+            }
+            if (changed) Version++;
         }
 
         // The brush patch a point is in, or -1.

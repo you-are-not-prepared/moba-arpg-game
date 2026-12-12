@@ -10,7 +10,7 @@ services:
       dockerfile: Server/Dockerfile
     restart: unless-stopped
     environment:
-      MOBA_MAP: random   # classic | zones | delve | random
+      MOBA_MAP: random   # classic | zones | delve | breach | random
       MOBA_BOTS: "3"     # bots per team for the seats players don't fill (0 = players only)
       MOBA_CHEATS: "on"  # cheat menu for testing; set "off" before letting others play
       # Records finished matches on the backend (moba-arpg-backend, running on this PC). The key must match the

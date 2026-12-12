@@ -379,7 +379,9 @@ namespace Moba.UI
                 }
 
                 Vector3 world = u.transform.position + Vector3.up * u.barHeight;
-                bool visible = u.IsAlive && u.IsVisibleToPlayer && _camera.WorldToViewportPoint(world).z > 0f;
+                bool visible = u.IsAlive && u.IsVisibleToPlayer && _camera.WorldToViewportPoint(world).z > 0f
+                               // A cracked wall shows its bar only once someone has hit it.
+                               && (u.kind != UnitKind.Wall || u.Health < u.maxHealth);
                 bar.SetVisible(visible);
                 if (!visible) continue;
 
@@ -695,6 +697,7 @@ namespace Moba.UI
                 _root.EnableInClassList("unit-bar--ally", isAlly && !isSelf);
                 _root.EnableInClassList("unit-bar--neutral", unit.team == Team.Neutral);
                 _root.EnableInClassList("unit-bar--monster", unit.kind == UnitKind.Monster);
+                _root.EnableInClassList("unit-bar--wall", unit.kind == UnitKind.Wall);
                 _level.EnableInClassList("hidden", unit.kind != UnitKind.Hero);
                 _shownLevel = -1;
                 _isEnemy = !isAlly && !isSelf && unit.team != Team.Neutral;

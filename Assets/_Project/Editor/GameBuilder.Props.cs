@@ -10,7 +10,7 @@ namespace Moba.EditorTools
     // never change the NavMesh or sight. Each map has a theme; props are merged into one mesh per 20m chunk and material.
     public static partial class GameBuilder
     {
-        enum PropTheme { None, Forest, Zones, Cave }
+        enum PropTheme { None, Forest, Zones, Cave, Ruins }
 
         const float PropChunk = 20f;
 
@@ -140,6 +140,10 @@ namespace Moba.EditorTools
             public Material Rubble => Get("Rubble", new Color(0.21f, 0.19f, 0.2f));
             public Material Iron => Get("Iron", new Color(0.16f, 0.15f, 0.15f));
             public Material Flame => Get("Flame", new Color(1f, 0.6f, 0.25f), 3f);
+            public Material Sandstone => Get("Sandstone", _spec.WallTop * 0.95f);
+            public Material Terracotta => Get("Terracotta", new Color(0.76f, 0.38f, 0.25f));
+            public Material TerracottaDark => Get("TerracottaDark", new Color(0.64f, 0.31f, 0.21f));
+            public Material DryBush => Get("DryBush", new Color(0.46f, 0.45f, 0.24f));
         }
 
         // How far each solid cell is from open ground, in cells (8-way); outside the map counts as solid.
@@ -296,6 +300,23 @@ namespace Moba.EditorTools
                     case PropTheme.Cave:
                         if (d <= 6 && Chance(0.45f)) Stalagmite(at, Range(0.7f, 1.3f));
                         else if (Chance(0.12f)) Rock(at, Range(0.5f, 1.1f), m.Rubble);
+                        break;
+                    case PropTheme.Ruins:
+                        if (spec.Walls.Any(w => w.House && DistanceToPolyline(w.Points, p) <= w.Width * 0.5f + 0.3f))
+                        {
+                            // A ruined house: a tiled roof, some of it fallen in.
+                            if (Chance(0.85f))
+                                Cone(batches.For(Chance(0.5f) ? m.Terracotta : m.TerracottaDark, at), at, Mathf.Min(1.25f, room), 0f,
+                                    Range(0.45f, 0.6f), 4, Mathf.PI * 0.25f);
+                        }
+                        else if (Mathf.Abs(p.x) <= 32.5f && Mathf.Abs(p.z) <= 32.5f)
+                        {
+                            // The city wall: battlements along the edges, now and then a broken column.
+                            if (d <= 2 && Chance(0.55f)) Cone(batches.For(m.Sandstone, at), at, 0.42f, 0.42f, Range(0.5f, 0.8f), 4, Mathf.PI * 0.25f);
+                            else if (d > 2 && Chance(0.1f)) Cone(batches.For(m.Sandstone, at), at, 0.35f, 0.3f, Range(0.8f, 2f), 6, Range(0f, Mathf.PI));
+                        }
+                        else if (Chance(0.5f)) Rock(at, Range(0.5f, 1f), m.Sandstone);
+                        else if (Chance(0.4f)) Blob(batches.For(m.DryBush, at), at + Vector3.up * 0.3f, new Vector3(0.7f, 0.5f, 0.7f), Range(0f, Mathf.PI), 0.25f, rng);
                         break;
                 }
             }

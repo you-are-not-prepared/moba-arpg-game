@@ -71,7 +71,7 @@ namespace Moba.Abilities
         // Moves `target` `distance` metres directly away from `from` (heroes and creeps only).
         public static void Push(Unit target, Vector3 from, float distance)
         {
-            if (target == null || !target.IsAlive || target.kind == UnitKind.Tower || target.kind == UnitKind.Core) return;
+            if (target == null || !target.IsAlive || target.IsStructure) return;
             Vector3 dir = target.transform.position - from;
             dir.y = 0f;
             if (dir.sqrMagnitude < 0.01f) return;

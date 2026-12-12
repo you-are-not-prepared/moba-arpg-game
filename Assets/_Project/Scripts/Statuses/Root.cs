@@ -13,7 +13,7 @@ namespace Moba
         public static void Apply(Unit target, float duration)
         {
             if (target == null || !target.IsAlive || duration <= 0f) return;
-            if (target.kind == UnitKind.Tower || target.kind == UnitKind.Core) return;
+            if (target.IsStructure) return;
             Root root = Get(target);
             root._remaining = Mathf.Max(root._remaining, duration);
             root.enabled = true;

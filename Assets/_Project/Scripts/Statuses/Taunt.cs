@@ -14,7 +14,7 @@ namespace Moba
         public static void Apply(Unit target, Unit source, float duration)
         {
             if (target == null || !target.IsAlive || source == null || duration <= 0f) return;
-            if (target.kind == UnitKind.Tower || target.kind == UnitKind.Core) return;
+            if (target.IsStructure) return;
             Taunt taunt = Get(target);
             taunt._source = source;
             taunt._remaining = duration;

@@ -33,7 +33,7 @@ source .claude/skills/unity-playtest/scripts/unity.sh   # from the moba-arpg-gam
    play
    ev 'Moba.MatchSettings.Mode = Moba.MatchMode.PvE; Moba.MatchSettings.Lineup.Clear(); void Add(Moba.Team t, string id, bool bot, bool local) => Moba.MatchSettings.Lineup.Add(new Moba.LobbySlot { team = t, heroId = id, isBot = bot, isLocal = local }); Add(Moba.Team.Blue, "kael", false, true); Add(Moba.Team.Red, "vesh", true, false); UnityEngine.SceneManagement.SceneManager.LoadScene("Map_Zones"); return "ok";'
    ```
-   Hero ids: kael, vesh, brann, torvald, nyx, thessa, oren, ilsa, maela, corvin. Maps: Map_Classic, Map_Zones, Map_Delve. Speed up with `ev 'Moba.GameManager.Instance.SetGameSpeed(4f); return "ok";'`.
+   Hero ids: kael, vesh, brann, torvald, nyx, thessa, oren, ilsa, maela, corvin. Maps: Map_Classic, Map_Zones, Map_Delve, Map_Breach. Speed up with `ev 'Moba.GameManager.Instance.SetGameSpeed(4f); return "ok";'`.
 3. **Act and check** through the game's own code paths. Private HUD/controller methods can be reached with reflection, e.g. `typeof(Moba.UI.Hud).GetMethod("TryBuy", BindingFlags.NonPublic | BindingFlags.Instance)`. That tests what a click would do, so prefer it over poking state directly.
 4. **Look** when it's visual: `shot name`, then read `Assets/Temp/name.png`.
 5. **Finish:** `stop`, `token_restore` (if used), `cleanshots`, `revert_noise`.

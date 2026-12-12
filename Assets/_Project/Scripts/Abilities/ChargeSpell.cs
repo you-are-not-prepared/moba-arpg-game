@@ -62,7 +62,7 @@ namespace Moba.Abilities
                 foreach (Unit u in new List<Unit>(Unit.All))
                 {
                     if (!u.IsEnemyOf(caster) || !u.IsTargetable || struck.Contains(u)) continue;
-                    if (u.kind == UnitKind.Tower || u.kind == UnitKind.Core) continue;
+                    if (u.IsStructure) continue;
                     if (caster.EdgeDistanceTo(u) > hitRadius) continue;
                     struck.Add(u);
                     if (passThrough)
