@@ -50,10 +50,11 @@ Issues don't close by themselves when a PR is merged into `dev`, because GitHub 
 
 1. Pick an issue in **Ready**, assign yourself, and move it to **In progress**. Start your branch from an up-to-date `dev`.
 2. Commit as often as you like and push your branch. **Start every commit message with the issue number:** `#42 Add Thessa's passive`. Every task needs an issue, so if there isn't one yet, create it first.
-3. Before opening a PR, merge the latest `dev` into your branch.
-4. Open a PR into `dev`. **Start its title with the issue number too** (`#42 Add Thessa's passive`): the squash commit on `dev` takes its message from the title. In the description, say what changed, how you tested it, and **which scenes and prefabs you touched**. Don't write `Closes #42`: it does nothing in a PR into `dev`.
-5. An AI agent (Claude, through the **Claude review** workflow) reviews it first and leaves inline comments and a summary. It checks correctness and the rules in [REVIEW.md](REVIEW.md), and it never approves. It reviews once, when the PR is opened or marked ready, so push your fixes and comment `@claude review` if you want another pass (this only works once the workflow is on `main`, because GitHub runs comment-triggered workflows from there). Its comments are advice: fix the real problems and reply to the rest.
-6. A maintainer reviews it. Once it's approved, it is **squash merged**: the whole branch becomes one commit on `dev`. The branch is then deleted, and the issue moves to **Ready for QA**.
+3. If you changed logic that a diagram in [docs/logic](docs/logic/README.md) shows (damage, casting, objectives, the match flow...), update the diagram in the same branch.
+4. Before opening a PR, merge the latest `dev` into your branch.
+5. Open a PR into `dev`. **Start its title with the issue number too** (`#42 Add Thessa's passive`): the squash commit on `dev` takes its message from the title. In the description, say what changed, how you tested it, and **which scenes and prefabs you touched**. Don't write `Closes #42`: it does nothing in a PR into `dev`.
+6. An AI agent (Claude, through the **Claude review** workflow) reviews it first and leaves inline comments and a summary. It checks correctness and the rules in [REVIEW.md](REVIEW.md), and it never approves. It reviews once, when the PR is opened or marked ready, so push your fixes and comment `@claude review` if you want another pass (this only works once the workflow is on `main`, because GitHub runs comment-triggered workflows from there). Its comments are advice: fix the real problems and reply to the rest.
+7. A maintainer reviews it. Once it's approved, it is **squash merged**: the whole branch becomes one commit on `dev`. The branch is then deleted, and the issue moves to **Ready for QA**.
 
 ### Releases
 
