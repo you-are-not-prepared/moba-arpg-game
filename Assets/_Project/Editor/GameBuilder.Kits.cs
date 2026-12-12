@@ -200,13 +200,13 @@ namespace Moba.EditorTools
             return Done(s);
         }
 
-        // Ilsa: a frozen sweep that adds 2 Chill (1 from Permafrost's spell hit, 1 of its own).
+        // Ilsa: a frozen sweep that adds 2 Chill (Permafrost's spell-hit stack included).
         static AbilityDefinition FrozenStrike(Mats m)
         {
             var s = Strike(Signature<MeleeSpell>("FrozenStrike", "Frozen Strike", "FS", Rgb(0.55f, 0.8f, 1f),
                 "A frozen sweep in front of you that adds 2 Chill to everything it hits.",
                 Ranks(6f, 5.5f, 5f, 4.5f, 4f), Ranks(35f, 37f, 39f, 41f, 43f)), Ranks(60f, 85f, 110f, 135f, 160f), false, 2.5f, 100f);
-            s.chillStacks = 1;
+            s.chillStacks = 2;
             s.slow = 0.25f;
             s.slowSeconds = 1.5f;
             return Done(s);
@@ -501,7 +501,7 @@ namespace Moba.EditorTools
                 "Frost, melee. Ice bursts out all around you: heavy damage and 3 Chill to everything near you (a 35% slow from heroes without Permafrost).",
                 DamageType.Frost, true, Ranks(70f, 60f, 50f), 90f), Ranks(160f, 240f, 320f), false, 4f, 360f);
             s.targeting = AbilityTargeting.Instant;
-            s.chillStacks = 2;
+            s.chillStacks = 3;
             s.slow = 0.35f;
             s.slowSeconds = 2f;
             return Done(s);

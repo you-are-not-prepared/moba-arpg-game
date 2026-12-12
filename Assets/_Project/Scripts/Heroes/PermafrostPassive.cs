@@ -4,9 +4,9 @@ using UnityEngine;
 
 namespace Moba
 {
-    // Permafrost (Ilsa): her attacks and spell hits add Chill to enemies; enough Chill freezes them (see Chill). Spells
-    // can add more on top (Frozen Strike, Frost Nova: SpellHitEffects.Chill). Added by HeroDefinition.ApplyTo; talents
-    // raise the numbers (fewer stacks to freeze, a longer freeze).
+    // Permafrost (Ilsa): her attacks and spell hits add Chill to enemies; enough Chill freezes them (see Chill). Some
+    // spells add more (Frozen Strike, Frost Nova: SpellHitEffects.Chill is their total, the spell hit's own stack
+    // included). Added by HeroDefinition.ApplyTo; talents raise the numbers (fewer stacks to freeze, a longer freeze).
     [RequireComponent(typeof(Unit))]
     public class PermafrostPassive : MonoBehaviour
     {
@@ -24,6 +24,9 @@ namespace Moba
         Unit _unit;
         Attacker _attacker;
         readonly Dictionary<Unit, float> _lastSpellChill = new();
+        // The target and frame of the last spell-hit stack, so a spell's own Chill total counts it (TryChill).
+        Unit _hitTarget;
+        int _hitFrame = -1;
 
         void Awake()
         {
@@ -52,6 +55,8 @@ namespace Moba
             if (_lastSpellChill.TryGetValue(target, out float last) && now - last < spellHitInterval) return;
             _lastSpellChill[target] = now;
             if (_lastSpellChill.Count > 64) _lastSpellChill.Clear();
+            _hitTarget = target;
+            _hitFrame = Time.frameCount;
             AddTo(target, 1);
         }
 
@@ -60,12 +65,13 @@ namespace Moba
             && Chill.Add(target, _unit, stacks, seconds, slowPerStack, freezeAt,
                 freezeSeconds + HeroAscension.StunBonusOf(_unit), immuneSeconds);
 
-        // Spell hits that add Chill: true if the caster has Permafrost (whether or not it took), so the spell's plain
-        // slow is used only by other heroes.
-        public static bool TryChill(Unit caster, Unit target, int stacks)
+        // A spell hit that adds `total` Chill: the spell hit's own stack (if it just landed) counts toward it. Returns
+        // true if the caster has Permafrost (whether or not it took), so the spell's plain slow is used only by others.
+        public static bool TryChill(Unit caster, Unit target, int total)
         {
             if (caster == null || !caster.TryGetComponent(out PermafrostPassive permafrost) || !permafrost.enabled) return false;
-            permafrost.AddTo(target, stacks);
+            bool counted = permafrost._hitTarget == target && permafrost._hitFrame == Time.frameCount;
+            permafrost.AddTo(target, total - (counted ? 1 : 0));
             return true;
         }
     }

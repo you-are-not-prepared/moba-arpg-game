@@ -164,7 +164,7 @@ namespace Moba.EditorTools
         static AscensionTree IlsaAscension(Mats m) => Tree("ilsa", new[]
             {
                 P("Permafrost: enemies freeze at 1 less Chill.", t => t.freezeSooner = 1),
-                P("Deep Freeze: freezes last 0.5s longer.", t => t.stunDuration = 0.5f),
+                P("Deep Freeze: her freezes and stuns last 0.5s longer.", t => t.stunDuration = 0.5f),
                 P("Glacier: +250 max health.", t => t.maxHealth = 250f),
                 P("Permafrost: enemies freeze at 1 less Chill.", t => t.freezeSooner = 1),
             },

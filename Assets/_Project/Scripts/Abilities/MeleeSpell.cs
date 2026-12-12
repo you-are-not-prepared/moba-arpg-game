@@ -38,7 +38,7 @@ namespace Moba.Abilities
         public float executeFraction;
         [Tooltip("Heat the caster gains when the spell hits anything (Kindled Blade).")]
         public int heatStacks;
-        [Tooltip("Chill stacks added on top of the caster's Permafrost passive (Frozen Strike, Frost Nova).")]
+        [Tooltip("Chill stacks each hit adds in all, from a caster with Permafrost (Frozen Strike, Frost Nova).")]
         public int chillStacks;
         [Tooltip("0.3 = enemies hit are 30% slower for slowSeconds (with chillStacks: only from a caster without Permafrost).")]
         public float slow;

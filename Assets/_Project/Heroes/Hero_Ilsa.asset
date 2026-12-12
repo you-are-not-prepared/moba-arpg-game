@@ -123,7 +123,7 @@ MonoBehaviour:
         extraCharges: 0
       - id: ilsa_a2
         name: Wide Glacial Prison
-        flavor: 'Deep Freeze: freezes last 0.5s longer.'
+        flavor: 'Deep Freeze: her freezes and stuns last 0.5s longer.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
@@ -278,7 +278,7 @@ MonoBehaviour:
         extraCharges: 0
       - id: ilsa_b2
         name: Empowered Avalanche
-        flavor: 'Deep Freeze: freezes last 0.5s longer.'
+        flavor: 'Deep Freeze: her freezes and stuns last 0.5s longer.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
@@ -433,7 +433,7 @@ MonoBehaviour:
         extraCharges: 0
       - id: ilsa_c2
         name: Empowered Frost Nova
-        flavor: 'Deep Freeze: freezes last 0.5s longer.'
+        flavor: 'Deep Freeze: her freezes and stuns last 0.5s longer.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0

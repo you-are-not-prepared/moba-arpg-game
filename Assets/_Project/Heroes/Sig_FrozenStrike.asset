@@ -73,7 +73,7 @@ MonoBehaviour:
   stunSeconds: 0
   executeFraction: 0
   heatStacks: 0
-  chillStacks: 1
+  chillStacks: 2
   slow: 0.25
   slowSeconds: 1.5
   weaken: 0

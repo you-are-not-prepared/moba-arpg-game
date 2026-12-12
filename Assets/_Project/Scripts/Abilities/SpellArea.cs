@@ -26,7 +26,7 @@ namespace Moba.Abilities
         public Vector3 InnerCenter;
         public float InnerRadius;
         public float InnerStun;
-        // Chill stacks added on top of the caster's Permafrost passive (Frozen Strike, Frost Nova). A caster without
+        // Chill stacks this hit adds in all from a caster with Permafrost (Frozen Strike, Frost Nova). A caster without
         // Permafrost gets the plain slow above instead.
         public int Chill;
     }

@@ -44,6 +44,9 @@ namespace Moba
             chill._remaining = 0f;
             chill._immune = freezeSeconds + immuneSeconds;
             Stun.Apply(target, freezeSeconds);
+            // The stacks' slow ends with the freeze, so the immunity that follows is slow-free (this also shortens a
+            // slow from another source, which the stun covers anyway).
+            Slow.Limit(target, freezeSeconds);
             SpellLook.Play(SpellLookKind.Burst, DamageType.Frost, caster, target.transform.position, target.transform.forward,
                 target.radius + 0.6f, 0f);
             return true;
