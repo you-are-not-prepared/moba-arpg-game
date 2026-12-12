@@ -39,14 +39,17 @@ namespace Moba.Net
         // Marked (Hunter's Mark) by the unit's enemies.
         const uint StatusMarked = 32768;
         const uint StatusBlessed = 65536;
+        // Nyx's Ambush is ready (her body dims).
+        const uint StatusAmbush = 131072;
 
         Unit _unit;
-        bool _moving;
+        // Units that turn: whatever moves, and summons (Brann's turret turns to face what it shoots).
+        bool _turns;
 
         void Awake()
         {
             _unit = GetComponent<Unit>();
-            _moving = TryGetComponent(out NetworkTransform _);
+            _turns = TryGetComponent(out NetworkTransform _) || _unit.kind == UnitKind.Summon;
         }
 
         public override void OnNetworkSpawn()
@@ -86,7 +89,7 @@ namespace Moba.Net
 
         void LateUpdate()
         {
-            if (IsSpawned && !IsServer && _moving) transform.rotation = Quaternion.Euler(0f, _yaw.Value / 100f, 0f);
+            if (IsSpawned && !IsServer && _turns) transform.rotation = Quaternion.Euler(0f, _yaw.Value / 100f, 0f);
         }
 
         void PushState()
@@ -105,10 +108,11 @@ namespace Moba.Net
                                      | ((uint)Mathf.Min(Chill.StacksOf(_unit), Chill.MaxShown) << ChillShift)
                                      | (Silence.IsSilenced(_unit) ? StatusSilenced : 0)
                                      | (Mark.IsMarked(_unit) ? StatusMarked : 0)
-                                     | (Blessing.IsBlessed(_unit) ? StatusBlessed : 0));
+                                     | (Blessing.IsBlessed(_unit) ? StatusBlessed : 0)
+                                     | (AmbushPassive.IsReady(_unit) ? StatusAmbush : 0));
             // Whole points: small changes don't need sending.
             _shield.Value = Mathf.Ceil(Shield.AmountOf(_unit));
-            if (_moving) _yaw.Value = (ushort)(Mathf.RoundToInt(Mathf.Repeat(transform.eulerAngles.y, 360f) * 100f) % 36000);
+            if (_turns) _yaw.Value = (ushort)(Mathf.RoundToInt(Mathf.Repeat(transform.eulerAngles.y, 360f) * 100f) % 36000);
         }
 
         void ApplyTeam(Team team)
@@ -136,6 +140,7 @@ namespace Moba.Net
             Silence.SetFromServer(_unit, (_status.Value & StatusSilenced) != 0);
             Mark.SetFromServer(_unit, (_status.Value & StatusMarked) != 0);
             Blessing.SetFromServer(_unit, (_status.Value & StatusBlessed) != 0);
+            AmbushDim.SetFromServer(_unit, (_status.Value & StatusAmbush) != 0);
         }
 
         void DisableSimulation()
@@ -143,7 +148,7 @@ namespace Moba.Net
             foreach (MonoBehaviour behaviour in GetComponents<MonoBehaviour>())
             {
                 if (behaviour is NetworkBehaviour || behaviour is Unit || behaviour is HeroController
-                    || behaviour is TeamColors) continue;
+                    || behaviour is TeamColors || behaviour is IVisualOnly) continue;
                 behaviour.enabled = false;
             }
             if (TryGetComponent(out NavMeshAgent agent)) agent.enabled = false;
