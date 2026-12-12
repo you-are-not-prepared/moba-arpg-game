@@ -93,6 +93,7 @@ namespace Moba.UI
             BuildHeroTiles();
             SetUpLogin(root);
             SetUpHistory(root);
+            SetUpCodex(root);
             SetUpItemTooltip(root);
             SetUpPostMatch(root);
             SetUpLobby(root);
@@ -292,6 +293,7 @@ namespace Moba.UI
             _startScreen.EnableInClassList("hidden", screen != _startScreen);
             _selectScreen.EnableInClassList("hidden", screen != _selectScreen);
             _historyScreen.EnableInClassList("hidden", screen != _historyScreen);
+            _codexScreen.EnableInClassList("hidden", screen != _codexScreen);
             _postMatchScreen.EnableInClassList("hidden", screen != _postMatchScreen);
             HideItemTooltip(_itemTooltipAnchor);
             RefreshUpdateBar(screen);
