@@ -118,3 +118,31 @@ MonoBehaviour:
       - {x: 36, y: 0, z: -54}
       - {x: 50, y: 0, z: -38}
       - {x: 56, y: 0, z: 0}
+  - id: tidewater
+    displayName: Tidewater
+    description: Two shore lanes round a lagoon. Deep water blocks walking but not
+      sight or spells; bridges lead to the Guardian's islet and the two Shrines.
+      At low tide, every 2:00 for 40s, sandbars rise across the lagoon and Essence
+      Shards wash up on them.
+    sceneName: Map_Tidewater
+    blueCore: {x: 0, y: 0, z: -56}
+    redCore: {x: 0, y: 0, z: 56}
+    lanes:
+    - name: West
+      points:
+      - {x: 0, y: 0, z: -56}
+      - {x: -34, y: 0, z: -52}
+      - {x: -54, y: 0, z: -30}
+      - {x: -56, y: 0, z: 0}
+      - {x: -54, y: 0, z: 30}
+      - {x: -34, y: 0, z: 52}
+      - {x: 0, y: 0, z: 56}
+    - name: East
+      points:
+      - {x: 0, y: 0, z: -56}
+      - {x: 34, y: 0, z: -52}
+      - {x: 54, y: 0, z: -30}
+      - {x: 56, y: 0, z: 0}
+      - {x: 54, y: 0, z: 30}
+      - {x: 34, y: 0, z: 52}
+      - {x: 0, y: 0, z: 56}

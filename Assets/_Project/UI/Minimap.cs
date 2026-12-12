@@ -17,6 +17,7 @@ namespace Moba.UI
         static readonly Color NeutralColor = new(0.95f, 0.76f, 0.3f);
         // Breach's cracked walls, while they stand (the map picture shows the gap they leave).
         static readonly Color CrackedWallColor = new(0.88f, 0.48f, 0.18f);
+        static readonly Color SandbarColor = new(0.86f, 0.77f, 0.55f);
         readonly Vector3[] _corners = new Vector3[4];
         static readonly Color SelfColor = new(1f, 0.85f, 0.25f);
         static readonly Color ViewColor = new(1f, 1f, 1f, 0.85f);
@@ -117,6 +118,20 @@ namespace Moba.UI
             GameManager game = GameManager.Instance;
             if (game == null) return;
             Painter2D p = ctx.painter2D;
+
+            // Tidewater: the sandbars while the tide is out.
+            Objectives.Tide tide = Objectives.Tide.Instance;
+            if (tide != null && tide.BarsUp)
+                foreach (Objectives.Tide.Segment s in tide.segments)
+                {
+                    Objectives.Tide.Corners(s, _corners);
+                    p.fillColor = SandbarColor;
+                    p.BeginPath();
+                    p.MoveTo(WorldToLocal(_corners[0]));
+                    for (int i = 1; i < 4; i++) p.LineTo(WorldToLocal(_corners[i]));
+                    p.ClosePath();
+                    p.Fill();
+                }
 
             foreach (Objectives.CrackedWall wall in Objectives.CrackedWall.All)
             {

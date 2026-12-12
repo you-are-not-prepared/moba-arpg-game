@@ -10,7 +10,7 @@ namespace Moba.EditorTools
     // never change the NavMesh or sight. Each map has a theme; props are merged into one mesh per 20m chunk and material.
     public static partial class GameBuilder
     {
-        enum PropTheme { None, Forest, Zones, Cave, Ruins }
+        enum PropTheme { None, Forest, Zones, Cave, Ruins, Tropical }
 
         const float PropChunk = 20f;
 
@@ -144,6 +144,13 @@ namespace Moba.EditorTools
             public Material Terracotta => Get("Terracotta", new Color(0.76f, 0.38f, 0.25f));
             public Material TerracottaDark => Get("TerracottaDark", new Color(0.64f, 0.31f, 0.21f));
             public Material DryBush => Get("DryBush", new Color(0.46f, 0.45f, 0.24f));
+            public Material PalmTrunk => Get("PalmTrunk", new Color(0.55f, 0.43f, 0.29f));
+            public Material PalmLeaf => Get("PalmLeaf", new Color(0.26f, 0.56f, 0.22f));
+            public Material PalmLeafDark => Get("PalmLeafDark", new Color(0.18f, 0.44f, 0.2f));
+            public Material Coconut => Get("Coconut", new Color(0.36f, 0.26f, 0.15f));
+            public Material Shell => Get("Shell", new Color(0.96f, 0.9f, 0.82f));
+            public Material ShellPink => Get("ShellPink", new Color(0.95f, 0.7f, 0.64f));
+            public Material Driftwood => Get("Driftwood", new Color(0.66f, 0.6f, 0.5f));
         }
 
         // How far each solid cell is from open ground, in cells (8-way); outside the map counts as solid.
@@ -246,6 +253,40 @@ namespace Moba.EditorTools
                 }
             }
 
+            // A palm: a curved trunk in short tapered pieces, a crown of drooping fronds, a few coconuts.
+            void Palm(Vector3 at, float s)
+            {
+                float yaw = Range(0f, Mathf.PI * 2f);
+                var lean = new Vector3(Mathf.Cos(yaw), 0f, Mathf.Sin(yaw)) * Range(0.12f, 0.3f) * s;
+                const int pieces = 6;
+                float h = Range(2.6f, 3.4f) * s, piece = h / pieces;
+                Vector3 p = at;
+                for (int i = 0; i < pieces; i++)
+                {
+                    float r0 = Mathf.Lerp(0.2f, 0.12f, i / (float)pieces) * s, r1 = Mathf.Lerp(0.2f, 0.12f, (i + 1f) / pieces) * s;
+                    Cone(batches.For(m.PalmTrunk, at), p, r0, r1, piece * 1.05f, 6, yaw + i * 0.4f);
+                    p += Vector3.up * piece + lean * (i + 1) / pieces;
+                }
+                int fronds = rng.Next(6, 9);
+                for (int i = 0; i < fronds; i++)
+                {
+                    float a = yaw + i * Mathf.PI * 2f / fronds + Range(-0.2f, 0.2f);
+                    var dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                    var side = new Vector3(-dir.z, 0f, dir.x) * 0.32f * s;
+                    float length = Range(1.6f, 2.1f) * s;
+                    Vector3 mid = p + dir * length * 0.55f + Vector3.up * 0.3f * s, tip = p + dir * length + Vector3.down * Range(0.4f, 0.8f) * s;
+                    MeshBuilder leaf = batches.For(Chance(0.5f) ? m.PalmLeaf : m.PalmLeafDark, at);
+                    var normal = Vector3.Cross(tip - p, side);
+                    leaf.Triangle(p, mid - side, tip, normal);
+                    leaf.Triangle(p, tip, mid + side, normal);
+                    leaf.Triangle(p, mid - side, tip, -normal);
+                    leaf.Triangle(p, tip, mid + side, -normal);
+                }
+                for (int i = 0, n = rng.Next(0, 4); i < n; i++)
+                    Blob(batches.For(m.Coconut, at), p + new Vector3(Range(-0.2f, 0.2f), -0.15f, Range(-0.2f, 0.2f)) * s,
+                        Vector3.one * 0.13f * s, 0f, 0.1f, rng);
+            }
+
             void Brazier(Vector3 at)
             {
                 Cone(batches.For(m.Iron, at), at, 0.12f, 0.1f, 0.5f, 6, 0f);
@@ -318,6 +359,11 @@ namespace Moba.EditorTools
                         else if (Chance(0.5f)) Rock(at, Range(0.5f, 1f), m.Sandstone);
                         else if (Chance(0.4f)) Blob(batches.For(m.DryBush, at), at + Vector3.up * 0.3f, new Vector3(0.7f, 0.5f, 0.7f), Range(0f, Mathf.PI), 0.25f, rng);
                         break;
+                    case PropTheme.Tropical:
+                        if (d >= 3 && Chance(0.5f)) Palm(at, Mathf.Min(Range(0.85f, 1.15f), room / 1.1f));
+                        else if (Chance(0.45f)) Rock(at, Range(0.5f, 1f), m.Rock);
+                        else if (Chance(0.4f)) Blob(batches.For(m.PalmLeafDark, at), at + Vector3.up * 0.3f, new Vector3(0.7f, 0.45f, 0.7f), Range(0f, Mathf.PI), 0.25f, rng);
+                        break;
                 }
             }
 
@@ -344,6 +390,20 @@ namespace Moba.EditorTools
                     var p = new Vector3(x + Range(-0.5f, 0.5f) * groundSpacing, 0f, z + Range(-0.5f, 0.5f) * groundSpacing);
                     int i = SolidIndex(p);
                     if (i < 0 || solid[i]) continue;
+                    // Tidewater: nothing in the water; shells and driftwood on the sand.
+                    if (spec.Lagoon != null)
+                    {
+                        int sx = i % SolidSize, sz = i / SolidSize;
+                        if (spec.Lagoon.IsWet(sx, sz) || spec.Lagoon.OnBridge(p)) continue;
+                        if (OnBeach(spec.Lagoon, sx, sz))
+                        {
+                            if (Chance(0.25f))
+                                Blob(batches.For(m.Driftwood, p), p + Vector3.up * 0.04f, new Vector3(Range(0.5f, 0.9f), 0.07f, 0.09f), Range(0f, Mathf.PI), 0.15f, rng);
+                            else if (Chance(0.5f))
+                                Blob(batches.For(Chance(0.5f) ? m.Shell : m.ShellPink, p), p, new Vector3(Range(0.08f, 0.14f), 0.05f, Range(0.08f, 0.14f)), Range(0f, Mathf.PI), 0.3f, rng);
+                            continue;
+                        }
+                    }
                     if (DistanceToLanes(spec, p) < LaneHalfWidth + 0.6f
                         || spec.Strips.Any(s => DistanceToPolyline(s.Points, p) < s.Width * 0.5f + 0.3f)
                         || spec.Decor.Any(d => Vector3.Distance(Flat(p), Flat(d.Center)) < d.Radius + 0.5f)

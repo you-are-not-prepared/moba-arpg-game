@@ -89,6 +89,8 @@ namespace Moba.EditorTools
             public List<WallLine> Cracked = new();
             // Ground colour patches walls may stand on (Breach's city paving).
             public List<Floor> Floors = new();
+            // Tidewater's lagoon: water cut out of the ground, islets, bridges and sandbars (GameBuilder.Tidewater.cs).
+            public Lagoon Lagoon;
             public Color WallTop = new(0.5f, 0.48f, 0.43f), WallSide = new(0.38f, 0.36f, 0.33f);
             public List<Strip> Strips = new();
             public List<BrushSpot> Brush = new();
@@ -254,6 +256,7 @@ namespace Moba.EditorTools
                 },
             },
             BreachLayout(),
+            TidewaterLayout(),
         };
 
         // ---------- Heroes ----------
@@ -719,8 +722,10 @@ namespace Moba.EditorTools
 
             // --- Map geometry (everything under Map is baked into the NavMesh) ---
             var map = new GameObject("Map");
-            Primitive(PrimitiveType.Plane, "Ground", map.transform, Vector3.zero, new Vector3(MapHalfSize / 5f, 1f, MapHalfSize / 5f),
-                Mat($"Ground_{spec.Id}", spec.Ground)).isStatic = true;
+            // Tidewater's ground is a mesh with the lagoon cut out (BuildLagoon, inside BuildTerrain).
+            if (spec.Lagoon == null)
+                Primitive(PrimitiveType.Plane, "Ground", map.transform, Vector3.zero, new Vector3(MapHalfSize / 5f, 1f, MapHalfSize / 5f),
+                    Mat($"Ground_{spec.Id}", spec.Ground)).isStatic = true;
             BuildFloors(spec, map.transform);
             BuildLanes(spec, map.transform, Mat($"Lane_{spec.Id}", spec.Lane));
             foreach (Decor d in spec.Decor)
