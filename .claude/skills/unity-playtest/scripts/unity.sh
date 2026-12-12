@@ -155,8 +155,13 @@ pve() {
   done
   local scene="Map_${map^}"
   ev "Moba.MatchSettings.Mode = Moba.MatchMode.PvE; Moba.MatchSettings.Lineup.Clear(); $adds UnityEngine.SceneManagement.SceneManager.LoadScene(\"$scene\"); return \"loading $scene\";" >/dev/null
-  sleep 6
-  evv 'return UnityEngine.SceneManagement.SceneManager.GetActiveScene().name + ": " + Moba.GameManager.Instance.heroes.Count + " heroes";'
+  local r
+  for i in $(seq 1 20); do
+    sleep 2
+    r=$(evv "if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != \"$scene\" || Moba.GameManager.Instance == null || Moba.GameManager.Instance.heroes.Count == 0) return \"loading\"; return \"$scene: \" + Moba.GameManager.Instance.heroes.Count + \" heroes\";")
+    [ "$r" != "loading" ] && { echo "$r"; return 0; }
+  done
+  echo "$scene didn't load in 40 s: $r"; return 1
 }
 
 # Offline only: jumps the match clock to $1 seconds (objective timers, Tidewater's tide). On a game server the clock is
@@ -185,9 +190,10 @@ bot() {
     if (b == null) return \"no bot called ${1}\";
     var f = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance; var T = typeof(Moba.Bots.BotBrain);
     var lane = (UnityEngine.Vector3[])T.GetField(\"_lane\", f).GetValue(b); int wp = (int)T.GetField(\"_waypoint\", f).GetValue(b);
+    string way = lane == null || lane.Length == 0 ? \"no lane yet\" : \"waypoint \" + wp + \"/\" + (lane.Length - 1) + \" \" + lane[UnityEngine.Mathf.Clamp(wp, 0, lane.Length - 1)].ToString(\"0\");
     var u = b.GetComponent<Moba.Unit>(); var ag = b.GetComponent<UnityEngine.AI.NavMeshAgent>(); var hc = b.GetComponent<Moba.HeroController>();
     return b.name + (u.IsAlive ? \" at \" + b.transform.position.ToString(\"0\") : \" (dead)\") + \", health \" + (u.Health / u.maxHealth).ToString(\"0%\")
-      + \", waypoint \" + wp + \"/\" + (lane.Length - 1) + \" \" + lane[wp].ToString(\"0\") + \" (furthest \" + T.GetField(\"_furthest\", f).GetValue(b) + \")\"
+      + \", \" + way + \" (furthest \" + T.GetField(\"_furthest\", f).GetValue(b) + \")\"
       + \", retreating \" + T.GetField(\"_retreating\", f).GetValue(b) + \", heading for \" + (ag.hasPath ? ag.destination.ToString(\"0\") : \"nothing\")
       + \", attacking \" + (hc.AttackTarget != null ? hc.AttackTarget.name : \"nothing\");"
 }
