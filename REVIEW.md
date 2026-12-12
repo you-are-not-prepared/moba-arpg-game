@@ -22,6 +22,7 @@ What the automated PR review (`.github/workflows/claude-review.yml`) checks in t
 
 - The README is updated when the PR changes how something is played, built or run: controls, heroes, items, the match flow, the game server, or the testing helpers.
 - New heroes follow the `new-hero` skill and appear in the README's hero list.
+- **Logic diagrams:** when the PR changes logic shown in `docs/logic/` (each file lists its source files), the matching diagram is updated in the same PR, numbers included. Flag a diagram that no longer matches the code.
 
 ## Not worth a comment
 

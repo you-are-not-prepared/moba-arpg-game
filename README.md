@@ -458,6 +458,7 @@ Assets/_Project/
   Resources/   NetworkPrefabs (generated): prefabs the game server spawns
   Shaders/     Fog of war overlay, shield wall, ground ring
   UI/          UI Toolkit: HUD (+ inventory, cheats, scoreboard), options menu, frontend (+ history, Codex)
+docs/logic/    Diagrams of the game logic: damage, casting, objectives, match flow (see its README)
 ```
 
 ### Generated content: edit the builder, not the assets

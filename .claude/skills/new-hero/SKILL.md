@@ -1,6 +1,6 @@
 ---
 name: new-hero
-description: Add a new hero (champion) to moba-arpg-game, or change an existing hero's stats, resistances, passive, signature spell, ultimates or ascension talents. Covers the HeroSpec in GameBuilder, the signature spell in Q, the three ultimates chosen at level 6 (two unique + one shared), the ascension tree, new passive or spell mechanics (offline and on the game server), rebuilding scenes and the server, testing, and the README. Use when the user proposes a hero (often from a Discord hero proposal) or asks to rework one.
+description: Add a new hero (champion) to moba-arpg-game, or change an existing hero's stats, resistances, passive, signature spell, ultimates or ascension talents. Covers the HeroSpec in GameBuilder, the signature spell in Q, the three ultimates chosen at level 6 (two unique + one shared), the ascension tree, new passive or spell mechanics (offline and on the game server), rebuilding scenes and the server, testing, the README, and the hero's logic diagram page in docs/logic/heroes. Use when the user proposes a hero (often from a Discord hero proposal) or asks to rework one.
 ---
 
 # New hero (moba-arpg-game)
@@ -39,8 +39,8 @@ Everything else picks the hero up from the roster on its own: champion select, b
     | Physical | Arrow Storm | Whirlwind |
     | Lightning | Thunderstrike | – |
     | Fire | Meteor | Inferno |
-    | Air | Cyclone | – |
-    | Frost | Blizzard | – |
+    | Air | Cyclone | Tempest |
+    | Frost | Blizzard | Frost Nova |
     | Nature | Overgrowth | – |
 
   - a new type/range pair needs a new shared ultimate in `GameBuilder.Kits.cs`.
@@ -114,7 +114,16 @@ Everything else picks the hero up from the roster on its own: champion select, b
    - **PvP:** the signature, the ultimates and their visuals on a client connected to the game server.
 10. **Codex:** nothing to add for the hero itself. If the hero brought a **new rule** (a new status, a new kind of passive, a change to how damage types work), add or update its topic in `CodexText.Mechanics` (`UI/CodexText.cs`; e.g. `statuses`, `type-effects`, `sockets`). Check the hero's page: `play; codex <hero name>`, then `shot`.
 11. **README:** add a row to the **Heroes** table in `README.md` (hero, passive, signature, ultimates) and to the base-type table below it. If the hero introduced a new mechanic or shared ultimate, describe it where the README covers that system.
-12. Ship when the user asks, following CONTRIBUTING.md (the maintainer's user-level moba-ship skill carries it out).
+12. **Logic diagram page:** every hero has a page in `docs/logic/heroes/<id>.md`, which goes in the same PR as the hero.
+    - **New hero:** copy the closest hero's page, keep its sections (Kit, Passive, Ascension) and fill them from the code:
+      - stats, resistances and base type from the HeroSpec;
+      - Q and the three ultimates, with "(shared)" on the shared one;
+      - a flowchart of the passive, drawn from its component, with every number;
+      - the ascension tree: one node per talent with its level, generated name, ultimate upgrade and passive upgrade.
+    - Add a row to the **Heroes** table in `docs/logic/README.md`.
+    - **Changed hero:** update the numbers and flowcharts on its page. **Removed hero:** delete its page and its row.
+    - Check that the Mermaid blocks render (paste them into mermaid.live, or check the page on GitHub after pushing).
+13. Ship when the user asks, following CONTRIBUTING.md (the maintainer's user-level moba-ship skill carries it out).
 
 ## Notes
 
