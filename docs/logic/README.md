@@ -9,6 +9,23 @@ Diagrams of how the game's systems work, drawn from the code as it is on `dev`. 
 | [Map objectives](objectives.md) | Spawn timers, Essence Shards, Shrines, Juggernaut, Reliquary, Guardian and their rewards |
 | [Match flow](match-flow.md) | Queue, champion select, the match and its recording on the backend, leaving and rejoining |
 
+### Heroes
+
+One page per hero: stats, resistances and base type, the signature spell and the three ultimates, a flowchart of the passive, and the ascension tree.
+
+| Hero | Role and passive |
+|---|---|
+| [Kael](heroes/kael.md) | Ranger · Hunter's Mark |
+| [Vesh](heroes/vesh.md) | Chronomancer · Echo |
+| [Brann](heroes/brann.md) | Artificer · Masterwork Gear |
+| [Torvald](heroes/torvald.md) | Bulwark · Bulwark |
+| [Nyx](heroes/nyx.md) | Stalker · Ambush |
+| [Thessa](heroes/thessa.md) | Windrunner · Tailwind |
+| [Oren](heroes/oren.md) | Ember Duelist · Kindled Blade |
+| [Ilsa](heroes/ilsa.md) | Frostwarden · Permafrost |
+| [Maela](heroes/maela.md) | Grovekeeper · Verdant Bond |
+| [Corvin](heroes/corvin.md) | Stormcaller · Static Charge |
+
 ## Keeping them up to date
 
 - A PR that changes the logic a diagram shows updates that diagram in the same PR. Each file lists the source files it covers under **Source files**.
