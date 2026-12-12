@@ -48,11 +48,15 @@ namespace Moba.EditorTools
             public float Radius;
         }
 
+        // What stands at a lamp (GameBuilder.Props.cs): nothing, a brazier on the nearest ledge, or crystals round it.
+        enum LampProp { None, Brazier, Crystals }
+
         class Lamp
         {
             public Vector3 Position;
             public Color Color;
             public float Range = 12f, Intensity = 2f;
+            public LampProp Prop;
         }
 
         class MapLighting
@@ -121,10 +125,10 @@ namespace Moba.EditorTools
             var relic = new Color(0.75f, 0.55f, 1f);
             var lamps = new List<Lamp>();
             foreach (Vector3 p in new[] { P(-38, 12), P(38, 12), P(-28, -24), P(28, -24), P(-22, 44), P(22, 44), P(-39, 36), P(39, 36) })
-                lamps.Add(new Lamp { Position = p, Color = torch, Range = 13f, Intensity = 2.5f });
+                lamps.Add(new Lamp { Position = p, Color = torch, Range = 13f, Intensity = 2.5f, Prop = LampProp.Brazier });
             foreach (Vector3 p in new[] { P(0, -40), P(-10, -60), P(10, -60) })
-                lamps.Add(new Lamp { Position = p, Color = deep, Range = 15f, Intensity = 3f });
-            lamps.Add(new Lamp { Position = P(0, 14), Color = relic, Range = 14f, Intensity = 3f });
+                lamps.Add(new Lamp { Position = p, Color = deep, Range = 15f, Intensity = 3f, Prop = LampProp.Crystals });
+            lamps.Add(new Lamp { Position = P(0, 14), Color = relic, Range = 14f, Intensity = 3f, Prop = LampProp.Crystals });
             return lamps;
         }
 
@@ -282,7 +286,7 @@ namespace Moba.EditorTools
             var modifier = root.gameObject.AddComponent<NavMeshModifier>();
             modifier.overrideArea = true;
             modifier.area = 1; // Not Walkable
-            float height = spec.Cave ? 3.5f : 3f;
+            float height = WallHeight(spec);
             const float hiddenFloor = 0.9f;
             bool S(int x, int z) => x >= 0 && z >= 0 && x < SolidSize && z < SolidSize && solid[z * SolidSize + x];
 
@@ -618,6 +622,7 @@ namespace Moba.EditorTools
             var meshes = new List<Mesh>();
             Transform walls = BuildWalls(spec, solid, map, Mat($"WallTop_{spec.Id}", spec.WallTop), Mat($"WallSide_{spec.Id}", spec.WallSide), meshes);
             Transform brush = BuildBrush(spec, meshes);
+            Transform props = BuildProps(spec, solid, meshes); // before the lighting: braziers move their lamps
             if (meshes.Count > 0)
             {
                 AssetDatabase.CreateAsset(meshes[0], meshPath);
@@ -636,7 +641,7 @@ namespace Moba.EditorTools
 
             CreateCamps(spec, map);
             BuildLighting(spec, camera);
-            return brush != null ? new[] { walls, brush } : new[] { walls };
+            return new[] { walls, brush, props }.Where(t => t != null).ToArray();
         }
     }
 }
