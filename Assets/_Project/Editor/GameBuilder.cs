@@ -405,7 +405,7 @@ namespace Moba.EditorTools
             var spell = LoadOrCreate<ProjectileSpell>($"{HeroesDir}/Ult_SkybreakerArrow.asset");
             spell.displayName = "Skybreaker Arrow";
             spell.damageType = DamageType.Physical;
-            spell.description = "Looses a huge arrow that flies across the map, piercing and stunning every enemy it passes.";
+            spell.description = "Looses a huge arrow that flies across the map, piercing and stunning every enemy it passes (longer on a marked hero).";
             spell.cost = 0;
             spell.glyph = "SA";
             spell.color = new Color(0.35f, 0.78f, 0.45f);
@@ -419,6 +419,7 @@ namespace Moba.EditorTools
             spell.explosionRadius = 0f;
             spell.pierce = true;
             spell.stunDuration = 1.5f;
+            spell.markedStunBonus = 0.5f;
             spell.projectileSpeed = 26f;
             spell.maxDistance = 32f;
             spell.projectileSize = 1.4f;

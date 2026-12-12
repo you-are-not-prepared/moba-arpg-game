@@ -74,7 +74,7 @@ MonoBehaviour:
         id: kael_a
         name: Skybreaker Arrow
         flavor: Looses a huge arrow that flies across the map, piercing and stunning
-          every enemy it passes.
+          every enemy it passes (longer on a marked hero).
         maxHealth: 0
         maxMana: 0
         attackDamage: 0

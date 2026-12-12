@@ -23,6 +23,8 @@ namespace Moba.Abilities
             public float ForkAngle;
             public bool Pierce;
             public float StunDuration;
+            // Added to the stun on a target marked by the caster's team before this hit (Hunter's Mark).
+            public float MarkedStunBonus;
             public float Slow;
             public float SlowSeconds;
             // The first hit shortens the caster's other basic cooldowns by this many seconds.
@@ -323,10 +325,12 @@ namespace Moba.Abilities
             foreach (Unit u in targets)
             {
                 if (u == null || !u.IsTargetable) continue;
+                // Before the hit, since the hit itself marks it (Kael's Hunter's Mark).
+                bool wasMarked = _p.MarkedStunBonus > 0f && Mark.IsMarkedBy(u, _p.Team);
                 SpellHit.Deal(_p.Caster, u, _p.Damage * distance, _p.Mods, _p.ExplosionRadius > 0f ? center : from);
                 if (!u.IsAlive) continue;
                 if (_p.BurnDps > 0f) Burning.Apply(u, _p.BurnDps, _p.BurnDuration, _p.Caster, _p.DamageType);
-                if (_p.StunDuration > 0f) Stun.Apply(u, _p.StunDuration);
+                if (_p.StunDuration > 0f) Stun.Apply(u, _p.StunDuration + (wasMarked ? _p.MarkedStunBonus : 0f));
                 if (_p.Slow > 0f) Slow.Apply(u, _p.Slow, _p.SlowSeconds);
                 if (_p.Root > 0f) Root.Apply(u, _p.Root);
                 if (_p.AfflictTotal > 0f && _p.AfflictSeconds > 0f)

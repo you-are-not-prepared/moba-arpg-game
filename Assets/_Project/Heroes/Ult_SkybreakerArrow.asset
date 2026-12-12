@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Moba.Abilities.ProjectileSpell
   displayName: Skybreaker Arrow
   description: Looses a huge arrow that flies across the map, piercing and stunning
-    every enemy it passes.
+    every enemy it passes (longer on a marked hero).
   cost: 0
   sellsAtFullPrice: 0
   icon: {fileID: 0}
@@ -54,6 +54,7 @@ MonoBehaviour:
   explosionRadius: 0
   pierce: 1
   stunDuration: 1.5
+  markedStunBonus: 0.5
   slow: 0
   slowSeconds: 2
   chainJumps: 0
