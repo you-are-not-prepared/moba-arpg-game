@@ -681,6 +681,13 @@ namespace Moba.EditorTools
             // which turns references kept from before into nulls.
             var scenePaths = new List<string> { FrontendScenePath };
             foreach (LayoutSpec spec in specs) scenePaths.Add(BuildMapScene(spec));
+
+            // The minimap pictures exist once their scenes are built (the Codex shows them). Loaded fresh, as above.
+            layoutCatalog = AssetDatabase.LoadAssetAtPath<MapLayoutCatalog>(LayoutCatalogPath);
+            foreach (MapLayoutInfo info in layoutCatalog.layouts)
+                info.minimap = AssetDatabase.LoadAssetAtPath<Texture2D>($"{ScenesDir}/{info.sceneName}_Minimap.png");
+            EditorUtility.SetDirty(layoutCatalog);
+            AssetDatabase.SaveAssets();
             BuildFrontendScene();
 
             // The single-lane slice scene this replaces.
@@ -702,6 +709,11 @@ namespace Moba.EditorTools
             blueCore = spec.BlueCore,
             redCore = spec.RedCore,
             lanes = spec.Lanes.Select(l => new LanePath { name = l.name, points = l.points.ToArray() }).ToArray(),
+            objectives = spec.Objectives.Select(o => new MapObjectiveSpot { kind = o.Kind, position = o.Position }).ToArray(),
+            jungleCamps = spec.Camps.ToArray(),
+            hasBrush = spec.Brush.Count > 0,
+            crackedWalls = spec.Cracked.Count,
+            hasTide = spec.Lagoon != null,
         };
 
         // ---------- Map scenes ----------

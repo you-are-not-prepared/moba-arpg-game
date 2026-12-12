@@ -198,5 +198,24 @@ bot() {
       + \", attacking \" + (hc.AttackTarget != null ? hc.AttackTarget.name : \"nothing\");"
 }
 
+# Opens the start menu's Codex (in play mode, on the Frontend) and searches for $1 (optional). Prints the result
+# count and shows the first entry in the list; shot afterwards to look at it.
+#   play; codex tidewater; shot codex_tidewater
+codex() {
+  # The search goes into a C# string literal: escape backslashes and quotes.
+  local q=${1//\\/\\\\}; q=${q//\"/\\\"}
+  evv "var fc = UnityEngine.Object.FindObjectOfType<Moba.UI.FrontendController>(); if (fc == null) return \"no FrontendController: play from the Frontend first\";
+    typeof(Moba.UI.FrontendController).GetMethod(\"ShowCodex\", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(fc, null);
+    var root = fc.GetComponent<UnityEngine.UIElements.UIDocument>().rootVisualElement;
+    UnityEngine.UIElements.UQueryExtensions.Q<UnityEngine.UIElements.TextField>(root, \"codexSearch\").value = \"$q\";
+    string count = UnityEngine.UIElements.UQueryExtensions.Q<UnityEngine.UIElements.Label>(root, \"codexCount\").text, shown = \"nothing\";
+    var f = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance; var T = typeof(Moba.UI.FrontendController);
+    var list = UnityEngine.UIElements.UQueryExtensions.Q<UnityEngine.UIElements.ScrollView>(root, \"codexList\");
+    if (list.contentContainer.childCount > 0)
+      foreach (System.Collections.DictionaryEntry kv in (System.Collections.IDictionary)T.GetField(\"_codexRows\", f).GetValue(fc))
+        if (kv.Value == list.contentContainer[0]) { T.GetMethod(\"SelectCodexEntry\", f).Invoke(fc, new[] { kv.Key }); shown = (string)kv.Key.GetType().GetField(\"Name\").GetValue(kv.Key); }
+    return \"Codex: \" + count + \", showing \" + shown;"
+}
+
 # Settings Unity flips by itself (Unity Services toggle on builds/play). Never commit them.
 revert_noise() { git -C "$MOBA_TEST" checkout -q -- ProjectSettings/UnityConnectSettings.asset 2>/dev/null; git -C "$MOBA_TEST" status --short ProjectSettings; }

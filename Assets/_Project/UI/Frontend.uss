@@ -629,6 +629,197 @@
     margin-right: 12px;
 }
 
+/* ---------- Codex ---------- */
+
+.codex {
+    padding: 40px 56px;
+}
+
+.codex__body {
+    flex-direction: row;
+    flex-grow: 1;
+    min-height: 0;
+}
+
+.codex__categories {
+    width: 200px;
+    flex-shrink: 0;
+}
+
+.codex-category {
+    height: 44px;
+    margin: 0 0 8px 0;
+    padding: 0 16px;
+    font-size: 17px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-left;
+    border-width: 2px;
+    border-radius: 6px;
+    border-color: var(--border);
+    background-color: var(--panel);
+    color: var(--text);
+}
+
+.codex-category:hover {
+    border-color: var(--gold);
+}
+
+.codex-category--selected {
+    border-color: var(--accent-border);
+    background-color: rgb(50, 42, 20);
+    color: var(--gold);
+}
+
+.codex__middle {
+    width: 380px;
+    flex-shrink: 0;
+    margin: 0 20px;
+}
+
+.codex__count {
+    padding: 0;
+    margin: 8px 0 8px 2px;
+    font-size: 13px;
+    color: var(--text-dim);
+}
+
+.codex__list {
+    flex-grow: 1;
+}
+
+.codex-row {
+    flex-direction: row;
+    align-items: center;
+    min-height: 56px;
+    padding: 6px 12px;
+    margin-bottom: 6px;
+    border-width: 2px;
+    border-radius: 8px;
+    border-color: var(--border);
+    background-color: var(--panel);
+}
+
+.codex-row:hover {
+    border-color: var(--gold);
+}
+
+.codex-row--selected {
+    border-color: var(--accent-border);
+    background-color: rgb(40, 35, 22);
+}
+
+.codex-row__glyph {
+    width: 38px;
+    height: 38px;
+    margin-right: 12px;
+    padding: 0;
+    flex-shrink: 0;
+    font-size: 15px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    border-radius: 19px;
+    border-width: 2px;
+    border-color: rgb(20, 22, 28);
+    color: rgb(255, 255, 255);
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(0, 0, 0);
+}
+
+.codex-row__texts {
+    flex-shrink: 1;
+    min-width: 0;
+}
+
+.codex-row__name {
+    padding: 0;
+    margin: 0;
+    font-size: 16px;
+    -unity-font-style: bold;
+    color: var(--text);
+}
+
+.codex-row__summary {
+    padding: 0;
+    margin: 1px 0 0 0;
+    font-size: 12px;
+    white-space: normal;
+    color: var(--text-dim);
+}
+
+.codex__detail {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-width: 0;
+    padding: 16px 24px;
+    border-width: 2px;
+    border-radius: 10px;
+    border-color: var(--border);
+    background-color: var(--panel);
+}
+
+.codex-detail__names {
+    flex-shrink: 1;
+}
+
+.codex-detail__block {
+    margin-top: 14px;
+}
+
+/* The resistance hexagon's side labels reach past its box. */
+.codex-hexagon {
+    margin-left: 48px;
+}
+
+.codex-map {
+    width: 360px;
+    height: 360px;
+    border-width: 2px;
+    border-radius: 6px;
+    border-color: var(--border);
+    background-color: rgb(12, 15, 22);
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.codex-types {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.codex-types__item {
+    margin: 2px 14px 4px 0;
+}
+
+.codex-types__arrow {
+    padding: 0;
+    margin: 2px 14px 4px 0;
+    font-size: 16px;
+    -unity-font-style: bold;
+    color: var(--text-dim);
+}
+
+.codex-links {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.codex-link {
+    height: 32px;
+    margin: 4px 8px 0 0;
+    padding: 0 14px;
+    font-size: 14px;
+    border-width: 2px;
+    border-radius: 16px;
+    border-color: var(--border);
+    background-color: rgb(28, 34, 46);
+    color: var(--text);
+}
+
+.codex-link:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+}
+
 /* ---------- Match history ---------- */
 
 .history {

@@ -29,6 +29,7 @@ source .claude/skills/unity-playtest/scripts/unity.sh   # from the moba-arpg-gam
 | `matchtime <s>` / `fast <x>` | Jump the offline match clock (objective timers, the tide) / set the game speed (`fast 4` for bots, `fast 1` back) |
 | `navpath "x,z" "x,z" [mask]` | NavMesh path status and length (`-9` leaves out Tidewater's sandbars) |
 | `bot <name>` | A bot's position, health, lane waypoint, retreat, order and attack target |
+| `codex [search]` | Opens the start menu's Codex (play mode, Frontend) with a search; `shot` to look at it |
 
 ## Workflow
 

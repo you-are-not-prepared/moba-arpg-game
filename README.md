@@ -74,7 +74,7 @@ This starts the backend, then the game server. The first start takes a few minut
 ## The game
 
 ### Match flow
-- **Start screen:** log in, play offline, see your match history.
+- **Start screen:** log in, play offline, see your match history, open the **Codex** (below).
 - **Find a match:** choose **PvE** (3v3 against bots; your teammates are bots too) or **PvP** (find a match on the local game server: a short search, then champion select with the other players; see [Game server](#game-server-local-docker)).
 - **Champion select:**
   - Each visit rolls a random map.
@@ -251,6 +251,15 @@ The trees are in `Assets/_Project/Editor/GameBuilder.Ascension.cs` (first versio
 - **Fountain:** standing in your own base restores 10% of health and mana per second.
 - **Respawn:** after 5 seconds.
 - **Fog of war:** you see what your team sees: sight stops at walls, and brush hides enemies (see Maps). Enemy units in the fog are hidden.
+
+### Codex (start screen)
+An in-game reference to everything in the game (game#88): **Codex** on the start screen opens it, **Back** returns.
+- **Three columns:** the categories (Heroes, Spells, Ultimates, Items, Mods, Maps, Objectives, Mechanics, each with its count), the entries of the chosen one, and the selected entry's details.
+- **Search** above the list filters entries across every category by name and text, including what an adaptive spell is called for each damage type ("firebolt" finds Bolt).
+- **See also** buttons link entries to each other: a hero to its signature and ultimates, a spell to its hero, a map to its objectives, an objective to the maps that have it.
+- **From the game's data**, so new content shows up on its own: heroes (stats, passive, signature, ultimates, ascension talents, base type and the resistance hexagon) from the roster; signature spells and ultimates from the heroes' kits (cooldown and mana over the ranks, rank-1 numbers, damage type, who gets it; shared ultimates are the `Ult_Shared_*` assets); shop spells, items and mods from the shop catalog (with the mods that fit each spell and the spells each mod fits); maps from `MapLayoutCatalog` (description, lanes, objectives, jungle camps, brush, cracked walls, tide).
+- **Map pictures:** each map's minimap picture with the cores, lanes, objectives (diamonds) and jungle camps (dots) drawn on top (`UI/CodexMapPicture.cs`). GameBuilder fills `MapLayoutInfo.minimap`, `objectives`, `jungleCamps`, `hasBrush`, `crackedWalls` and `hasTide` from each layout, so a new map gets them on the next **Rebuild All Scenes**.
+- **Objectives and mechanics** have no data to read, so they are short hand-written topics in `UI/CodexText.cs` (Essence Shards, Shrines, Juggernaut, Reliquary, Guardian, cracked walls, the tide; damage types, the damage cycle, resistances, type effects, ascension, brush and sight, jungle camps, towers and cores, neutrals, the shop, spells and mod sockets, gold and XP, statuses, fountain and respawn). Keep them in step with this README when the rules change; which maps have each objective still comes from the layouts.
 
 ### Scoreboard (hold Tab)
 - One row per hero: level, K/D/A, CS, the four spells with their mod sockets, and the inventory.
@@ -448,7 +457,7 @@ Assets/_Project/
     *.cs        Core: Unit, Attacker, HeroController, CreepAI, TowerAI, FogOfWar, Vision (walls and brush), GameManager...
   Resources/   NetworkPrefabs (generated): prefabs the game server spawns
   Shaders/     Fog of war overlay, shield wall, ground ring
-  UI/          UI Toolkit: HUD (+ inventory, cheats, scoreboard), options menu, frontend (+ history)
+  UI/          UI Toolkit: HUD (+ inventory, cheats, scoreboard), options menu, frontend (+ history, Codex)
 ```
 
 ### Generated content: edit the builder, not the assets

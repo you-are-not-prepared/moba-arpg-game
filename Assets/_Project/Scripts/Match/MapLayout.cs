@@ -11,7 +11,17 @@ namespace Moba
         public Vector3[] points;
     }
 
-    // One map layout: its scene plus the lane geometry (for the champion-select preview and the minimap).
+    [Serializable]
+    public class MapObjectiveSpot
+    {
+        [Tooltip("GameBuilder's objective kind: shard, shrine, shrine_ember (and the other zone shrines), juggernaut, " +
+                 "reliquary, guardian.")]
+        public string kind;
+        public Vector3 position;
+    }
+
+    // One map layout: its scene plus the lane geometry (for the champion-select preview and the minimap), and what
+    // the map has for the Codex (picture, objectives, camps, cracked walls, tide). GameBuilder fills it all.
     [Serializable]
     public class MapLayoutInfo
     {
@@ -22,6 +32,15 @@ namespace Moba
         public Vector3 blueCore;
         public Vector3 redCore;
         public LanePath[] lanes;
+
+        [Header("Codex")]
+        [Tooltip("The minimap picture (walls, river, zones, brush), covering -70..70 on x and z.")]
+        public Texture2D minimap;
+        public MapObjectiveSpot[] objectives;
+        public Vector3[] jungleCamps;
+        public bool hasBrush;
+        public int crackedWalls;
+        public bool hasTide;
     }
 
     // The layout of the loaded map scene.
