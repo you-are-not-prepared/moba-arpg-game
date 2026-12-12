@@ -202,10 +202,12 @@ bot() {
 # count and shows the first entry in the list; shot afterwards to look at it.
 #   play; codex tidewater; shot codex_tidewater
 codex() {
+  # The search goes into a C# string literal: escape backslashes and quotes.
+  local q=${1//\\/\\\\}; q=${q//\"/\\\"}
   evv "var fc = UnityEngine.Object.FindObjectOfType<Moba.UI.FrontendController>(); if (fc == null) return \"no FrontendController: play from the Frontend first\";
     typeof(Moba.UI.FrontendController).GetMethod(\"ShowCodex\", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(fc, null);
     var root = fc.GetComponent<UnityEngine.UIElements.UIDocument>().rootVisualElement;
-    UnityEngine.UIElements.UQueryExtensions.Q<UnityEngine.UIElements.TextField>(root, \"codexSearch\").value = \"$1\";
+    UnityEngine.UIElements.UQueryExtensions.Q<UnityEngine.UIElements.TextField>(root, \"codexSearch\").value = \"$q\";
     string count = UnityEngine.UIElements.UQueryExtensions.Q<UnityEngine.UIElements.Label>(root, \"codexCount\").text, shown = \"nothing\";
     var f = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance; var T = typeof(Moba.UI.FrontendController);
     var list = UnityEngine.UIElements.UQueryExtensions.Q<UnityEngine.UIElements.ScrollView>(root, \"codexList\");

@@ -114,7 +114,7 @@ Everything else picks the hero up from the roster on its own: champion select, b
    - **PvP:** the signature, the ultimates and their visuals on a client connected to the game server.
 10. **Codex:** nothing to add for the hero itself. If the hero brought a **new rule** (a new status, a new kind of passive, a change to how damage types work), add or update its topic in `CodexText.Mechanics` (`UI/CodexText.cs`; e.g. `statuses`, `type-effects`, `sockets`). Check the hero's page: `play; codex <hero name>`, then `shot`.
 11. **README:** add a row to the **Heroes** table in `README.md` (hero, passive, signature, ultimates) and to the base-type table below it. If the hero introduced a new mechanic or shared ultimate, describe it where the README covers that system.
-11. Ship when the user asks, following CONTRIBUTING.md (the maintainer's user-level moba-ship skill carries it out).
+12. Ship when the user asks, following CONTRIBUTING.md (the maintainer's user-level moba-ship skill carries it out).
 
 ## Notes
 
