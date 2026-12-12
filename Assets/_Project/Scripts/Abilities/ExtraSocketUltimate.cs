@@ -6,6 +6,8 @@ namespace Moba.Abilities
     [CreateAssetMenu(menuName = "MOBA/Spells/Extra Socket Ultimate", fileName = "ExtraSocketUltimate")]
     public class ExtraSocketUltimate : AbilityDefinition
     {
+        public override bool DealsDamage => false;
+
         [Min(1)] public int bonusSockets = 1;
 
         public override bool IsPassive => true;

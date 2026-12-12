@@ -37,6 +37,7 @@ MonoBehaviour:
   - 
   - 
   - 
+  typeEffects: 0
   targeting: 1
   unitFilter: 0
   range: 10
@@ -57,6 +58,7 @@ MonoBehaviour:
   - 0
   enemySlow: 0.4
   enemyDamagePerSecond: 60
+  enemyDamagePerSecondByRank: []
   allyHealByRank:
   - 0
   allyMoveSpeed: 0

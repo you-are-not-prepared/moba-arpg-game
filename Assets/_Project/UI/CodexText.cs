@@ -1,0 +1,168 @@
+namespace Moba.UI
+{
+    // The Codex's hand-written text: objectives and mechanics, which have no data of their own to describe them.
+    // Heroes, spells, ultimates, items, mods and maps are read from the game's data (FrontendController.Codex).
+    // Keep these short and in step with the README ("The game") when the rules change.
+    public static class CodexText
+    {
+        public sealed class Topic
+        {
+            // Objective topics: GameBuilder's objective kind ("shard", "shrine"...), matched against
+            // MapLayoutInfo.objectives so the Codex can list the maps that have it. Zone shrines count as "shrine".
+            public string Id;
+            public string Name;
+            public string Glyph;
+            public string Summary;
+            public string Text;
+            // Ids of other topics to link to.
+            public string[] SeeAlso = System.Array.Empty<string>();
+        }
+
+        public static readonly Topic[] Objectives =
+        {
+            new()
+            {
+                Id = "shard", Name = "Essence Shards", Glyph = "ES", Summary = "Buff pickups, in waves",
+                Text = "Two shards appear at 1:00, then every 1:30; walk over one to take its buff for yourself: Haste " +
+                       "(faster), Might (more damage), Renewal (health and mana back) or Aegis (a shield).",
+                SeeAlso = new[] { "tide" },
+            },
+            new()
+            {
+                Id = "shrine", Name = "Shrines", Glyph = "SH", Summary = "Capture points from 2:00",
+                Text = "Stand in a shrine with no enemy hero inside to capture it. While your team holds it, it reveals the " +
+                       "area and gives every hero on the team gold and XP each second; on Zones each shrine gives its " +
+                       "zone's buff instead.",
+            },
+            new()
+            {
+                Id = "juggernaut", Name = "Juggernaut", Glyph = "JG", Summary = "Siege monster from 4:00",
+                Text = "A tough neutral whose Slam stuns. The team that kills it gets gold and XP, and the Juggernaut " +
+                       "rises on their side to push the nearest lane, dealing triple damage to towers and cores.",
+                SeeAlso = new[] { "neutrals", "towers" },
+            },
+            new()
+            {
+                Id = "reliquary", Name = "Reliquary", Glyph = "RQ", Summary = "A vault of mods from 5:00",
+                Text = "Three Vault Keepers guard it. Defeat them, then stand at the vault for 3 seconds to open it: every " +
+                       "hero on your team gets gold and a free pick of one of three mods that fit their spells.",
+                SeeAlso = new[] { "neutrals" },
+            },
+            new()
+            {
+                Id = "guardian", Name = "Guardian", Glyph = "GD", Summary = "The boss, from 8:00",
+                Text = "The strongest neutral: its Cleave and Shockwave punish crowds, so bring the team. Killing it gives " +
+                       "gold and XP, and the heroes alive get the Guardian's Blessing for 2:00: more damage, less damage " +
+                       "taken and health regeneration.",
+                SeeAlso = new[] { "neutrals" },
+            },
+            new()
+            {
+                Id = "cracked", Name = "Cracked walls", Glyph = "CW", Summary = "Breakable walls on Breach",
+                Text = "Walls marked by glowing cracks block walking and sight until heroes break them. Once broken, the " +
+                       "gap stays open for the rest of the match, opening shortcuts into the city.",
+            },
+            new()
+            {
+                Id = "tide", Name = "The tide", Glyph = "TD", Summary = "Low tide on Tidewater",
+                Text = "The tide goes out every 2:00 for 40 seconds, first at 1:00: sandbars rise across the lagoon and " +
+                       "Essence Shards wash up on them. Anyone still on a sandbar when the water returns is washed ashore.",
+                SeeAlso = new[] { "shard" },
+            },
+        };
+
+        public static readonly Topic[] Mechanics =
+        {
+            new()
+            {
+                Id = "damage-types", Name = "Damage types", Glyph = "DT", Summary = "Six elements for spells",
+                Text = "Every spell and ultimate deals one of six damage types. Auto attacks, creeps and towers are untyped.",
+                SeeAlso = new[] { "cycle", "resistances", "type-effects" },
+            },
+            new()
+            {
+                Id = "cycle", Name = "The damage cycle", Glyph = "DC", Summary = "Which type beats which",
+                Text = "Each type beats the next one in the cycle. A hit deals {advantage} more to a hero whose base type " +
+                       "it beats, and {advantage} less to a hero whose base type beats it.",
+                SeeAlso = new[] { "damage-types", "resistances" },
+            },
+            new()
+            {
+                Id = "resistances", Name = "Resistances", Glyph = "RS", Summary = "Damage taken per type",
+                Text = "Every hero takes more or less damage from each type: +25% means 25% less, -20% means 20% more. A " +
+                       "hero's highest resistance is its base damage type, which its spells deal.",
+                SeeAlso = new[] { "cycle" },
+            },
+            new()
+            {
+                Id = "type-effects", Name = "Type effects", Glyph = "TE", Summary = "Extra effects of shop spells",
+                Text = "Direct hits of the damaging shop spells add an effect from their type: Fire burns, Frost slows, " +
+                       "Nature heals you, Lightning arcs to another enemy, Physical hurts low-health targets more, Air " +
+                       "pushes back.",
+                SeeAlso = new[] { "damage-types" },
+            },
+            new()
+            {
+                Id = "ascension", Name = "Ascension", Glyph = "AS", Summary = "Choices at levels 6, 11 and 16",
+                Text = "At level 6 you choose your ultimate, which goes into R and sets your path. At 11 and 16 you choose " +
+                       "a talent from that path that strengthens the ultimate and your passive.",
+            },
+            new()
+            {
+                Id = "sight", Name = "Brush and sight", Glyph = "BS", Summary = "Fog of war, walls, brush",
+                Text = "You see what your team sees, and walls block sight. In brush you are hidden from enemies outside " +
+                       "it unless they come very close; attacking or casting from brush shows you for a moment.",
+            },
+            new()
+            {
+                Id = "camps", Name = "Jungle camps", Glyph = "JC", Summary = "Gold and XP off the lanes",
+                Text = "Two monsters that fight together, first at 1:00 and back 1:30 after they're cleared. The hero who " +
+                       "lands the last hit gets the gold and XP.",
+                SeeAlso = new[] { "neutrals" },
+            },
+            new()
+            {
+                Id = "towers", Name = "Towers and cores", Glyph = "TC", Summary = "Destroy the enemy core to win",
+                Text = "Each lane has two towers per team; the inner tower can't be hurt while the outer one stands, and " +
+                       "the core can't be hurt while any inner tower stands.",
+            },
+            new()
+            {
+                Id = "neutrals", Name = "Neutral monsters", Glyph = "NM", Summary = "Camps and objectives",
+                Text = "Neutrals never start a fight: attack them on purpose. Pulled too far from home, they walk back and " +
+                       "heal. Objective rewards go to every hero on the team that lands the last hit.",
+            },
+            new()
+            {
+                Id = "shop", Name = "The shop", Glyph = "SP", Summary = "Items, spells and mods",
+                Text = "Shop in your base, or anywhere while you're dead. Selling refunds 70% (signature spells 100%). Your " +
+                       "8 inventory slots hold everything until it's equipped.",
+                SeeAlso = new[] { "sockets" },
+            },
+            new()
+            {
+                Id = "sockets", Name = "Spells and mod sockets", Glyph = "MS", Summary = "Q, W, E and R",
+                Text = "Q starts with your signature spell; drag bought spells onto W and E, and mods onto a spell (3 " +
+                       "sockets each). A mod only works if it suits the spell. R is your ultimate.",
+                SeeAlso = new[] { "ascension", "shop" },
+            },
+            new()
+            {
+                Id = "economy", Name = "Gold, XP and levels", Glyph = "GX", Summary = "How you grow",
+                Text = "Gold comes from last hits, kills and towers, plus a little every second; XP from the kills you land, " +
+                       "up to level 18. Each level gives a skill point for Q, W or E, except the ascension levels.",
+            },
+            new()
+            {
+                Id = "statuses", Name = "Statuses", Glyph = "ST", Summary = "Stuns, slows and more",
+                Text = "Stun, freeze, root, slow, taunt, silence, weaken, burns and bleeds, shields and stealth: each shows " +
+                       "on the health bar while it lasts.",
+            },
+            new()
+            {
+                Id = "respawn", Name = "Fountain and respawn", Glyph = "FR", Summary = "Back in the fight",
+                Text = "Standing in your base restores health and mana quickly. Dead heroes respawn there after 5 seconds.",
+            },
+        };
+    }
+}

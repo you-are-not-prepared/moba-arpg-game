@@ -15,11 +15,11 @@ MonoBehaviour:
   id: vesh
   displayName: Vesh
   title: Chronomancer
-  description: Casts more often than anyone, then does it all again.
+  description: 'A mage whose spells strike twice: every hit echoes a moment later.'
   color: {r: 0.65, g: 0.45, b: 0.95, a: 1}
   glyph: V
   prefab: {fileID: 3486567018637327865, guid: 76166ca2d0148e544b0a231e173a9325, type: 3}
-  affinities:
+  resistances:
   - 0.05
   - 0.05
   - -0.1
@@ -30,10 +30,11 @@ MonoBehaviour:
   - {r: 0.55, g: 0.35, b: 0.95, a: 1}
   - {r: 0.8, g: 0.65, b: 1, a: 1}
   - {r: 0.88, g: 0.92, b: 1, a: 1}
-  passiveName: Quickened Mind
-  passiveDescription: All your cooldowns are 20% shorter.
+  passiveName: Echo
+  passiveDescription: 1.5s after one of your spells hits, an echo hits the same target
+    again for 30% of the damage (without its slows or stuns).
   extraProjectiles: 0
-  cooldownMultiplier: 0.8
+  cooldownMultiplier: 1
   itemStatMultiplier: 1
   healthPerLevelBonus: 0
   moveSpeedMultiplier: 1
@@ -51,6 +52,19 @@ MonoBehaviour:
   chargeEvery: 0
   chargeJumps: 1
   passiveEffectMaterial: {fileID: 0}
+  chillFreezeAt: 0
+  chillSlowPerStack: 0.06
+  cauterizeFraction: 0
+  bulwarkShare: 0
+  bulwarkRange: 5
+  ambushUnseenSeconds: 0
+  ambushBonus: 0.35
+  ambushSilenceSeconds: 1
+  markAttacks: 0
+  markSeconds: 4
+  markDamageBonus: 0.12
+  echoFraction: 0.3
+  echoDelay: 1.5
   ascension:
     paths:
     - ultimate: {fileID: 11400000, guid: 8deedc423caf0c74e950a697aa570909, type: 2}
@@ -83,16 +97,34 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       second:
       - id: vesh_a1
         name: Swift Rewind
-        flavor: 'Quickened Mind: cooldowns another 5% shorter.'
+        flavor: 'Echo: echoes deal 10% more of the damage.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
         attackSpeed: 0
         moveSpeed: 0
-        cooldownReduction: 0.05
+        cooldownReduction: 0
         ultimateCooldownReduction: 0.15
         ultimateDamage: 0
         ultimateRadius: 0
@@ -112,15 +144,33 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0.1
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       - id: vesh_a2
         name: Swift Rewind
-        flavor: 'Deep reserves: +150 max mana.'
+        flavor: 'Quickened Mind: cooldowns 10% shorter.'
         maxHealth: 0
-        maxMana: 150
+        maxMana: 0
         attackDamage: 0
         attackSpeed: 0
         moveSpeed: 0
-        cooldownReduction: 0
+        cooldownReduction: 0.1
         ultimateCooldownReduction: 0.1
         ultimateDamage: 0
         ultimateRadius: 0
@@ -140,16 +190,34 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       third:
       - id: vesh_a3
         name: Ever-Ready Rewind
-        flavor: 'Quickened Mind: cooldowns another 10% shorter.'
+        flavor: 'Echo: echoes come 0.5s sooner.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
         attackSpeed: 0
         moveSpeed: 0
-        cooldownReduction: 0.1
+        cooldownReduction: 0
         ultimateCooldownReduction: 0.2
         ultimateDamage: 0
         ultimateRadius: 0
@@ -169,19 +237,37 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0.5
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       - id: vesh_a4
         name: Ever-Ready Rewind
-        flavor: 'Folded time: spells deal 15% more damage.'
+        flavor: 'Quickened Mind: cooldowns 15% shorter.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
         attackSpeed: 0
         moveSpeed: 0
-        cooldownReduction: 0
+        cooldownReduction: 0.15
         ultimateCooldownReduction: 0.15
         ultimateDamage: 0
         ultimateRadius: 0
-        spellDamage: 0.15
+        spellDamage: 0
         extraProjectiles: 0
         itemStats: 0
         healthPerLevel: 0
@@ -197,6 +283,24 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
     - ultimate: {fileID: 11400000, guid: d1582d70cc3c2104cb59e85b93decdb1, type: 2}
       root:
         id: vesh_b
@@ -227,16 +331,34 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       second:
       - id: vesh_b1
         name: Crushing Time Stop
-        flavor: 'Quickened Mind: cooldowns another 5% shorter.'
+        flavor: 'Echo: echoes deal 10% more of the damage.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
         attackSpeed: 0
         moveSpeed: 0
-        cooldownReduction: 0.05
+        cooldownReduction: 0
         ultimateCooldownReduction: 0
         ultimateDamage: 0
         ultimateRadius: 0
@@ -256,15 +378,33 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0.1
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       - id: vesh_b2
         name: Wide Time Stop
-        flavor: 'Deep reserves: +150 max mana.'
+        flavor: 'Quickened Mind: cooldowns 10% shorter.'
         maxHealth: 0
-        maxMana: 150
+        maxMana: 0
         attackDamage: 0
         attackSpeed: 0
         moveSpeed: 0
-        cooldownReduction: 0
+        cooldownReduction: 0.1
         ultimateCooldownReduction: 0
         ultimateDamage: 0
         ultimateRadius: 0.2
@@ -284,16 +424,34 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       third:
       - id: vesh_b3
         name: Paralyzing Time Stop
-        flavor: 'Quickened Mind: cooldowns another 10% shorter.'
+        flavor: 'Echo: echoes come 0.5s sooner.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
         attackSpeed: 0
         moveSpeed: 0
-        cooldownReduction: 0.1
+        cooldownReduction: 0
         ultimateCooldownReduction: 0
         ultimateDamage: 0
         ultimateRadius: 0
@@ -313,19 +471,37 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0.5
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       - id: vesh_b4
         name: Ever-Ready Time Stop
-        flavor: 'Folded time: spells deal 15% more damage.'
+        flavor: 'Quickened Mind: cooldowns 15% shorter.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
         attackSpeed: 0
         moveSpeed: 0
-        cooldownReduction: 0
+        cooldownReduction: 0.15
         ultimateCooldownReduction: 0.2
         ultimateDamage: 0
         ultimateRadius: 0
-        spellDamage: 0.15
+        spellDamage: 0
         extraProjectiles: 0
         itemStats: 0
         healthPerLevel: 0
@@ -341,6 +517,24 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
     - ultimate: {fileID: 11400000, guid: e85940b504925b443b6226405b9d4f72, type: 2}
       root:
         id: vesh_c
@@ -372,16 +566,34 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       second:
       - id: vesh_c1
         name: Crushing Thunderstrike
-        flavor: 'Quickened Mind: cooldowns another 5% shorter.'
+        flavor: 'Echo: echoes deal 10% more of the damage.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
         attackSpeed: 0
         moveSpeed: 0
-        cooldownReduction: 0.05
+        cooldownReduction: 0
         ultimateCooldownReduction: 0
         ultimateDamage: 0
         ultimateRadius: 0
@@ -401,15 +613,33 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0.1
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       - id: vesh_c2
         name: Empowered Thunderstrike
-        flavor: 'Deep reserves: +150 max mana.'
+        flavor: 'Quickened Mind: cooldowns 10% shorter.'
         maxHealth: 0
-        maxMana: 150
+        maxMana: 0
         attackDamage: 0
         attackSpeed: 0
         moveSpeed: 0
-        cooldownReduction: 0
+        cooldownReduction: 0.1
         ultimateCooldownReduction: 0
         ultimateDamage: 0.2
         ultimateRadius: 0
@@ -429,16 +659,34 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       third:
       - id: vesh_c3
         name: Sweeping Thunderstrike
-        flavor: 'Quickened Mind: cooldowns another 10% shorter.'
+        flavor: 'Echo: echoes come 0.5s sooner.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
         attackSpeed: 0
         moveSpeed: 0
-        cooldownReduction: 0.1
+        cooldownReduction: 0
         ultimateCooldownReduction: 0
         ultimateDamage: 0
         ultimateRadius: 0.25
@@ -458,19 +706,37 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0.5
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       - id: vesh_c4
         name: Mighty Thunderstrike
-        flavor: 'Folded time: spells deal 15% more damage.'
+        flavor: 'Quickened Mind: cooldowns 15% shorter.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
         attackSpeed: 0
         moveSpeed: 0
-        cooldownReduction: 0
+        cooldownReduction: 0.15
         ultimateCooldownReduction: 0
         ultimateDamage: 0.3
         ultimateRadius: 0
-        spellDamage: 0.15
+        spellDamage: 0
         extraProjectiles: 0
         itemStats: 0
         healthPerLevel: 0
@@ -486,4 +752,22 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
   signature: {fileID: 11400000, guid: af2138e9449ae2d40a01a686cfc36a5e, type: 2}

@@ -80,7 +80,8 @@ namespace Moba
         void OnAnyDamaged(Unit victim, Unit source, float amount)
         {
             if (victim == _unit) DamageTaken += amount;
-            if (source != _unit) return;
+            // A turret's damage counts for its owner (Brann), like its kills.
+            if (Turret.Credit(source) != _unit) return;
             TotalDamage += amount;
             if (victim.kind == UnitKind.Hero) HeroDamage += amount;
         }

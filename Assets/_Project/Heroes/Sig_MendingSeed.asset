@@ -36,6 +36,7 @@ MonoBehaviour:
   - 
   - 
   - 
+  typeEffects: 0
   targeting: 2
   unitFilter: 1
   range: 7
@@ -52,11 +53,14 @@ MonoBehaviour:
   - 58
   - 62
   - 66
+  charges: 0
   healByRank:
-  - 70
-  - 100
-  - 130
-  - 160
-  - 190
+  - 80
+  - 110
+  - 140
+  - 170
+  - 200
   area: 0
   radius: 12
+  blessSecondsByRank: []
+  blessHeal: 0.3

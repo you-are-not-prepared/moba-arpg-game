@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8d0169af3750b348bffdcfd5ad474ee, type: 3}
+  m_Name: Spell_Vanish
+  m_EditorClassIdentifier: Assembly-CSharp::Moba.Abilities.StealthSpell
+  displayName: Vanish
+  description: 'Ambush and escape: turn invisible to enemies and move faster; your
+    first hit out of stealth deals more and slows.'
+  cost: 1
+  sellsAtFullPrice: 0
+  icon: {fileID: 0}
+  color: {r: 0.2, g: 0.45, b: 0.95, a: 1}
+  glyph: VA
+  tags: 48
+  damageType: 0
+  adaptive: 1
+  typeNames:
+  - Smokescreen
+  - Frost Mist
+  - Camouflage
+  - Flicker
+  - Vanish
+  - Fade
+  typeGlyphs:
+  - SM
+  - FM
+  - CA
+  - FL
+  - VA
+  - FA
+  typeEffects: 0
+  targeting: 0
+  unitFilter: 0
+  range: 0
+  areaRadius: 0
+  cooldownByRank:
+  - 24
+  - 22.5
+  - 21
+  - 19.5
+  - 18
+  manaCostByRank:
+  - 70
+  charges: 0
+  secondsByRank:
+  - 3
+  - 3.25
+  - 3.5
+  - 3.75
+  - 4
+  moveSpeed: 0.25
+  ambushBonus: 0.3
+  ambushSlow: 0.4
+  ambushSlowSeconds: 1.5

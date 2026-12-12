@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be075861e5ad53842a765f3b7f5f228b, type: 3}
+  m_Name: Spell_Riposte
+  m_EditorClassIdentifier: Assembly-CSharp::Moba.Abilities.ParrySpell
+  displayName: Riposte
+  description: 'Duelist: block all damage for a moment; if a hero hit you, strike
+    back around you and stun.'
+  cost: 1
+  sellsAtFullPrice: 0
+  icon: {fileID: 0}
+  color: {r: 0.2, g: 0.45, b: 0.95, a: 1}
+  glyph: RI
+  tags: 10
+  damageType: 0
+  adaptive: 1
+  typeNames:
+  - Ember Parry
+  - Ice Parry
+  - Bark Parry
+  - Static Parry
+  - Riposte
+  - Wind Parry
+  typeGlyphs:
+  - EP
+  - IP
+  - BP
+  - SP
+  - RI
+  - WP
+  typeEffects: 1
+  targeting: 0
+  unitFilter: 0
+  range: 0
+  areaRadius: 0
+  cooldownByRank:
+  - 14
+  - 13
+  - 12
+  - 11
+  - 10
+  manaCostByRank:
+  - 50
+  charges: 0
+  damageByRank:
+  - 80
+  - 120
+  - 160
+  - 200
+  - 240
+  stanceSeconds: 1
+  slowDuringStance: 0.5
+  radius: 3
+  blockedFraction: 0.25
+  stunSeconds: 1
+  refund: 0.5

@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 34f0ccdc6d8e50642a33b84bd854ce2a, type: 3}
+  m_Name: Ult_SecondBloom
+  m_EditorClassIdentifier: Assembly-CSharp::Moba.Abilities.HealSpell
+  displayName: Second Bloom
+  description: 'Blesses an allied hero (or yourself): a hit that would kill them
+    leaves them at 1 health and heals them instead.'
+  cost: 0
+  sellsAtFullPrice: 0
+  icon: {fileID: 0}
+  color: {r: 0.45, g: 0.8, b: 0.35, a: 1}
+  glyph: BL
+  tags: 0
+  damageType: 0
+  adaptive: 0
+  typeNames:
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  typeGlyphs:
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  typeEffects: 0
+  targeting: 2
+  unitFilter: 1
+  range: 8
+  areaRadius: 0
+  cooldownByRank:
+  - 90
+  - 80
+  - 70
+  manaCostByRank:
+  - 100
+  charges: 0
+  healByRank:
+  - 0
+  - 0
+  - 0
+  area: 0
+  radius: 12
+  blessSecondsByRank:
+  - 5
+  - 5.5
+  - 6
+  blessHeal: 0.3

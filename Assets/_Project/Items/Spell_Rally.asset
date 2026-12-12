@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6004a4cf7fc42d741bc5e3561c2a36bd, type: 3}
+  m_Name: Spell_Rally
+  m_EditorClassIdentifier: Assembly-CSharp::Moba.Abilities.RallySpell
+  displayName: Rally
+  description: 'Team engage or escape: you and nearby allied heroes run faster for
+    a moment and attack faster.'
+  cost: 1
+  sellsAtFullPrice: 0
+  icon: {fileID: 0}
+  color: {r: 0.2, g: 0.45, b: 0.95, a: 1}
+  glyph: RA
+  tags: 82
+  damageType: 0
+  adaptive: 1
+  typeNames:
+  - Battle Fervor
+  - Cold Resolve
+  - Wild Call
+  - Overcharge
+  - Rally
+  - Fair Winds
+  typeGlyphs:
+  - BF
+  - CR
+  - WC
+  - OV
+  - RA
+  - FW
+  typeEffects: 0
+  targeting: 0
+  unitFilter: 0
+  range: 0
+  areaRadius: 0
+  cooldownByRank:
+  - 20
+  - 19
+  - 18
+  - 17
+  - 16
+  manaCostByRank:
+  - 80
+  charges: 0
+  radius: 7
+  seconds: 4
+  moveSpeed: 0.3
+  moveSpeedSeconds: 2.5
+  attackSpeedByRank:
+  - 0.2
+  - 0.25
+  - 0.3
+  - 0.35
+  - 0.4

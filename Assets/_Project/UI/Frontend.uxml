@@ -41,6 +41,7 @@
                 <ui:Label name="startMessage" class="start__message hidden" />
                 <ui:Button name="findMatchButton" class="fe-button fe-button--primary start__button" text="Find a match" />
                 <ui:Button name="historyButton" class="fe-button start__button" text="Match history" />
+                <ui:Button name="codexButton" class="fe-button start__button" text="Codex" />
                 <ui:Button name="quitButton" class="fe-button start__button" text="Quit" />
             </ui:VisualElement>
 
@@ -70,6 +71,25 @@
             </ui:VisualElement>
             <ui:Label name="historyStatus" class="history__status hidden" />
             <ui:ScrollView name="historyList" class="history__list" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="codexScreen" class="screen codex hidden">
+            <ui:VisualElement class="history__header">
+                <ui:VisualElement class="history__heading">
+                    <ui:Label class="select__title" text="Codex" />
+                    <ui:Label class="history__summary" text="Every hero, spell, item, map, objective and rule in the game." />
+                </ui:VisualElement>
+                <ui:Button name="codexBack" class="fe-button" text="Back" />
+            </ui:VisualElement>
+            <ui:VisualElement class="codex__body">
+                <ui:VisualElement name="codexCategories" class="codex__categories" />
+                <ui:VisualElement class="codex__middle">
+                    <ui:TextField name="codexSearch" class="login__field codex__search" max-length="40" />
+                    <ui:Label name="codexCount" class="codex__count" />
+                    <ui:ScrollView name="codexList" class="codex__list" mode="Vertical" horizontal-scroller-visibility="Hidden" />
+                </ui:VisualElement>
+                <ui:ScrollView name="codexDetail" class="codex__detail" mode="Vertical" horizontal-scroller-visibility="Hidden" />
+            </ui:VisualElement>
         </ui:VisualElement>
 
         <ui:VisualElement name="postMatchScreen" class="screen history hidden">

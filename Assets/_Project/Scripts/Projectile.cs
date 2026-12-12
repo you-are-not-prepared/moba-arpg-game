@@ -13,10 +13,11 @@ namespace Moba
         Renderer _renderer;
         float _damage;
         float _speed;
+        DamageType _type;
 
         // visualOnly: just the shot (game-server clients); the damage is dealt by the server.
         public static void Launch(Vector3 from, Unit source, Unit target, float damage, float speed, float size,
-            Material material, bool visualOnly = false)
+            Material material, bool visualOnly = false, DamageType type = DamageType.None)
         {
             GameObject go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             go.name = "Projectile";
@@ -35,6 +36,7 @@ namespace Moba
             p._damage = damage;
             p._speed = speed;
             p._visualOnly = visualOnly;
+            p._type = type;
         }
 
         void Update()
@@ -56,7 +58,11 @@ namespace Moba
             _renderer.enabled = FogOfWar.ShouldShow(_team, transform.position);
             if ((transform.position - aim).sqrMagnitude < 0.04f)
             {
-                if (!_visualOnly) _target.TakeDamage(_damage, _source);
+                if (!_visualOnly)
+                {
+                    _target.TakeDamage(_damage, _source, _type);
+                    if (_source != null && _source.TryGetComponent(out Attacker attacker)) attacker.RaiseLanded(_target);
+                }
                 Destroy(gameObject);
             }
         }

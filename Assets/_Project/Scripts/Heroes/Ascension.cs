@@ -81,6 +81,24 @@ namespace Moba
         [Tooltip("Added to the healing from spell damage (0.1 = 10% more of the damage).")] public float allyHeal;
         [Tooltip("More enemies a charged spell's hit jumps to.")] public int chainJumps;
         [Tooltip("Charged spells come this many casts sooner (every 4th -> every 3rd).")] public int chargeSooner;
+        [Tooltip("Permafrost: this many fewer Chill stacks to freeze.")] public int freezeSooner;
+        [Tooltip("Charges added to spells with charges (Gale Step).")] public int extraCharges;
+        [Tooltip("Bulwark: added to the share of allies' damage taken (0.05 = 5%).")] public float bulwarkShare;
+        [Tooltip("Bulwark: metres added to its range.")] public float bulwarkRange;
+        [Tooltip("Ambush: seconds off the wait.")] public float ambushSooner;
+        [Tooltip("Ambush: added to the bonus (0.1 = +10% damage).")] public float ambushBonus;
+        [Tooltip("Ambush: seconds added to the silence.")] public float silenceSeconds;
+        [Tooltip("Hunter's Mark: seconds added to marks.")] public float markSeconds;
+        [Tooltip("Hunter's Mark: added to the damage bonus on marked heroes (0.05 = +5%).")] public float markDamage;
+        [Tooltip("Echo: added to the echo's share of the damage (0.1 = +10%).")] public float echoDamage;
+        [Tooltip("Echo: seconds off the echo's delay.")] public float echoSooner;
+        [Tooltip("Cauterize: added to the share of burn damage healed (0.15 = +15%).")] public float cauterize;
+        [Tooltip("Storm Orbs: orbs added.")] public int extraOrbs;
+        [Tooltip("Storm Orbs: seconds added.")] public float orbSeconds;
+        [Tooltip("Deploy Turret: turrets that can stand at once, added.")] public int extraTurrets;
+        [Tooltip("Deploy Turret: seconds added to turrets.")] public float turretSeconds;
+        [Tooltip("Deploy Turret: added to turret damage (0.3 = +30%).")] public float turretDamage;
+        [Tooltip("Second Bloom: seconds added to blessings.")] public float blessSeconds;
 
         public bool IsSet => !string.IsNullOrEmpty(name);
 
@@ -117,6 +135,24 @@ namespace Moba
             Pct(allyHeal, "of spell damage healed to allies");
             if (chainJumps != 0) lines.Add($"{Signed(chainJumps)} chain jump{(Math.Abs(chainJumps) == 1 ? "" : "s")} on charged spells");
             if (chargeSooner != 0) lines.Add($"charged spells {chargeSooner} cast{(chargeSooner == 1 ? "" : "s")} sooner");
+            if (freezeSooner != 0) lines.Add($"freeze at {freezeSooner} fewer Chill");
+            if (extraCharges != 0) lines.Add($"{Signed(extraCharges)} charge{(Math.Abs(extraCharges) == 1 ? "" : "s")} on spells with charges");
+            Pct(bulwarkShare, "of allies' damage taken by Bulwark");
+            if (bulwarkRange != 0f) lines.Add($"{Signed(bulwarkRange)}m Bulwark range");
+            if (ambushSooner != 0f) lines.Add($"Ambush ready {ambushSooner:0.##}s sooner");
+            Pct(ambushBonus, "Ambush damage");
+            Secs(silenceSeconds, "silence duration");
+            Secs(markSeconds, "mark duration");
+            Pct(markDamage, "damage to marked heroes");
+            Pct(echoDamage, "Echo damage");
+            if (echoSooner != 0f) lines.Add($"echoes {echoSooner:0.##}s sooner");
+            Pct(cauterize, "of burn damage healed by Cauterize");
+            if (extraOrbs != 0) lines.Add($"{Signed(extraOrbs)} Storm Orb{(Math.Abs(extraOrbs) == 1 ? "" : "s")}");
+            Secs(orbSeconds, "Storm Orbs duration");
+            if (extraTurrets != 0) lines.Add($"{Signed(extraTurrets)} turret{(Math.Abs(extraTurrets) == 1 ? "" : "s")} at once");
+            Secs(turretSeconds, "turret duration");
+            Pct(turretDamage, "turret damage");
+            Secs(blessSeconds, "blessing duration");
             return lines;
         }
 

@@ -15,8 +15,9 @@ MonoBehaviour:
   layouts:
   - id: classic
     displayName: Classic
-    description: Three lanes (top, middle, bottom) with jungle between them. Two
-      towers per lane per team; losing any lane's inner tower exposes the core.
+    description: Three lanes, a river running corner to corner through every objective,
+      and walled jungle rooms between the lanes. Two towers per lane per team; losing
+      any lane's inner tower exposes the core.
     sceneName: Map_Classic
     blueCore: {x: -48, y: 0, z: -48}
     redCore: {x: 48, y: 0, z: 48}
@@ -41,10 +42,37 @@ MonoBehaviour:
       - {x: 58, y: 0, z: -50}
       - {x: 58, y: 0, z: 30}
       - {x: 48, y: 0, z: 48}
+    minimap: {fileID: 2800000, guid: 0084faddf20986c4592b60442b6c77c9, type: 3}
+    objectives:
+    - kind: shard
+      position: {x: -10, y: 0, z: 10}
+    - kind: shard
+      position: {x: 10, y: 0, z: -10}
+    - kind: shrine
+      position: {x: -40, y: 0, z: 40}
+    - kind: shrine
+      position: {x: 40, y: 0, z: -40}
+    - kind: juggernaut
+      position: {x: 24, y: 0, z: -24}
+    - kind: guardian
+      position: {x: -24, y: 0, z: 24}
+    jungleCamps:
+    - {x: -42, y: 0, z: -9}
+    - {x: -9, y: 0, z: -42}
+    - {x: 42, y: 0, z: 9}
+    - {x: 9, y: 0, z: 42}
+    - {x: -34, y: 0, z: 15}
+    - {x: 15, y: 0, z: -34}
+    - {x: 34, y: 0, z: -15}
+    - {x: -15, y: 0, z: 34}
+    hasBrush: 1
+    crackedWalls: 0
+    hasTide: 0
   - id: zones
     displayName: Zones
-    description: Two lanes bending through four zones and past an open centre. Zone
-      modifiers will come later; for now the zones are just terrain.
+    description: Two lanes bending through four zones (Ember, Grove, Frost, Storm),
+      and a middle path from each base to the Guardian. Each zone's shrine gives
+      the team holding it the zone's buff.
     sceneName: Map_Zones
     blueCore: {x: -55, y: 0, z: 0}
     redCore: {x: 55, y: 0, z: 0}
@@ -67,10 +95,35 @@ MonoBehaviour:
       - {x: 18, y: 0, z: -30}
       - {x: 40, y: 0, z: -22}
       - {x: 55, y: 0, z: 0}
+    minimap: {fileID: 2800000, guid: ea1a2f9e01a005c4197e3a1e24ec2878, type: 3}
+    objectives:
+    - kind: shard
+      position: {x: 0, y: 0, z: 42}
+    - kind: shard
+      position: {x: 0, y: 0, z: -42}
+    - kind: shrine_ember
+      position: {x: -28, y: 0, z: -32}
+    - kind: shrine_grove
+      position: {x: -28, y: 0, z: 32}
+    - kind: shrine_frost
+      position: {x: 28, y: 0, z: -32}
+    - kind: shrine_storm
+      position: {x: 28, y: 0, z: 32}
+    - kind: guardian
+      position: {x: 0, y: 0, z: 0}
+    jungleCamps:
+    - {x: -43, y: 0, z: 41}
+    - {x: -43, y: 0, z: -41}
+    - {x: 43, y: 0, z: 41}
+    - {x: 43, y: 0, z: -41}
+    hasBrush: 1
+    crackedWalls: 0
+    hasTide: 0
   - id: delve
     displayName: Delve
     description: One lane down a mine shaft to the deep core and back up the other
-      side. Rock walls on every side; the fights happen in the tunnel.
+      side, carved out of solid rock. Side chambers hold the shards and the Reliquary;
+      back tunnels lead from each base to it.
     sceneName: Map_Delve
     blueCore: {x: -50, y: 0, z: 50}
     redCore: {x: 50, y: 0, z: 50}
@@ -86,3 +139,114 @@ MonoBehaviour:
       - {x: 44, y: 0, z: -4}
       - {x: 32, y: 0, z: 26}
       - {x: 50, y: 0, z: 50}
+    minimap: {fileID: 2800000, guid: 7b27fd248c158424f8e401a51a930d77, type: 3}
+    objectives:
+    - kind: shard
+      position: {x: -24, y: 0, z: -14}
+    - kind: shard
+      position: {x: 24, y: 0, z: -14}
+    - kind: shrine
+      position: {x: 0, y: 0, z: -52}
+    - kind: juggernaut
+      position: {x: 0, y: 0, z: -63}
+    - kind: reliquary
+      position: {x: 0, y: 0, z: 8}
+    jungleCamps: []
+    hasBrush: 0
+    crackedWalls: 0
+    hasTide: 0
+  - id: breach
+    displayName: Breach
+    description: Three lanes; mid runs through a walled ruined city with the Reliquary
+      in its vault and the Juggernaut in its armoury. The city is sealed but for
+      the mid gates, and its six cracked walls can be broken by heroes for good.
+    sceneName: Map_Breach
+    blueCore: {x: -56, y: 0, z: 0}
+    redCore: {x: 56, y: 0, z: 0}
+    lanes:
+    - name: North
+      points:
+      - {x: -56, y: 0, z: 0}
+      - {x: -50, y: 0, z: 38}
+      - {x: -36, y: 0, z: 54}
+      - {x: 36, y: 0, z: 54}
+      - {x: 50, y: 0, z: 38}
+      - {x: 56, y: 0, z: 0}
+    - name: Mid
+      points:
+      - {x: -56, y: 0, z: 0}
+      - {x: 56, y: 0, z: 0}
+    - name: South
+      points:
+      - {x: -56, y: 0, z: 0}
+      - {x: -50, y: 0, z: -38}
+      - {x: -36, y: 0, z: -54}
+      - {x: 36, y: 0, z: -54}
+      - {x: 50, y: 0, z: -38}
+      - {x: 56, y: 0, z: 0}
+    minimap: {fileID: 2800000, guid: 80362dd11e55c974b913b1e040055ab9, type: 3}
+    objectives:
+    - kind: shard
+      position: {x: 0, y: 0, z: 42}
+    - kind: shard
+      position: {x: 0, y: 0, z: -42}
+    - kind: reliquary
+      position: {x: 0, y: 0, z: 19}
+    - kind: juggernaut
+      position: {x: 0, y: 0, z: -19}
+    jungleCamps:
+    - {x: -22, y: 0, z: 43}
+    - {x: -22, y: 0, z: -43}
+    - {x: 22, y: 0, z: 43}
+    - {x: 22, y: 0, z: -43}
+    hasBrush: 1
+    crackedWalls: 6
+    hasTide: 0
+  - id: tidewater
+    displayName: Tidewater
+    description: Two shore lanes round a lagoon. Deep water blocks walking but not
+      sight or spells; bridges lead to the Guardian's islet and the two Shrines.
+      At low tide, every 2:00 for 40s, sandbars rise across the lagoon and Essence
+      Shards wash up on them.
+    sceneName: Map_Tidewater
+    blueCore: {x: 0, y: 0, z: -56}
+    redCore: {x: 0, y: 0, z: 56}
+    lanes:
+    - name: West
+      points:
+      - {x: 0, y: 0, z: -56}
+      - {x: -34, y: 0, z: -52}
+      - {x: -54, y: 0, z: -30}
+      - {x: -56, y: 0, z: 0}
+      - {x: -54, y: 0, z: 30}
+      - {x: -34, y: 0, z: 52}
+      - {x: 0, y: 0, z: 56}
+    - name: East
+      points:
+      - {x: 0, y: 0, z: -56}
+      - {x: 34, y: 0, z: -52}
+      - {x: 54, y: 0, z: -30}
+      - {x: 56, y: 0, z: 0}
+      - {x: 54, y: 0, z: 30}
+      - {x: 34, y: 0, z: 52}
+      - {x: 0, y: 0, z: 56}
+    minimap: {fileID: 2800000, guid: 650c70126211a774388937a4435a788e, type: 3}
+    objectives:
+    - kind: guardian
+      position: {x: 0, y: 0, z: 0}
+    - kind: shrine
+      position: {x: -23, y: 0, z: 6}
+    - kind: shrine
+      position: {x: 23, y: 0, z: -6}
+    - kind: shard
+      position: {x: -20, y: 0, z: -22}
+    - kind: shard
+      position: {x: 20, y: 0, z: 22}
+    jungleCamps:
+    - {x: -24, y: 0, z: -42}
+    - {x: 24, y: 0, z: -42}
+    - {x: -24, y: 0, z: 42}
+    - {x: 24, y: 0, z: 42}
+    hasBrush: 1
+    crackedWalls: 0
+    hasTide: 1

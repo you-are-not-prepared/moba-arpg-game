@@ -158,6 +158,35 @@ namespace Moba.Net
             return id;
         }
 
+        // ---------- Map objectives (game#51) ----------
+
+        // Server: an objective appeared or was taken (the HUD's banner).
+        public void BroadcastObjective(Objectives.ObjectiveEventKind kind, int spot, Team team)
+        {
+            if (IsSpawned && IsServer) ObjectiveClientRpc((byte)kind, (byte)spot, (byte)team);
+        }
+
+        [ClientRpc]
+        void ObjectiveClientRpc(byte kind, byte spot, byte team)
+        {
+            if (IsServer) return;
+            Objectives.ObjectiveEvents.Raise((Objectives.ObjectiveEventKind)kind, spot, (Team)team, broadcast: false);
+        }
+
+        // Server, four times a second: each objective's countdown (-1 = up), who holds it, its progress and variant.
+        public void BroadcastObjectiveTimers(float[] seconds, byte[] holders, float[] progress, byte[] progressTeams,
+            byte[] variants)
+        {
+            if (IsSpawned && IsServer) ObjectiveTimersClientRpc(seconds, holders, progress, progressTeams, variants);
+        }
+
+        [ClientRpc(Delivery = RpcDelivery.Unreliable)]
+        void ObjectiveTimersClientRpc(float[] seconds, byte[] holders, float[] progress, byte[] progressTeams, byte[] variants)
+        {
+            if (IsServer) return;
+            Objectives.ObjectiveSpawner.Instance?.SetFromServer(seconds, holders, progress, progressTeams, variants);
+        }
+
         // Server: show an adaptive spell's effect (SpellLook) on every client.
         public void BroadcastLook(SpellLookKind kind, DamageType type, Unit caster, Vector3 position, Vector3 direction,
             float radius, float delay)
@@ -189,6 +218,35 @@ namespace Moba.Net
         {
             if (IsServer) return;
             Unit.ShowDamageFromServer(Resolve(victim), Resolve(source), amount, (DamageType)type, at);
+        }
+
+        // Server: Storm Orbs circling a caster (the clients' copy is look-only).
+        public void BroadcastOrbs(Unit caster, int count, float seconds, float radius, float turnsPerSecond, float size,
+            DamageType type)
+        {
+            if (IsSpawned && IsServer)
+                OrbsClientRpc(Reference(caster), (byte)count, seconds, radius, turnsPerSecond, size, (byte)type);
+        }
+
+        [ClientRpc]
+        void OrbsClientRpc(NetworkObjectReference caster, byte count, float seconds, float radius, float turnsPerSecond,
+            float size, byte type)
+        {
+            if (IsServer) return;
+            OrbitingOrbs.StartFromServer(Resolve(caster), count, seconds, radius, turnsPerSecond, size, (DamageType)type);
+        }
+
+        // Server: one of a caster's orbs hit something and is gone.
+        public void BroadcastOrbSpent(Unit caster, int index)
+        {
+            if (IsSpawned && IsServer) OrbSpentClientRpc(Reference(caster), (byte)index);
+        }
+
+        [ClientRpc]
+        void OrbSpentClientRpc(NetworkObjectReference caster, byte index)
+        {
+            if (IsServer) return;
+            OrbitingOrbs.SpendFromServer(Resolve(caster), index);
         }
 
         // A unit as an RPC argument (an empty reference if it isn't a spawned network object).

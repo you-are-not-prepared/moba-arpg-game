@@ -1,0 +1,88 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86eaac281d467364cbe953ef8db44895, type: 3}
+  m_Name: Spell_Rend
+  m_EditorClassIdentifier: Assembly-CSharp::Moba.Abilities.MeleeSpell
+  displayName: Rend
+  description: A quick strike in front of you; enemies hit bleed, up to 3 bleeds
+    on the same target.
+  cost: 1
+  sellsAtFullPrice: 0
+  icon: {fileID: 0}
+  color: {r: 0.2, g: 0.45, b: 0.95, a: 1}
+  glyph: RE
+  tags: 26
+  damageType: 0
+  adaptive: 1
+  typeNames:
+  - Searing Cut
+  - Rime Cut
+  - Thorn Rake
+  - Shock Slash
+  - Rend
+  - Razor Wind
+  typeGlyphs:
+  - SC
+  - RC
+  - TR
+  - SS
+  - RE
+  - RW
+  typeEffects: 1
+  targeting: 1
+  unitFilter: 0
+  range: 0
+  areaRadius: 0
+  cooldownByRank:
+  - 3
+  - 2.75
+  - 2.5
+  - 2.25
+  - 2
+  manaCostByRank:
+  - 20
+  - 22.5
+  - 25
+  - 27.5
+  - 30
+  charges: 0
+  damageByRank:
+  - 40
+  - 55
+  - 70
+  - 85
+  - 100
+  reach: 3
+  coneAngle: 60
+  lineLength: 0
+  lineWidth: 1.5
+  windup: 0
+  lunge: 0
+  lungeSeconds: 0.25
+  lungeHeight: 0.8
+  landingRadius: 2.2
+  stunSeconds: 0
+  executeFraction: 0
+  heatStacks: 0
+  chillStacks: 0
+  slow: 0
+  slowSeconds: 1.5
+  weaken: 0
+  weakenSeconds: 4
+  afflictByRank:
+  - 60
+  - 80
+  - 100
+  - 120
+  - 140
+  afflictSeconds: 4
+  afflictStacks: 3

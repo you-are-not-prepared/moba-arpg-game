@@ -130,10 +130,23 @@ namespace Moba
             }
 
             // Stunned (or mid-leap): frozen in place, input ignored; orders resume when it wears off.
-            bool stunned = Stun.IsStunned(_unit) || Leap.IsLeaping(_unit);
-            if (_agent.isOnNavMesh) _agent.isStopped = stunned;
+            bool stunned = Stun.IsStunned(_unit) || Leap.IsLeaping(_unit) || Channel.IsChanneling(_unit);
+            if (_agent.isOnNavMesh) _agent.isStopped = stunned || Root.IsRooted(_unit);
             if (stunned)
             {
+                UpdateIndicators();
+                return;
+            }
+
+            // Taunted: input and orders are ignored; the hero attacks its taunter.
+            Unit taunter = Taunt.SourceOf(_unit);
+            if (taunter != null)
+            {
+                CancelTargeting();
+                _pendingCastSlot = NoSlot;
+                _attackMoving = false;
+                _attackTarget = taunter;
+                UpdateAttack();
                 UpdateIndicators();
                 return;
             }
@@ -265,7 +278,7 @@ namespace Moba
         }
 
         // The player only acts on what their team can see; bots don't use fog of war.
-        bool CanSee(Unit u) => !isPlayer || u.IsVisibleToPlayer;
+        bool CanSee(Unit u) => !Stealth.IsHiddenFrom(u, _unit.team) && (!isPlayer || u.IsVisibleToPlayer);
 
         void ClearOrders()
         {

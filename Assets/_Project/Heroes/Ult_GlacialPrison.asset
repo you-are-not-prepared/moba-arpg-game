@@ -37,6 +37,7 @@ MonoBehaviour:
   - 
   - 
   - 
+  typeEffects: 0
   targeting: 1
   unitFilter: 0
   range: 9
@@ -47,6 +48,7 @@ MonoBehaviour:
   - 70
   manaCostByRank:
   - 100
+  charges: 0
   radius: 3.5
   delay: 0.75
   durationByRank:
@@ -57,6 +59,7 @@ MonoBehaviour:
   - 2
   enemySlow: 0.3
   enemyDamagePerSecond: 0
+  enemyDamagePerSecondByRank: []
   allyHealByRank:
   - 0
   allyMoveSpeed: 0

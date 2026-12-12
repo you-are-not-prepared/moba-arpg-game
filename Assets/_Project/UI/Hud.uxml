@@ -11,8 +11,11 @@
                 <ui:Label name="kdaLabel" class="stat" text="0 / 0" />
                 <ui:Label name="timeLabel" class="stat stat--time" text="00:00" />
                 <ui:Label name="waveLabel" class="stat" text="Next wave 0" />
+                <ui:Label name="objectivesLabel" class="stat stat--objectives hidden" text="" />
             </ui:VisualElement>
         </ui:VisualElement>
+
+        <ui:Label name="objectiveBanner" class="objective-banner hidden" picking-mode="Ignore" text="" />
 
         <ui:VisualElement name="bottomBar" class="bottom-bar" picking-mode="Ignore">
             <ui:VisualElement name="heroPanel" class="panel hero-panel">
@@ -93,6 +96,12 @@
             <ui:VisualElement name="scoreAllyRows" picking-mode="Ignore" />
             <ui:Label class="scoreboard__team scoreboard__team--enemy" text="ENEMY TEAM" picking-mode="Ignore" />
             <ui:VisualElement name="scoreEnemyRows" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="relicPick" class="panel relic-pick hidden">
+            <ui:Label name="relicPickTitle" class="relic-pick__title" text="RELIQUARY · TAKE A MOD" picking-mode="Ignore" />
+            <ui:VisualElement name="relicPickCards" class="relic-pick__cards" />
+            <ui:Label name="relicPickMore" class="relic-pick__more hidden" picking-mode="Ignore" />
         </ui:VisualElement>
 
         <ui:VisualElement name="ascension" class="ascension hidden" picking-mode="Ignore">

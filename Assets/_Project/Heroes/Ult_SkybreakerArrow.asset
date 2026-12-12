@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Moba.Abilities.ProjectileSpell
   displayName: Skybreaker Arrow
   description: Looses a huge arrow that flies across the map, piercing and stunning
-    every enemy it passes.
+    every enemy it passes (longer on a marked hero).
   cost: 0
   sellsAtFullPrice: 0
   icon: {fileID: 0}
@@ -37,6 +37,7 @@ MonoBehaviour:
   - 
   - 
   - 
+  typeEffects: 0
   targeting: 1
   unitFilter: 0
   range: 0
@@ -47,17 +48,30 @@ MonoBehaviour:
   - 40
   manaCostByRank:
   - 100
+  charges: 0
   baseDamage: 200
   damagePerRank: 100
   explosionRadius: 0
   pierce: 1
   stunDuration: 1.5
+  markedStunBonus: 0.5
   slow: 0
   slowSeconds: 2
   chainJumps: 0
   chainFraction: 0.6
   boltMaterial: {fileID: 0}
   cooldownRefund: 0
+  windup: 0
+  distanceBonus: 0
+  rootByRank:
+  - 0
+  afflictByRank:
+  - 0
+  afflictSeconds: 5
+  afflictSpreads: 0
+  pullToCaster: 0
+  allyHealByRank:
+  - 0
   projectileSpeed: 26
   maxDistance: 32
   projectileSize: 1.4

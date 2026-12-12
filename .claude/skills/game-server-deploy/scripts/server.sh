@@ -54,3 +54,12 @@ nobots_override() {
   printf 'services:\n  game-server:\n    environment:\n      MOBA_BOTS: "0"\n' > "$f"
   echo "$f"
 }
+
+# A compose override that runs one map (classic, zones, delve, breach, tidewater), with $2 bots per team (default 1).
+# Normal server again: deploy (with no override).
+#   deploy "$(map_override tidewater)"
+map_override() {
+  local f="${TMPDIR:-/tmp}/moba-map-$1.yml"
+  printf 'services:\n  game-server:\n    environment:\n      MOBA_MAP: "%s"\n      MOBA_BOTS: "%s"\n' "$1" "${2:-1}" > "$f"
+  echo "$f"
+}

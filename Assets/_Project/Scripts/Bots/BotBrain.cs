@@ -1,6 +1,8 @@
 using Moba.Abilities;
 using Moba.Items;
+using Moba.Objectives;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace Moba.Bots
 {
@@ -13,6 +15,9 @@ namespace Moba.Bots
     //     structures that its own creeps are tanking;
     //   - never walks into enemy tower range unless allied creeps are there to take the shots, and stays out of the
     //     enemy fountain until the enemy core can be hit;
+    //   - with no enemy hero around, goes for map objectives near it (game#51): picks up Essence Shards, captures
+    //     Shrines its team doesn't hold, opens a Reliquary whose keepers are dead, and fights the Juggernaut,
+    //     Guardian or Reliquary keepers only with at least one allied hero there and no enemy hero close;
     //   - with nothing to do, walks its lane toward the enemy base.
     // It gives orders through HeroController, exactly like the player's input would.
     [RequireComponent(typeof(HeroController))]
@@ -25,9 +30,15 @@ namespace Moba.Bots
         public float acquireRange = 8f;
         [Tooltip("Enemy heroes within this edge distance are fought or fled from.")]
         public float heroRange = 9f;
+        [Tooltip("Map objectives within this distance are worth leaving the lane for.")]
+        public float objectiveRange = 22f;
+        [Tooltip("Neutral monsters are only fought with this many allied heroes (the bot included) near them...")]
+        public int objectiveGroup = 2;
+        [Tooltip("...and no enemy hero this close to them.")]
+        public float objectiveSafeRange = 14f;
         [Tooltip("With this much gold (and something to buy), the bot walks home to shop.")]
         public int recallGold = 1500;
-        [Tooltip("Buy spells for every slot, mods and items. Off for now: bots buy one spell (the shop's first, Fireball) " +
+        [Tooltip("Buy spells for every slot, mods and items. Off for now: bots buy one spell (the shop's first, Bolt) " +
                  "for Q and nothing else, until items and prices are balanced.")]
         public bool fullShopping;
 
@@ -42,6 +53,10 @@ namespace Moba.Bots
         Shop _enemyShop;
         Vector3[] _lane;
         int _waypoint;
+        // The furthest waypoint headed for while on the lane (see Advance).
+        int _furthest;
+        // Further than this from the lane (its half-width is 5m) counts as off it.
+        const float OffLane = 9f;
         bool _retreating;
         float _nextThink;
         Vector3 _lastMove;
@@ -54,6 +69,7 @@ namespace Moba.Bots
         {
             _lane = lane;
             _waypoint = 0;
+            _furthest = 0;
         }
 
         void Awake()
@@ -89,6 +105,7 @@ namespace Moba.Bots
             {
                 _retreating = false;
                 _waypoint = 0;
+                _furthest = 0;
                 return;
             }
             if (Stun.IsStunned(_unit)) return;
@@ -99,7 +116,8 @@ namespace Moba.Bots
 
         void Think()
         {
-            Unit enemyHero = _unit.FindClosestEnemy(heroRange, u => u.kind == UnitKind.Hero);
+            // Only heroes the team can see: walls and brush hide them from bots too (Vision).
+            Unit enemyHero = _unit.FindClosestEnemy(heroRange, u => u.kind == UnitKind.Hero && Vision.CanSee(_unit.team, u));
 
             if (HealthFraction < retreatHealth) _retreating = true;
             // Go home to spend a pile of gold when no enemy hero is around.
@@ -112,6 +130,7 @@ namespace Moba.Bots
                 {
                     _retreating = false;
                     _waypoint = 0;
+                    _furthest = 0;
                 }
                 else
                 {
@@ -129,6 +148,7 @@ namespace Moba.Bots
             }
 
             if (UseAbilities(enemyHero) || _hero.HasPendingCast) return;
+            if (enemyHero == null && GoForObjective()) return;
 
             Unit target = ChooseTarget(enemyHero);
             if (target != null)
@@ -179,13 +199,22 @@ namespace Moba.Bots
         {
             if (_lane == null || _lane.Length == 0) return;
             Vector3 pos = transform.position;
-            while (_waypoint < _lane.Length - 1)
+            // Off the lane (an objective took the bot away): rejoin it at the nearest point, but no further along than
+            // it had got. Seen from the middle of a map whose lanes ring it (Tidewater), every segment looks passed, and
+            // the bot would walk off to wait at the enemy base.
+            int nearest = NearestLaneSegment(pos, out float off);
+            if (off > OffLane)
+                _waypoint = Mathf.Min(nearest + 1, Mathf.Max(_furthest, 1));
+            else
             {
-                Vector3 segment = _lane[_waypoint + 1] - _lane[_waypoint];
-                bool passed = Vector3.Dot(segment, pos - _lane[_waypoint]) > 0f;
-                bool reached = (Flat(pos) - Flat(_lane[_waypoint])).sqrMagnitude < 4f;
-                if (!passed && !reached) break;
-                _waypoint++;
+                while (_waypoint < _lane.Length - 1)
+                {
+                    Vector3 segment = _lane[_waypoint + 1] - _lane[_waypoint];
+                    bool passed = Vector3.Dot(segment, pos - _lane[_waypoint]) > 0f;
+                    if (!passed && !Reached(pos, _lane[_waypoint])) break;
+                    _waypoint++;
+                }
+                _furthest = Mathf.Max(_furthest, _waypoint);
             }
 
             Vector3 goal = _lane[_waypoint];
@@ -200,6 +229,156 @@ namespace Moba.Bots
                 MoveTo(goal);
         }
 
+        // Within 2m of a waypoint, or of the nearest point anyone can stand on: lanes start at the core, and where the
+        // core blocks the ground round its centre (Map_Zones) the bot would otherwise wait in base for good.
+        static bool Reached(Vector3 pos, Vector3 waypoint)
+        {
+            if ((Flat(pos) - Flat(waypoint)).sqrMagnitude < 4f) return true;
+            return NavMesh.SamplePosition(waypoint, out NavMeshHit hit, 4f, NavMesh.AllAreas)
+                   && (Flat(pos) - Flat(hit.position)).sqrMagnitude < 4f;
+        }
+
+        // ---------- Map objectives ----------
+
+        // Returns true if it gave an order for an objective this think.
+        bool GoForObjective()
+        {
+            // New objectives only with at least half health; a monster fight goes on until the bot retreats.
+            bool fresh = HealthFraction >= 0.5f;
+            Vector3 pos = transform.position;
+            float range = objectiveRange * objectiveRange;
+
+            // A neutral monster: only as a group (a jungle camp alone), with no enemy hero near it. Keep at it once the
+            // fight started.
+            Unit monster = null;
+            float best = range;
+            foreach (Unit u in Unit.All)
+            {
+                if (u.kind != UnitKind.Monster || u.team != Team.Neutral || !u.IsTargetable) continue;
+                float d = (Flat(u.transform.position) - Flat(pos)).sqrMagnitude;
+                if (d >= best || !SafeToTake(u.transform.position)) continue;
+                bool engaged = _hero.AttackTarget == u;
+                int group = u.TryGetComponent(out CampMonster _) ? 1 : objectiveGroup;
+                if (!engaged && (!fresh || AlliesNear(u.transform.position) < group)) continue;
+                if (!Winnable(u)) continue;
+                best = d;
+                monster = u;
+            }
+            if (monster != null)
+            {
+                _hero.OrderAttack(monster);
+                return true;
+            }
+            if (!fresh) return false;
+
+            // A Reliquary whose keepers are dead: stand next to it until it opens.
+            foreach (Reliquary vault in Reliquary.All)
+            {
+                if (!vault.CanOpen || (Flat(vault.transform.position) - Flat(pos)).sqrMagnitude > range) continue;
+                if (!SafeToTake(vault.transform.position)) continue;
+                StandAt(vault.transform.position, vault.OpenDistance - 0.6f);
+                return true;
+            }
+
+            // A shard: the nearest one in reach.
+            EssenceShard shard = null;
+            best = range;
+            foreach (EssenceShard s in EssenceShard.All)
+            {
+                float d = (Flat(s.transform.position) - Flat(pos)).sqrMagnitude;
+                if (d >= best || IsUnsafe(s.transform.position)) continue;
+                // Tidewater: a shard on a sandbar only with time to get there and off before the water is back.
+                if (Tide.Instance != null && Tide.Instance.OnSandbar(s.transform.position) && !Tide.Instance.SafeForBots) continue;
+                best = d;
+                shard = s;
+            }
+            if (shard != null)
+            {
+                MoveTo(shard.transform.position);
+                return true;
+            }
+
+            // A shrine we don't hold, or one the enemy is running down: stand in it until it's ours.
+            Shrine shrine = null;
+            best = range;
+            foreach (Shrine s in Shrine.All)
+            {
+                bool ours = s.Holder == _unit.team && s.Progress >= 1f;
+                float d = (Flat(s.transform.position) - Flat(pos)).sqrMagnitude;
+                if (ours || d >= best || IsUnsafe(s.transform.position)) continue;
+                if (ObjectiveSpawner.Instance != null && s.Spot >= 0 && ObjectiveSpawner.Instance.SecondsUntil(s.Spot) > 0f) continue;
+                best = d;
+                shrine = s;
+            }
+            if (shrine != null)
+            {
+                StandAt(shrine.transform.position, shrine.radius * 0.6f);
+                return true;
+            }
+            return false;
+        }
+
+        // Within `distance` of `center` (on the side the bot is on, so it doesn't walk into what's in the middle).
+        void StandAt(Vector3 center, float distance)
+        {
+            Vector3 away = Flat(transform.position - center);
+            if (away.sqrMagnitude <= distance * distance)
+            {
+                Hold();
+                return;
+            }
+            MoveTo(center + away.normalized * Mathf.Max(0.5f, distance - 0.5f));
+        }
+
+        bool SafeToTake(Vector3 point)
+        {
+            if (IsUnsafe(point)) return false;
+            foreach (Unit u in Unit.All)
+                if (u.kind == UnitKind.Hero && u.IsAlive && u.IsEnemyOf(_unit) && u.team != Team.Neutral
+                    && (Flat(u.transform.position) - Flat(point)).sqrMagnitude < objectiveSafeRange * objectiveSafeRange)
+                    return false;
+            return true;
+        }
+
+        // A rough damage race: the allied heroes near a monster (and the monsters fighting next to it) by attack
+        // damage per second and health. Spells, armour and resistances are left out, hence the wide margin.
+        bool Winnable(Unit monster)
+        {
+            float ourDps = 0f, ourHealth = 0f, theirDps = 0f, theirHealth = 0f;
+            Vector3 at = Flat(monster.transform.position);
+            foreach (Unit u in Unit.All)
+            {
+                if (!u.IsAlive) continue;
+                float d = (Flat(u.transform.position) - at).sqrMagnitude;
+                if (u.kind == UnitKind.Hero && u.team == _unit.team && d < objectiveRange * objectiveRange)
+                {
+                    ourDps += Dps(u);
+                    ourHealth += u.Health;
+                }
+                else if (u.kind == UnitKind.Monster && u.team == Team.Neutral && d < 100f)
+                {
+                    theirDps += Dps(u);
+                    theirHealth += u.Health;
+                }
+            }
+            if (ourDps <= 0f) return false;
+            if (theirDps <= 0f) return true;
+            return theirHealth / ourDps < 0.6f * (ourHealth / theirDps);
+        }
+
+        static float Dps(Unit u) =>
+            u.TryGetComponent(out Attacker a) ? a.TotalDamage * a.attacksPerSecond * a.attackSpeedMultiplier : 0f;
+
+        int AlliesNear(Vector3 point)
+        {
+            int count = 0;
+            foreach (Unit u in Unit.All)
+                if (u.kind == UnitKind.Hero && u.IsAlive && u.team == _unit.team
+                    && (Flat(u.transform.position) - Flat(point)).sqrMagnitude < objectiveRange * objectiveRange)
+                    count++;
+            return count;
+        }
+
         // ---------- Abilities ----------
 
         // Returns true if a cast was ordered this think.
@@ -211,6 +390,15 @@ namespace Moba.Bots
                 AbilityDefinition ability = _abilities.GetSlot(slot).ability;
                 switch (ability)
                 {
+                    case ProjectileSpell wave when wave.allyHealByRank is { Length: > 0 } && wave.allyHealByRank[0] > 0f:
+                    {
+                        // Mending Wave: toward a hurt ally, else at an enemy hero.
+                        Unit ally = HurtAlly(wave.maxDistance * 0.85f, 0.75f);
+                        if (ally == _unit) ally = null;
+                        Unit target = ally ?? (enemyHero != null && _unit.EdgeDistanceTo(enemyHero) <= wave.maxDistance * 0.85f ? enemyHero : null);
+                        if (target != null && _hero.OrderCast(slot, target.transform.position, null)) return true;
+                        break;
+                    }
                     case ProjectileSpell spell:
                     {
                         Unit target = enemyHero != null && _unit.EdgeDistanceTo(enemyHero) <= spell.maxDistance * 0.85f
@@ -235,11 +423,78 @@ namespace Moba.Bots
                     case MeleeSpell melee:
                     {
                         // Lunge toward a hero in dash range; swing at whatever is in reach.
-                        float reach = melee.lunge ? melee.range : melee.reach;
+                        float reach = melee.lunge ? melee.range : melee.lineLength > 0f ? melee.lineLength : melee.reach;
                         Unit target = enemyHero != null && _unit.EdgeDistanceTo(enemyHero) <= reach ? enemyHero : null;
                         if (target == null && !melee.lunge && ManaFraction > 0.5f)
                             target = _unit.FindClosestEnemy(reach, u => u.kind == UnitKind.Creep && !IsUnsafe(u.transform.position));
                         if (target != null && _hero.OrderCast(slot, target.transform.position, null)) return true;
+                        break;
+                    }
+                    case ChargeSpell charge:
+                    {
+                        if (enemyHero != null && WantsToFight(enemyHero) && _unit.EdgeDistanceTo(enemyHero) <= charge.distance - 1f
+                            && _hero.OrderCast(slot, enemyHero.transform.position, null)) return true;
+                        // A dash through enemies (Gale Step) also clears creeps, keeping a charge back to escape with.
+                        if (!charge.passThrough || slot == AbilityCaster.UltimateSlot || ManaFraction <= 0.5f
+                            || _abilities.GetSlot(slot).charges < _abilities.MaxChargesOf(slot)) break;
+                        Unit creep = _unit.FindClosestEnemy(charge.distance * 0.7f,
+                            u => u.kind == UnitKind.Creep && !IsUnsafe(u.transform.position));
+                        if (creep != null && _hero.OrderCast(slot, creep.transform.position, null)) return true;
+                        break;
+                    }
+                    case TauntSpell taunt:
+                        if (enemyHero != null && _unit.EdgeDistanceTo(enemyHero) <= taunt.radius - 0.5f
+                            && _hero.OrderCast(slot, default, null)) return true;
+                        break;
+                    case ParrySpell:
+                        if (enemyHero != null && _unit.EdgeDistanceTo(enemyHero) <= 3f && _hero.OrderCast(slot, default, null)) return true;
+                        break;
+                    case ShieldSpell shield:
+                    {
+                        Unit ally = HurtAlly(shield.range, 0.7f);
+                        if (ally == null && enemyHero != null && _unit.EdgeDistanceTo(enemyHero) <= 5f) ally = _unit;
+                        if (ally != null && _hero.OrderCast(slot, ally.transform.position, ally)) return true;
+                        break;
+                    }
+                    case RallySpell:
+                        if (enemyHero != null && _unit.EdgeDistanceTo(enemyHero) <= 8f && _hero.OrderCast(slot, default, null)) return true;
+                        break;
+                    case EmpowerSpell:
+                        if (enemyHero != null && _unit.EdgeDistanceTo(enemyHero) <= _attacker.range + 2f && _hero.OrderCast(slot, default, null)) return true;
+                        break;
+                    case StealthSpell:
+                        // To close in on a hero it wants to fight (escaping: UseEscapeAbilities).
+                        if (enemyHero != null && WantsToFight(enemyHero) && _unit.EdgeDistanceTo(enemyHero) > _attacker.range + 2f
+                            && _hero.OrderCast(slot, default, null)) return true;
+                        break;
+                    case HealSpell bless when bless.blessSecondsByRank is { Length: > 0 }:
+                    {
+                        // Second Bloom: on a badly hurt ally (or itself) in a fight.
+                        Unit ally = enemyHero != null ? HurtAlly(bless.range, 0.35f) : null;
+                        if (ally != null && !Blessing.IsBlessed(ally) && _hero.OrderCast(slot, ally.transform.position, ally)) return true;
+                        break;
+                    }
+                    case StormOrbsSpell orbs:
+                    {
+                        // Storm Orbs: when a hero is close enough to walk into them, or to clear creeps.
+                        if (OrbitingOrbs.OrbsLeft(_unit) > 0) break;
+                        bool hero = enemyHero != null && _unit.EdgeDistanceTo(enemyHero) <= orbs.orbitRadius + 1.5f;
+                        bool creeps = !hero && slot != AbilityCaster.UltimateSlot && ManaFraction > 0.5f
+                                      && _unit.FindClosestEnemy(orbs.orbitRadius + 0.5f,
+                                          u => u.kind == UnitKind.Creep && !IsUnsafe(u.transform.position)) != null;
+                        if ((hero || creeps) && _hero.OrderCast(slot, default, null)) return true;
+                        break;
+                    }
+                    case DeployTurretSpell turret:
+                    {
+                        // Deploy Turret: between the bot and an enemy hero, or by a creep wave it is pushing.
+                        Unit target = enemyHero != null && _unit.EdgeDistanceTo(enemyHero) <= turret.range + 4f ? enemyHero : null;
+                        if (target == null && ManaFraction > 0.5f)
+                            target = _unit.FindClosestEnemy(turret.range, u => u.kind == UnitKind.Creep && !IsUnsafe(u.transform.position));
+                        if (target == null) break;
+                        Vector3 to = Flat(target.transform.position) - Flat(transform.position);
+                        Vector3 point = transform.position + Vector3.ClampMagnitude(to, turret.range - 0.5f);
+                        if (_hero.OrderCast(slot, point, null)) return true;
                         break;
                     }
                     case HealSpell heal when heal.area:
@@ -299,7 +554,15 @@ namespace Moba.Bots
             {
                 if (_abilities.GetCastBlock(slot) != CastBlock.None) continue;
                 AbilityDefinition ability = _abilities.GetSlot(slot).ability;
-                if (ability is HasteSpell || ability is ShieldWallSpell) _hero.OrderCast(slot, default, null);
+                if (ability is HasteSpell || ability is ShieldWallSpell || ability is StealthSpell) _hero.OrderCast(slot, default, null);
+                else if (ability is ShieldSpell) _hero.OrderCast(slot, transform.position, _unit);
+                // A dash that goes through enemies (Gale Step): straight away from the enemy hero.
+                else if (ability is ChargeSpell { passThrough: true } dash)
+                {
+                    Vector3 away = Flat(transform.position) - Flat(enemyHero.transform.position);
+                    if (away.sqrMagnitude < 0.01f) away = -transform.forward;
+                    _hero.OrderCast(slot, transform.position + away.normalized * dash.distance, null);
+                }
             }
         }
 
@@ -512,5 +775,22 @@ namespace Moba.Bots
         static float FlatDistance(Vector3 a, Vector3 b) => (Flat(a) - Flat(b)).magnitude;
 
         static Vector3 Flat(Vector3 v) => new(v.x, 0f, v.z);
+
+        // The lane segment nearest `pos` (index of its first waypoint) and how far away it is.
+        int NearestLaneSegment(Vector3 pos, out float distance)
+        {
+            int best = 0;
+            distance = float.MaxValue;
+            for (int i = 0; i < _lane.Length - 1; i++)
+            {
+                Vector3 a = Flat(_lane[i]), ab = Flat(_lane[i + 1]) - a;
+                float t = ab.sqrMagnitude > 0.0001f ? Mathf.Clamp01(Vector3.Dot(Flat(pos) - a, ab) / ab.sqrMagnitude) : 0f;
+                float d = Vector3.Distance(Flat(pos), a + ab * t);
+                if (d >= distance) continue;
+                distance = d;
+                best = i;
+            }
+            return best;
+        }
     }
 }

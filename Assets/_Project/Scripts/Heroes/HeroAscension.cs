@@ -134,17 +134,48 @@ namespace Moba
                 caster.ultimateRadiusMultiplier *= 1f + t.ultimateRadius;
                 caster.spellDamageMultiplier *= 1f + t.spellDamage;
                 caster.passiveExtraProjectiles += t.extraProjectiles;
+                caster.extraCharges += t.extraCharges;
+                caster.extraOrbs += t.extraOrbs;
+                caster.orbSecondsBonus += t.orbSeconds;
+                caster.extraTurrets += t.extraTurrets;
+                caster.turretSecondsBonus += t.turretSeconds;
+                caster.turretDamageBonus += t.turretDamage;
+                caster.blessBonusSeconds += t.blessSeconds;
             }
             if (t.itemStats != 0f && TryGetComponent(out Inventory inventory))
                 inventory.SetStatMultiplier(inventory.StatMultiplier + t.itemStats);
             if (_progression != null) _progression.healthPerLevel += t.healthPerLevel;
             if (t.isolationDamage != 0f && TryGetComponent(out IsolationPassive isolation)) isolation.damageBonus += t.isolationDamage;
             if (t.heatBurstDamage != 0f && TryGetComponent(out KindledBlade heat)) heat.burstDamage += t.heatBurstDamage;
+            if (t.cauterize != 0f && TryGetComponent(out CauterizePassive cauterize)) cauterize.fraction += t.cauterize;
             if (TryGetComponent(out StaticCharge charge))
             {
                 charge.jumps += t.chainJumps;
                 charge.every = Mathf.Max(1, charge.every - t.chargeSooner);
             }
+            if (TryGetComponent(out BulwarkPassive bulwark))
+            {
+                bulwark.share += t.bulwarkShare;
+                bulwark.range += t.bulwarkRange;
+            }
+            if (TryGetComponent(out AmbushPassive ambush))
+            {
+                ambush.unseenSeconds = Mathf.Max(0.5f, ambush.unseenSeconds - t.ambushSooner);
+                ambush.bonus += t.ambushBonus;
+                ambush.silenceSeconds += t.silenceSeconds;
+            }
+            if (TryGetComponent(out HuntersMarkPassive mark))
+            {
+                mark.markSeconds += t.markSeconds;
+                mark.damageBonus += t.markDamage;
+            }
+            if (TryGetComponent(out EchoPassive echo))
+            {
+                echo.fraction += t.echoDamage;
+                echo.delay = Mathf.Max(0.3f, echo.delay - t.echoSooner);
+            }
+            if (t.freezeSooner != 0 && TryGetComponent(out PermafrostPassive permafrost))
+                permafrost.freezeAt = Mathf.Max(2, permafrost.freezeAt - t.freezeSooner);
             if (TryGetComponent(out SpellHitPassive onHit))
             {
                 onHit.slow += t.spellSlow;

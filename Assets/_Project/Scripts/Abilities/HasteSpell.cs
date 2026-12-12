@@ -6,6 +6,8 @@ namespace Moba.Abilities
     [CreateAssetMenu(menuName = "MOBA/Spells/Haste", fileName = "Haste")]
     public class HasteSpell : AbilityDefinition
     {
+        public override bool DealsDamage => false;
+
         public float duration = 7f;
         [Tooltip("0.6 = 60% more movement speed.")]
         public float moveSpeedBonus = 0.6f;

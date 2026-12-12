@@ -131,7 +131,7 @@ namespace Moba.EditorTools
         {
             var s = Shot(Signature<ProjectileSpell>("PiercingShot", "Piercing Shot", "PS", Rgb(0.35f, 0.78f, 0.45f),
                 "A long arrow that flies through every enemy in its path.",
-                Ranks(5f, 4.5f, 4f, 3.5f, 3f), Ranks(30f, 32f, 34f, 36f, 38f)), 60f, 25f, 0f, true, 24f, 16f, 0.6f);
+                Ranks(5f, 4.75f, 4.5f, 4.25f, 4f), Ranks(30f, 32f, 34f, 36f, 38f)), 60f, 25f, 0f, true, 24f, 16f, 0.6f);
             s.projectileMaterial = m.Arrow;
             s.explosionMaterial = m.Explosion;
             return Done(s);
@@ -141,16 +141,27 @@ namespace Moba.EditorTools
         {
             var s = Shot(Signature<ProjectileSpell>("ChronoBolt", "Chrono Bolt", "CB", Rgb(0.65f, 0.45f, 0.95f),
                 "A bolt that explodes on the first enemy; a hit winds your other cooldowns forward.",
-                Ranks(4f, 3.75f, 3.5f, 3f, 2.5f), Ranks(35f, 37f, 39f, 41f, 43f)), 55f, 25f, 1.5f, false, 20f, 14f, 0.55f);
+                Ranks(5f, 4.5f, 4f, 3.75f, 3.5f), Ranks(35f, 37f, 39f, 41f, 43f)), 55f, 21f, 1.5f, false, 20f, 14f, 0.55f);
             s.cooldownRefund = 1.5f;
             s.projectileMaterial = m.Fire;
             s.explosionMaterial = m.Explosion;
             return Done(s);
         }
 
-        static AbilityDefinition BlastCharge(Mats m) => Done(BurnBlast(Blast(Signature<BurstSpell>("BlastCharge", "Blast Charge",
-            "BC", Rgb(0.85f, 0.55f, 0.25f), "Lobs a charge that blows up after a moment and sets everything near it alight.",
-            Ranks(6f, 5.5f, 5f, 4.5f, 4f), Ranks(45f, 48f, 51f, 54f, 57f)), 8f, 2.2f, 0.5f, Ranks(70f, 95f, 120f, 145f, 170f)), 0.3f));
+        static AbilityDefinition DeployTurret(Mats m)
+        {
+            var s = Signature<DeployTurretSpell>("DeployTurret", "Deploy Turret", "DT", Rgb(0.85f, 0.55f, 0.25f),
+                "Places a turret that shoots the nearest enemy creep or hero for a few seconds. Enemies and towers can destroy it.",
+                Ranks(10f, 9.5f, 9f, 8.5f, 8f), Ranks(60f, 64f, 68f, 72f, 76f));
+            s.targeting = AbilityTargeting.Point;
+            s.range = 6f;
+            s.turretPrefab = s_TurretPrefab;
+            s.damageByRank = Ranks(20f, 25f, 30f, 35f, 40f);
+            s.healthByRank = Ranks(250f, 300f, 350f, 400f, 450f);
+            s.seconds = 8f;
+            s.turrets = 1;
+            return Done(s);
+        }
 
         static BurstSpell BurnBlast(BurstSpell spell, float burn)
         {
@@ -162,24 +173,32 @@ namespace Moba.EditorTools
         {
             var s = Strike(Signature<MeleeSpell>("ShieldBash", "Shield Bash", "SB", Rgb(0.55f, 0.68f, 0.85f),
                 "Slams the shield into everything in front of you, stunning them for a moment.",
-                Ranks(8f, 7.5f, 7f, 6.5f, 6f), Ranks(40f, 42f, 44f, 46f, 48f)), Ranks(55f, 75f, 95f, 115f, 135f), false, 2.5f, 90f);
-            s.stunSeconds = 0.75f;
+                Ranks(8f, 7.5f, 7f, 6.5f, 6f), Ranks(40f, 42f, 44f, 46f, 48f)), Ranks(60f, 85f, 110f, 135f, 160f), false, 2.5f, 90f);
+            s.stunSeconds = 1f;
             return Done(s);
         }
 
         static AbilityDefinition Pounce(Mats m) => Done(Strike(Signature<MeleeSpell>("Pounce", "Pounce", "PO", Rgb(0.85f, 0.25f, 0.4f),
             "Leaps onto a spot and rakes everything where you land.",
-            Ranks(7f, 6.5f, 6f, 5.5f, 5f), Ranks(40f, 42f, 44f, 46f, 48f)), Ranks(65f, 90f, 115f, 140f, 165f), true, 5f, 1.8f));
+            Ranks(7f, 6.5f, 6f, 5f, 4.5f), Ranks(40f, 42f, 44f, 46f, 48f)), Ranks(65f, 90f, 115f, 140f, 165f), true, 5f, 1.8f));
 
-        static AbilityDefinition GaleShot(Mats m)
+        // Thessa: a dash with charges (two, each recharging on its own).
+        static AbilityDefinition GaleStep(Mats m)
         {
-            var s = Shot(Signature<ProjectileSpell>("GaleShot", "Gale Shot", "GS", Rgb(0.4f, 0.85f, 0.8f),
-                "A blade of wind that cuts through every enemy in its path and slows them.",
-                Ranks(4f, 3.75f, 3.5f, 3f, 2.5f), Ranks(30f, 32f, 34f, 36f, 38f)), 55f, 22f, 0f, true, 22f, 14f, 0.9f);
-            s.slow = 0.2f;
-            s.slowSeconds = 1f;
-            s.projectileMaterial = m.Arrow;
-            s.explosionMaterial = m.Explosion;
+            var s = Signature<ChargeSpell>("GaleStep", "Gale Step", "GS", Rgb(0.4f, 0.85f, 0.8f),
+                "Dash through enemies, hitting everything you pass. Holds 2 charges, each recharging on its own.",
+                Ranks(8f, 7.5f, 7f, 6.5f, 6f), Ranks(25f, 27f, 29f, 31f, 33f));
+            s.tags = SpellTags.Melee | SpellTags.Movement;
+            s.targeting = AbilityTargeting.Point;
+            s.range = 0f;
+            s.damageByRank = Ranks(50f, 70f, 90f, 110f, 130f);
+            s.distance = 6f;
+            s.speed = 22f;
+            s.stunSeconds = 0f;
+            s.damageReduction = 0f;
+            s.hitRadius = 0.6f;
+            s.passThrough = true;
+            s.charges = 2;
             return Done(s);
         }
 
@@ -187,21 +206,31 @@ namespace Moba.EditorTools
         {
             var s = Strike(Signature<MeleeSpell>("SearingStrike", "Searing Strike", "SS", Rgb(1f, 0.45f, 0.2f),
                 "A burning sweep in front of you. Hitting anything stokes 2 Heat.",
-                Ranks(6f, 5.5f, 5f, 4.5f, 4f), Ranks(35f, 37f, 39f, 41f, 43f)), Ranks(60f, 85f, 110f, 135f, 160f), false, 2.5f, 100f);
+                Ranks(6f, 5.5f, 5f, 4.5f, 4f), Ranks(35f, 37f, 39f, 41f, 43f)), Ranks(50f, 70f, 90f, 110f, 130f), false, 2.5f, 100f);
             s.heatStacks = 2;
             return Done(s);
         }
 
-        static AbilityDefinition IceLance(Mats m)
+        // Ilsa: a frozen sweep that adds 2 Chill (Permafrost's spell-hit stack included).
+        static AbilityDefinition FrozenStrike(Mats m)
         {
-            var s = Shot(Signature<ProjectileSpell>("IceLance", "Ice Lance", "IL", Rgb(0.55f, 0.8f, 1f),
-                "A lance of ice that hits the first enemy and slows it heavily.",
-                Ranks(5f, 4.5f, 4f, 3.75f, 3.5f), Ranks(35f, 37f, 39f, 41f, 43f)), 60f, 25f, 0f, false, 22f, 14f, 0.7f);
-            s.slow = 0.35f;
-            s.slowSeconds = 2f;
-            s.projectileMaterial = m.Arrow;
-            s.explosionMaterial = m.Explosion;
+            var s = Strike(Signature<MeleeSpell>("FrozenStrike", "Frozen Strike", "FS", Rgb(0.55f, 0.8f, 1f),
+                "A frozen sweep in front of you that adds 2 Chill to everything it hits.",
+                Ranks(6f, 5.5f, 5f, 4.5f, 4f), Ranks(35f, 37f, 39f, 41f, 43f)), Ranks(60f, 85f, 110f, 135f, 160f), false, 2.5f, 100f);
+            s.chillStacks = 2;
+            s.slow = 0.25f;
+            s.slowSeconds = 1.5f;
             return Done(s);
+        }
+
+        // Signatures that were replaced (game#47): their assets go, so nothing keeps pointing at them.
+        static readonly string[] RemovedKitSpells = { "Sig_GaleShot", "Sig_IceLance", "Sig_ArcBolt", "Sig_BlastCharge", "Ult_WildGrowth" };
+
+        static void RemoveOldKitSpells()
+        {
+            foreach (string id in RemovedKitSpells)
+                if (AssetDatabase.LoadAssetAtPath<AbilityDefinition>($"{HeroesDir}/{id}.asset") != null)
+                    AssetDatabase.DeleteAsset($"{HeroesDir}/{id}.asset");
         }
 
         static AbilityDefinition MendingSeed(Mats m)
@@ -212,20 +241,22 @@ namespace Moba.EditorTools
             s.unitFilter = UnitTargetFilter.Ally;
             s.range = 7f;
             s.area = false;
-            s.healByRank = Ranks(70f, 100f, 130f, 160f, 190f);
+            s.healByRank = Ranks(80f, 110f, 140f, 170f, 200f);
             return Done(s);
         }
 
-        static AbilityDefinition ArcBolt(Mats m)
+        static AbilityDefinition StormOrbs(Mats m)
         {
-            var s = Shot(Signature<ProjectileSpell>("ArcBolt", "Arc Bolt", "AB", Rgb(0.65f, 0.45f, 1f),
-                "A bolt that bursts on the first enemy and arcs to one more nearby.",
-                Ranks(4f, 3.75f, 3.5f, 3f, 2.5f), Ranks(30f, 32f, 34f, 36f, 38f)), 55f, 22f, 1.2f, false, 22f, 14f, 0.55f);
-            s.chainJumps = 1;
-            s.chainFraction = 0.6f;
-            s.boltMaterial = m.Lightning;
-            s.projectileMaterial = m.Fire;
-            s.explosionMaterial = m.Explosion;
+            var s = Signature<StormOrbsSpell>("StormOrbs", "Storm Orbs", "SO", Rgb(0.65f, 0.45f, 1f),
+                "Orbs circle you for a few seconds; each hits the first enemy it touches, then is gone.",
+                Ranks(7f, 6.5f, 6f, 5.5f, 5f), Ranks(55f, 58f, 61f, 64f, 67f));
+            s.targeting = AbilityTargeting.Instant;
+            s.damageByRank = Ranks(40f, 53f, 66f, 79f, 92f);
+            s.orbs = 3;
+            s.seconds = 5f;
+            s.orbitRadius = 2.6f;
+            s.turnsPerSecond = 0.45f;
+            s.orbSize = 0.45f;
             return Done(s);
         }
 
@@ -341,16 +372,18 @@ namespace Moba.EditorTools
             return Done(s);
         }
 
-        static AbilityDefinition WildGrowth(Mats m)
+        static AbilityDefinition SecondBloom(Mats m)
         {
-            var s = Ultimate<HealSpell>("WildGrowth", "Wild Growth", "WG", Rgb(0.45f, 0.8f, 0.35f),
-                "Heals every allied hero around you at once.", DamageType.None, false, Ranks(90f, 80f, 70f), 120f);
-            s.targeting = AbilityTargeting.Instant;
+            var s = Ultimate<HealSpell>("SecondBloom", "Second Bloom", "BL", Rgb(0.45f, 0.8f, 0.35f),
+                "Blesses an allied hero (or yourself): a hit that would kill them leaves them at 1 health and heals them instead.",
+                DamageType.None, false, Ranks(90f, 80f, 70f), 100f);
+            s.targeting = AbilityTargeting.Unit;
             s.unitFilter = UnitTargetFilter.Ally;
-            s.range = 0f;
-            s.area = true;
-            s.radius = 12f;
-            s.healByRank = Ranks(150f, 225f, 300f);
+            s.range = 8f;
+            s.area = false;
+            s.healByRank = Ranks(0f, 0f, 0f);
+            s.blessSecondsByRank = Ranks(5f, 5.5f, 6f);
+            s.blessHeal = 0.3f;
             return Done(s);
         }
 
@@ -456,6 +489,36 @@ namespace Moba.EditorTools
             s.allyMoveSpeed = 0f;
             s.warningMaterial = null;
             s.zoneMaterial = m.FrostField;
+            return Done(s);
+        }
+
+        static AbilityDefinition Tempest(Mats m)
+        {
+            var s = Ultimate<AuraSpell>("Shared_Tempest", "Tempest", "TP", SharedColor,
+                "Air, melee. Winds rage around you for a few seconds, hitting everything near you twice a second and slowing it.",
+                DamageType.Air, true, Ranks(70f, 60f, 50f), 80f);
+            s.tags = SpellTags.Melee | SpellTags.AreaOfEffect;
+            s.targeting = AbilityTargeting.Instant;
+            s.range = 0f;
+            s.durationByRank = Ranks(4f);
+            s.radius = 3.5f;
+            s.interval = 0.5f;
+            s.damageByRank = Ranks(35f, 50f, 65f);
+            s.moveSpeed = 0f;
+            s.burnFraction = 0f;
+            s.slow = 0.3f;
+            return Done(s);
+        }
+
+        static AbilityDefinition FrostNova(Mats m)
+        {
+            var s = Strike(Ultimate<MeleeSpell>("Shared_FrostNova", "Frost Nova", "FN", SharedColor,
+                "Frost, melee. Ice bursts out all around you: heavy damage and 3 Chill to everything near you (a 35% slow from heroes without Permafrost).",
+                DamageType.Frost, true, Ranks(70f, 60f, 50f), 90f), Ranks(160f, 240f, 320f), false, 4f, 360f);
+            s.targeting = AbilityTargeting.Instant;
+            s.chillStacks = 3;
+            s.slow = 0.35f;
+            s.slowSeconds = 2f;
             return Done(s);
         }
 

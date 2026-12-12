@@ -134,6 +134,7 @@ namespace Moba.UI
             SetUpCheats();
             SetUpScoreboard();
             SetUpAscension();
+            SetUpObjectives();
 
             _bars.Clear();
             _barPool.Clear();
@@ -147,6 +148,7 @@ namespace Moba.UI
         {
             if (s_Instance == this) s_Instance = null;
             GameSettings.Changed -= ApplySettings;
+            TearDownObjectives();
             Unbind();
         }
 
@@ -221,6 +223,7 @@ namespace Moba.UI
             if (_game == null || _hero == null) return;
 
             UpdateStats();
+            UpdateObjectives();
             UpdateHeroPanel();
             UpdateSlots();
             UpdateInventoryAndShop();
@@ -376,7 +379,9 @@ namespace Moba.UI
                 }
 
                 Vector3 world = u.transform.position + Vector3.up * u.barHeight;
-                bool visible = u.IsAlive && u.IsVisibleToPlayer && _camera.WorldToViewportPoint(world).z > 0f;
+                bool visible = u.IsAlive && u.IsVisibleToPlayer && _camera.WorldToViewportPoint(world).z > 0f
+                               // A cracked wall shows its bar only once someone has hit it.
+                               && (u.kind != UnitKind.Wall || u.Health < u.maxHealth);
                 bar.SetVisible(visible);
                 if (!visible) continue;
 
@@ -527,10 +532,11 @@ namespace Moba.UI
             public readonly VisualElement Frame;
             public readonly Button LevelUp;
             public readonly VisualElement[] Sockets = new VisualElement[AbilityCaster.MaxModSockets];
-            readonly VisualElement _root, _icon, _cooldown, _pips;
+            readonly VisualElement _root, _icon, _cooldown, _pips, _charges;
             readonly Label _cooldownText, _cost, _glyph;
             AbilityDefinition _shownAbility;
             int _shownMaxRank = -1, _shownRank = -1;
+            int _shownMaxCharges, _shownCharges = -1;
 
             readonly Label _key;
 
@@ -542,6 +548,7 @@ namespace Moba.UI
                 _icon = _root.Q("icon");
                 _cooldown = _root.Q("cooldown");
                 _pips = _root.Q("pips");
+                _charges = _root.Q("charges");
                 _cooldownText = _root.Q<Label>("cooldownText");
                 _cost = _root.Q<Label>("cost");
                 _key = _root.Q<Label>("key");
@@ -605,6 +612,23 @@ namespace Moba.UI
 
                 float cost = a != null && slot.rank > 0 ? caster.ManaCostOf(index) : 0f;
                 SetText(_cost, cost > 0f ? cost.ToString("0") : "");
+
+                int maxCharges = slot.rank > 0 ? caster.MaxChargesOf(index) : 0;
+                if (maxCharges != _shownMaxCharges || slot.charges != _shownCharges) RebuildCharges(maxCharges, slot.charges);
+            }
+
+            void RebuildCharges(int max, int ready)
+            {
+                _shownMaxCharges = max;
+                _shownCharges = ready;
+                _charges.Clear();
+                for (int i = 0; i < max; i++)
+                {
+                    var pip = new VisualElement { pickingMode = PickingMode.Ignore };
+                    pip.AddToClassList("charge-pip");
+                    pip.EnableInClassList("charge-pip--ready", i < ready);
+                    _charges.Add(pip);
+                }
             }
 
             void RebuildPips(int maxRank, int rank)
@@ -626,9 +650,15 @@ namespace Moba.UI
         {
             readonly VisualElement _root;
             readonly VisualElement _fill;
+            readonly VisualElement _shield;
+            readonly VisualElement _chill;
+            readonly VisualElement _mark;
+            readonly Label _silenced;
             readonly Label _level;
+            bool _isEnemy;
             bool _visible = true;
             int _shownLevel = -1;
+            int _shownChill;
 
             public UnitBar(VisualElement layer)
             {
@@ -637,9 +667,24 @@ namespace Moba.UI
                 _fill = new VisualElement { pickingMode = PickingMode.Ignore };
                 _fill.AddToClassList("unit-bar__fill");
                 _root.Add(_fill);
+                _shield = new VisualElement { pickingMode = PickingMode.Ignore };
+                _shield.AddToClassList("unit-bar__shield");
+                _root.Add(_shield);
                 _level = new Label { pickingMode = PickingMode.Ignore };
                 _level.AddToClassList("unit-bar__level");
                 _root.Add(_level);
+                // Chill (Permafrost): one frost pip per stack, under the bar.
+                _chill = new VisualElement { pickingMode = PickingMode.Ignore };
+                _chill.AddToClassList("unit-bar__chill");
+                _root.Add(_chill);
+                // Hunter's Mark: a ring over a hero the player's team marked.
+                _mark = new VisualElement { pickingMode = PickingMode.Ignore };
+                _mark.AddToClassList("unit-bar__mark");
+                _root.Add(_mark);
+                // Silence: a crossed mark after the bar.
+                _silenced = new Label("×") { pickingMode = PickingMode.Ignore };
+                _silenced.AddToClassList("unit-bar__silenced");
+                _root.Add(_silenced);
                 layer.Add(_root);
             }
 
@@ -650,8 +695,12 @@ namespace Moba.UI
                 _root.EnableInClassList("unit-bar--core", unit.kind == UnitKind.Core);
                 _root.EnableInClassList("unit-bar--self", isSelf);
                 _root.EnableInClassList("unit-bar--ally", isAlly && !isSelf);
+                _root.EnableInClassList("unit-bar--neutral", unit.team == Team.Neutral);
+                _root.EnableInClassList("unit-bar--monster", unit.kind == UnitKind.Monster);
+                _root.EnableInClassList("unit-bar--wall", unit.kind == UnitKind.Wall);
                 _level.EnableInClassList("hidden", unit.kind != UnitKind.Hero);
                 _shownLevel = -1;
+                _isEnemy = !isAlly && !isSelf && unit.team != Team.Neutral;
             }
 
             public void SetScale(float scale) => _root.style.scale = new Scale(Vector2.one * scale);
@@ -668,11 +717,35 @@ namespace Moba.UI
                 _root.EnableInClassList("unit-bar--isolated", isolated);
                 _root.style.left = panelPos.x;
                 _root.style.top = panelPos.y;
-                _fill.style.width = Length.Percent(100f * unit.Health / unit.maxHealth);
+                float health = 100f * unit.Health / unit.maxHealth;
+                _fill.style.width = Length.Percent(health);
+                // A shield shows as a white extension after the health, up to the bar's end.
+                float shield = Mathf.Min(100f - health, 100f * Shield.AmountOf(unit) / unit.maxHealth);
+                _shield.style.left = Length.Percent(health);
+                _shield.style.width = Length.Percent(Mathf.Max(0f, shield));
                 _root.EnableInClassList("unit-bar--protected", !unit.IsTargetable);
                 _root.EnableInClassList("unit-bar--burning", Burning.IsBurning(unit));
                 _root.EnableInClassList("unit-bar--stunned", Stun.IsStunned(unit));
                 _root.EnableInClassList("unit-bar--slowed", Slow.IsSlowed(unit));
+                _root.EnableInClassList("unit-bar--rooted", Root.IsRooted(unit));
+                _root.EnableInClassList("unit-bar--taunted", Taunt.IsTaunted(unit));
+                _root.EnableInClassList("unit-bar--weakened", Weaken.IsWeakened(unit));
+                _root.EnableInClassList("unit-bar--afflicted", Affliction.IsAfflicted(unit));
+                _root.EnableInClassList("unit-bar--silenced", Silence.IsSilenced(unit));
+                // Marks only come from the unit's enemies, so the player's team made the ones on enemy bars.
+                _root.EnableInClassList("unit-bar--marked", _isEnemy && Mark.IsMarked(unit));
+                int chill = Chill.StacksOf(unit);
+                if (chill != _shownChill)
+                {
+                    _shownChill = chill;
+                    _chill.Clear();
+                    for (int i = 0; i < chill; i++)
+                    {
+                        var pip = new VisualElement { pickingMode = PickingMode.Ignore };
+                        pip.AddToClassList("chill-pip");
+                        _chill.Add(pip);
+                    }
+                }
                 if (level > 0 && level != _shownLevel)
                 {
                     _shownLevel = level;

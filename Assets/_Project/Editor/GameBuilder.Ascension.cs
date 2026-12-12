@@ -86,10 +86,10 @@ namespace Moba.EditorTools
 
         static AscensionTree KaelAscension(Mats m) => Tree("kael", new[]
             {
-                P("Split Shot: your arrows hit 10% harder.", t => t.spellDamage = 0.1f),
+                P("Hunter's Mark: marks last 2s longer.", t => t.markSeconds = 2f),
                 P("Quick hands: 15% more attack speed.", t => t.attackSpeed = 0.15f),
                 P("Split Shot: one more projectile on every projectile spell.", t => t.extraProjectiles = 1),
-                P("Split Shot: your arrows hit 20% harder.", t => t.spellDamage = 0.2f),
+                P("Hunter's Mark: marked heroes take another 8% more from you.", t => t.markDamage = 0.08f),
             },
             (SkybreakerArrow(m), Ups(U(Up.Stun, 0.5f), U(Up.Damage, 0.2f), U(Up.Damage, 0.3f), U(Up.Cooldown, 0.25f))),
             (HawkEye(m), Ups(U(Up.Duration, 1f), U(Up.Cooldown, 0.15f), U(Up.Duration, 2f), U(Up.Cooldown, 0.25f))),
@@ -97,10 +97,10 @@ namespace Moba.EditorTools
 
         static AscensionTree VeshAscension(Mats m) => Tree("vesh", new[]
             {
-                P("Quickened Mind: cooldowns another 5% shorter.", t => t.cooldownReduction = 0.05f),
-                P("Deep reserves: +150 max mana.", t => t.maxMana = 150f),
-                P("Quickened Mind: cooldowns another 10% shorter.", t => t.cooldownReduction = 0.1f),
-                P("Folded time: spells deal 15% more damage.", t => t.spellDamage = 0.15f),
+                P("Echo: echoes deal 10% more of the damage.", t => t.echoDamage = 0.1f),
+                P("Quickened Mind: cooldowns 10% shorter.", t => t.cooldownReduction = 0.1f),
+                P("Echo: echoes come 0.5s sooner.", t => t.echoSooner = 0.5f),
+                P("Quickened Mind: cooldowns 15% shorter.", t => t.cooldownReduction = 0.15f),
             },
             (Rewind(), Ups(U(Up.Cooldown, 0.15f), U(Up.Cooldown, 0.1f), U(Up.Cooldown, 0.2f), U(Up.Cooldown, 0.15f))),
             (TimeStop(m), Ups(U(Up.Stun, 0.25f), U(Up.Radius, 0.2f), U(Up.Stun, 0.5f), U(Up.Cooldown, 0.2f))),
@@ -108,10 +108,10 @@ namespace Moba.EditorTools
 
         static AscensionTree BrannAscension(Mats m) => Tree("brann", new[]
             {
+                P("Deploy Turret: turrets last 3s longer.", t => t.turretSeconds = 3f),
                 P("Masterwork Gear: items give another 5% more.", t => t.itemStats = 0.05f),
-                P("Weighted tools: +10 attack damage.", t => t.attackDamage = 10f),
-                P("Masterwork Gear: items give another 10% more.", t => t.itemStats = 0.1f),
-                P("Reinforced plating: +200 max health.", t => t.maxHealth = 200f),
+                P("Deploy Turret: a second turret can stand at once.", t => t.extraTurrets = 1),
+                P("Deploy Turret: turrets deal 30% more damage.", t => t.turretDamage = 0.3f),
             },
             (OverchargedSockets(), Ups(U(Up.Items, 0.05f), U(Up.Items, 0.05f), U(Up.Items, 0.1f), U(Up.Items, 0.1f))),
             (Bombardment(m), Ups(U(Up.Damage, 0.2f), U(Up.Radius, 0.2f), U(Up.Damage, 0.3f), U(Up.Cooldown, 0.25f))),
@@ -119,10 +119,10 @@ namespace Moba.EditorTools
 
         static AscensionTree TorvaldAscension(Mats m) => Tree("torvald", new[]
             {
-                P("Iron Hide: +15 more max health per level.", t => t.healthPerLevel = 15f),
-                P("Thick skin: +150 max health.", t => t.maxHealth = 150f),
-                P("Iron Hide: +25 more max health per level.", t => t.healthPerLevel = 25f),
-                P("Light on your feet: 8% faster.", t => t.moveSpeed = 0.08f),
+                P("Bulwark: takes 5% more of allies' damage.", t => t.bulwarkShare = 0.05f),
+                P("Thick skin: +200 max health.", t => t.maxHealth = 200f),
+                P("Bulwark: covers allies 2m further away.", t => t.bulwarkRange = 2f),
+                P("Stalwart: +20 max health per level.", t => t.healthPerLevel = 20f),
             },
             (AegisWall(m), Ups(U(Up.Duration, 1f), U(Up.Cooldown, 0.15f), U(Up.Duration, 2f), U(Up.Cooldown, 0.25f))),
             (Unbreakable(m), Ups(U(Up.Duration, 1f), U(Up.Cooldown, 0.15f), U(Up.Duration, 2f), U(Up.Cooldown, 0.25f))),
@@ -130,10 +130,10 @@ namespace Moba.EditorTools
 
         static AscensionTree NyxAscension(Mats m) => Tree("nyx", new[]
             {
-                P("Lone Prey: another +5% damage to isolated targets.", t => t.isolationDamage = 0.05f),
+                P("Ambush: ready 0.5s sooner.", t => t.ambushSooner = 0.5f),
                 P("Frenzy: 10% more attack speed.", t => t.attackSpeed = 0.1f),
-                P("Lone Prey: another +10% damage to isolated targets.", t => t.isolationDamage = 0.1f),
-                P("Sharpened claws: +15 attack damage.", t => t.attackDamage = 15f),
+                P("Ambush: silences 0.5s longer.", t => t.silenceSeconds = 0.5f),
+                P("Ambush: deals another 15% more.", t => t.ambushBonus = 0.15f),
             },
             (Bloodrush(m), Ups(U(Up.Duration, 1.5f), U(Up.Cooldown, 0.15f), U(Up.Duration, 2f), U(Up.Cooldown, 0.25f))),
             (ShadowExecute(m), Ups(U(Up.Damage, 0.2f), U(Up.Cooldown, 0.15f), U(Up.Damage, 0.3f), U(Up.Cooldown, 0.25f))),
@@ -141,21 +141,21 @@ namespace Moba.EditorTools
 
         static AscensionTree ThessaAscension(Mats m) => Tree("thessa", new[]
             {
-                P("Tailwind: another +10% movement speed.", t => t.tailwindSpeed = 0.1f),
+                P("Gale Step: a third charge.", t => t.extraCharges = 1),
                 P("Tailwind: lasts 1s longer.", t => t.tailwindDuration = 1f),
                 P("Tailwind: +20% attack speed while it lasts.", t => t.tailwindAttackSpeed = 0.2f),
-                P("Tailwind: another +15% movement speed.", t => t.tailwindSpeed = 0.15f),
+                P("Second Wind: spells recharge 15% faster.", t => t.cooldownReduction = 0.15f),
             },
             (EyeOfTheStorm(m), Ups(U(Up.Duration, 1f), U(Up.Cooldown, 0.15f), U(Up.Duration, 2f), U(Up.Cooldown, 0.25f))),
             (GaleForce(m), Ups(U(Up.Damage, 0.2f), U(Up.Cooldown, 0.15f), U(Up.Damage, 0.3f), U(Up.Cooldown, 0.25f))),
-            (Cyclone(m), Ups(U(Up.Radius, 0.2f), U(Up.Damage, 0.2f), U(Up.Radius, 0.25f), U(Up.Damage, 0.3f))));
+            (Tempest(m), Ups(U(Up.Duration, 1f), U(Up.Damage, 0.2f), U(Up.Radius, 0.25f), U(Up.Damage, 0.3f))));
 
         static AscensionTree OrenAscension(Mats m) => Tree("oren", new[]
             {
-                P("Kindled Blade: Heat bursts deal +25 damage.", t => t.heatBurstDamage = 25f),
+                P("Cauterize: your burns heal you for 15% more of their damage.", t => t.cauterize = 0.15f),
                 P("Stoked: 10% more attack speed.", t => t.attackSpeed = 0.1f),
                 P("Kindled Blade: Heat bursts deal +50 damage.", t => t.heatBurstDamage = 50f),
-                P("Forge heart: +200 max health.", t => t.maxHealth = 200f),
+                P("Cauterize: your burns heal you for 25% more of their damage.", t => t.cauterize = 0.25f),
             },
             (BlazingLeap(m), Ups(U(Up.Damage, 0.2f), U(Up.Duration, 2f), U(Up.Damage, 0.3f), U(Up.Cooldown, 0.25f))),
             (PhoenixForm(m), Ups(U(Up.Duration, 1f), U(Up.Cooldown, 0.15f), U(Up.Duration, 2f), U(Up.Cooldown, 0.25f))),
@@ -163,31 +163,31 @@ namespace Moba.EditorTools
 
         static AscensionTree IlsaAscension(Mats m) => Tree("ilsa", new[]
             {
-                P("Chilling Touch: spell hits slow 5% more.", t => t.spellSlow = 0.05f),
-                P("Chilling Touch: slows last 0.5s longer.", t => t.spellSlowSeconds = 0.5f),
-                P("Chilling Touch: spell hits slow 10% more.", t => t.spellSlow = 0.1f),
-                P("Shatter: spells deal 15% more damage.", t => t.spellDamage = 0.15f),
+                P("Permafrost: enemies freeze at 1 less Chill.", t => t.freezeSooner = 1),
+                P("Deep Freeze: her freezes and stuns last 0.5s longer.", t => t.stunDuration = 0.5f),
+                P("Glacier: +250 max health.", t => t.maxHealth = 250f),
+                P("Permafrost: enemies freeze at 1 less Chill.", t => t.freezeSooner = 1),
             },
             (GlacialPrison(m), Ups(U(Up.Stun, 0.25f), U(Up.Radius, 0.2f), U(Up.Stun, 0.5f), U(Up.Cooldown, 0.2f))),
             (Avalanche(m), Ups(U(Up.Stun, 0.25f), U(Up.Damage, 0.2f), U(Up.Stun, 0.5f), U(Up.Damage, 0.3f))),
-            (Blizzard(m), Ups(U(Up.Duration, 1f), U(Up.Radius, 0.2f), U(Up.Damage, 0.3f), U(Up.Radius, 0.25f))));
+            (FrostNova(m), Ups(U(Up.Radius, 0.2f), U(Up.Damage, 0.2f), U(Up.Radius, 0.25f), U(Up.Damage, 0.3f))));
 
         static AscensionTree MaelaAscension(Mats m) => Tree("maela", new[]
             {
                 P("Verdant Bond: heals 5% more of the damage dealt.", t => t.allyHeal = 0.05f),
                 P("Sap: +150 max mana.", t => t.maxMana = 150f),
-                P("Verdant Bond: heals 10% more of the damage dealt.", t => t.allyHeal = 0.1f),
+                P("Second Bloom: blessings last 2s longer.", t => t.blessSeconds = 2f),
                 P("Wildgrowth: spells deal (and heal) 15% more.", t => t.spellDamage = 0.15f),
             },
             (Sanctuary(m), Ups(U(Up.Duration, 1f), U(Up.Radius, 0.2f), U(Up.Duration, 2f), U(Up.Cooldown, 0.25f))),
-            (WildGrowth(m), Ups(U(Up.Damage, 0.2f), U(Up.Radius, 0.2f), U(Up.Damage, 0.3f), U(Up.Cooldown, 0.25f))),
+            (SecondBloom(m), Ups(U(Up.Duration, 1f), U(Up.Cooldown, 0.15f), U(Up.Duration, 1f), U(Up.Cooldown, 0.25f))),
             (Overgrowth(m), Ups(U(Up.Stun, 0.25f), U(Up.Radius, 0.2f), U(Up.Stun, 0.5f), U(Up.Damage, 0.3f))));
 
         static AscensionTree CorvinAscension(Mats m) => Tree("corvin", new[]
             {
-                P("Static Charge: charged hits jump to 1 more enemy.", t => t.chainJumps = 1),
+                P("Storm Orbs: a 4th orb.", t => t.extraOrbs = 1),
                 P("Static Charge: charged one cast sooner.", t => t.chargeSooner = 1),
-                P("Static Charge: charged hits jump to 1 more enemy.", t => t.chainJumps = 1),
+                P("Storm Orbs: orbs last 2s longer.", t => t.orbSeconds = 2f),
                 P("Voltage: spells deal 15% more damage.", t => t.spellDamage = 0.15f),
             },
             (Thunderhead(m), Ups(U(Up.Duration, 1f), U(Up.Damage, 0.2f), U(Up.Duration, 2f), U(Up.Radius, 0.25f))),

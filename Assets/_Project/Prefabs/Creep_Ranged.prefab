@@ -198,6 +198,7 @@ MonoBehaviour:
   projectileOrigin: {x: 0, y: 1, z: 0.3}
   meleeSwingMaterial: {fileID: 0}
   faceTarget: 1
+  damageType: 0
 --- !u!195 &5664497266322285158
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -235,6 +236,7 @@ MonoBehaviour:
   aggroRange: 6
   leashExtra: 3
   retargetInterval: 0.25
+  ignoresHeroes: 0
 --- !u!114 &4290215728184270341
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -249,6 +251,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Moba.TeamColors
   blue: {fileID: 2100000, guid: 104b8f16e059a8e4c979032f16ffe594, type: 2}
   red: {fileID: 2100000, guid: cdd7af010030d684dbe346f39d710d56, type: 2}
+  only: []
 --- !u!114 &4361414394830058800
 MonoBehaviour:
   m_ObjectHideFlags: 0

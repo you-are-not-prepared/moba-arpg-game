@@ -1,0 +1,86 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64567430dfb07c4499a90a3abcb4b3d0, type: 3}
+  m_Name: Spell_Bolt
+  m_EditorClassIdentifier: Assembly-CSharp::Moba.Abilities.ProjectileSpell
+  displayName: Bolt
+  description: Poke. A fast, narrow projectile that hits the first enemy in its path.
+  cost: 1
+  sellsAtFullPrice: 0
+  icon: {fileID: 0}
+  color: {r: 0.2, g: 0.45, b: 0.95, a: 1}
+  glyph: BO
+  tags: 1
+  damageType: 0
+  adaptive: 1
+  typeNames:
+  - Firebolt
+  - Frostbolt
+  - Thorn Dart
+  - Spark
+  - Arrow
+  - Wind Dart
+  typeGlyphs:
+  - FI
+  - FR
+  - TD
+  - SP
+  - AR
+  - WD
+  typeEffects: 1
+  targeting: 1
+  unitFilter: 0
+  range: 0
+  areaRadius: 0
+  cooldownByRank:
+  - 3
+  - 2.75
+  - 2.5
+  - 2.25
+  - 2
+  manaCostByRank:
+  - 25
+  - 27
+  - 29
+  - 31
+  - 33
+  charges: 0
+  baseDamage: 70
+  damagePerRank: 30
+  explosionRadius: 0
+  pierce: 0
+  stunDuration: 0
+  markedStunBonus: 0
+  slow: 0
+  slowSeconds: 2
+  chainJumps: 0
+  chainFraction: 0.6
+  boltMaterial: {fileID: 0}
+  cooldownRefund: 0
+  windup: 0
+  distanceBonus: 0
+  rootByRank:
+  - 0
+  afflictByRank:
+  - 0
+  afflictSeconds: 5
+  afflictSpreads: 0
+  pullToCaster: 0
+  allyHealByRank:
+  - 0
+  projectileSpeed: 24
+  maxDistance: 13
+  projectileSize: 0.5
+  launchHeight: 1.2
+  spreadAngle: 12
+  projectileMaterial: {fileID: 2100000, guid: 697ae37474a7f68449c6373f5ca7f23a, type: 2}
+  explosionMaterial: {fileID: 2100000, guid: 83fa0e9ef5907c2428d52873ef3ed591, type: 2}

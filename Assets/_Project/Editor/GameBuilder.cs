@@ -58,7 +58,7 @@ namespace Moba.EditorTools
 
         class Mats
         {
-            public Material Rock, Stone, Blue, Red, BluePad, RedPad, Marker, AttackMarker, RangeIndicator, Fire, Explosion, Arrow,
+            public Material Stone, Blue, Red, BluePad, RedPad, Marker, AttackMarker, RangeIndicator, Fire, Explosion, Arrow,
                 ShieldWall, ShieldFlash, HasteAura, StormAura, MeleeSlash, FrostWarning, FrostField, Grove,
                 Lightning, StormCloud;
         }
@@ -79,9 +79,27 @@ namespace Moba.EditorTools
             public Vector3 BlueCore, RedCore;
             public List<LanePath> Lanes = new();
             public Color Ground, Lane;
-            public int RockCount;
-            public float RockClearance, RockMin, RockMax;
             public List<Decor> Decor = new();
+            // Terrain (GameBuilder.Terrain.cs): walls from data, or a cave (solid rock with the lanes, Carve lines and
+            // bases carved out); river and path strips; brush; jungle camps; lighting.
+            public List<WallLine> Walls = new();
+            public bool Cave;
+            public List<WallLine> Carve = new();
+            // Cracked walls (Breach): neutral units heroes can break, each standing in a gap of the walls.
+            public List<WallLine> Cracked = new();
+            // Ground colour patches walls may stand on (Breach's city paving).
+            public List<Floor> Floors = new();
+            // Tidewater's lagoon: water cut out of the ground, islets, bridges and sandbars (GameBuilder.Tidewater.cs).
+            public Lagoon Lagoon;
+            public Color WallTop = new(0.5f, 0.48f, 0.43f), WallSide = new(0.38f, 0.36f, 0.33f);
+            public List<Strip> Strips = new();
+            public List<BrushSpot> Brush = new();
+            public Color BrushColor = new(0.3f, 0.56f, 0.22f);
+            public List<Vector3> Camps = new();
+            public MapLighting Light = new();
+            public PropTheme Props; // trees, rocks, crystals... made in code (GameBuilder.Props.cs)
+            // Map objectives (GameBuilder.Objectives.cs), each in a clearing added to Decor.
+            public List<ObjectiveSpot> Objectives = new();
             public string SceneName => $"Map_{char.ToUpperInvariant(Id[0])}{Id.Substring(1)}";
         }
 
@@ -93,9 +111,9 @@ namespace Moba.EditorTools
         {
             new LayoutSpec
             {
-                Id = "classic", Name = "Classic",
-                Description = "Three lanes (top, middle, bottom) with jungle between them. Two towers per lane per team; " +
-                              "losing any lane's inner tower exposes the core.",
+                Id = "classic", Name = "Classic", Props = PropTheme.Forest,
+                Description = "Three lanes, a river running corner to corner through every objective, and walled jungle " +
+                              "rooms between the lanes. Two towers per lane per team; losing any lane's inner tower exposes the core.",
                 BlueCore = P(-48, -48), RedCore = P(48, 48),
                 Lanes =
                 {
@@ -104,13 +122,40 @@ namespace Moba.EditorTools
                     Lane("Bot", P(-48, -48), P(-30, -58), P(50, -58), P(58, -50), P(58, 30), P(48, 48)),
                 },
                 Ground = new Color(0.22f, 0.36f, 0.2f), Lane = new Color(0.62f, 0.52f, 0.36f),
-                RockCount = 140, RockClearance = 4f, RockMin = 2f, RockMax = 6f,
+                // Designed for one team's top jungle, then mirrored across mid and through the centre.
+                Walls = Walls4(MirrorDiagonal, PointFlip,
+                    Line(P(-40, -24), P(-26, -10)), Line(P(-53, 4), P(-40, 2)), Line(P(-29, 0), P(-21, -5)),
+                    Line(P(-47, 27), P(-40, 20)), Line(P(-17, 8), P(-11, 1))),
+                Strips = { new Strip { Name = "River", Points = Line(P(-66, 66), P(66, -66)), Width = 8f, Color = new Color(0.22f, 0.43f, 0.55f) } },
+                Brush = Brush4(MirrorDiagonal, PointFlip, (-48, -20, 3.5f), (-34, 2, 3f), (-16, 17, 3.5f), (-31, 33, 3.5f)),
+                Camps = Points4(MirrorDiagonal, PointFlip, P(-42, -9), P(-34, 15)),
+                Light = new MapLighting
+                {
+                    Sun = new Color(1f, 0.94f, 0.84f), SunIntensity = 1.3f, SunAngles = new Vector3(50f, -40f, 0f),
+                    Sky = new Color(0.55f, 0.62f, 0.75f), Equator = new Color(0.46f, 0.48f, 0.44f), GroundLight = new Color(0.3f, 0.28f, 0.22f),
+                    Contrast = 10f, Saturation = 12f,
+                },
+                Decor =
+                {
+                    Pit("Pit_Juggernaut", P(24, -24), 7f), Pit("Pit_Guardian", P(-24, 24), 8f),
+                    Pit("Pit_ShrineTop", P(-40, 40), 6f), Pit("Pit_ShrineBot", P(40, -40), 6f),
+                    Pit("Pit_ShardTop", P(-10, 10), 3f), Pit("Pit_ShardBot", P(10, -10), 3f),
+                },
+                Objectives =
+                {
+                    new ObjectiveSpot { Kind = "shard", Position = P(-10, 10) },
+                    new ObjectiveSpot { Kind = "shard", Position = P(10, -10) },
+                    new ObjectiveSpot { Kind = "shrine", Position = P(-40, 40) },
+                    new ObjectiveSpot { Kind = "shrine", Position = P(40, -40) },
+                    new ObjectiveSpot { Kind = "juggernaut", Position = P(24, -24) },
+                    new ObjectiveSpot { Kind = "guardian", Position = P(-24, 24) },
+                },
             },
             new LayoutSpec
             {
-                Id = "zones", Name = "Zones",
-                Description = "Two lanes bending through four zones and past an open centre. " +
-                              "Zone modifiers will come later; for now the zones are just terrain.",
+                Id = "zones", Name = "Zones", Props = PropTheme.Zones,
+                Description = "Two lanes bending through four zones (Ember, Grove, Frost, Storm), and a middle path from each " +
+                              "base to the Guardian. Each zone's shrine gives the team holding it the zone's buff.",
                 BlueCore = P(-55, 0), RedCore = P(55, 0),
                 Lanes =
                 {
@@ -118,34 +163,100 @@ namespace Moba.EditorTools
                     Lane("South", P(-55, 0), P(-40, -22), P(-18, -30), P(0, -16), P(18, -30), P(40, -22), P(55, 0)),
                 },
                 Ground = new Color(0.24f, 0.33f, 0.24f), Lane = new Color(0.6f, 0.53f, 0.4f),
-                RockCount = 110, RockClearance = 4f, RockMin = 2f, RockMax = 6f,
+                // Designed for Blue's north quarter, then mirrored north-south and Blue-Red.
+                Walls = Walls4(MirrorZ, MirrorX,
+                    Line(P(-40, 8), P(-27, 6)), Line(P(-21, 12), P(-14, 7)), Line(P(-62, 34), P(-50, 44)),
+                    Line(P(-44, 56), P(-30, 52), P(-20, 56)), Line(P(-14, 46), P(-8, 54))),
+                Strips = ZonesPaths(),
+                Brush = Brush4(MirrorZ, MirrorX, (-31, 15, 3.5f), (-14, 22, 3f), (-38, 46, 3.5f), (-10, 62, 3f)),
+                Camps = Points4(MirrorZ, MirrorX, P(-43, 41)),
+                WallTop = new Color(0.47f, 0.46f, 0.44f), WallSide = new Color(0.36f, 0.35f, 0.34f),
+                Light = new MapLighting
+                {
+                    Sun = new Color(1f, 0.97f, 0.92f), SunIntensity = 1.15f,
+                    Lamps =
+                    {
+                        new Lamp { Position = P(-28, -32), Color = new Color(1f, 0.5f, 0.25f), Range = 20f, Intensity = 1.5f },
+                        new Lamp { Position = P(-28, 32), Color = new Color(0.45f, 1f, 0.5f), Range = 20f, Intensity = 1.2f },
+                        new Lamp { Position = P(28, -32), Color = new Color(0.6f, 0.85f, 1f), Range = 20f, Intensity = 1.5f },
+                        new Lamp { Position = P(28, 32), Color = new Color(0.7f, 0.5f, 1f), Range = 20f, Intensity = 1.5f },
+                    },
+                },
                 Decor =
                 {
-                    new Decor { Name = "Zone_Fork", Center = P(-28, 32), Radius = 13f, Color = new Color(0.22f, 0.42f, 0.36f) },
-                    new Decor { Name = "Zone_Volley", Center = P(28, 32), Radius = 13f, Color = new Color(0.24f, 0.34f, 0.46f) },
+                    new Decor { Name = "Zone_Grove", Center = P(-28, 32), Radius = 13f, Color = new Color(0.22f, 0.42f, 0.36f) },
+                    new Decor { Name = "Zone_Storm", Center = P(28, 32), Radius = 13f, Color = new Color(0.3f, 0.3f, 0.48f) },
                     new Decor { Name = "Zone_Ember", Center = P(-28, -32), Radius = 13f, Color = new Color(0.46f, 0.3f, 0.2f) },
                     new Decor { Name = "Zone_Frost", Center = P(28, -32), Radius = 13f, Color = new Color(0.36f, 0.44f, 0.5f) },
                     new Decor { Name = "Centre", Center = P(0, 0), Radius = 11f, Color = new Color(0.42f, 0.4f, 0.36f) },
                 },
+                Objectives =
+                {
+                    new ObjectiveSpot { Kind = "shard", Position = P(0, 42) },
+                    new ObjectiveSpot { Kind = "shard", Position = P(0, -42) },
+                    new ObjectiveSpot { Kind = "shrine_ember", Position = P(-28, -32) },
+                    new ObjectiveSpot { Kind = "shrine_grove", Position = P(-28, 32) },
+                    new ObjectiveSpot { Kind = "shrine_frost", Position = P(28, -32) },
+                    new ObjectiveSpot { Kind = "shrine_storm", Position = P(28, 32) },
+                    new ObjectiveSpot { Kind = "guardian", Position = P(0, 0) },
+                },
             },
             new LayoutSpec
             {
-                Id = "delve", Name = "Delve",
-                Description = "One lane down a mine shaft to the deep core and back up the other side. " +
-                              "Rock walls on every side; the fights happen in the tunnel.",
+                Id = "delve", Name = "Delve", Props = PropTheme.Cave,
+                Description = "One lane down a mine shaft to the deep core and back up the other side, carved out of solid " +
+                              "rock. Side chambers hold the shards and the Reliquary; back tunnels lead from each base to it.",
                 BlueCore = P(-50, 50), RedCore = P(50, 50),
                 Lanes =
                 {
                     Lane("Shaft", P(-50, 50), P(-32, 26), P(-44, -4), P(-14, -44), P(0, -52),
                         P(14, -44), P(44, -4), P(32, 26), P(50, 50)),
                 },
-                Ground = new Color(0.17f, 0.16f, 0.18f), Lane = new Color(0.42f, 0.36f, 0.3f),
-                RockCount = 320, RockClearance = 2.5f, RockMin = 3f, RockMax = 7f,
+                // A lit floor between dark rock.
+                Ground = new Color(0.27f, 0.25f, 0.24f), Lane = new Color(0.46f, 0.39f, 0.32f),
+                Cave = true,
+                Carve =
+                {
+                    // Tunnels: to the shard alcoves, from the shaft to the Reliquary, and a back way from each base to it.
+                    new WallLine { Points = Line(P(-32, -20), P(-24, -14)), Width = 6f },
+                    new WallLine { Points = Line(P(32, -20), P(24, -14)), Width = 6f },
+                    new WallLine { Points = Line(P(-36, 14), P(-7, 9)), Width = 6f },
+                    new WallLine { Points = Line(P(36, 14), P(7, 9)), Width = 6f },
+                    new WallLine { Points = Line(P(-40, 36), P(-22, 44), P(-6, 36), P(-2, 15)), Width = 6f },
+                    new WallLine { Points = Line(P(40, 36), P(22, 44), P(6, 36), P(2, 15)), Width = 6f },
+                    // Chambers: the deep core, the Juggernaut's den, the shard alcoves, the Reliquary.
+                    new WallLine { Points = Line(P(0, -52)), Width = 24f },
+                    new WallLine { Points = Line(P(0, -63)), Width = 13f },
+                    new WallLine { Points = Line(P(-24, -14)), Width = 9f },
+                    new WallLine { Points = Line(P(24, -14)), Width = 9f },
+                    new WallLine { Points = Line(P(0, 8)), Width = 16f },
+                },
+                WallTop = new Color(0.13f, 0.12f, 0.13f), WallSide = new Color(0.3f, 0.26f, 0.23f),
+                Light = new MapLighting
+                {
+                    Sun = new Color(0.55f, 0.62f, 0.85f), SunIntensity = 0.3f,
+                    Sky = new Color(0.27f, 0.27f, 0.34f), Equator = new Color(0.21f, 0.2f, 0.23f), GroundLight = new Color(0.12f, 0.11f, 0.1f),
+                    Exposure = 0.5f, Bloom = 0.8f, Vignette = 0.25f,
+                    Lamps = DelveLamps(),
+                },
                 Decor =
                 {
                     new Decor { Name = "DeepCore", Center = P(0, -52), Radius = 12f, Color = new Color(0.3f, 0.26f, 0.34f) },
+                    Pit("Pit_Juggernaut", P(0, -63), 6f),
+                    Pit("Pit_Reliquary", P(0, 8), 7f),
+                    Pit("Pit_ShardLeft", P(-24, -14), 3.5f), Pit("Pit_ShardRight", P(24, -14), 3.5f),
+                },
+                Objectives =
+                {
+                    new ObjectiveSpot { Kind = "shard", Position = P(-24, -14) },
+                    new ObjectiveSpot { Kind = "shard", Position = P(24, -14) },
+                    new ObjectiveSpot { Kind = "shrine", Position = P(0, -52) },
+                    new ObjectiveSpot { Kind = "juggernaut", Position = P(0, -63) },
+                    new ObjectiveSpot { Kind = "reliquary", Position = P(0, 8) },
                 },
             },
+            BreachLayout(),
+            TidewaterLayout(),
         };
 
         // ---------- Heroes ----------
@@ -165,6 +276,14 @@ namespace Moba.EditorTools
             public System.Func<Mats, Material> PassiveMaterial;
             public float SpellSlow, SpellSlowSeconds = 1.5f, SlowedDamageBonus, AllyHealFraction;
             public int ChargeEvery, ChargeJumps = 1;
+            // Permafrost: Chill stacks to freeze (0 = none).
+            public int ChillFreezeAt;
+            // Bulwark (share of allies' damage taken), Ambush (seconds unseen), Hunter's Mark (attacks per mark), Echo
+            // (share of spell damage repeated). 0 = none.
+            public float BulwarkShare, AmbushUnseenSeconds, EchoFraction;
+            // Cauterize: share of the hero's burn damage healed back (Oren). 0 = none.
+            public float CauterizeFraction;
+            public int MarkAttacks;
             public bool Melee;
             // Fire, Frost, Nature, Lightning, Physical, Air (see Aff); the highest is the base damage type.
             public float[] Resistances = new float[DamageTypes.Count];
@@ -189,88 +308,89 @@ namespace Moba.EditorTools
             new HeroSpec
             {
                 Id = "kael", Name = "Kael", Ascension = KaelAscension, Title = "Ranger", Glyph = "K", Color = new Color(0.35f, 0.78f, 0.45f),
-                Description = "Floods the lane with projectiles and pins enemies down from long range.",
+                Description = "A marksman who marks his prey from long range, showing it to his team and hitting it harder.",
                 Health = 560f, Damage = 32f, Range = 6.5f, AttacksPerSecond = 1.25f, Speed = 6.6f, Mana = 300f,
-                PassiveName = "Split Shot", PassiveDescription = "Your projectile spells fire 1 extra projectile.",
-                ExtraProjectiles = 1,
+                PassiveName = "Hunter's Mark", PassiveDescription = "Every 3rd attack and every spell hit on a hero marks it for 4s: your team sees it through fog and brush, and it takes 12% more damage from you.",
+                MarkAttacks = 3,
                 Resistances = Res(-5, -5, 15, -10, 25, 5), SpellColors = Colors(Rgb(0.33f, 0.6f, 0.22f), Rgb(0.62f, 0.85f, 0.4f), Rgb(0.66f, 0.68f, 0.72f)),
                 Signature = m => PiercingShot(m),
             },
             new HeroSpec
             {
                 Id = "vesh", Name = "Vesh", Ascension = VeshAscension, Title = "Chronomancer", Glyph = "V", Color = new Color(0.65f, 0.45f, 0.95f),
-                Description = "Casts more often than anyone, then does it all again.",
-                Health = 580f, Damage = 27f, Range = 5.5f, AttacksPerSecond = 1.1f, Speed = 6.5f, Mana = 400f,
-                PassiveName = "Quickened Mind", PassiveDescription = "All your cooldowns are 20% shorter.",
-                CooldownMultiplier = 0.8f,
+                Description = "A mage whose spells strike twice: every hit echoes a moment later.",
+                Health = 570f, Damage = 27f, Range = 5.5f, AttacksPerSecond = 1.1f, Speed = 6.5f, Mana = 400f,
+                PassiveName = "Echo", PassiveDescription = "1.5s after one of your spells hits, an echo hits the same target again for 30% of the damage (without its slows or stuns).",
+                EchoFraction = 0.3f,
                 Resistances = Res(5, 5, -10, 25, -5, 10), SpellColors = Colors(Rgb(0.55f, 0.35f, 0.95f), Rgb(0.8f, 0.65f, 1f), Rgb(0.88f, 0.92f, 1f)),
                 Signature = m => ChronoBolt(m),
             },
             new HeroSpec
             {
                 Id = "brann", Name = "Brann", Ascension = BrannAscension, Title = "Artificer", Glyph = "B", Color = new Color(0.85f, 0.55f, 0.25f),
-                Description = "Gets more out of every item and every mod.",
-                Health = 660f, Damage = 30f, Range = 5f, AttacksPerSecond = 1.15f, Speed = 6.4f, Mana = 300f,
+                Description = "Artillery who gets more out of every item and every mod, and holds ground with turrets.",
+                Health = 600f, Damage = 30f, Range = 5.5f, AttacksPerSecond = 1.1f, Speed = 6.4f, Mana = 320f,
                 PassiveName = "Masterwork Gear", PassiveDescription = "Items give 10% more stats.",
                 ItemStatMultiplier = 1.1f,
                 Resistances = Res(25, -20, 0, 10, 5, -10), SpellColors = Colors(Rgb(1f, 0.55f, 0.15f), Rgb(0.85f, 0.65f, 0.3f), Rgb(0.7f, 0.2f, 0.1f)),
-                Signature = m => BlastCharge(m),
+                Signature = m => DeployTurret(m),
             },
             new HeroSpec
             {
                 Id = "torvald", Name = "Torvald", Ascension = TorvaldAscension, Title = "Bulwark", Glyph = "T", Color = new Color(0.55f, 0.68f, 0.85f),
-                Description = "A slow, unbreakable melee tank who walls off enemy projectiles.",
-                Health = 720f, Damage = 30f, Range = 1f, AttacksPerSecond = 1f, Speed = 6.5f, Mana = 300f, Melee = true,
-                PassiveName = "Iron Hide", PassiveDescription = "+50 max health per level, but moves 15% slower.",
-                HealthPerLevelBonus = 50f, MoveSpeedMultiplier = 0.85f,
+                Description = "A melee tank who shields his team: he takes part of every hit his allies take, and walls off enemy projectiles.",
+                Health = 740f, Damage = 30f, Range = 1f, AttacksPerSecond = 0.95f, Speed = 6.3f, Mana = 300f, Melee = true,
+                PassiveName = "Bulwark", PassiveDescription = "Allied heroes within 5m of you take 15% less damage; you take that 15% instead (through your own resistances).",
+                BulwarkShare = 0.15f,
                 Resistances = Res(-10, 10, 5, -10, 25, -5), SpellColors = Colors(Rgb(0.55f, 0.68f, 0.85f), Rgb(0.82f, 0.85f, 0.9f), Rgb(0.95f, 0.8f, 0.35f)),
                 Signature = m => ShieldBash(m),
             },
             new HeroSpec
             {
                 Id = "nyx", Name = "Nyx", Ascension = NyxAscension, Title = "Stalker", Glyph = "N", Color = new Color(0.85f, 0.25f, 0.4f),
-                Description = "A melee hunter who picks off lone targets and snowballs from kill to kill.",
-                Health = 590f, Damage = 34f, Range = 1f, AttacksPerSecond = 1.2f, Speed = 6.7f, Mana = 300f, Melee = true,
-                PassiveName = "Lone Prey", PassiveDescription = "Deal 15% more damage to targets with no allied hero within 7m of them.",
-                IsolationDamageBonus = 0.15f, IsolationRadius = 7f,
+                Description = "A melee assassin who waits unseen, then strikes out of the fog with a silencing ambush.",
+                Health = 590f, Damage = 36f, Range = 1f, AttacksPerSecond = 1.2f, Speed = 6.8f, Mana = 300f, Melee = true,
+                PassiveName = "Ambush", PassiveDescription = "When no enemy has seen you for 2s (fog, brush, stealth), your next attack or spell hit deals 35% more and silences the target for 1s.",
+                AmbushUnseenSeconds = 2f,
                 Resistances = Res(0, -5, 10, -10, 25, 10), SpellColors = Colors(Rgb(0.85f, 0.2f, 0.35f), Rgb(0.32f, 0.1f, 0.2f), Rgb(1f, 0.55f, 0.65f)),
                 Signature = m => Pounce(m),
             },
             new HeroSpec
             {
                 Id = "thessa", Name = "Thessa", Ascension = ThessaAscension, Title = "Windrunner", Glyph = "Th", Color = new Color(0.4f, 0.85f, 0.8f),
-                Description = "A ranged skirmisher who casts, repositions and casts again; her ultimate turns a fight into a spell storm.",
-                Health = 550f, Damage = 30f, Range = 6f, AttacksPerSecond = 1.2f, Speed = 6.8f, Mana = 320f,
+                Description = "A melee skirmisher who dashes through fights, faster with every spell she casts; her ultimate turns a fight into a spell storm.",
+                Health = 610f, Damage = 34f, Range = 1f, AttacksPerSecond = 1.25f, Speed = 6.8f, Mana = 320f, Melee = true,
                 PassiveName = "Tailwind", PassiveDescription = "Each spell you cast gives 25% movement speed for 2s (casting again refreshes it).",
                 TailwindSpeed = 0.25f, TailwindDuration = 2f,
                 Resistances = Res(-10, 5, 5, 15, -10, 25), SpellColors = Colors(Rgb(0.4f, 0.85f, 0.8f), Rgb(0.8f, 0.97f, 0.95f), Rgb(0.7f, 0.75f, 0.78f)),
-                Signature = m => GaleShot(m),
+                Signature = m => GaleStep(m),
             },
             new HeroSpec
             {
                 Id = "oren", Name = "Oren", Ascension = OrenAscension, Title = "Ember Duelist", Glyph = "O", Color = new Color(1f, 0.45f, 0.2f),
                 Description = "A melee bruiser who dives onto a target, sticks to it, and burns hotter the longer the fight lasts.",
-                Health = 680f, Damage = 35f, Range = 1f, AttacksPerSecond = 1.15f, Speed = 6.6f, Mana = 300f, Melee = true,
-                PassiveName = "Kindled Blade", PassiveDescription = "Each attack builds Heat (up to 5, +4% attack speed each). At 5, your next attack bursts for 50 fire damage around the target and burns.",
-                HeatMaxStacks = 5, HeatAttackSpeed = 0.04f, HeatBurstDamage = 50f, PassiveMaterial = m => m.Explosion,
+                Health = 640f, Damage = 33f, Range = 1f, AttacksPerSecond = 1.05f, Speed = 6.6f, Mana = 300f, Melee = true,
+                PassiveName = "Kindled Blade", PassiveDescription = "Each attack builds Heat (up to 5, +3% attack speed each). At 5, your next attack bursts for 50 fire damage around the target and burns. Cauterize: your burns heal you for 40% of their damage.",
+                HeatMaxStacks = 5, HeatAttackSpeed = 0.03f, HeatBurstDamage = 50f, PassiveMaterial = m => m.Explosion,
+                CauterizeFraction = 0.4f,
                 Resistances = Res(25, -20, -5, 5, 10, -10), SpellColors = Colors(Rgb(0.9f, 0.25f, 0.15f), Rgb(1f, 0.55f, 0.15f), Rgb(1f, 0.82f, 0.3f)),
                 Signature = m => SearingStrike(m),
             },
             new HeroSpec
             {
                 Id = "ilsa", Name = "Ilsa", Ascension = IlsaAscension, Title = "Frostwarden", Glyph = "I", Color = new Color(0.55f, 0.8f, 1f),
-                Description = "A ranged mage who slows everything she hits and freezes whole groups for her team.",
-                Health = 540f, Damage = 26f, Range = 6f, AttacksPerSecond = 1f, Speed = 6.4f, Mana = 400f,
-                PassiveName = "Chilling Touch", PassiveDescription = "Your spell hits slow enemies by 20% for 1.5s. Slowed enemies take 10% more damage from you.",
-                SpellSlow = 0.2f, SpellSlowSeconds = 1.5f, SlowedDamageBonus = 0.1f,
-                Resistances = Res(-20, 25, 5, 0, -10, 10), SpellColors = Colors(Rgb(0.15f, 0.45f, 0.95f), Rgb(0.45f, 0.8f, 1f), Rgb(0.95f, 0.98f, 1f)),
-                Signature = m => IceLance(m),
+                Description = "A melee tank who chills everything she hits until it freezes solid, holding enemies in place for her team.",
+                Health = 700f, Damage = 30f, Range = 1f, AttacksPerSecond = 1f, Speed = 6.4f, Mana = 320f, Melee = true,
+                PassiveName = "Permafrost", PassiveDescription = "Your attacks and spell hits add Chill: each stack slows by 6% for 3s. At 5 Chill the enemy freezes for 1s, then can't be chilled for 4s.",
+                ChillFreezeAt = 5,
+                Resistances = Res(-20, 25, 5, 0, -5, 10), SpellColors = Colors(Rgb(0.15f, 0.45f, 0.95f), Rgb(0.45f, 0.8f, 1f), Rgb(0.95f, 0.98f, 1f)),
+                Signature = m => FrozenStrike(m),
             },
             new HeroSpec
             {
                 Id = "maela", Name = "Maela", Ascension = MaelaAscension, Title = "Grovekeeper", Glyph = "M", Color = new Color(0.45f, 0.8f, 0.35f),
-                Description = "A support who heals her allies with every spell she lands, and turns fights with a healing grove.",
-                Health = 580f, Damage = 25f, Range = 5.5f, AttacksPerSecond = 1f, Speed = 6.5f, Mana = 420f,
+                Description = "A support who heals her allies with every spell she lands, and can save one from death.",
+                Health = 600f, Damage = 27f, Range = 5.5f, AttacksPerSecond = 1.1f, Speed = 6.5f, Mana = 420f,
                 PassiveName = "Verdant Bond", PassiveDescription = "Your spell hits heal the nearest allied hero (within 8m) for 15% of the damage dealt.",
                 AllyHealFraction = 0.15f,
                 Resistances = Res(-15, -5, 25, -10, 0, 10), SpellColors = Colors(Rgb(0.35f, 0.75f, 0.25f), Rgb(0.65f, 0.9f, 0.4f), Rgb(1f, 0.8f, 0.9f)),
@@ -279,12 +399,12 @@ namespace Moba.EditorTools
             new HeroSpec
             {
                 Id = "corvin", Name = "Corvin", Ascension = CorvinAscension, Title = "Stormcaller", Glyph = "C", Color = new Color(0.65f, 0.45f, 1f),
-                Description = "A ranged caster whose spells crackle with lightning: the more he casts, the more it strikes.",
+                Description = "A ranged caster wrapped in storm orbs, whose spells crackle with lightning: the more he casts, the more it strikes.",
                 Health = 550f, Damage = 27f, Range = 6f, AttacksPerSecond = 1.1f, Speed = 6.5f, Mana = 380f,
                 PassiveName = "Static Charge", PassiveDescription = "Every 4th spell you cast is charged: its first hit jumps to 1 more enemy within 5m for 50% damage.",
                 ChargeEvery = 4, ChargeJumps = 1, PassiveMaterial = m => m.Lightning,
                 Resistances = Res(0, -5, -15, 25, -10, 15), SpellColors = Colors(Rgb(0.6f, 0.35f, 1f), Rgb(0.65f, 0.85f, 1f), Rgb(0.95f, 0.95f, 1f)),
-                Signature = m => ArcBolt(m),
+                Signature = m => StormOrbs(m),
             },
         };
 
@@ -293,7 +413,7 @@ namespace Moba.EditorTools
             var spell = LoadOrCreate<ProjectileSpell>($"{HeroesDir}/Ult_SkybreakerArrow.asset");
             spell.displayName = "Skybreaker Arrow";
             spell.damageType = DamageType.Physical;
-            spell.description = "Looses a huge arrow that flies across the map, piercing and stunning every enemy it passes.";
+            spell.description = "Looses a huge arrow that flies across the map, piercing and stunning every enemy it passes (longer on a marked hero).";
             spell.cost = 0;
             spell.glyph = "SA";
             spell.color = new Color(0.35f, 0.78f, 0.45f);
@@ -307,6 +427,7 @@ namespace Moba.EditorTools
             spell.explosionRadius = 0f;
             spell.pierce = true;
             spell.stunDuration = 1.5f;
+            spell.markedStunBonus = 0.5f;
             spell.projectileSpeed = 26f;
             spell.maxDistance = 32f;
             spell.projectileSize = 1.4f;
@@ -544,6 +665,8 @@ namespace Moba.EditorTools
             CreateItems(m);
             CreateCreepPrefab("Creep_Melee", m, ranged: false);
             CreateCreepPrefab("Creep_Ranged", m, ranged: true);
+            CreateObjectivePrefabs(m);
+            s_TurretPrefab = CreateTurretPrefab(m);
             CreateHeroes(m);
             CreateNetworkPrefabs();
             CreatePanelSettings();
@@ -558,6 +681,13 @@ namespace Moba.EditorTools
             // which turns references kept from before into nulls.
             var scenePaths = new List<string> { FrontendScenePath };
             foreach (LayoutSpec spec in specs) scenePaths.Add(BuildMapScene(spec));
+
+            // The minimap pictures exist once their scenes are built (the Codex shows them). Loaded fresh, as above.
+            layoutCatalog = AssetDatabase.LoadAssetAtPath<MapLayoutCatalog>(LayoutCatalogPath);
+            foreach (MapLayoutInfo info in layoutCatalog.layouts)
+                info.minimap = AssetDatabase.LoadAssetAtPath<Texture2D>($"{ScenesDir}/{info.sceneName}_Minimap.png");
+            EditorUtility.SetDirty(layoutCatalog);
+            AssetDatabase.SaveAssets();
             BuildFrontendScene();
 
             // The single-lane slice scene this replaces.
@@ -579,6 +709,11 @@ namespace Moba.EditorTools
             blueCore = spec.BlueCore,
             redCore = spec.RedCore,
             lanes = spec.Lanes.Select(l => new LanePath { name = l.name, points = l.points.ToArray() }).ToArray(),
+            objectives = spec.Objectives.Select(o => new MapObjectiveSpot { kind = o.Kind, position = o.Position }).ToArray(),
+            jungleCamps = spec.Camps.ToArray(),
+            hasBrush = spec.Brush.Count > 0,
+            crackedWalls = spec.Cracked.Count,
+            hasTide = spec.Lagoon != null,
         };
 
         // ---------- Map scenes ----------
@@ -599,17 +734,21 @@ namespace Moba.EditorTools
 
             // --- Map geometry (everything under Map is baked into the NavMesh) ---
             var map = new GameObject("Map");
-            Primitive(PrimitiveType.Plane, "Ground", map.transform, Vector3.zero, new Vector3(MapHalfSize / 5f, 1f, MapHalfSize / 5f),
-                Mat($"Ground_{spec.Id}", spec.Ground)).isStatic = true;
+            // Tidewater's ground is a mesh with the lagoon cut out (BuildLagoon, inside BuildTerrain).
+            if (spec.Lagoon == null)
+                Primitive(PrimitiveType.Plane, "Ground", map.transform, Vector3.zero, new Vector3(MapHalfSize / 5f, 1f, MapHalfSize / 5f),
+                    Mat($"Ground_{spec.Id}", spec.Ground)).isStatic = true;
+            BuildFloors(spec, map.transform);
             BuildLanes(spec, map.transform, Mat($"Lane_{spec.Id}", spec.Lane));
             foreach (Decor d in spec.Decor)
-                Visual(PrimitiveType.Cylinder, map.transform, d.Center + Vector3.up * 0.006f,
-                    new Vector3(d.Radius * 2f, 0.01f, d.Radius * 2f), Mat($"Decor_{d.Name}", d.Color)).name = d.Name;
+                // Ground layers, bottom to top: strips (river, paths) 3mm, decor (zones, pits) 6mm, lanes 10mm, base pads.
+                Visual(PrimitiveType.Cylinder, map.transform, d.Center + Vector3.up * 0.003f,
+                    new Vector3(d.Radius * 2f, 0.003f, d.Radius * 2f), Mat($"Decor_{d.Name}", d.Color)).name = d.Name;
             Visual(PrimitiveType.Cylinder, map.transform, spec.BlueCore + Vector3.up * 0.01f,
                 new Vector3(BaseRadius * 2f, 0.01f, BaseRadius * 2f), m.BluePad).name = "BluePad";
             Visual(PrimitiveType.Cylinder, map.transform, spec.RedCore + Vector3.up * 0.01f,
                 new Vector3(BaseRadius * 2f, 0.01f, BaseRadius * 2f), m.RedPad).name = "RedPad";
-            Transform rocks = ScatterRocks(spec, map.transform, m.Rock);
+            Transform[] terrain = BuildTerrain(spec, map.transform, Camera.main);
 
             var surface = map.AddComponent<NavMeshSurface>();
             surface.collectObjects = CollectObjects.Children;
@@ -634,6 +773,8 @@ namespace Moba.EditorTools
             }
             blueCore.protectedBy = blueInners.ToArray();
             redCore.protectedBy = redInners.ToArray();
+            var cracked = new GameObject("CrackedWalls").transform;
+            CreateCrackedWalls(spec, cracked);
 
             // --- Creep spawners: one per lane per team ---
             CreepSpawner playerSpawner = null;
@@ -663,7 +804,8 @@ namespace Moba.EditorTools
             game.playerShop = blueShop;
             game.gameObject.AddComponent<MapLayout>().info = Info(spec);
 
-            CreateFogOfWar(new[] { rocks, structures, blueShop.transform, redShop.transform });
+            CreateObjectiveSpawner(spec);
+            CreateFogOfWar(terrain.Concat(new[] { structures, cracked, blueShop.transform, redShop.transform }).ToArray());
 
             var hudGo = new GameObject("HUD");
             var document = hudGo.AddComponent<UIDocument>();
@@ -709,10 +851,6 @@ namespace Moba.EditorTools
             bootstrap.game = game;
             bootstrap.cameraRig = rig;
 
-            // --- Lighting ---
-            var sun = Object.FindFirstObjectByType<Light>();
-            if (sun != null) sun.transform.rotation = Quaternion.Euler(55f, -35f, 0f);
-
             // --- Save, bake, save again ---
             EditorSceneManager.SaveScene(scene, scenePath);
             surface.BuildNavMesh();
@@ -744,34 +882,6 @@ namespace Moba.EditorTools
                     Visual(PrimitiveType.Cylinder, lanes, pts[i] + Vector3.up * 0.005f,
                         new Vector3(LaneHalfWidth * 2f, 0.005f, LaneHalfWidth * 2f), mat).name = $"{lane.name}_joint_{i}";
             }
-        }
-
-        static Transform ScatterRocks(LayoutSpec spec, Transform parent, Material mat)
-        {
-            var rocks = new GameObject("Rocks").transform;
-            rocks.SetParent(parent);
-            // Seeded from the layout id (string.GetHashCode isn't stable between runs), so rocks never move on a rebuild.
-            var rng = new System.Random(spec.Id.Aggregate(17, (h, c) => unchecked(h * 31 + c)) & 0x7fffffff);
-            float Range(float a, float b) => a + (float)rng.NextDouble() * (b - a);
-            float limit = MapHalfSize - 4f;
-
-            int placed = 0;
-            for (int attempt = 0; attempt < spec.RockCount * 8 && placed < spec.RockCount; attempt++)
-            {
-                var pos = new Vector3(Range(-limit, limit), 0f, Range(-limit, limit));
-                var size = new Vector3(Range(spec.RockMin, spec.RockMax), Range(1.2f, 3.5f), Range(spec.RockMin, spec.RockMax));
-                float footprint = Mathf.Max(size.x, size.z) * 0.6f;
-                if (DistanceToLanes(spec, pos) < LaneHalfWidth + spec.RockClearance + footprint) continue;
-                if (Vector3.Distance(pos, spec.BlueCore) < BaseRadius + 3f + footprint
-                    || Vector3.Distance(pos, spec.RedCore) < BaseRadius + 3f + footprint) continue;
-                if (spec.Decor.Any(d => Vector3.Distance(pos, d.Center) < d.Radius + footprint)) continue;
-
-                GameObject rock = Primitive(PrimitiveType.Cube, $"Rock_{placed:000}", rocks, pos + Vector3.up * (size.y * 0.5f), size, mat);
-                rock.transform.rotation = Quaternion.Euler(0f, Range(0f, 360f), 0f);
-                rock.isStatic = true;
-                placed++;
-            }
-            return rocks;
         }
 
         static float DistanceToLanes(LayoutSpec spec, Vector3 p)
@@ -847,6 +957,7 @@ namespace Moba.EditorTools
 
         static HeroRoster CreateHeroes(Mats m)
         {
+            RemoveOldKitSpells();
             var roster = LoadOrCreate<HeroRoster>(RosterPath);
             roster.heroes = new List<HeroDefinition>();
             foreach (HeroSpec spec in Heroes())
@@ -879,6 +990,12 @@ namespace Moba.EditorTools
                 def.allyHealFraction = spec.AllyHealFraction;
                 def.chargeEvery = spec.ChargeEvery;
                 def.chargeJumps = spec.ChargeJumps;
+                def.chillFreezeAt = spec.ChillFreezeAt;
+                def.bulwarkShare = spec.BulwarkShare;
+                def.ambushUnseenSeconds = spec.AmbushUnseenSeconds;
+                def.markAttacks = spec.MarkAttacks;
+                def.echoFraction = spec.EchoFraction;
+                def.cauterizeFraction = spec.CauterizeFraction;
                 def.resistances = spec.Resistances;
                 def.spellColors = spec.SpellColors ?? Colors(spec.Color, spec.Color, Color.white);
                 def.signature = spec.Signature?.Invoke(m);
@@ -953,6 +1070,34 @@ namespace Moba.EditorTools
             return SavePrefab(go, name).GetComponent<CreepAI>();
         }
 
+        // Brann's turret (Deploy Turret): a summon the server spawns at runtime, so a network prefab.
+        static Turret s_TurretPrefab;
+
+        static Turret CreateTurretPrefab(Mats m)
+        {
+            const float radius = 0.45f, height = 1.1f;
+            GameObject go = UnitRoot("Summon_Turret", radius, height);
+            GameObject body = Visual(PrimitiveType.Capsule, go.transform, new Vector3(0f, height * 0.5f, 0f),
+                new Vector3(radius * 2f, height * 0.5f, radius * 2f), m.Blue);
+            GameObject barrel = Visual(PrimitiveType.Cylinder, go.transform, new Vector3(0f, height * 0.8f, 0.4f),
+                new Vector3(0.2f, 0.3f, 0.2f), m.Fire);
+            barrel.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+
+            Unit unit = ConfigureUnit(go, Team.Blue, UnitKind.Summon, health: 300f, radius: radius, barHeight: height + 0.5f);
+            unit.sightRadius = 6f;
+            unit.goldBounty = 15;
+            unit.xpBounty = 20f;
+            ConfigureAttacker(go, damage: 25f, range: 6f, aps: 1f, projectileSpeed: 20f, size: 0.25f,
+                origin: new Vector3(0f, height * 0.8f, 0.7f), mat: m.Fire);
+            var colors = go.AddComponent<TeamColors>();
+            colors.blue = m.Blue;
+            colors.red = m.Red;
+            colors.only = new[] { body.GetComponent<Renderer>() };
+            go.AddComponent<Turret>();
+            MakeNetworked(go, moving: false);
+            return SavePrefab(go, "Summon_Turret").GetComponent<Turret>();
+        }
+
         // ---------- Scene objects ----------
 
         static Unit CreateTower(string name, Team team, Vector3 pos, Transform parent, Mats m)
@@ -1018,6 +1163,8 @@ namespace Moba.EditorTools
             var fog = new GameObject("FogOfWar").AddComponent<FogOfWar>();
             fog.worldMin = new Vector2(-MapHalfSize, -MapHalfSize);
             fog.worldMax = new Vector2(MapHalfSize, MapHalfSize);
+            // One texel per metre, like the sight grid (MapTerrain), so fog stops where walls are.
+            fog.resolution = (int)(MapHalfSize * 2f);
             fog.tintRoots = tintRoots;
 
             GameObject quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
@@ -1089,29 +1236,11 @@ namespace Moba.EditorTools
                     "Two hands, no regrets."),
                 Item("Executioner", "Executioner", 3000, 70f, "EX", new Color(0.75f, 0.25f, 0.25f),
                     "The finishing blow, sharpened."),
-                Projectile(m),
-                Burst(),
-                Cleave(),
-                Lunge(),
-                Mod("Mod_Volley", "Volley", 500, "VO", new Color(0.3f, 0.55f, 0.85f),
-                    "The spell fires 2 extra projectiles in a fan.",
-                    SpellTags.Projectile, mod => mod.extraProjectiles = 2),
-                Mod("Mod_Fork", "Fork", 450, "FK", new Color(0.35f, 0.7f, 0.45f),
-                    "Projectiles split in two when they hit a target, flying off at a fixed angle.",
-                    SpellTags.Projectile, mod =>
-                    {
-                        mod.forkCount = 1;
-                        mod.forkAngle = 30f;
-                    }),
-                Mod("Mod_Searing", "Searing", 550, "SE", new Color(0.85f, 0.4f, 0.15f),
-                    "Hits deal more damage and set targets on fire.",
-                    SpellTags.None, mod =>
-                    {
-                        mod.damageMultiplier = 1.3f;
-                        mod.burnFraction = 0.6f;
-                        mod.burnDuration = 3f;
-                    }),
             };
+
+            // Then the shop spells (GameBuilder.ShopSpells.cs) and the mods (GameBuilder.Mods.cs).
+            items.AddRange(ShopSpells(m));
+            items.AddRange(ShopMods());
 
             var catalog = LoadOrCreate<ItemCatalog>(ItemCatalogPath);
             catalog.items = items;
@@ -1142,6 +1271,7 @@ namespace Moba.EditorTools
             library.lines = m.Lightning;
             library.ring = m.FrostWarning;
             library.slash = m.MeleeSlash;
+            library.shield = m.ShieldWall;
             EditorUtility.SetDirty(library);
         }
 
@@ -1165,118 +1295,6 @@ namespace Moba.EditorTools
         // Fire, Frost, Nature, Lightning, Physical, Air.
         static string[] PerType(string fire, string frost, string nature, string lightning, string physical, string air) =>
             new[] { fire, frost, nature, lightning, physical, air };
-
-        static ProjectileSpell Projectile(Mats m)
-        {
-            // Was Spell_Fireball: moving the asset keeps its GUID, so scenes and prefabs still point at it.
-            const string path = ItemsDir + "/Spell_Projectile.asset";
-            if (AssetDatabase.LoadAssetAtPath<ProjectileSpell>(path) == null
-                && AssetDatabase.LoadAssetAtPath<ProjectileSpell>($"{ItemsDir}/Spell_Fireball.asset") != null)
-                AssetDatabase.MoveAsset($"{ItemsDir}/Spell_Fireball.asset", path);
-            var spell = Adaptive<ProjectileSpell>("Spell_Projectile", "Projectile",
-                "Fires a projectile that explodes on the first enemy it hits. It takes your hero's damage type and look.",
-                450, "PR", PerType("Fireball", "Ice Shard", "Thorn", "Spark", "Arrow", "Wind Blade"),
-                PerType("FB", "IS", "TH", "SP", "AR", "WB"));
-            spell.tags = SpellTags.Projectile | SpellTags.AreaOfEffect;
-            spell.targeting = AbilityTargeting.Point;
-            spell.range = 0f; // skillshot: fires immediately toward the clicked point
-            spell.cooldownByRank = new[] { 1.5f, 1.4f, 1.3f, 1.2f, 1f };
-            spell.manaCostByRank = new[] { 30f, 32f, 34f, 36f, 38f };
-            spell.baseDamage = 60f;
-            spell.damagePerRank = 25f;
-            spell.explosionRadius = 2.5f;
-            spell.pierce = false;
-            spell.stunDuration = 0f;
-            spell.projectileSpeed = 18f;
-            spell.maxDistance = 14f;
-            spell.projectileSize = 0.6f;
-            spell.spreadAngle = 15f;
-            spell.projectileMaterial = m.Fire;
-            spell.explosionMaterial = m.Explosion;
-            EditorUtility.SetDirty(spell);
-            return spell;
-        }
-
-        static BurstSpell Burst()
-        {
-            var spell = Adaptive<BurstSpell>("Spell_Burst", "Burst",
-                "Marks a circle; after a moment everything inside is hit. It takes your hero's damage type and look.",
-                500, "BU", PerType("Meteor", "Ice Spikes", "Thornburst", "Lightning Strike", "Arrow Rain", "Cyclone"),
-                PerType("ME", "IC", "TB", "LS", "RA", "CY"));
-            spell.tags = SpellTags.AreaOfEffect;
-            spell.targeting = AbilityTargeting.Point;
-            spell.range = 9f;
-            spell.radius = 2.5f;
-            spell.areaRadius = spell.radius;
-            spell.delay = 0.6f;
-            spell.damageByRank = new[] { 80f, 110f, 140f, 170f, 200f };
-            spell.cooldownByRank = new[] { 6f, 5.5f, 5f, 4.5f, 4f };
-            spell.manaCostByRank = new[] { 50f, 55f, 60f, 65f, 70f };
-            EditorUtility.SetDirty(spell);
-            return spell;
-        }
-
-        static MeleeSpell Cleave()
-        {
-            var spell = Adaptive<MeleeSpell>("Spell_Cleave", "Cleave",
-                "A wide swing that hits every enemy in front of you. It takes your hero's damage type and look.",
-                400, "CL", PerType("Flame Arc", "Frost Arc", "Bramble Swipe", "Storm Arc", "Cleave", "Gale Arc"),
-                PerType("FA", "FR", "BS", "SA", "CL", "GA"));
-            spell.tags = SpellTags.Melee | SpellTags.AreaOfEffect;
-            spell.targeting = AbilityTargeting.Point;
-            spell.range = 0f;
-            spell.lunge = false;
-            spell.reach = 3f;
-            spell.coneAngle = 120f;
-            spell.damageByRank = new[] { 70f, 100f, 130f, 160f, 190f };
-            spell.cooldownByRank = new[] { 4f, 3.75f, 3.5f, 3.25f, 3f };
-            spell.manaCostByRank = new[] { 30f, 33f, 36f, 39f, 42f };
-            EditorUtility.SetDirty(spell);
-            return spell;
-        }
-
-        static MeleeSpell Lunge()
-        {
-            var spell = Adaptive<MeleeSpell>("Spell_Lunge", "Lunge",
-                "Dashes to a point and hits every enemy around where you land. It takes your hero's damage type and look.",
-                450, "LU", PerType("Flame Dash", "Frost Dash", "Root Leap", "Thunder Dash", "Lunge", "Gust Dash"),
-                PerType("FD", "FD", "RL", "TD", "LU", "GD"));
-            spell.tags = SpellTags.Melee | SpellTags.AreaOfEffect;
-            spell.targeting = AbilityTargeting.Point;
-            spell.range = 6f;
-            spell.areaRadius = 2.2f;
-            spell.lunge = true;
-            spell.lungeSeconds = 0.25f;
-            spell.lungeHeight = 0.8f;
-            spell.landingRadius = 2.2f;
-            spell.damageByRank = new[] { 60f, 85f, 110f, 135f, 160f };
-            spell.cooldownByRank = new[] { 8f, 7.5f, 7f, 6.5f, 6f };
-            spell.manaCostByRank = new[] { 40f, 44f, 48f, 52f, 56f };
-            EditorUtility.SetDirty(spell);
-            return spell;
-        }
-
-        static ModDefinition Mod(string id, string displayName, int cost, string glyph, Color color, string description,
-            SpellTags requiredTags, System.Action<ModDefinition> configure)
-        {
-            var mod = LoadOrCreate<ModDefinition>($"{ItemsDir}/{id}.asset");
-            mod.displayName = displayName;
-            mod.description = description;
-            mod.cost = Price(cost);
-            mod.glyph = glyph;
-            mod.color = TestKindColors ? TestModColor : color;
-            mod.requiredTags = requiredTags;
-            // Reset effect fields so re-running reflects only what `configure` sets.
-            mod.extraProjectiles = 0;
-            mod.forkCount = 0;
-            mod.forkAngle = 30f;
-            mod.damageMultiplier = 1f;
-            mod.burnFraction = 0f;
-            mod.burnDuration = 3f;
-            configure(mod);
-            EditorUtility.SetDirty(mod);
-            return mod;
-        }
 
         // ---------- Helpers ----------
 
@@ -1381,7 +1399,6 @@ namespace Moba.EditorTools
 
         static Mats CreateMaterials() => new()
         {
-            Rock = Mat("Rock", new Color(0.36f, 0.33f, 0.3f)),
             Stone = Mat("Stone", new Color(0.72f, 0.72f, 0.7f)),
             Blue = Mat("Team_Blue", new Color(0.2f, 0.45f, 1f)),
             Red = Mat("Team_Red", new Color(0.95f, 0.25f, 0.2f)),

@@ -15,11 +15,12 @@ MonoBehaviour:
   id: brann
   displayName: Brann
   title: Artificer
-  description: Gets more out of every item and every mod.
+  description: Artillery who gets more out of every item and every mod, and holds
+    ground with turrets.
   color: {r: 0.85, g: 0.55, b: 0.25, a: 1}
   glyph: B
   prefab: {fileID: 5034245646948570538, guid: db2529743976f1840893bb08cead3b49, type: 3}
-  affinities:
+  resistances:
   - 0.25
   - -0.2
   - 0
@@ -51,6 +52,19 @@ MonoBehaviour:
   chargeEvery: 0
   chargeJumps: 1
   passiveEffectMaterial: {fileID: 0}
+  chillFreezeAt: 0
+  chillSlowPerStack: 0.06
+  cauterizeFraction: 0
+  bulwarkShare: 0
+  bulwarkRange: 5
+  ambushUnseenSeconds: 0
+  ambushBonus: 0.35
+  ambushSilenceSeconds: 1
+  markAttacks: 0
+  markSeconds: 4
+  markDamageBonus: 0.12
+  echoFraction: 0
+  echoDelay: 1.5
   ascension:
     paths:
     - ultimate: {fileID: 11400000, guid: bae89fe7b40dd634b9c21c569170aa15, type: 2}
@@ -83,8 +97,72 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       second:
       - id: brann_a1
+        name: Tuned Overcharged Sockets
+        flavor: 'Deploy Turret: turrets last 3s longer.'
+        maxHealth: 0
+        maxMana: 0
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0
+        ultimateDamage: 0
+        ultimateRadius: 0
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0.05
+        healthPerLevel: 0
+        isolationDamage: 0
+        ultimateDuration: 0
+        stunDuration: 0
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 3
+        turretDamage: 0
+        blessSeconds: 0
+      - id: brann_a2
         name: Tuned Overcharged Sockets
         flavor: 'Masterwork Gear: items give another 5% more.'
         maxHealth: 0
@@ -112,38 +190,28 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
-      - id: brann_a2
-        name: Tuned Overcharged Sockets
-        flavor: 'Weighted tools: +10 attack damage.'
-        maxHealth: 0
-        maxMana: 0
-        attackDamage: 10
-        attackSpeed: 0
-        moveSpeed: 0
-        cooldownReduction: 0
-        ultimateCooldownReduction: 0
-        ultimateDamage: 0
-        ultimateRadius: 0
-        spellDamage: 0
-        extraProjectiles: 0
-        itemStats: 0.05
-        healthPerLevel: 0
-        isolationDamage: 0
-        ultimateDuration: 0
-        stunDuration: 0
-        tailwindSpeed: 0
-        tailwindDuration: 0
-        tailwindAttackSpeed: 0
-        heatBurstDamage: 0
-        spellSlow: 0
-        spellSlowSeconds: 0
-        allyHeal: 0
-        chainJumps: 0
-        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       third:
       - id: brann_a3
         name: Masterwork Overcharged Sockets
-        flavor: 'Masterwork Gear: items give another 10% more.'
+        flavor: 'Deploy Turret: a second turret can stand at once.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
@@ -169,10 +237,28 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 1
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       - id: brann_a4
         name: Masterwork Overcharged Sockets
-        flavor: 'Reinforced plating: +200 max health.'
-        maxHealth: 200
+        flavor: 'Deploy Turret: turrets deal 30% more damage.'
+        maxHealth: 0
         maxMana: 0
         attackDamage: 0
         attackSpeed: 0
@@ -197,6 +283,24 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0.3
+        blessSeconds: 0
     - ultimate: {fileID: 11400000, guid: 20488a8c61041c34684e11f845c341a4, type: 2}
       root:
         id: brann_b
@@ -228,10 +332,28 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       second:
       - id: brann_b1
         name: Empowered Bombardment
-        flavor: 'Masterwork Gear: items give another 5% more.'
+        flavor: 'Deploy Turret: turrets last 3s longer.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
@@ -241,34 +363,6 @@ MonoBehaviour:
         ultimateCooldownReduction: 0
         ultimateDamage: 0.2
         ultimateRadius: 0
-        spellDamage: 0
-        extraProjectiles: 0
-        itemStats: 0.05
-        healthPerLevel: 0
-        isolationDamage: 0
-        ultimateDuration: 0
-        stunDuration: 0
-        tailwindSpeed: 0
-        tailwindDuration: 0
-        tailwindAttackSpeed: 0
-        heatBurstDamage: 0
-        spellSlow: 0
-        spellSlowSeconds: 0
-        allyHeal: 0
-        chainJumps: 0
-        chargeSooner: 0
-      - id: brann_b2
-        name: Wide Bombardment
-        flavor: 'Weighted tools: +10 attack damage.'
-        maxHealth: 0
-        maxMana: 0
-        attackDamage: 10
-        attackSpeed: 0
-        moveSpeed: 0
-        cooldownReduction: 0
-        ultimateCooldownReduction: 0
-        ultimateDamage: 0
-        ultimateRadius: 0.2
         spellDamage: 0
         extraProjectiles: 0
         itemStats: 0
@@ -285,10 +379,27 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
-      third:
-      - id: brann_b3
-        name: Mighty Bombardment
-        flavor: 'Masterwork Gear: items give another 10% more.'
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 3
+        turretDamage: 0
+        blessSeconds: 0
+      - id: brann_b2
+        name: Wide Bombardment
+        flavor: 'Masterwork Gear: items give another 5% more.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
@@ -296,11 +407,11 @@ MonoBehaviour:
         moveSpeed: 0
         cooldownReduction: 0
         ultimateCooldownReduction: 0
-        ultimateDamage: 0.3
-        ultimateRadius: 0
+        ultimateDamage: 0
+        ultimateRadius: 0.2
         spellDamage: 0
         extraProjectiles: 0
-        itemStats: 0.1
+        itemStats: 0.05
         healthPerLevel: 0
         isolationDamage: 0
         ultimateDuration: 0
@@ -314,10 +425,75 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+      third:
+      - id: brann_b3
+        name: Mighty Bombardment
+        flavor: 'Deploy Turret: a second turret can stand at once.'
+        maxHealth: 0
+        maxMana: 0
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0
+        ultimateDamage: 0.3
+        ultimateRadius: 0
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0
+        healthPerLevel: 0
+        isolationDamage: 0
+        ultimateDuration: 0
+        stunDuration: 0
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 1
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       - id: brann_b4
         name: Ever-Ready Bombardment
-        flavor: 'Reinforced plating: +200 max health.'
-        maxHealth: 200
+        flavor: 'Deploy Turret: turrets deal 30% more damage.'
+        maxHealth: 0
         maxMana: 0
         attackDamage: 0
         attackSpeed: 0
@@ -342,6 +518,24 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0.3
+        blessSeconds: 0
     - ultimate: {fileID: 11400000, guid: aade13204fd24c14b90e992a514f1778, type: 2}
       root:
         id: brann_c
@@ -373,10 +567,28 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       second:
       - id: brann_c1
         name: Wide Meteor
-        flavor: 'Masterwork Gear: items give another 5% more.'
+        flavor: 'Deploy Turret: turrets last 3s longer.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
@@ -386,6 +598,52 @@ MonoBehaviour:
         ultimateCooldownReduction: 0
         ultimateDamage: 0
         ultimateRadius: 0.2
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0
+        healthPerLevel: 0
+        isolationDamage: 0
+        ultimateDuration: 0
+        stunDuration: 0
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 3
+        turretDamage: 0
+        blessSeconds: 0
+      - id: brann_c2
+        name: Empowered Meteor
+        flavor: 'Masterwork Gear: items give another 5% more.'
+        maxHealth: 0
+        maxMana: 0
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0
+        ultimateDamage: 0.2
+        ultimateRadius: 0
         spellDamage: 0
         extraProjectiles: 0
         itemStats: 0.05
@@ -402,17 +660,36 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
-      - id: brann_c2
-        name: Empowered Meteor
-        flavor: 'Weighted tools: +10 attack damage.'
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+      third:
+      - id: brann_c3
+        name: Mighty Meteor
+        flavor: 'Deploy Turret: a second turret can stand at once.'
         maxHealth: 0
         maxMana: 0
-        attackDamage: 10
+        attackDamage: 0
         attackSpeed: 0
         moveSpeed: 0
         cooldownReduction: 0
         ultimateCooldownReduction: 0
-        ultimateDamage: 0.2
+        ultimateDamage: 0.3
         ultimateRadius: 0
         spellDamage: 0
         extraProjectiles: 0
@@ -430,39 +707,28 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
-      third:
-      - id: brann_c3
-        name: Mighty Meteor
-        flavor: 'Masterwork Gear: items give another 10% more.'
-        maxHealth: 0
-        maxMana: 0
-        attackDamage: 0
-        attackSpeed: 0
-        moveSpeed: 0
-        cooldownReduction: 0
-        ultimateCooldownReduction: 0
-        ultimateDamage: 0.3
-        ultimateRadius: 0
-        spellDamage: 0
-        extraProjectiles: 0
-        itemStats: 0.1
-        healthPerLevel: 0
-        isolationDamage: 0
-        ultimateDuration: 0
-        stunDuration: 0
-        tailwindSpeed: 0
-        tailwindDuration: 0
-        tailwindAttackSpeed: 0
-        heatBurstDamage: 0
-        spellSlow: 0
-        spellSlowSeconds: 0
-        allyHeal: 0
-        chainJumps: 0
-        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 1
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       - id: brann_c4
         name: Ever-Ready Meteor
-        flavor: 'Reinforced plating: +200 max health.'
-        maxHealth: 200
+        flavor: 'Deploy Turret: turrets deal 30% more damage.'
+        maxHealth: 0
         maxMana: 0
         attackDamage: 0
         attackSpeed: 0
@@ -487,4 +753,22 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
-  signature: {fileID: 11400000, guid: 30c02c1c5a2ae674096558c38870a1e2, type: 2}
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0.3
+        blessSeconds: 0
+  signature: {fileID: 11400000, guid: 73a6becac1b7c8c458570db88ae59bb0, type: 2}

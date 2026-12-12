@@ -36,6 +36,7 @@ MonoBehaviour:
   - 
   - 
   - 
+  typeEffects: 0
   targeting: 0
   unitFilter: 0
   range: 0
@@ -46,6 +47,7 @@ MonoBehaviour:
   - 60
   manaCostByRank:
   - 80
+  charges: 0
   durationByRank:
   - 5
   attackSpeed: 0

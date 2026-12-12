@@ -3,7 +3,7 @@
 A MOBA with ARPG builds, made in Unity. It has classic MOBA structure (lanes, creeps, towers, destroy the enemy core) with Path of Exile–style buildcrafting: heroes buy spells in the shop, put them on Q/W/E, and socket mods that change how they behave.
 
 **Status:** early prototype.
-- **Playable:** PvE (3v3 against bots), 5 heroes, 3 map layouts, accounts with match history.
+- **Playable:** PvE (3v3 against bots), 5 heroes, 5 map layouts, accounts with match history.
 - **Game server (stage 4b):** PvP finds a match on a local game server in Docker. It has a queue and a shared champion select, runs the whole match, and records it on your account (see below).
 
 The backend (accounts, settings sync, match history) lives in a separate repo: [you-are-not-prepared/moba-arpg-backend](https://github.com/you-are-not-prepared/moba-arpg-backend).
@@ -27,7 +27,7 @@ git clone https://github.com/you-are-not-prepared/moba-arpg-game.git
 3. Press **Play**. Log in, create an account, or click **Play offline**.
 4. **Find a match → PvE**, pick a hero and **Lock in**.
 
-You can also open a map scene (`Map_Classic`, `Map_Zones`, `Map_Delve`) and press Play to jump straight into a match. It starts with only your hero (the roster's first) and no bots.
+You can also open a map scene (`Map_Classic`, `Map_Zones`, `Map_Delve`, `Map_Breach`, `Map_Tidewater`) and press Play to jump straight into a match. It starts with only your hero (the roster's first) and no bots.
 
 ### Running the backend and game server (Docker)
 
@@ -74,7 +74,7 @@ This starts the backend, then the game server. The first start takes a few minut
 ## The game
 
 ### Match flow
-- **Start screen:** log in, play offline, see your match history.
+- **Start screen:** log in, play offline, see your match history, open the **Codex** (below).
 - **Find a match:** choose **PvE** (3v3 against bots; your teammates are bots too) or **PvP** (find a match on the local game server: a short search, then champion select with the other players; see [Game server](#game-server-local-docker)).
 - **Champion select:**
   - Each visit rolls a random map.
@@ -83,14 +83,51 @@ This starts the backend, then the game server. The first start takes a few minut
 - **Win** by destroying the enemy core.
   - Each lane has two towers per team; a lane's inner tower is protected while its outer tower stands.
   - The core is protected while any lane's inner tower stands.
-- **End screen:** **Continue** (or R) opens the **match analysis**: both teams with K/D/A, CS, damage, spells, mods and items, the same view as match history, offline too. **Back to menu** returns to the start screen.
+- **End screen:** **Continue** (or R) opens the **match analysis**: both teams with K/D/A, CS, damage, spells, mods and items, then the map objectives taken, the same view as match history, offline too. **Back to menu** returns to the start screen.
 
 ### Maps
 | Layout | Lanes | Notes |
 |---|---|---|
-| **Classic** | 3 (top, mid, bottom) | Jungle of rocks between the lanes |
-| **Zones** | 2 | Lanes bend through four zones around an open centre (zone effects come later) |
-| **Delve** | 1 | A single lane down a mine shaft and back up |
+| **Classic** | 3 (top, mid, bottom) | A river runs corner to corner through every objective; each team has two walled jungle rooms on each side of mid, 8 jungle camps, brush at the entrances and by the river. Warm afternoon light |
+| **Zones** | 2 | Lanes bend through four zones (Ember, Grove, Frost, Storm), each with its own light; a middle path runs from each base to the Guardian, and outer paths lead round to the shard pits. 4 jungle camps, brush in the inner and outer jungle |
+| **Delve** | 1 | A cave: solid rock with a mine shaft down to the deep core and back up, side chambers for the shards, the Juggernaut and the Reliquary, and a back tunnel from each base to the Reliquary. Dark, lit by torches and crystals |
+| **Breach** | 3 (north, mid, south) | Mid runs through a walled ruined city: a plaza, alleys between ruined houses, the Reliquary in the vault and the Juggernaut in the armoury. The city is sealed at the start except for the mid gates; its **six cracked walls** can be broken (see below). 4 jungle camps and brush in the outskirts. Low dusk light, braziers in the city |
+| **Tidewater** | 2 (west, east) | Two shore lanes round a lagoon, bases in the south and north. **Deep water blocks walking but not sight, spells or attacks.** Bridges lead from each base to the Guardian's islet and from each lane to its Shrine islet; at **low tide** sandbars rise across the lagoon (see below). 4 jungle camps, rocks and brush on the shore. Bright noon light |
+
+The terrain is built from each layout's data (game#50; the plan is in moba-arpg-ideas `maps-and-layouts/mvp-layouts`), mirrored so both teams get the same map:
+- **Walls and cliffs** block movement and **sight**: fog of war stops at them, and a unit behind one is hidden. Each base has a rim wall, open where the lanes (and paths) leave.
+- **Brush** (all but Delve): a unit inside is hidden from enemies outside it, unless one of them is in the same patch or within 3m. Attacking or casting from brush shows the attacker for 1.5s. Towers don't see into brush. Bots treat walls and brush like fog: they don't go after heroes they can't see.
+- **Jungle camps** (all but Delve): two monsters (300 health, 15 damage each) that fight together, first at 1:00 and back 1:30 after the camp is cleared. Each pays **35 gold and 60 XP** to the hero that lands the last hit. Bots take camps alone once they can win the fight (about level 3).
+- **Cracked walls** (Breach, game#82; the plan is in moba-arpg-ideas `maps-and-layouts/tidewater-and-breach`): three in the city's north wall and three in its south wall, marked by glowing cracks and drawn orange on the minimap. Each has **1200 health** and only heroes and their summons damage it (creeps, towers and bots leave it alone). It blocks walking and sight while it stands; when it breaks, a banner says so and the gap stays open for the rest of the match, with rubble in it. The side ones open shortcuts from the outer lanes into the city; the middle ones open the vault and the armoury from outside. A cracked wall is a neutral unit (`UnitKind.Wall`, `Scripts/Objectives/CrackedWall.cs`) placed in the scene outside the baked NavMesh, with a carving obstacle; its cells are in the sight grid and open when it breaks (`MapTerrain.Open`). A player who rejoins a running match gets the map as it is: towers, cores and cracked walls destroyed before they rejoined stay gone (`Net/GameClient.cs`).
+- **The tide** (Tidewater, game#83; same proposal): low tide every **2:00** for **40s**, first at **1:00**. Four sandbars rise across the lagoon's corners (shore to bridge) and two run from the shrine islets to the centre; the top bar shows "Low tide 0:42" / "Low tide: 0:31 left", a banner warns 10s before the tide goes out and before it comes back, and the minimap draws the sandbars while they're up. **Essence Shards** wash up on two of them with each low tide (instead of their own timer) and are gone when the water is back. The water takes 3s to come back; anyone still on a sandbar then is **washed to the nearest dry ground** (a short hop, no damage). Creeps and monsters never use sandbars; bots only when there's time to get across before the water returns. How it's built: the lagoon is cut out of the ground mesh, so no NavMesh is baked over the water, and the water you see lies just below the ground; the sandbars have a walkable surface under the water, baked as their own NavMesh area (`Sandbar`), closed by carving obstacles while the tide is in. The tide follows match time, so game-server clients need no messages for it (`Scripts/Objectives/Tide.cs`, `Editor/GameBuilder.Tidewater.cs`).
+- **Lighting:** each map has its own sun, ambient light, lamps and post-processing (colour grading, bloom, vignette).
+- **Minimap:** shows the map's picture: walls, river, paths, zones, brush and lanes.
+- One solid grid (0.5m) gives the wall meshes, the NavMesh, the sight grid (`MapTerrain`, 1m) and the minimap picture, so they always agree (`Editor/GameBuilder.Terrain.cs`).
+- **Props** are low-poly shapes made in code (`Editor/GameBuilder.Props.cs`), on the wall tops or small enough to walk over, so they never change walking or sight: trees and rocks on Classic; each zone's own on Zones (Grove trees, Ember glowing crystals, Frost snowy pines and ice, Storm stone pillars); stalagmites, braziers at the torches and glowing crystals on Delve; tiled roofs on the houses, battlements and broken columns on the city wall, sandstone rocks and dry bushes on Breach; palms on the rocks, shells and driftwood on the beach on Tidewater. Grass tufts and pebbles cover open ground outdoors.
+
+### Map objectives
+Five kinds of neutral objective to fight over (game#51; the plan is in moba-arpg-ideas `maps-and-layouts/mvp-objectives`). Each map has three or four of them:
+
+| Map | Essence Shards | Shrines | Juggernaut | Reliquary | Guardian |
+|---|---|---|---|---|---|
+| **Classic** | 2, by the mid lane | 2, near the side lanes' corners | bottom jungle | | top jungle |
+| **Zones** | 2, off the two lanes | 4, one per zone, with the zone's buff | | | the centre |
+| **Delve** | 2, alcoves off the shaft | 1, at the deep core | below the deep core | a chamber between the arms | |
+| **Breach** | 2, in the outskirts north and south | | the armoury (south of the plaza) | the vault (north of the plaza) | |
+| **Tidewater** | 2, on sandbars, only at low tide | 2, on islets off the lanes | | | the centre islet |
+
+The top bar shows each one's countdown or state ("Juggernaut 2:31", "Essence Shards up (Might)", "Shrines 2–1", "Guardian: yours"), a banner says when one appears or is taken, and the minimap marks the ones that aren't units (diamonds in the holder's colour).
+
+- **Neutrals** (`Team.Neutral`, `UnitKind.Monster`) are enemies of both teams but never start a fight, and towers, creeps, bots and attack-move leave them alone: attack one on purpose. They fight whoever hits them, and walk home healing to full when pulled more than 12m from home or left with no one to fight for 4s (`Scripts/Objectives/NeutralAI.cs`). They show yellow on health bars and the minimap.
+- **Rewards go to the whole team** that lands the last hit: every hero on it gets the full amount, dead or alive.
+- **Essence Shards:** pickups that come in waves: at 1:00, then every 1:30 (a banner warns 10s before). Each wave puts a fresh shard on both spots, replacing one nobody took, so both are always the same kind, in a fixed rotation. Walk over one to take its buff for yourself: **Haste** (+30% movement speed for 30s), **Might** (+20% damage for 30s), **Renewal** (35% of health and mana back over 5s), **Aegis** (a 150 + 15 per level shield for 30s).
+- **Shrines:** stone circles (4m) that open at 2:00. Stand in one with no enemy hero inside to capture it: 8s alone, 6s with two, 5s with three. One the enemy holds takes twice as long (their hold runs down first), and with heroes of both teams inside nothing moves. While held it reveals 12m around it and gives each hero on the team **1 gold and 2 XP a second**; on **Zones** it gives the zone's buff instead: **Ember** +8% damage, **Grove** +4 health a second, **Frost** 8% less damage taken, **Storm** +8% movement speed (a team holding several gets them all). Shrines never go away; they change hands.
+- **Juggernaut** (Classic's bottom jungle, below Delve's deep core): 3500 health, 90 damage hits, and every 6s a **Slam** (1s warning, 3m, 120 damage and a 0.75s stun). Killing it gives each hero on the team 100 gold and 100 XP, and it rises on that team's side to walk the nearest lane: 3000 health, 60 damage, **three times as much to towers and cores**, and it ignores heroes unless they hit it. It appears at 4:00 and again 5:00 after it falls (as an ally or a neutral).
+- **Guardian** (Classic's top jungle, the centre of Zones): the boss. 7000 health, 140 damage hits, **Cleave** (a 1.2s warning, then a 6m, 90° cone for 200), **Shockwave** when 2+ heroes are within 8m (every 10s, 120 damage and a 2m push), and it attacks 25% faster below 30% health. Killing it gives each hero on the team 150 gold and 200 XP, and those alive get the **Guardian's Blessing** for 2:00 (+15% damage, 15% less damage taken, +5 health a second), lost on death. It appears at 8:00 and again 6:00 after it falls.
+- **Reliquary** (Delve, a chamber between the arms): a vault watched by three **Vault Keepers** (900 health, 45 damage; two melee, one ranged) who fight together. Once they are dead the vault glows, and a hero who stands at it for 3s opens it; taking damage starts the opening over, and an enemy hero there pauses it. Every hero on the team gets 150 gold and a **pick of 1 of 3 mods**, drawn from the shop's mods that fit their equipped spells: a panel on the left of the HUD shows them, and the hero takes one for free whenever they like (it waits while the inventory is full; bots take the first). It appears at 5:00 and again 6:00 after it is opened.
+- **Bots** go for objectives near them when no enemy hero is around: they pick up shards, stand in shrines their team doesn't hold, and open a Reliquary whose keepers are dead. They fight the Juggernaut, the Guardian or the Vault Keepers only with another allied hero there, no enemy hero within 14m, and when a rough damage race (attack damage and health on both sides) says they'd win, so the Guardian waits for a team.
+- **Match history** keeps every take (which objective, the team, the hero who took it or "the team", and when). The match analysis shows a count per team and the takes in order, and the backoffice shows them on the match's page.
+- Spots, timers and prefabs are built by `Editor/GameBuilder.Objectives.cs`; each layout's `ObjectiveSpawner` spawns them (on the game server too, which sends clients the timers and banners).
 
 ### Heroes
 Every hero has a **passive**, a **signature spell** in **Q** from the start, and **three ultimates to choose from** at the first ascension (level 6): two unique to the hero and one shared by every hero with the same base damage type and range. W and E are for spells you buy.
@@ -99,26 +136,38 @@ Every hero has a **passive**, a **signature spell** in **Q** from the start, and
 
 | Hero | Passive | Signature (Q) | Ultimates (level 6) |
 |---|---|---|---|
-| **Kael**, Ranger | Projectile spells fire +1 projectile | **Piercing Shot:** an arrow through every enemy in its path | **Skybreaker Arrow** (huge piercing, stunning arrow) · **Hawk Eye** (+range, +attack speed) · **Arrow Storm** |
-| **Vesh**, Chronomancer | 20% shorter cooldowns | **Chrono Bolt:** a hit shortens his other cooldowns by 1.5s | **Rewind** (resets Q/W/E) · **Time Stop** (freezes an area) · **Thunderstrike** |
-| **Brann**, Artificer | Items give 10% more stats | **Blast Charge:** a burning blast after 0.5s | **Overcharged Sockets** (4th mod socket, passive) · **Bombardment** (3 blasts in a line) · **Meteor** |
-| **Torvald**, Bulwark (melee) | +50 max HP per level, 15% slower | **Shield Bash:** a cone that stuns for 0.75s | **Aegis Wall** (blocks projectiles) · **Unbreakable** (40–60% less damage taken) · **Whirlwind** |
-| **Nyx**, Stalker (melee) | +15% damage to isolated targets | **Pounce:** a short leap that hits where she lands | **Bloodrush** (speed, refreshed on kills) · **Shadow Execute** (dash; +15% of missing health) · **Whirlwind** |
-| **Thessa**, Windrunner | Each spell cast: +25% move speed for 2s | **Gale Shot:** a piercing wind blade that slows | **Eye of the Storm** (free, faster spells) · **Gale Force** (wide slowing wave) · **Cyclone** |
-| **Oren**, Ember Duelist (melee) | Attacks build Heat; at 5 the next attack bursts | **Searing Strike:** a burning cone that adds 2 Heat | **Blazing Leap** · **Phoenix Form** (attack speed, 2 Heat per attack) · **Inferno** |
-| **Ilsa**, Frostwarden | Spell hits slow 20%; slowed enemies take 10% more from her | **Ice Lance:** a heavy 35% slow | **Glacial Prison** (freeze area) · **Avalanche** (wide piercing stun) · **Blizzard** |
-| **Maela**, Grovekeeper | Spell hits heal the nearest ally for 15% of the damage | **Mending Seed:** heals an allied hero | **Sanctuary** (healing grove) · **Wild Growth** (heals every ally around her) · **Overgrowth** |
-| **Corvin**, Stormcaller | Every 4th spell is charged and chains | **Arc Bolt:** bursts and arcs to one more enemy | **Thunderhead** (storm cloud) · **Chain Storm** (chains 5 times) · **Thunderstrike** |
+| **Kael**, Ranger | **Hunter's Mark:** every 3rd attack and every spell hit on a hero marks it for 4s (seen through fog and brush, +12% damage from him) | **Piercing Shot:** an arrow through every enemy in its path | **Skybreaker Arrow** (huge piercing, stunning arrow; 0.5s longer on a marked hero) · **Hawk Eye** (+range, +attack speed) · **Arrow Storm** |
+| **Vesh**, Chronomancer | **Echo:** 1.5s after a spell hits, an echo hits again for 30% | **Chrono Bolt:** a hit shortens his other cooldowns by 1.5s | **Rewind** (resets Q/W/E) · **Time Stop** (freezes an area) · **Thunderstrike** |
+| **Brann**, Artificer | Items give 10% more stats | **Deploy Turret:** a turret that shoots nearby enemy creeps and heroes for 8s (towers shoot it) | **Overcharged Sockets** (4th mod socket, passive) · **Bombardment** (3 blasts in a line) · **Meteor** |
+| **Torvald**, Bulwark (melee) | **Bulwark:** allied heroes within 5m take 15% less; he takes it | **Shield Bash:** a cone that stuns for 1s | **Aegis Wall** (blocks projectiles) · **Unbreakable** (40–60% less damage taken) · **Whirlwind** |
+| **Nyx**, Stalker (melee) | **Ambush:** after 2s unseen, the next attack or spell hit deals 35% more and silences for 1s | **Pounce:** a short leap that hits where she lands | **Bloodrush** (speed, refreshed on kills) · **Shadow Execute** (dash; +15% of missing health) · **Whirlwind** |
+| **Thessa**, Windrunner (melee) | Each spell cast: +25% move speed for 2s | **Gale Step:** a dash through enemies, hitting each one; 2 charges | **Eye of the Storm** (free, faster spells; charges recharge twice as fast) · **Gale Force** (wide slowing wave) · **Tempest** |
+| **Oren**, Ember Duelist (melee) | Attacks build Heat; at 5 the next attack bursts. **Cauterize:** his burns heal him for 40% | **Searing Strike:** a burning cone that adds 2 Heat | **Blazing Leap** · **Phoenix Form** (attack speed, 2 Heat per attack) · **Inferno** |
+| **Ilsa**, Frostwarden (melee) | **Permafrost:** attacks and spell hits add Chill (6% slow each); 5 Chill freezes for 1s | **Frozen Strike:** a cone that adds 2 Chill | **Glacial Prison** (freeze area) · **Avalanche** (wide piercing stun) · **Frost Nova** |
+| **Maela**, Grovekeeper | Spell hits heal the nearest ally for 15% of the damage | **Mending Seed:** heals an allied hero | **Sanctuary** (healing grove) · **Second Bloom** (an ally survives a killing hit at 1 health and heals 30%) · **Overgrowth** |
+| **Corvin**, Stormcaller | Every 4th spell is charged and chains | **Storm Orbs:** 3 orbs circle him for 5s, each hits the first enemy it touches | **Thunderhead** (storm cloud) · **Chain Storm** (chains 5 times) · **Thunderstrike** |
 
 **Shared ultimates** (by base damage type and range; they take the hero's look):
 
-| Physical, ranged | Physical, melee | Lightning, ranged | Fire, ranged | Fire, melee | Air, ranged | Frost, ranged | Nature, ranged |
+| Physical, ranged | Physical, melee | Lightning, ranged | Fire, ranged | Fire, melee | Air, melee | Frost, melee | Nature, ranged |
 |---|---|---|---|---|---|---|---|
-| Arrow Storm: a wide area, slows | Whirlwind: hits all around twice a second, +15% speed | Thunderstrike: an area stun | Meteor: a big area, burns | Inferno: a burning aura | Cyclone: a wide area, 50% slow | Blizzard: a damaging, slowing area | Overgrowth: roots an area |
+| Arrow Storm: a wide area, slows | Whirlwind: hits all around twice a second, +15% speed | Thunderstrike: an area stun | Meteor: a big area, burns | Inferno: a burning aura | Tempest: winds all around for 4s, 30% slow | Frost Nova: a burst all around, 3 Chill (a 35% slow without Permafrost) | Overgrowth: roots an area |
+
+Cyclone (Air, ranged) and Blizzard (Frost, ranged) stay in the game for a future ranged hero of those types.
 
 The kits are built in `Assets/_Project/Editor/GameBuilder.Kits.cs` (signatures, new and shared ultimates) and `GameBuilder.cs` (the original ultimates).
 
-Building blocks the heroes added, ready for new spells and mods: **slows** (a status like stun and burn, shown as an icy border on health bars), **ground zones** (`ZoneSpell`: warning ring, freeze, slow, damage, ally healing and speed), a **leap** (`LeapSpell`), **chain lightning** on spell hits, timed buffs (`SpellStorm`, `StormCloud`, `BurningBlades`, and the generic `BuffSpell`/`Buff`: attack speed, range, movement speed, damage reduction, Heat), self-centred auras (`AuraSpell`), heals (`HealSpell`: one ally or everyone around), incoming damage reduction (`Unit.incomingDamageMultiplier`), and `SpellEvents.Hit` for passives that react to spell hits. Projectile spells can also slow, chain and refund cooldowns; Burst can stun, slow, burn and fire several blasts in a line; melee spells can stun, execute and add Heat.
+Building blocks the heroes added (the shop spells added more, below): **slows** (a status like stun and burn, shown as an icy border on health bars), **ground zones** (`ZoneSpell`: warning ring, freeze, slow, damage, ally healing and speed), a **leap** (`LeapSpell`), **chain lightning** on spell hits, timed buffs (`SpellStorm`, `StormCloud`, `BurningBlades`, and the generic `BuffSpell`/`Buff`: attack speed, range, movement speed, damage reduction, Heat), self-centred auras (`AuraSpell`), heals (`HealSpell`: one ally or everyone around), incoming damage reduction (`Unit.incomingDamageMultiplier`), and `SpellEvents.Hit` for passives that react to spell hits. Projectile spells can also slow, chain and refund cooldowns; Burst can stun, slow, burn and fire several blasts in a line; melee spells can stun, execute, slow, add Heat and add Chill.
+- **Chill** (`Chill`, from Ilsa's `PermafrostPassive`): stacks that slow a little more each, shown as frost pips under the health bar; enough of them freeze the target (a stun), then it can't be chilled for 4s.
+- **Damage sharing** (`BulwarkPassive`, called from `Unit.TakeDamage`): part of an allied hero's damage goes to Torvald through `Unit.TakeSharedDamage` (his resistances, no second pass of the source's bonuses), with a gold tether. A faint gold ring (`BulwarkRing`) shows how far it reaches.
+- **Silence** (`Silence`, from Nyx's `AmbushPassive`): no spells (`CastBlock.Silenced`); attacks and moving still work. A purple cross after the health bar. Nyx's body dims while Ambush is ready (`AmbushDim`).
+- **Marks** (`Mark`, from Kael's `HuntersMarkPassive`): the marking team sees the hero through fog and brush (`Vision.CanSee`, `FogOfWar`), not through stealth. A green ring over the bar, for that team only.
+- **Echoes** (`EchoPassive`): a spell hit repeats part of its damage on the same target a moment later.
+- **Healing from burns** (`CauterizePassive`, called from `Burning`): Oren heals for part of what his burns deal, with orange tethers.
+- **Death prevention** (`Blessing`, from Second Bloom's `HealSpell.blessSecondsByRank`): a killing hit leaves the blessed hero at 1 health and heals them, once. A ring of petals while blessed.
+- **Orbiting orbs** (`StormOrbsSpell`, `OrbitingOrbs`): orbs circle the caster and hit the first enemy they touch; one cast for Static Charge. Clients get a look-only copy (`NetworkMatch.BroadcastOrbs`).
+- **Summons** (`DeployTurretSpell`, `Turret`, the `Summon_Turret` network prefab, `UnitKind.Summon`): a turret with its own health that shoots creeps and heroes; towers target it like a creep, and its kills count for its owner (`Turret.Credit`). It turns to face what it shoots, on game-server clients too.
+- **Spell charges** (`AbilityDefinition.charges`, Gale Step): the spell holds several casts, each recharging on its own; dots on the slot show the charges ready. Timed cooldown buffs (Eye of the Storm) make them recharge faster, and a talent can add one (`Talent.extraCharges`).
 
 Melee heroes and creeps show each attack as a swing: the model lunges at the target while a slash arc sweeps across in front (`MeleeSwing`, shader `Moba/MeleeSlash`). On the game server, every player sees it.
 
@@ -153,20 +202,47 @@ The trees are in `Assets/_Project/Editor/GameBuilder.Ascension.cs` (first versio
 - **The shop** works only in your base, plus anywhere while you're dead. Selling refunds 70% (signature spells: 100%). Open it with **B** or the Shop button.
 - **The inventory** has 8 slots, rearranged by dragging. Items, spells and mods all take a slot until equipped.
 - **Spells:** drag one from the inventory onto Q, W or E. Ranks belong to the slot, so swapping spells keeps the rank.
-- **Shop spells are blank slates** (`adaptive`): they deal the hero's base damage type, take its name and shape from that type, and its colours from the hero (`HeroDefinition.spellColors`). The shop shows what each becomes for you, e.g. "Projectile → Fireball".
+- **Shop spells are blank slates** (`adaptive`): they deal the hero's base damage type, take its name and shape from that type, and its colours from the hero (`HeroDefinition.spellColors`). The shop shows what each becomes for you, e.g. "Bolt → Firebolt". The 20 spells (game#48, first numbers, to be tuned) are built in `Assets/_Project/Editor/GameBuilder.ShopSpells.cs`:
 
   | Spell | What it does | Fire / Frost / Nature / Lightning / Physical / Air |
   |---|---|---|
-  | **Projectile** (ranged) | Explodes on the first enemy hit | Fireball / Ice Shard / Thorn / Spark / Arrow / Wind Blade |
-  | **Burst** (ranged) | Marks a 2.5m circle; after 0.6s everything inside is hit | Meteor / Ice Spikes / Thornburst / Lightning Strike / Arrow Rain / Cyclone |
-  | **Cleave** (melee) | Hits everything in a 120° cone in front of you | Flame Arc / Frost Arc / Bramble Swipe / Storm Arc / Cleave / Gale Arc |
-  | **Lunge** (melee) | Dashes up to 6m and hits everything around where you land | Flame Dash / Frost Dash / Root Leap / Thunder Dash / Lunge / Gust Dash |
+  | **Bolt** (ranged) | Fast, narrow projectile: hits the first enemy | Firebolt / Frostbolt / Thorn Dart / Spark / Arrow / Wind Dart |
+  | **Lance** (ranged) | 0.35s wind-up, then a very fast piercing line; up to +40% damage at max range | Solar Lance / Glacial Spear / Briar Spear / Lightning Lance / Ballista Bolt / Piercing Gale |
+  | **Eruption** (ranged) | 3m circle erupts after 0.8s: stuns in the middle, slows the rest | Eruption / Ice Burst / Root Burst / Thunderclap / Boulder Drop / Downdraft |
+  | **Blight** (ranged) | Curses the first enemy hit (damage over 5s); jumps to the nearest enemy if it dies cursed | Immolate / Frostbite / Venom / Overload / Barbed Shot / Suffocate |
+  | **Miasma** (ranged) | 3m zone for 4s that damages and slows | Scorched Earth / Hoarfrost / Miasma / Static Field / Caltrops / Dust Storm |
+  | **Snare** (ranged) | Slower projectile that roots the first enemy hit | Cinder Chain / Frost Shackle / Entangle / Static Bind / Bola / Air Shackle |
+  | **Vortex** (ranged) | 3.5m circle: after 0.6s pulls everyone inside to the centre, hits and slows | Firewhirl / Maelstrom / Grasping Vines / Magnetize / Gravity Well / Vortex |
+  | **Hook** (ranged) | Pulls the first enemy hit to you | Ember Chain / Ice Hook / Vine Lash / Arc Tether / Grappling Hook / Downwind |
+  | **Rend** (melee) | Quick 60° strike; enemies bleed, up to 3 bleeds | Searing Cut / Rime Cut / Thorn Rake / Shock Slash / Rend / Razor Wind |
+  | **Sunder** (melee) | 0.4s wind-up, then a 5m slam: stuns and weakens (+15% damage taken) | Magma Slam / Glacier Slam / Earthsplitter / Thunder Slam / Sunder / Sky Hammer |
+  | **Charge** (melee) | Rush 8m; stops at the first enemy hero (damage + stun), pushes creeps aside; 30% less damage taken while charging | Blazing Charge / Frost Rush / Stampede / Thunder Rush / Charge / Gale Rush |
+  | **Challenge** (melee) | Enemies within 4m can only attack you (taunt); you take 30% less damage for 4s | Ember Roar / Frost Roar / Wild Roar / Thunder Roar / Challenge / Howling Gale |
+  | **Shadowstep** (melee) | Teleport behind an enemy; the next attack deals bonus damage + 10% of its missing health | Flame Step / Frost Step / Thicket Step / Blink Strike / Shadowstep / Wind Step |
+  | **Riposte** (melee) | Block all damage for 1s; if a hero hit you, strike back around you and stun, otherwise half the cooldown back | Ember Parry / Ice Parry / Bark Parry / Static Parry / Riposte / Wind Parry |
+  | **Drain Strike** (melee) | Strike an enemy, heal 50% of the damage (25% against non-heroes) | Cinder Drain / Frost Siphon / Life Drain / Siphon Strike / Bloodletting / Breath Thief |
+  | **Mending Wave** (any) | Wide wave through everything: heals allied heroes, damages enemies | Phoenix Wave / Tidal Mend / Verdant Wave / Galvanic Wave / Mending Wave / Zephyr |
+  | **Ward** (any) | Shields an allied hero or you for 3s; bursts on nearby enemies when it ends | Flame Ward / Ice Barrier / Barkskin / Static Shield / Iron Ward / Wind Ward |
+  | **Rally** (any) | You and allied heroes within 7m: movement speed burst (fading) and attack speed for 4s | Battle Fervor / Cold Resolve / Wild Call / Overcharge / Rally / Fair Winds |
+  | **Empower** (any) | 5s of faster attacks with bonus damage of your type; every 3rd one splashes | Flaming Edge / Frost Edge / Venom Edge / Charged Edge / Keen Edge / Wind Edge |
+  | **Vanish** (any) | Invisible to enemies and faster; attacking or casting ends it, and that first hit deals more and slows. Enemy towers within 7m see you; enemy heroes within 4m see a faint shimmer | Smokescreen / Frost Mist / Camouflage / Flicker / Vanish / Fade |
+
+- **Type effects:** the direct hits of the damaging shop spells (not damage over time or zones) add an effect from the damage type (`Scripts/Abilities/TypeEffects.cs`, first version): **Fire** burns for 20% more over 3s, **Frost** slows 15% for 1.5s, **Nature** heals you for 8% of the damage, **Lightning** arcs to one more enemy within 4m for 20%, **Physical** deals 15% more to targets below 40% health, **Air** pushes the target 1m back.
+- **New statuses** (`Scripts/Statuses/`), shown on health bars: **root** (can't move, can still attack and cast; green border), **taunt** (can only attack the taunter; red border), **weaken** (takes more damage; dark red border), **affliction** (typed damage over time like bleeds and curses; purple border), and **shields** (white part after the health). Also stealth, parry, wind-ups (`Channel`), stacking timed buffs (`TimedBuff`) and empowered attacks (`AttackBonus`). On the game server, `NetworkUnit` sends them all to the clients.
 
   The looks are built at runtime (`Scripts/Abilities/SpellLook.cs`, `SpellBurstEffect.cs`) from the tinted materials in `Resources/SpellLooks.asset`; on the game server they reach every client with the caster, so each player sees the right colours.
-- **Mods:** drag one onto a spell to socket it. Each spell has 3 sockets; a mod only works if it suits the spell (e.g. *Volley* needs a projectile spell).
-  - **Volley:** +2 projectiles.
-  - **Fork:** splits on hit.
-  - **Searing:** more damage, plus a burn.
+- **Mods:** drag one onto a spell to socket it. Each spell has 3 sockets; a mod only works if it suits the spell (its tooltip says which), and a spell can't hold the same mod twice. The shop sells 30 (`Editor/GameBuilder.Mods.cs`, game#49). Their effects apply to direct hits only (not to chain, sweep or bleed damage), and no mod triggers another. Spells whose damage only ticks over time (zones, auras, storm clouds) don't take the on-hit mods or Echo.
+
+  | Group | Mods |
+  |---|---|
+  | **Projectile** | **Volley** (+2 projectiles, 20% less damage each) · **Fork** (splits on the first hit, ±30°) · **Pierce** (through enemies, 15% less damage) · **Chain** (the first hit jumps to 2 more within 5m for 50%) · **Velocity** (+40% speed, +25% range) · **Heavy Shot** (+50% size, +30% damage, 30% slower) |
+  | **Area** | **Expanse** (+30% area, -10% damage) · **Concentrate** (-25% area, +30% damage) · **Echo** (ground-targeted: happens again 0.8s later for 50%) · **Shockwave** (pushes 1.5m from the centre) · **Implosion** (pulls 1m toward it) |
+  | **Melee** | **Brutal** (+25% damage, no type effect) · **Reach** (+1m on melee area spells) · **Rupture** (bleeds 40% of the hit over 4s) · **Sweep** (single-target: 50% to others within 2m) · **Bloodthirst** (12% lifesteal) |
+  | **Spells that hit** | **Infused** (+15%, type effect twice as strong) · **Finisher** (+40% below 35% health) · **Opener** (+35% above 90%) · **Duelist** (+25% vs heroes, -25% vs the rest) · **Crippling** (25% slow, 1.5s) · **Concussive** (0.35s stun, +30% cooldown) · **Weakening** (10% weaken, 3s) |
+  | **Any spell** | **Quickened** (-20% cooldown, -15% damage) · **Efficient** (-35% mana) · **Momentum** (+25% movement speed fading over 2s after casting) |
+  | **Duration / movement / ally** | **Prolonged** (+40% duration: zones, damage over time, buffs, shields, stealth, taunts) · **Evasive** (25% less damage taken for 2s after a movement spell) · **Bolstering** (heals and shields +30%) · **Sanctuary** (allies healed or shielded take 15% less damage for 3s) |
+
+  Direct hits go through `SpellHit` (`Scripts/Abilities/SpellHit.cs`), which adds the damage bonuses and the on-hit effects; Echo and the after-cast buffs are in `AbilityCaster`. Spells that deal no damage of their own (buffs, heals, stealth, taunts) say so with `DealsDamage`, which keeps damage mods off them.
 
 ### Economy and progression
 - **Gold:** from last hits, tower kills and hero kills, plus 1 gold per second.
@@ -174,7 +250,16 @@ The trees are in `Assets/_Project/Editor/GameBuilder.Ascension.cs` (first versio
 - **Ability ranks:** basic spells unlock ranks at levels 1/3/5/7/9 (a skill point every level except 6, 11 and 16); the ultimate ranks up with each ascension at 6/11/16.
 - **Fountain:** standing in your own base restores 10% of health and mana per second.
 - **Respawn:** after 5 seconds.
-- **Fog of war:** you see what your team sees. Enemy units in the fog are hidden.
+- **Fog of war:** you see what your team sees: sight stops at walls, and brush hides enemies (see Maps). Enemy units in the fog are hidden.
+
+### Codex (start screen)
+An in-game reference to everything in the game (game#88): **Codex** on the start screen opens it, **Back** returns.
+- **Three columns:** the categories (Heroes, Spells, Ultimates, Items, Mods, Maps, Objectives, Mechanics, each with its count), the entries of the chosen one, and the selected entry's details.
+- **Search** above the list filters entries across every category by name and text, including what an adaptive spell is called for each damage type ("firebolt" finds Bolt).
+- **See also** buttons link entries to each other: a hero to its signature and ultimates, a spell to its hero, a map to its objectives, an objective to the maps that have it.
+- **From the game's data**, so new content shows up on its own: heroes (stats, passive, signature, ultimates, ascension talents, base type and the resistance hexagon) from the roster; signature spells and ultimates from the heroes' kits (cooldown and mana over the ranks, rank-1 numbers, damage type, who gets it; shared ultimates are the `Ult_Shared_*` assets); shop spells, items and mods from the shop catalog (with the mods that fit each spell and the spells each mod fits); maps from `MapLayoutCatalog` (description, lanes, objectives, jungle camps, brush, cracked walls, tide).
+- **Map pictures:** each map's minimap picture with the cores, lanes, objectives (diamonds) and jungle camps (dots) drawn on top (`UI/CodexMapPicture.cs`). GameBuilder fills `MapLayoutInfo.minimap`, `objectives`, `jungleCamps`, `hasBrush`, `crackedWalls` and `hasTide` from each layout, so a new map gets them on the next **Rebuild All Scenes**.
+- **Objectives and mechanics** have no data to read, so they are short hand-written topics in `UI/CodexText.cs` (Essence Shards, Shrines, Juggernaut, Reliquary, Guardian, cracked walls, the tide; damage types, the damage cycle, resistances, type effects, ascension, brush and sight, jungle camps, towers and cores, neutrals, the shop, spells and mod sockets, gold and XP, statuses, fountain and respawn). Keep them in step with this README when the rules change; which maps have each objective still comes from the layouts.
 
 ### Scoreboard (hold Tab)
 - One row per hero: level, K/D/A, CS, the four spells with their mod sockets, and the inventory.
@@ -263,7 +348,7 @@ unity build --target StandaloneLinux64 --execute-method Moba.EditorTools.GameBui
 - It listens on UDP 7777, bound to `127.0.0.1`, so only this PC can join.
 
 **Settings** (in `docker-compose.yml`)
-- `MOBA_MAP`: `classic`, `zones`, `delve` or `random`.
+- `MOBA_MAP`: `classic`, `zones`, `delve`, `breach`, `tidewater` or `random`.
 - `MOBA_BOTS`: bots per team for the seats players don't fill (0 = players only).
 - `MOBA_PORT`: the UDP port.
 - `MOBA_CHEATS`: `on` lets players use the cheat menu (without game speed). On in `docker-compose.yml` for local testing; set it to `off` before others play.
@@ -339,7 +424,8 @@ Players get the game once as a zip from the [releases page](https://github.com/y
 
   Using any cheat marks the match. On the game server the menu works when `MOBA_CHEATS` is `on`.
 - **Test prices:** while `TestPrices` is `true` in `Assets/_Project/Editor/GameBuilder.cs`, every item, spell and mod costs **1 gold**.
-- **Bot shopping:** for now, bots buy only one spell (the shop's first, Projectile) for Q: no items and no mods. Set `fullShopping` on `BotBrain` to bring back spells for every slot, mods and items. With 1-gold prices that means a full inventory at once, and matches end within minutes. The same goes for the bots on the game server. Set it to `false` and rebuild for real prices.
+- **Bot shopping:** for now, bots buy only one spell (the shop's first, Bolt) for Q: no items and no mods. Set `fullShopping` on `BotBrain` to bring back spells for every slot, mods and items. With 1-gold prices that means a full inventory at once, and matches end within minutes. The same goes for the bots on the game server. Set it to `false` and rebuild for real prices.
+- **Test objective timers:** off (the real timers above). Set `TestObjectiveTimers` to `true` in `Editor/GameBuilder.Objectives.cs` and rebuild the scenes to have every objective appear 20s into the match and come back 30s after it falls (or is taken).
 - **Test colours:** `TestKindColors` colours inventory tiles by kind (items orange, spells blue, mods green).
 
 ---
@@ -351,22 +437,27 @@ Assets/_Project/
   Editor/      GameBuilder: generates scenes, prefabs, heroes, items and materials (+ ascension talents)
   Heroes/      Hero definitions, the roster, signature spells and ultimates (generated)
   Items/       Items, spells, mods and the shop catalog (generated)
+  Neutrals/    Spell assets for the neutral objectives (generated)
   Materials/   (generated)
   Prefabs/     Hero and creep prefabs (generated)
-  Scenes/      Frontend + one scene per map layout, each with a baked NavMesh (generated)
+  Scenes/      Frontend + one scene per map layout, each with a baked NavMesh, terrain meshes, minimap picture and
+               post-processing profile (generated)
   Scripts/
     Abilities/  Spell framework: AbilityCaster, AbilityDefinition, spells, mods, projectiles
     Bots/       BotBrain (hero AI)
     Heroes/     Hero mechanics: ascension, Aegis Wall shield, Bloodrush haste, isolation passive
+    Statuses/   Root, taunt, weaken, affliction, shield, stealth, parry, channel, timed buffs, attack bonuses
     Items/      Inventory, shop, item catalog, loadout (equip/swap rules)
-    Match/      Heroes, roster, map layouts, MatchSettings, MatchBootstrap (spawns the lineup)
+    Match/      Heroes, roster, map layouts and their terrain (MapTerrain: sight grid, brush), MatchSettings, MatchBootstrap
+    Objectives/ Map objectives: neutral AI, spawner, team rewards, shards, shrines, Juggernaut, Guardian, Reliquary and its mod pick,
+                jungle camps
     Net/        Game server: NetSession, GameServer (server boot), GameClient (joining), NetworkUnit/Hero/Match, NetItems (item ids)
     Online/     Backend client, accounts and settings sync, match recording and history
     Settings/   GameSettings (options) and GameInput (rebindable controls)
-    *.cs        Core: Unit, Attacker, HeroController, CreepAI, TowerAI, FogOfWar, GameManager...
+    *.cs        Core: Unit, Attacker, HeroController, CreepAI, TowerAI, FogOfWar, Vision (walls and brush), GameManager...
   Resources/   NetworkPrefabs (generated): prefabs the game server spawns
   Shaders/     Fog of war overlay, shield wall, ground ring
-  UI/          UI Toolkit: HUD (+ inventory, cheats, scoreboard), options menu, frontend (+ history)
+  UI/          UI Toolkit: HUD (+ inventory, cheats, scoreboard), options menu, frontend (+ history, Codex)
 ```
 
 ### Generated content: edit the builder, not the assets

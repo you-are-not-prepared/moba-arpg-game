@@ -15,25 +15,25 @@ MonoBehaviour:
   id: ilsa
   displayName: Ilsa
   title: Frostwarden
-  description: A ranged mage who slows everything she hits and freezes whole groups
-    for her team.
+  description: A melee tank who chills everything she hits until it freezes solid,
+    holding enemies in place for her team.
   color: {r: 0.55, g: 0.8, b: 1, a: 1}
   glyph: I
   prefab: {fileID: 3416483568043818427, guid: 13818915ca7790a428ea3636d234dfe7, type: 3}
-  affinities:
+  resistances:
   - -0.2
   - 0.25
   - 0.05
   - 0
-  - -0.1
+  - -0.05
   - 0.1
   spellColors:
   - {r: 0.15, g: 0.45, b: 0.95, a: 1}
   - {r: 0.45, g: 0.8, b: 1, a: 1}
   - {r: 0.95, g: 0.98, b: 1, a: 1}
-  passiveName: Chilling Touch
-  passiveDescription: Your spell hits slow enemies by 20% for 1.5s. Slowed enemies
-    take 10% more damage from you.
+  passiveName: Permafrost
+  passiveDescription: 'Your attacks and spell hits add Chill: each stack slows by
+    6% for 3s. At 5 Chill the enemy freezes for 1s, then can''t be chilled for 4s.'
   extraProjectiles: 0
   cooldownMultiplier: 1
   itemStatMultiplier: 1
@@ -46,13 +46,26 @@ MonoBehaviour:
   heatMaxStacks: 0
   heatAttackSpeed: 0.04
   heatBurstDamage: 50
-  spellSlow: 0.2
+  spellSlow: 0
   spellSlowSeconds: 1.5
-  slowedDamageBonus: 0.1
+  slowedDamageBonus: 0
   allyHealFraction: 0
   chargeEvery: 0
   chargeJumps: 1
   passiveEffectMaterial: {fileID: 0}
+  chillFreezeAt: 5
+  chillSlowPerStack: 0.06
+  cauterizeFraction: 0
+  bulwarkShare: 0
+  bulwarkRange: 5
+  ambushUnseenSeconds: 0
+  ambushBonus: 0.35
+  ambushSilenceSeconds: 1
+  markAttacks: 0
+  markSeconds: 4
+  markDamageBonus: 0.12
+  echoFraction: 0
+  echoDelay: 1.5
   ascension:
     paths:
     - ultimate: {fileID: 11400000, guid: 2fb1c5d4e6ef53b4186073acf6ef1280, type: 2}
@@ -86,10 +99,28 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       second:
       - id: ilsa_a1
         name: Crushing Glacial Prison
-        flavor: 'Chilling Touch: spell hits slow 5% more.'
+        flavor: 'Permafrost: enemies freeze at 1 less Chill.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
@@ -110,14 +141,32 @@ MonoBehaviour:
         tailwindDuration: 0
         tailwindAttackSpeed: 0
         heatBurstDamage: 0
-        spellSlow: 0.05
+        spellSlow: 0
         spellSlowSeconds: 0
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 1
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       - id: ilsa_a2
         name: Wide Glacial Prison
-        flavor: 'Chilling Touch: slows last 0.5s longer.'
+        flavor: 'Deep Freeze: her freezes and stuns last 0.5s longer.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
@@ -133,21 +182,39 @@ MonoBehaviour:
         healthPerLevel: 0
         isolationDamage: 0
         ultimateDuration: 0
-        stunDuration: 0
+        stunDuration: 0.5
         tailwindSpeed: 0
         tailwindDuration: 0
         tailwindAttackSpeed: 0
         heatBurstDamage: 0
         spellSlow: 0
-        spellSlowSeconds: 0.5
+        spellSlowSeconds: 0
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       third:
       - id: ilsa_a3
         name: Paralyzing Glacial Prison
-        flavor: 'Chilling Touch: spell hits slow 10% more.'
-        maxHealth: 0
+        flavor: 'Glacier: +250 max health.'
+        maxHealth: 250
         maxMana: 0
         attackDamage: 0
         attackSpeed: 0
@@ -167,14 +234,32 @@ MonoBehaviour:
         tailwindDuration: 0
         tailwindAttackSpeed: 0
         heatBurstDamage: 0
-        spellSlow: 0.1
+        spellSlow: 0
         spellSlowSeconds: 0
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       - id: ilsa_a4
         name: Ever-Ready Glacial Prison
-        flavor: 'Shatter: spells deal 15% more damage.'
+        flavor: 'Permafrost: enemies freeze at 1 less Chill.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
@@ -184,7 +269,7 @@ MonoBehaviour:
         ultimateCooldownReduction: 0.2
         ultimateDamage: 0
         ultimateRadius: 0
-        spellDamage: 0.15
+        spellDamage: 0
         extraProjectiles: 0
         itemStats: 0
         healthPerLevel: 0
@@ -200,6 +285,24 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 1
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
     - ultimate: {fileID: 11400000, guid: e969f4accc16a0e4db57c9fa40b5ba1a, type: 2}
       root:
         id: ilsa_b
@@ -231,10 +334,28 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       second:
       - id: ilsa_b1
         name: Crushing Avalanche
-        flavor: 'Chilling Touch: spell hits slow 5% more.'
+        flavor: 'Permafrost: enemies freeze at 1 less Chill.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
@@ -255,14 +376,32 @@ MonoBehaviour:
         tailwindDuration: 0
         tailwindAttackSpeed: 0
         heatBurstDamage: 0
-        spellSlow: 0.05
+        spellSlow: 0
         spellSlowSeconds: 0
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 1
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       - id: ilsa_b2
         name: Empowered Avalanche
-        flavor: 'Chilling Touch: slows last 0.5s longer.'
+        flavor: 'Deep Freeze: her freezes and stuns last 0.5s longer.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
@@ -278,21 +417,39 @@ MonoBehaviour:
         healthPerLevel: 0
         isolationDamage: 0
         ultimateDuration: 0
-        stunDuration: 0
+        stunDuration: 0.5
         tailwindSpeed: 0
         tailwindDuration: 0
         tailwindAttackSpeed: 0
         heatBurstDamage: 0
         spellSlow: 0
-        spellSlowSeconds: 0.5
+        spellSlowSeconds: 0
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       third:
       - id: ilsa_b3
         name: Paralyzing Avalanche
-        flavor: 'Chilling Touch: spell hits slow 10% more.'
-        maxHealth: 0
+        flavor: 'Glacier: +250 max health.'
+        maxHealth: 250
         maxMana: 0
         attackDamage: 0
         attackSpeed: 0
@@ -312,14 +469,32 @@ MonoBehaviour:
         tailwindDuration: 0
         tailwindAttackSpeed: 0
         heatBurstDamage: 0
-        spellSlow: 0.1
+        spellSlow: 0
         spellSlowSeconds: 0
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       - id: ilsa_b4
         name: Mighty Avalanche
-        flavor: 'Shatter: spells deal 15% more damage.'
+        flavor: 'Permafrost: enemies freeze at 1 less Chill.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
@@ -329,7 +504,7 @@ MonoBehaviour:
         ultimateCooldownReduction: 0
         ultimateDamage: 0.3
         ultimateRadius: 0
-        spellDamage: 0.15
+        spellDamage: 0
         extraProjectiles: 0
         itemStats: 0
         healthPerLevel: 0
@@ -345,12 +520,30 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
-    - ultimate: {fileID: 11400000, guid: fe84ec24876caa94f8fb4882529200e1, type: 2}
+        freezeSooner: 1
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+    - ultimate: {fileID: 11400000, guid: c99e11d31aeb71c49b3090d8860873bc, type: 2}
       root:
         id: ilsa_c
-        name: Blizzard
-        flavor: Frost, ranged. A blizzard rages over a wide area for a few seconds,
-          hurting and slowing everything in it.
+        name: Frost Nova
+        flavor: 'Frost, melee. Ice bursts out all around you: heavy damage and 3
+          Chill to everything near you (a 35% slow from heroes without Permafrost).'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
@@ -376,38 +569,28 @@ MonoBehaviour:
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       second:
       - id: ilsa_c1
-        name: Lasting Blizzard
-        flavor: 'Chilling Touch: spell hits slow 5% more.'
-        maxHealth: 0
-        maxMana: 0
-        attackDamage: 0
-        attackSpeed: 0
-        moveSpeed: 0
-        cooldownReduction: 0
-        ultimateCooldownReduction: 0
-        ultimateDamage: 0
-        ultimateRadius: 0
-        spellDamage: 0
-        extraProjectiles: 0
-        itemStats: 0
-        healthPerLevel: 0
-        isolationDamage: 0
-        ultimateDuration: 1
-        stunDuration: 0
-        tailwindSpeed: 0
-        tailwindDuration: 0
-        tailwindAttackSpeed: 0
-        heatBurstDamage: 0
-        spellSlow: 0.05
-        spellSlowSeconds: 0
-        allyHeal: 0
-        chainJumps: 0
-        chargeSooner: 0
-      - id: ilsa_c2
-        name: Wide Blizzard
-        flavor: 'Chilling Touch: slows last 0.5s longer.'
+        name: Wide Frost Nova
+        flavor: 'Permafrost: enemies freeze at 1 less Chill.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
@@ -429,14 +612,124 @@ MonoBehaviour:
         tailwindAttackSpeed: 0
         heatBurstDamage: 0
         spellSlow: 0
-        spellSlowSeconds: 0.5
+        spellSlowSeconds: 0
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
+        freezeSooner: 1
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+      - id: ilsa_c2
+        name: Empowered Frost Nova
+        flavor: 'Deep Freeze: her freezes and stuns last 0.5s longer.'
+        maxHealth: 0
+        maxMana: 0
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0
+        ultimateDamage: 0.2
+        ultimateRadius: 0
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0
+        healthPerLevel: 0
+        isolationDamage: 0
+        ultimateDuration: 0
+        stunDuration: 0.5
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
       third:
       - id: ilsa_c3
-        name: Mighty Blizzard
-        flavor: 'Chilling Touch: spell hits slow 10% more.'
+        name: Sweeping Frost Nova
+        flavor: 'Glacier: +250 max health.'
+        maxHealth: 250
+        maxMana: 0
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0
+        ultimateDamage: 0
+        ultimateRadius: 0.25
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0
+        healthPerLevel: 0
+        isolationDamage: 0
+        ultimateDuration: 0
+        stunDuration: 0
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+      - id: ilsa_c4
+        name: Mighty Frost Nova
+        flavor: 'Permafrost: enemies freeze at 1 less Chill.'
         maxHealth: 0
         maxMana: 0
         attackDamage: 0
@@ -457,37 +750,27 @@ MonoBehaviour:
         tailwindDuration: 0
         tailwindAttackSpeed: 0
         heatBurstDamage: 0
-        spellSlow: 0.1
-        spellSlowSeconds: 0
-        allyHeal: 0
-        chainJumps: 0
-        chargeSooner: 0
-      - id: ilsa_c4
-        name: Sweeping Blizzard
-        flavor: 'Shatter: spells deal 15% more damage.'
-        maxHealth: 0
-        maxMana: 0
-        attackDamage: 0
-        attackSpeed: 0
-        moveSpeed: 0
-        cooldownReduction: 0
-        ultimateCooldownReduction: 0
-        ultimateDamage: 0
-        ultimateRadius: 0.25
-        spellDamage: 0.15
-        extraProjectiles: 0
-        itemStats: 0
-        healthPerLevel: 0
-        isolationDamage: 0
-        ultimateDuration: 0
-        stunDuration: 0
-        tailwindSpeed: 0
-        tailwindDuration: 0
-        tailwindAttackSpeed: 0
-        heatBurstDamage: 0
         spellSlow: 0
         spellSlowSeconds: 0
         allyHeal: 0
         chainJumps: 0
         chargeSooner: 0
-  signature: {fileID: 11400000, guid: ecfa83d9c85f82b46b5937582f3e0b51, type: 2}
+        freezeSooner: 1
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+  signature: {fileID: 11400000, guid: d4184bbd5272fe145a8f45f03e9544ac, type: 2}

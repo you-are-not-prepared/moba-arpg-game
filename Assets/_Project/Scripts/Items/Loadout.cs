@@ -125,7 +125,12 @@ namespace Moba.Items
         {
             AbilityDefinition spell = caster.GetSlot(spellSlot).ability;
             if (spell == null) return "Equip a spell in that slot first.";
-            if (!mod.Supports(spell)) return $"{mod.displayName} doesn't work with {spell.displayName} (needs a {mod.requiredTags} spell).";
+            if (!mod.Supports(spell))
+                return string.IsNullOrEmpty(mod.worksWith)
+                    ? $"{mod.displayName} doesn't work with {spell.displayName}."
+                    : $"{mod.displayName} doesn't work with {spell.displayName} (it works with {mod.worksWith}).";
+            for (int i = 0; i < AbilityCaster.MaxModSockets; i++)
+                if (caster.GetMod(spellSlot, i) == mod) return $"{spell.displayName} already has {mod.displayName}.";
             if (caster.FirstFreeSocket(spellSlot) < 0)
                 return $"All {caster.SocketCount(spellSlot)} mod sockets are full. Drag a mod out first.";
             return null;

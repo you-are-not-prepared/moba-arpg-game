@@ -1,0 +1,73 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: affdfceb901c5034a87e2f9e794e1381, type: 3}
+  m_Name: Mod_Implosion
+  m_EditorClassIdentifier: Assembly-CSharp::Moba.Abilities.ModDefinition
+  displayName: Implosion
+  description: Hits drag enemies toward the centre.
+  cost: 1
+  sellsAtFullPrice: 0
+  icon: {fileID: 0}
+  color: {r: 0.25, g: 0.75, b: 0.3, a: 1}
+  glyph: IM
+  requiredTags: 2
+  excludedTags: 0
+  requiresDamage: 1
+  requiresPointTarget: 0
+  requiresDirectHits: 0
+  worksWith: area spells that hit (not zones or auras)
+  extraProjectiles: 0
+  forkCount: 0
+  forkAngle: 30
+  pierce: 0
+  chainJumps: 0
+  chainFraction: 0.5
+  chainRange: 5
+  projectileSpeedBonus: 0
+  projectileRangeBonus: 0
+  projectileSizeBonus: 0
+  radiusMultiplier: 1
+  reachBonus: 0
+  echoDelay: 0
+  echoFraction: 0.5
+  knockback: -1
+  damageMultiplier: 1
+  lowHealthBonus: 0
+  lowHealthBelow: 0.35
+  highHealthBonus: 0
+  highHealthAbove: 0.9
+  heroBonus: 0
+  nonHeroBonus: 0
+  typeEffectBonus: 0
+  noTypeEffect: 0
+  burnFraction: 0
+  burnDuration: 3
+  hitSlow: 0
+  hitSlowSeconds: 1.5
+  hitStun: 0
+  hitWeaken: 0
+  hitWeakenSeconds: 3
+  bleedFraction: 0
+  bleedSeconds: 4
+  lifesteal: 0
+  sweepFraction: 0
+  sweepRadius: 2
+  cooldownBonus: 0
+  manaBonus: 0
+  afterCastMoveSpeed: 0
+  afterCastMoveSeconds: 2
+  afterCastDamageReduction: 0
+  afterCastSeconds: 2
+  durationBonus: 0
+  healBonus: 0
+  allyDamageReduction: 0
+  allyDamageReductionSeconds: 3

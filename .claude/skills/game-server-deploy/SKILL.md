@@ -36,17 +36,17 @@ server_log        # [GameServer]/[Matches] lines and real errors only
 
 | Setting | Values |
 |---|---|
-| `MOBA_MAP` | `classic`, `zones`, `delve`, `random` (default) |
+| `MOBA_MAP` | `classic`, `zones`, `delve`, `breach`, `tidewater`, `random` (default) |
 | `MOBA_BOTS` | bots per team for the seats players don't fill in champion select (0 = players only) |
 | `MOBA_CHEATS` | `on` lets players use the cheat menu; **must be `off` before anyone else plays** |
 | `MOBA_BACKEND_URL` / `MOBA_BACKEND_KEY` | where finished matches are recorded; the key must equal moba-arpg-backend's `GAME_SERVER_KEY` |
 
-For a test without bots, don't edit the file: `deploy "$(nobots_override)"`, and plain `deploy` afterwards to put the normal server back.
+For a test without bots, don't edit the file: `deploy "$(nobots_override)"`, and plain `deploy` afterwards to put the normal server back. For one map: `deploy "$(map_override tidewater)"` (a second argument sets the bots per team, default 1).
 
 ## Behaviour worth knowing
 
 - One match per run: queue (15 s after the first player) → champion select (60 s, or 5 s after everyone locked in, or Start now) → the map loads. When a core falls, the server quits after 15 s and Docker restarts it for the next match.
-- Bots currently start with their signature in Q and buy only one Projectile (`BotBrain.fullShopping` off). With full shopping and `TestPrices` (1-gold items), they'd buy everything at once and end matches in about 1–3 minutes.
+- Bots currently start with their signature in Q and buy only one Bolt (`BotBrain.fullShopping` off). With full shopping and `TestPrices` (1-gold items), they'd buy everything at once and end matches in about 1–3 minutes.
 - Unity's headless noise in the log is harmless: "Built-in Resource Error: dereference potentially...", and "Trying to access a shader but no shaders were included".
 - The server reaches the backend on the host via `host.docker.internal` (see `extra_hosts`). The backend must be running (`docker compose up -d` in moba-arpg-backend) for matches to be recorded.
 

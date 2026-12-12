@@ -17,9 +17,16 @@ namespace Moba
         public static void Apply(Unit target, float strength, float duration)
         {
             if (target == null || !target.IsAlive || duration <= 0f || strength <= 0f) return;
-            if (target.kind == UnitKind.Tower || target.kind == UnitKind.Core) return;
+            if (target.IsStructure) return;
             if (!target.TryGetComponent(out Slow slow)) slow = target.gameObject.AddComponent<Slow>();
             slow.Refresh(Mathf.Clamp01(strength), duration);
+        }
+
+        // Ends the slow within `seconds` at the latest (a freeze ends the Chill slow with it).
+        public static void Limit(Unit unit, float seconds)
+        {
+            if (unit != null && unit.TryGetComponent(out Slow slow) && slow.enabled && !slow._fromServer)
+                slow._remaining = Mathf.Min(slow._remaining, seconds);
         }
 
         public static bool IsSlowed(Unit unit) =>

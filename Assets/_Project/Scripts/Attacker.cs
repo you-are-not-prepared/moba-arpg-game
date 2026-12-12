@@ -23,12 +23,18 @@ namespace Moba
         [Tooltip("Melee only: the swing arc's material (Moba/MeleeSlash). None = no swing shown.")]
         public Material meleeSwingMaterial;
         public bool faceTarget = true;
+        [Tooltip("The attacks' damage type (None for normal attacks; Brann's turret shoots his).")]
+        public DamageType damageType;
 
         Unit _self;
         float _nextAttackTime;
 
         // (target) after every attack: a melee hit, or a ranged shot leaving (passives count these, e.g. Oren's Heat).
         public event System.Action<Unit> Hit;
+        // (target) when an attack lands: a melee hit at once, a ranged shot when it reaches the target (Projectile).
+        public event System.Action<Unit> Landed;
+
+        public void RaiseLanded(Unit target) => Landed?.Invoke(target);
 
         public float TotalDamage => damage + bonusDamage;
 
@@ -39,6 +45,7 @@ namespace Moba
         public bool TryAttack(Unit target)
         {
             if (target == null || !target.IsTargetable || !InRange(target) || Stun.IsStunned(_self)) return false;
+            if (Stealth.IsHiddenFrom(target, _self.team) || Channel.IsChanneling(_self)) return false;
 
             if (faceTarget)
             {
@@ -49,11 +56,15 @@ namespace Moba
 
             if (Time.time < _nextAttackTime) return false;
             _nextAttackTime = Time.time + 1f / (attacksPerSecond * attackSpeedMultiplier);
+            // Before the damage, so this attack is the ambush.
+            Stealth.Break(_self);
+            Vision.Expose(_self);
 
             if (projectileSpeed <= 0f)
             {
-                target.TakeDamage(TotalDamage, _self);
+                target.TakeDamage(TotalDamage, _self, damageType);
                 BurningBlades.BurnOnHit(_self, target);
+                Landed?.Invoke(target);
                 // A headless game server shows nothing itself; its clients see the swing (below).
                 if (!Net.NetSession.IsNetworked) MeleeSwing.Play(_self, target, meleeSwingMaterial);
                 Net.NetworkMatch.Instance?.BroadcastMelee(_self, target);
@@ -61,7 +72,7 @@ namespace Moba
             else
             {
                 Projectile.Launch(transform.TransformPoint(projectileOrigin), _self, target, TotalDamage,
-                    projectileSpeed, projectileSize, projectileMaterial);
+                    projectileSpeed, projectileSize, projectileMaterial, type: damageType);
                 // On the game server, clients see the shot too.
                 Net.NetworkMatch.Instance?.BroadcastProjectile(_self, target);
             }

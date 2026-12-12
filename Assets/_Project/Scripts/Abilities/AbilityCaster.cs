@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Moba.Abilities
 {
-    public enum CastBlock { None, Dead, Stunned, Empty, NotLearned, Passive, OnCooldown, NotEnoughMana }
+    public enum CastBlock { None, Dead, Stunned, Empty, NotLearned, Passive, OnCooldown, NotEnoughMana, Busy, Taunted, Rooted, Silenced }
 
     // Four spell slots (Q/W/E/R), mana and cooldowns for one unit. Each slot holds an equipped spell and
     // three mod sockets. Ranks belong to the slot (learned with skill points from HeroProgression), so
@@ -26,7 +26,16 @@ namespace Moba.Abilities
             [NonSerialized] public int rank;
             [NonSerialized] public float cooldownRemaining;
             [NonSerialized] public float cooldownTotal;
+            // Spells with charges (Gale Step): casts ready now, and each spent charge's time left to recharge.
+            [NonSerialized] public int charges;
+            [NonSerialized] public float[] recharge = new float[MaxCharges];
+            [NonSerialized] public float rechargeTotal;
         }
+
+        // The most charges a spell can hold (a talent can add one to the spell's own).
+        public const int MaxCharges = 3;
+        // After a charge is spent, the next one can be cast this many seconds later.
+        const float ChargeLockout = 0.4f;
 
         [SerializeField] Slot[] slots = new Slot[SlotCount];
         public float maxMana = 300f;
@@ -37,6 +46,13 @@ namespace Moba.Abilities
         public float cooldownMultiplier = 1f;
         [Tooltip("Extra projectiles added to every projectile spell.")]
         public int passiveExtraProjectiles;
+        [Tooltip("Hero talents for Storm Orbs, Deploy Turret and Second Bloom (ascension; copied into SpellModifiers).")]
+        public int extraOrbs;
+        public float orbSecondsBonus;
+        public int extraTurrets;
+        public float turretSecondsBonus;
+        public float turretDamageBonus;
+        public float blessBonusSeconds;
         [Tooltip("Multiplies the ultimate's cooldown on top of cooldownMultiplier (ascension talents).")]
         public float ultimateCooldownMultiplier = 1f;
         [Tooltip("Multiplies all spell damage (ascension talents).")]
@@ -45,12 +61,16 @@ namespace Moba.Abilities
         public float ultimateDamageMultiplier = 1f;
         [Tooltip("Multiplies the ultimate's area (ascension talents).")]
         public float ultimateRadiusMultiplier = 1f;
+        [Tooltip("Charges added to every spell with charges (ascension talents).")]
+        public int extraCharges;
         [Tooltip("The ultimate slot holds the hero's own ultimate: it can't be swapped or unequipped.")]
         public bool ultimateLocked;
 
         Unit _unit;
         HeroProgression _progression;
         bool _noCooldowns;
+        // Game-server clients: charges come from the server (SetChargesFromServer), not the local timers.
+        bool _chargesFromServer;
         // Timed buffs (SpellStorm): multiply new cooldowns and mana costs while they last.
         float _temporaryCooldownMultiplier = 1f;
         float _temporaryManaCostMultiplier = 1f;
@@ -68,7 +88,11 @@ namespace Moba.Abilities
             {
                 _noCooldowns = value;
                 if (value)
-                    foreach (Slot s in slots) s.cooldownRemaining = 0f;
+                    foreach (Slot s in slots)
+                    {
+                        s.cooldownRemaining = 0f;
+                        Array.Clear(s.recharge, 0, s.recharge.Length);
+                    }
             }
         }
         public int SkillPoints { get; set; }
@@ -83,7 +107,17 @@ namespace Moba.Abilities
         public float ManaCostOf(int index)
         {
             Slot s = slots[index];
-            return s.ability != null ? s.ability.ManaCost(s.rank) * _temporaryManaCostMultiplier : 0f;
+            if (s.ability == null) return 0f;
+            return s.ability.ManaCost(s.rank) * _temporaryManaCostMultiplier * Mathf.Max(0f, 1f + ModSum(index, m => m.manaBonus));
+        }
+
+        // A number added up over the slot's active mods (cheaper than BuildModifiers for costs shown every frame).
+        float ModSum(int index, Func<ModDefinition, float> value)
+        {
+            float sum = 0f;
+            for (int i = 0; i < MaxModSockets; i++)
+                if (IsModActive(index, i)) sum += value(slots[index].mods[i]);
+            return sum;
         }
         public Unit Unit => _unit;
         int HeroLevel => _progression != null ? _progression.Level : 1;
@@ -107,13 +141,80 @@ namespace Moba.Abilities
 
         void Update()
         {
-            foreach (Slot s in slots)
+            for (int i = 0; i < SlotCount; i++)
+            {
+                Slot s = slots[i];
                 if (s.cooldownRemaining > 0f) s.cooldownRemaining = Mathf.Max(0f, s.cooldownRemaining - Time.deltaTime);
+                if (!_chargesFromServer) TickCharges(s, MaxChargesOf(i));
+            }
 
             if (_unit.IsAlive) Mana = Mathf.Min(maxMana, Mana + manaRegenPerSecond * Time.deltaTime);
         }
 
         public Slot GetSlot(int index) => slots[index];
+
+        // ---------- Charges ----------
+
+        // How many charges the slot's spell holds (0 = a spell without charges).
+        public int MaxChargesOf(int index)
+        {
+            AbilityDefinition a = slots[index].ability;
+            return a != null && a.charges > 1 ? Mathf.Min(MaxCharges, a.charges + extraCharges) : 0;
+        }
+
+        // Spent charges recharge side by side. Timed cooldown buffs (Eye of the Storm) make them recharge faster.
+        // With no charge left, the slot's cooldown is the time until the next one is back.
+        void TickCharges(Slot s, int max)
+        {
+            if (max <= 0) return;
+            float step = Time.deltaTime / Mathf.Max(0.1f, _temporaryCooldownMultiplier);
+            int ready = 0;
+            float next = float.MaxValue;
+            for (int c = 0; c < max; c++)
+            {
+                if (s.recharge[c] > 0f) s.recharge[c] = Mathf.Max(0f, s.recharge[c] - step);
+                if (s.recharge[c] <= 0f) ready++;
+                else next = Mathf.Min(next, s.recharge[c]);
+            }
+            s.charges = ready;
+            if (ready == 0)
+            {
+                s.cooldownRemaining = next;
+                s.cooldownTotal = s.rechargeTotal;
+            }
+        }
+
+        // Spends one charge: it starts recharging over `seconds`. Then a short lockout, or the wait for the next charge.
+        void SpendCharge(Slot s, int max, float seconds)
+        {
+            s.rechargeTotal = seconds;
+            if (seconds > 0f)
+                for (int c = 0; c < max; c++)
+                    if (s.recharge[c] <= 0f)
+                    {
+                        s.recharge[c] = seconds;
+                        break;
+                    }
+            TickCharges(s, max);
+            if (s.charges > 0)
+            {
+                s.cooldownTotal = seconds > 0f ? ChargeLockout : 0f;
+                s.cooldownRemaining = s.cooldownTotal;
+            }
+        }
+
+        // Moves every running recharge of a slot (cooldown reductions and resets work on charges too).
+        static void ScaleRecharge(Slot s, Func<float, float> change)
+        {
+            for (int c = 0; c < s.recharge.Length; c++)
+                if (s.recharge[c] > 0f) s.recharge[c] = Mathf.Max(0f, change(s.recharge[c]));
+        }
+
+        public void SetChargesFromServer(int index, int charges)
+        {
+            _chargesFromServer = true;
+            slots[index].charges = charges;
+        }
 
         // ---------- Ranks (per slot) ----------
 
@@ -185,14 +286,29 @@ namespace Moba.Abilities
         public void ReduceBasicCooldowns(float seconds)
         {
             for (int i = 0; i < SlotCount; i++)
-                if (i != UltimateSlot) slots[i].cooldownRemaining = Mathf.Max(0f, slots[i].cooldownRemaining - seconds);
+                if (i != UltimateSlot)
+                {
+                    slots[i].cooldownRemaining = Mathf.Max(0f, slots[i].cooldownRemaining - seconds);
+                    ScaleRecharge(slots[i], r => r - seconds);
+                }
+        }
+
+        // Multiplies one slot's running cooldown (0.5 = half of what's left; Riposte's refund).
+        public void ScaleCooldown(int index, float factor)
+        {
+            slots[index].cooldownRemaining = Mathf.Max(0f, slots[index].cooldownRemaining * factor);
+            ScaleRecharge(slots[index], r => r * factor);
         }
 
         // Ends the cooldowns of the basic (non-ultimate) slots.
         public void ResetBasicCooldowns()
         {
             for (int i = 0; i < SlotCount; i++)
-                if (i != UltimateSlot) slots[i].cooldownRemaining = 0f;
+                if (i != UltimateSlot)
+                {
+                    slots[i].cooldownRemaining = 0f;
+                    Array.Clear(slots[i].recharge, 0, slots[i].recharge.Length);
+                }
         }
 
         public int FirstFreeSocket(int index)
@@ -224,8 +340,15 @@ namespace Moba.Abilities
         {
             SpellModifiers m = SpellModifiers.None;
             m.extraProjectiles += passiveExtraProjectiles;
+            m.extraOrbs = extraOrbs;
+            m.orbSecondsBonus = orbSecondsBonus;
+            m.extraTurrets = extraTurrets;
+            m.turretSecondsBonus = turretSecondsBonus;
+            m.turretDamageBonus = turretDamageBonus;
+            m.blessBonusSeconds = blessBonusSeconds;
             m.damageMultiplier *= spellDamageMultiplier;
             m.damageType = DamageTypeOf(slots[index].ability);
+            m.typeEffects = slots[index].ability != null && slots[index].ability.typeEffects;
             if (index == UltimateSlot)
             {
                 m.damageMultiplier *= ultimateDamageMultiplier;
@@ -243,7 +366,11 @@ namespace Moba.Abilities
             Slot s = slots[index];
             if (!_unit.IsAlive) return CastBlock.Dead;
             if (Stun.IsStunned(_unit)) return CastBlock.Stunned;
+            if (Channel.IsChanneling(_unit)) return CastBlock.Busy;
+            if (Taunt.IsTaunted(_unit)) return CastBlock.Taunted;
+            if (Silence.IsSilenced(_unit)) return CastBlock.Silenced;
             if (s.ability == null) return CastBlock.Empty;
+            if (Root.IsRooted(_unit) && (s.ability.tags & SpellTags.Movement) != 0) return CastBlock.Rooted;
             if (s.rank <= 0) return CastBlock.NotLearned;
             if (s.ability.IsPassive) return CastBlock.Passive;
             if (s.cooldownRemaining > 0f) return CastBlock.OnCooldown;
@@ -285,18 +412,56 @@ namespace Moba.Abilities
             }
             if (!InCastRange(index, point, target)) return false;
 
+            SpellModifiers m = BuildModifiers(index);
             if (!NoManaCost) Mana -= ManaCostOf(index);
             float ultimate = index == UltimateSlot ? ultimateCooldownMultiplier : 1f;
-            s.cooldownTotal = NoCooldowns ? 0f : a.Cooldown(s.rank) * cooldownMultiplier * ultimate * _temporaryCooldownMultiplier;
-            s.cooldownRemaining = s.cooldownTotal;
+            float cooldown = NoCooldowns ? 0f : a.Cooldown(s.rank) * cooldownMultiplier * ultimate * Mathf.Max(0.1f, 1f + m.cooldownBonus);
+            int maxCharges = MaxChargesOf(index);
+            if (maxCharges > 0)
+                SpendCharge(s, maxCharges, cooldown);   // timed buffs speed up the recharge instead (TickCharges)
+            else
+            {
+                s.cooldownTotal = cooldown * _temporaryCooldownMultiplier;
+                s.cooldownRemaining = s.cooldownTotal;
+            }
 
             Vector3 facing = point - transform.position;
             facing.y = 0f;
             if (facing.sqrMagnitude > 0.001f) transform.rotation = Quaternion.LookRotation(facing);
 
-            a.Execute(new AbilityCastContext(_unit, this, index, s.rank, point, target, BuildModifiers(index)));
+            // Before the spell, so its hit is the ambush (Vanish itself starts a new stealth in Execute).
+            Stealth.Break(_unit);
+            Vision.Expose(_unit);
+            var context = new AbilityCastContext(_unit, this, index, s.rank, point, target, m);
+            a.Execute(context);
             Casted?.Invoke(index);
+            AfterCast(a, context);
             return true;
+        }
+
+        // Mods that act after the cast: Momentum, Evasive, Echo.
+        void AfterCast(AbilityDefinition a, AbilityCastContext context)
+        {
+            SpellModifiers m = context.Modifiers;
+            if (m.afterCastMoveSpeed > 0f)
+                TimedBuff.Apply(_unit, "mod_momentum", m.afterCastMoveSeconds,
+                    new TimedBuff.Stats { MoveSpeed = m.afterCastMoveSpeed, MoveSpeedSeconds = m.afterCastMoveSeconds }, showRing: false);
+            if (m.afterCastDamageReduction > 0f)
+                TimedBuff.Apply(_unit, "mod_evasive", m.afterCastSeconds, new TimedBuff.Stats { DamageReduction = m.afterCastDamageReduction });
+            if (m.echoDelay <= 0f) return;
+
+            // Echo: the same spell at the same spot, weaker, unless the caster is stunned or dead by then. It doesn't
+            // echo again or repeat the after-cast effects.
+            SpellModifiers echo = m;
+            echo.damageMultiplier *= m.echoFraction;
+            echo.echoDelay = 0f;
+            echo.afterCastMoveSpeed = 0f;
+            echo.afterCastDamageReduction = 0f;
+            var again = new AbilityCastContext(context.Caster, this, context.Slot, context.Rank, context.Point, context.Target, echo);
+            Delayed.Run(m.echoDelay, () =>
+            {
+                if (_unit != null && _unit.IsAlive && !Stun.IsStunned(_unit)) a.Execute(again);
+            });
         }
 
         // ---------- Game-server clients: the server's numbers (see NetworkHero) ----------

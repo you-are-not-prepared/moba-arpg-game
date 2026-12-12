@@ -37,6 +37,7 @@ MonoBehaviour:
   - 
   - 
   - 
+  typeEffects: 0
   targeting: 1
   unitFilter: 0
   range: 0
@@ -47,17 +48,30 @@ MonoBehaviour:
   - 50
   manaCostByRank:
   - 100
+  charges: 0
   baseDamage: 120
   damagePerRank: 60
   explosionRadius: 1.5
   pierce: 0
   stunDuration: 0
+  markedStunBonus: 0
   slow: 0
   slowSeconds: 2
   chainJumps: 5
   chainFraction: 0.7
   boltMaterial: {fileID: 2100000, guid: fb47ad1f20172274daa9629526717469, type: 2}
   cooldownRefund: 0
+  windup: 0
+  distanceBonus: 0
+  rootByRank:
+  - 0
+  afflictByRank:
+  - 0
+  afflictSeconds: 5
+  afflictSpreads: 0
+  pullToCaster: 0
+  allyHealByRank:
+  - 0
   projectileSpeed: 22
   maxDistance: 16
   projectileSize: 0.9

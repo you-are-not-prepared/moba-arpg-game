@@ -38,6 +38,7 @@ MonoBehaviour:
   - 
   - 
   - 
+  typeEffects: 0
   targeting: 0
   unitFilter: 0
   range: 0
@@ -48,6 +49,7 @@ MonoBehaviour:
   - 40
   manaCostByRank:
   - 100
+  charges: 0
   duration: 5
   radius: 2.4
   arcDegrees: 150

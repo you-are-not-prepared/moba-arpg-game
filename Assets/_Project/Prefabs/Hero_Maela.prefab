@@ -83,7 +83,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Moba.Unit
   team: 0
   kind: 0
-  maxHealth: 580
+  maxHealth: 600
   radius: 0.5
   barHeight: 2.6
   protectedBy: []
@@ -104,15 +104,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a00f4db640087ed4fb6a38732f4766ad, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Moba.Attacker
-  damage: 25
+  damage: 27
   range: 5.5
-  attacksPerSecond: 1
+  attacksPerSecond: 1.1
   projectileSpeed: 28
   projectileSize: 0.35
   projectileMaterial: {fileID: 2100000, guid: 7da2a7c62fe76dd42a0c21ccd63404be, type: 2}
   projectileOrigin: {x: 0, y: 1.4, z: 0.5}
   meleeSwingMaterial: {fileID: 0}
   faceTarget: 1
+  damageType: 0
 --- !u!195 &8698890156892520945
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -210,18 +211,18 @@ MonoBehaviour:
   manaRegenPerSecond: 2
   cooldownMultiplier: 1
   passiveExtraProjectiles: 0
+  extraOrbs: 0
+  orbSecondsBonus: 0
+  extraTurrets: 0
+  turretSecondsBonus: 0
+  turretDamageBonus: 0
+  blessBonusSeconds: 0
   ultimateCooldownMultiplier: 1
   spellDamageMultiplier: 1
   ultimateDamageMultiplier: 1
   ultimateRadiusMultiplier: 1
+  extraCharges: 0
   ultimateLocked: 0
-  affinities:
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
 --- !u!114 &3617340837469702689
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -37,6 +37,7 @@ MonoBehaviour:
   - 
   - 
   - 
+  typeEffects: 0
   targeting: 1
   unitFilter: 0
   range: 10
@@ -47,6 +48,7 @@ MonoBehaviour:
   - 60
   manaCostByRank:
   - 100
+  charges: 0
   radius: 3.5
   delay: 0.7
   damageByRank:
@@ -59,3 +61,6 @@ MonoBehaviour:
   slow: 0
   slowSeconds: 2
   burnFraction: 0
+  innerRadius: 0
+  innerStun: 1
+  pull: 0

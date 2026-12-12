@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Moba.Abilities;
 using Moba.Items;
 using Moba.UI;
@@ -27,7 +28,10 @@ namespace Moba.Net
         const int KitMods = KitSpells + AbilityCaster.SlotCount;
         const int KitRanks = KitMods + AbilityCaster.SlotCount * AbilityCaster.MaxModSockets;
         const int KitSkillPoints = KitRanks + AbilityCaster.SlotCount;
-        const int KitSize = KitSkillPoints + 1;
+        // The Reliquary's mod pick (game#51): the current offer, then how many offers are waiting.
+        const int KitRelic = KitSkillPoints + 1;
+        const int KitRelicPending = KitRelic + Objectives.RelicPicks.Choices;
+        const int KitSize = KitRelicPending + 1;
 
         // After a drag and drop the client shows its own result at once; the server's copy takes over after this.
         const float PredictionSeconds = 0.5f;
@@ -58,6 +62,8 @@ namespace Moba.Net
         readonly NetworkVariable<float> _buffEnd = new();
         // Cheat toggles: 1 = no mana cost, 2 = no cooldowns.
         readonly NetworkVariable<byte> _cheatToggles = new();
+        // Charges ready per slot, 2 bits each (spells with charges: Gale Step).
+        readonly NetworkVariable<byte> _charges = new();
         NetworkList<short> _kit;
         // Per slot: the server time the cooldown ends (0 = ready), then its full length.
         NetworkList<float> _cooldowns;
@@ -92,6 +98,8 @@ namespace Moba.Net
             _talents = new NetworkList<byte>();
         }
 
+        Objectives.RelicPicks _relicPicks;
+        int _relicPicksSeen = -1;
         string _initHeroId = "", _initPlayerName = "";
         bool _initIsBot;
 
@@ -238,9 +246,11 @@ namespace Moba.Net
 
             for (int i = 0; i < Inventory.SlotCount; i++) WriteKit(i, NetItems.Id(_inventory.Get(i)));
             float now = ServerNow;
+            int charges = 0;
             for (int s = 0; s < AbilityCaster.SlotCount; s++)
             {
                 AbilityCaster.Slot slot = _caster.GetSlot(s);
+                charges |= Mathf.Clamp(slot.charges, 0, 3) << (s * 2);
                 WriteKit(KitSpells + s, NetItems.Id(slot.ability));
                 for (int k = 0; k < AbilityCaster.MaxModSockets; k++)
                     WriteKit(KitMods + s * AbilityCaster.MaxModSockets + k, NetItems.Id(slot.mods[k]));
@@ -250,7 +260,13 @@ namespace Moba.Net
                 if (_cooldowns[s * 2] != end) _cooldowns[s * 2] = end;
                 if (_cooldowns[s * 2 + 1] != slot.cooldownTotal) _cooldowns[s * 2 + 1] = slot.cooldownTotal;
             }
+            if (_charges.Value != charges) _charges.Value = (byte)charges;
             WriteKit(KitSkillPoints, (short)_caster.SkillPoints);
+            Objectives.RelicPicks picks = Objectives.RelicPicks.Find(this, ref _relicPicks, ref _relicPicksSeen);
+            Abilities.ModDefinition[] offer = picks != null ? picks.Current : null;
+            for (int i = 0; i < Objectives.RelicPicks.Choices; i++)
+                WriteKit(KitRelic + i, offer != null && i < offer.Length ? NetItems.Id(offer[i]) : NetItems.None);
+            WriteKit(KitRelicPending, (short)(picks != null ? picks.Pending : 0));
 
             if (_ascension != null)
                 for (int i = _talents.Count; i < _ascension.PickedOptions.Count; i++) _talents.Add((byte)_ascension.PickedOptions[i]);
@@ -297,6 +313,7 @@ namespace Moba.Net
                 {
                     float end = _cooldowns[s * 2];
                     _caster.SetCooldownFromServer(s, end > 0f ? Mathf.Max(0f, end - now) : 0f, _cooldowns[s * 2 + 1]);
+                    _caster.SetChargesFromServer(s, (_charges.Value >> (s * 2)) & 3);
                 }
 
             if (_kit.Count == KitSize && Time.unscaledTime >= _predictUntil) ApplyKit();
@@ -338,6 +355,16 @@ namespace Moba.Net
                 _caster.SetRankFromServer(s, _kit[KitRanks + s]);
             }
             _caster.SkillPoints = _kit[KitSkillPoints];
+
+            int pending = _kit[KitRelicPending];
+            if (pending > 0 || _relicPicks != null)
+            {
+                _relicPicks ??= Objectives.RelicPicks.Of(_hero);
+                var offer = new List<Abilities.ModDefinition>();
+                for (int i = 0; i < Objectives.RelicPicks.Choices; i++)
+                    if (NetItems.Get(_kit[KitRelic + i]) is Abilities.ModDefinition mod) offer.Add(mod);
+                _relicPicks.SetFromServer(offer.Count > 0 ? offer.ToArray() : null, pending);
+            }
         }
 
         static float Remaining(float end, float now) => end > 0f ? Mathf.Max(0f, end - now) : 0f;
@@ -387,6 +414,14 @@ namespace Moba.Net
         public void SendAscend(int tier, int option) => AscendServerRpc((byte)tier, (byte)option);
 
         public void SendCheat(CheatAction cheat) => CheatServerRpc((byte)cheat);
+        public void SendRelicPick(int option) => RelicPickServerRpc((byte)option);
+
+        // The Reliquary's mod pick (game#51).
+        [ServerRpc]
+        void RelicPickServerRpc(byte option)
+        {
+            if (TryGetComponent(out Objectives.RelicPicks picks)) picks.Choose(option);
+        }
 
         [ServerRpc]
         void MoveServerRpc(Vector3 point) => _hero.OrderMove(point, showMarker: false);

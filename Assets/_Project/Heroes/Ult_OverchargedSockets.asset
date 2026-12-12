@@ -36,6 +36,7 @@ MonoBehaviour:
   - 
   - 
   - 
+  typeEffects: 0
   targeting: 0
   unitFilter: 0
   range: 6
@@ -44,4 +45,5 @@ MonoBehaviour:
   - 0
   manaCostByRank:
   - 0
+  charges: 0
   bonusSockets: 1

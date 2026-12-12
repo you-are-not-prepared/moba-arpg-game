@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1407c5f23f0ddaa42a8940182eaf76e4, type: 3}
+  m_Name: Sig_StormOrbs
+  m_EditorClassIdentifier: Assembly-CSharp::Moba.Abilities.StormOrbsSpell
+  displayName: Storm Orbs
+  description: Orbs circle you for a few seconds; each hits the first enemy it touches,
+    then is gone.
+  cost: 300
+  sellsAtFullPrice: 1
+  icon: {fileID: 0}
+  color: {r: 0.2, g: 0.45, b: 0.95, a: 1}
+  glyph: SO
+  tags: 0
+  damageType: 0
+  adaptive: 1
+  typeNames:
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  typeGlyphs:
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  typeEffects: 0
+  targeting: 0
+  unitFilter: 0
+  range: 6
+  areaRadius: 0
+  cooldownByRank:
+  - 7
+  - 6.5
+  - 6
+  - 5.5
+  - 5
+  manaCostByRank:
+  - 55
+  - 58
+  - 61
+  - 64
+  - 67
+  charges: 0
+  damageByRank:
+  - 40
+  - 53
+  - 66
+  - 79
+  - 92
+  orbs: 3
+  seconds: 5
+  orbitRadius: 2.6
+  turnsPerSecond: 0.45
+  orbSize: 0.45

@@ -131,6 +131,7 @@ namespace Moba.Online
         public string winnerTeam;
         public bool cheatsUsed;
         public List<ServerMatchPlayer> players = new();
+        public List<ObjectiveTake> objectives = new();
     }
 
     [Serializable]
@@ -158,6 +159,18 @@ namespace Moba.Online
         public string winnerTeam;
         public bool cheatsUsed;
         public List<PlayerResult> players = new();
+        public List<ObjectiveTake> objectives = new();
+    }
+
+    // A map objective taken (game#51). `objective` is its id ("juggernaut", "shrine_ember", "shard_might"); `slot`
+    // the hero who took it, -1 for the whole team.
+    [Serializable]
+    public class ObjectiveTake
+    {
+        public string objective;
+        public string team;
+        public int slot;
+        public int atSeconds;
     }
 
     [Serializable]
@@ -175,7 +188,7 @@ namespace Moba.Online
         public PlayerBuild build;
     }
 
-    // Final build. Item ids are asset names ("IronBlade", "Spell_Projectile"); "" is an empty slot.
+    // Final build. Item ids are asset names ("IronBlade", "Spell_Bolt"); "" is an empty slot.
     [Serializable]
     public class PlayerBuild
     {
@@ -205,6 +218,8 @@ namespace Moba.Online
         public bool cheatsUsed;
         public int slot;
         public List<MatchDetailPlayer> players = new();
+        // Empty for matches recorded before objectives were.
+        public List<ObjectiveTake> objectives = new();
     }
 
     [Serializable]

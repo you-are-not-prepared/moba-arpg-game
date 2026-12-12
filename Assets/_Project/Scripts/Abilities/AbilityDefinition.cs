@@ -27,10 +27,12 @@ namespace Moba.Abilities
         [Tooltip("A blank-slate shop spell: it deals the caster's base damage type and takes the hero's look and colours " +
                  "(damageType is ignored).")]
         public bool adaptive;
-        [Tooltip("Adaptive spells: the name per type, in DamageTypes.All order (Fireball, Ice Shard...).")]
+        [Tooltip("Adaptive spells: the name per type, in DamageTypes.All order (Firebolt, Frostbolt...).")]
         public string[] typeNames = new string[DamageTypes.Count];
         [Tooltip("Adaptive spells: the slot glyph per type, in DamageTypes.All order.")]
         public string[] typeGlyphs = new string[DamageTypes.Count];
+        [Tooltip("Direct hits also get the damage type's effect (TypeEffects): Fire burns, Frost slows, and so on.")]
+        public bool typeEffects;
 
         [Header("Targeting")]
         public AbilityTargeting targeting = AbilityTargeting.Instant;
@@ -45,10 +47,12 @@ namespace Moba.Abilities
         public float[] cooldownByRank = { 8f };
         [Tooltip("Mana cost per rank (last entry repeats).")]
         public float[] manaCostByRank = { 50f };
+        [Tooltip("More than 1: the spell holds this many casts, each recharging on its own over the cooldown (Gale Step).")]
+        public int charges;
 
         public override string KindLabel => "Spell";
 
-        // The hero's version of an adaptive spell: "Fireball" for a Fire hero, "Projectile" without one.
+        // The hero's version of an adaptive spell: "Firebolt" for a Fire hero, "Bolt" without one.
         public override string NameFor(Unit holder) =>
             Adapted(holder, typeNames, out string name) ? name : displayName;
 
@@ -71,6 +75,14 @@ namespace Moba.Abilities
         // Passive abilities (e.g. an ultimate that only grants an effect while learned) can't be cast.
         public virtual bool IsPassive => false;
 
+        // Whether it deals damage of its own (damage mods only go into spells that do; buffs, heals, stealth and
+        // taunts override this).
+        public virtual bool DealsDamage => true;
+
+        // Whether its damage comes as direct hits (through SpellHit). Spells whose damage only ticks over time (zones,
+        // auras, storm clouds) override this: mods that act on hits, and Echo, don't go into them.
+        public virtual bool DealsDirectHits => DealsDamage;
+
         // Extra mod sockets this ability gives the basic slots while it's learned (for ultimates).
         public virtual int BonusBasicSockets(int rank) => 0;
 
@@ -87,9 +99,18 @@ namespace Moba.Abilities
             return type == DamageType.None ? "damage" : $"{DamageTypes.Name(type)} damage";
         }
 
+        // Adds the type effect's line to a tooltip, for spells with typeEffects.
+        protected void AddTypeEffect(System.Collections.Generic.List<string> parts, in SpellModifiers m)
+        {
+            if (typeEffects) parts.Add(TypeEffects.Describe(m.damageType));
+        }
+
+        // A per-rank value (last entry repeats; 0 when empty).
+        protected static float ValueAt(float[] values, int rank) => ByRank(values, rank);
+
         public virtual bool IsValidTarget(Unit caster, Unit target)
         {
-            if (target == null || !target.IsTargetable) return false;
+            if (target == null || !target.IsTargetable || Stealth.IsHiddenFrom(target, caster.team)) return false;
             return unitFilter switch
             {
                 UnitTargetFilter.Enemy => target.IsEnemyOf(caster),

@@ -4,14 +4,25 @@ using UnityEngine;
 
 namespace Moba
 {
-    public enum Team { Blue, Red }
+    // Neutral: map objectives (game#51). Enemies of both teams, but they never start a fight, and nothing picks
+    // them as a target by itself (FindClosestEnemy); heroes attack them on purpose.
+    public enum Team { Blue, Red, Neutral }
 
-    public enum UnitKind { Hero, Creep, Tower, Core }
+    // Monster: a neutral objective's unit (the Juggernaut, the Guardian...).
+    // Wall: a cracked wall that heroes can break (Breach, game#82); neutral, and only heroes and summons hurt it.
+    public enum UnitKind { Hero, Creep, Tower, Core, Monster, Summon, Wall }
 
     // Changes the damage a unit deals (e.g. a hero passive). Registered with Unit.AddDamageModifier.
     public interface IOutgoingDamageModifier
     {
         float ModifyOutgoingDamage(Unit target, float amount);
+    }
+
+    // Takes damage before health does (a shield, a parry). Registered with Unit.AddAbsorber.
+    public interface IDamageAbsorber
+    {
+        // Returns what's left of `amount` after absorbing.
+        float Absorb(float amount, Unit source);
     }
 
     // Anything on the map that has a team and health and can be targeted.
@@ -55,6 +66,7 @@ namespace Moba
         public float xpBounty;
 
         readonly List<IOutgoingDamageModifier> _damageModifiers = new();
+        readonly List<IDamageAbsorber> _absorbers = new();
 
         // Multiplies all damage this unit takes (0.6 = 40% less; timed buffs such as Unbreakable).
         [NonSerialized] public float incomingDamageMultiplier = 1f;
@@ -65,7 +77,13 @@ namespace Moba
         public bool IsAlive => Health > 0f;
         // False while the unit is hidden in the local player's fog of war (set by FogOfWar).
         public bool IsVisibleToPlayer { get; set; } = true;
+        // Seen in brush until this time (Time.time) after attacking or casting (see Vision.Expose).
+        [NonSerialized] public float ExposedUntil;
+        // Game-server clients: the server says the unit is exposed.
+        [NonSerialized] public bool ExposedFromServer;
         public bool IsTargetable => IsAlive && !IsProtected;
+        // Towers, cores and cracked walls: they never move, are always seen, and statuses don't affect them.
+        public bool IsStructure => kind == UnitKind.Tower || kind == UnitKind.Core || kind == UnitKind.Wall;
 
         bool IsProtected
         {
@@ -85,14 +103,30 @@ namespace Moba
         void OnDisable() => s_All.Remove(this);
 
         // `type`: the hit's damage type (None for auto attacks and untyped damage).
-        public void TakeDamage(float amount, Unit source, DamageType type = DamageType.None)
+        public void TakeDamage(float amount, Unit source, DamageType type = DamageType.None) =>
+            ApplyDamage(amount, source, type, false);
+
+        // Damage an ally passed on (Torvald's Bulwark): the source's bonuses are already in it, and it isn't passed on again.
+        public void TakeSharedDamage(float amount, Unit source, DamageType type) => ApplyDamage(amount, source, type, true);
+
+        void ApplyDamage(float amount, Unit source, DamageType type, bool shared)
         {
             // On a game-server client the server deals all damage; health arrives through NetworkUnit.
             if (!IsTargetable || Net.NetSession.IsRemoteClient) return;
-            if (source != null) amount = source.ModifyOutgoingDamage(this, amount);
+            if (source != null && !shared) amount = source.ModifyOutgoingDamage(this, amount);
+            // A hero hit by an enemy near a Bulwark ally takes only part of it.
+            if (!shared && kind == UnitKind.Hero && source != null && source.team != team)
+                amount = BulwarkPassive.TakeShare(this, amount, source, type);
             amount *= DamageTypes.Matchup(type, baseDamageType) * Mathf.Max(0f, 1f - Resistance(type)) * incomingDamageMultiplier;
-            if (kind == UnitKind.Hero && source != null && source.kind == UnitKind.Hero && source.team != team)
-                _lastHitByHero[source] = Time.time;
+            Unit credited = Turret.Credit(source);
+            if (kind == UnitKind.Hero && credited != null && credited.kind == UnitKind.Hero && credited.team != team)
+                _lastHitByHero[credited] = Time.time;
+            for (int i = _absorbers.Count - 1; i >= 0 && amount > 0f; i--)
+                if (i < _absorbers.Count) amount = _absorbers[i].Absorb(amount, source);
+            if (amount <= 0f) return;
+            // Second Bloom: a blessed unit survives a killing hit.
+            if (amount >= Health) amount = Blessing.Save(this, amount);
+            if (amount <= 0f) return;
             float dealt = Mathf.Min(amount, Health); // overkill doesn't count
             Health = Mathf.Max(0f, Health - amount);
             if (dealt > 0f)
@@ -100,7 +134,7 @@ namespace Moba
                 AnyDamaged?.Invoke(this, source, dealt);
                 AnyDamageNumber?.Invoke(this, source, dealt, type, AimPoint);
             }
-            if (Health <= 0f) Die(source);
+            if (Health <= 0f) Die(credited);
         }
 
         // 0.25 for a +25% resistance; 0 for untyped damage and units without resistances.
@@ -127,6 +161,13 @@ namespace Moba
         }
 
         public void RemoveDamageModifier(IOutgoingDamageModifier modifier) => _damageModifiers.Remove(modifier);
+
+        public void AddAbsorber(IDamageAbsorber absorber)
+        {
+            if (!_absorbers.Contains(absorber)) _absorbers.Add(absorber);
+        }
+
+        public void RemoveAbsorber(IDamageAbsorber absorber) => _absorbers.Remove(absorber);
 
         float ModifyOutgoingDamage(Unit target, float amount)
         {
@@ -172,14 +213,16 @@ namespace Moba
             return d.magnitude - radius - other.radius;
         }
 
-        // Closest targetable enemy within `range` (edge-to-edge), optionally filtered.
-        public Unit FindClosestEnemy(float range, Func<Unit, bool> filter = null)
+        // Closest targetable enemy within `range` (edge-to-edge), optionally filtered. Stealthed enemies don't count,
+        // and neither do neutrals unless asked for (towers, creeps and attack-move leave objectives alone).
+        public Unit FindClosestEnemy(float range, Func<Unit, bool> filter = null, bool includeNeutrals = false)
         {
             Unit best = null;
             float bestDist = range;
             foreach (Unit u in s_All)
             {
-                if (u.team == team || !u.IsTargetable) continue;
+                if (u.team == team || !u.IsTargetable || Stealth.IsHiddenFrom(u, team)) continue;
+                if (u.team == Team.Neutral && !includeNeutrals) continue;
                 if (filter != null && !filter(u)) continue;
                 float d = EdgeDistanceTo(u);
                 if (d <= bestDist)

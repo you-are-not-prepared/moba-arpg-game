@@ -3,7 +3,8 @@ using UnityEngine.UIElements;
 
 namespace Moba.UI
 {
-    // Top-down map of the play area, drawn in layers: lane, fog of war, then units and the camera's view.
+    // Top-down map of the play area, drawn in layers: the map's picture (MapTerrain.minimap: walls, river, zones,
+    // brush, lanes; or just the lanes on a map without one), fog of war, then units and the camera's view.
     // LMB (click or drag) moves the camera there; RMB orders the hero to move there.
     public class Minimap : VisualElement
     {
@@ -13,6 +14,11 @@ namespace Moba.UI
         static readonly Color LaneColor = new(0.62f, 0.52f, 0.36f);
         static readonly Color AllyColor = new(0.3f, 0.6f, 1f);
         static readonly Color EnemyColor = new(0.95f, 0.3f, 0.25f);
+        static readonly Color NeutralColor = new(0.95f, 0.76f, 0.3f);
+        // Breach's cracked walls, while they stand (the map picture shows the gap they leave).
+        static readonly Color CrackedWallColor = new(0.88f, 0.48f, 0.18f);
+        static readonly Color SandbarColor = new(0.86f, 0.77f, 0.55f);
+        readonly Vector3[] _corners = new Vector3[4];
         static readonly Color SelfColor = new(1f, 0.85f, 0.25f);
         static readonly Color ViewColor = new(1f, 1f, 1f, 0.85f);
 
@@ -22,6 +28,7 @@ namespace Moba.UI
         readonly VisualElement _fog;
         readonly VisualElement _overlay;
         Texture2D _fogTexture;
+        Texture2D _mapTexture;
         bool _dragging;
 
         public Minimap()
@@ -57,6 +64,12 @@ namespace Moba.UI
                 // The fog texture is runtime data, so it's assigned here rather than in USS.
                 _fog.style.backgroundImage = fog != null ? new StyleBackground(fog) : new StyleBackground(StyleKeyword.None);
             }
+            Texture2D map = MapTerrain.Instance != null ? MapTerrain.Instance.minimap : null;
+            if (map != _mapTexture)
+            {
+                _mapTexture = map;
+                _terrain.style.backgroundImage = map != null ? new StyleBackground(map) : new StyleBackground(StyleKeyword.None);
+            }
             _terrain.MarkDirtyRepaint();
             _overlay.MarkDirtyRepaint();
         }
@@ -80,7 +93,7 @@ namespace Moba.UI
 
         void DrawTerrain(MeshGenerationContext ctx)
         {
-            if (contentRect.width < 1f || contentRect.height < 1f) return;
+            if (contentRect.width < 1f || contentRect.height < 1f || _mapTexture != null) return;
             MapLayout layout = MapLayout.Current;
             if (layout == null || layout.info?.lanes == null) return;
 
@@ -106,21 +119,63 @@ namespace Moba.UI
             if (game == null) return;
             Painter2D p = ctx.painter2D;
 
+            // Tidewater: the sandbars while the tide is out.
+            Objectives.Tide tide = Objectives.Tide.Instance;
+            if (tide != null && tide.BarsUp)
+                foreach (Objectives.Tide.Segment s in tide.segments)
+                {
+                    Objectives.Tide.Corners(s, _corners);
+                    p.fillColor = SandbarColor;
+                    p.BeginPath();
+                    p.MoveTo(WorldToLocal(_corners[0]));
+                    for (int i = 1; i < 4; i++) p.LineTo(WorldToLocal(_corners[i]));
+                    p.ClosePath();
+                    p.Fill();
+                }
+
+            foreach (Objectives.CrackedWall wall in Objectives.CrackedWall.All)
+            {
+                if (!wall.IsStanding) continue;
+                wall.Corners(_corners);
+                p.fillColor = CrackedWallColor;
+                p.BeginPath();
+                p.MoveTo(WorldToLocal(_corners[0]));
+                for (int i = 1; i < 4; i++) p.LineTo(WorldToLocal(_corners[i]));
+                p.ClosePath();
+                p.Fill();
+            }
+
             Unit self = game.hero != null ? game.hero.Unit : null;
             foreach (Unit u in Unit.All)
             {
-                if (!u.IsAlive || u == self || !u.IsVisibleToPlayer) continue;
-                Color c = u.team == game.playerTeam ? AllyColor : EnemyColor;
+                if (!u.IsAlive || u == self || !u.IsVisibleToPlayer || u.kind == UnitKind.Wall) continue;
+                Color c = u.team == Team.Neutral ? NeutralColor : u.team == game.playerTeam ? AllyColor : EnemyColor;
                 float radius = u.kind switch
                 {
                     UnitKind.Core => 7f,
                     UnitKind.Tower => 5f,
                     UnitKind.Hero => 5f,
+                    // Objectives are big; jungle camp monsters are small.
+                    UnitKind.Monster => u.maxHealth >= 1000f ? 5.5f : 3f,
                     _ => 2.2f,
                 };
                 if (u.kind == UnitKind.Tower || u.kind == UnitKind.Core) DrawSquare(p, WorldToLocal(u.transform.position), radius, c);
                 else DrawDot(p, WorldToLocal(u.transform.position), radius, c);
             }
+
+            // Objectives that aren't units (Shrines, Essence Shards, the Reliquary), while up: a diamond in the
+            // holder's colour.
+            Objectives.ObjectiveSpawner spawner = Objectives.ObjectiveSpawner.Instance;
+            if (spawner != null)
+                for (int i = 0; i < spawner.spots.Length; i++)
+                {
+                    if (!spawner.spots[i].marker || spawner.SecondsUntil(i) >= 0f) continue;
+                    Team holder = spawner.HolderOf(i);
+                    Color c = holder == Team.Neutral ? NeutralColor : holder == game.playerTeam ? AllyColor : EnemyColor;
+                    Vector2 at = WorldToLocal(spawner.spots[i].position);
+                    DrawDiamond(p, at, 6f, Color.black);
+                    DrawDiamond(p, at, 4.5f, c);
+                }
 
             if (self != null && self.IsAlive)
             {
@@ -159,6 +214,18 @@ namespace Moba.UI
             p.fillColor = color;
             p.BeginPath();
             p.Arc(center, radius, Angle.Degrees(0f), Angle.Degrees(360f));
+            p.Fill();
+        }
+
+        static void DrawDiamond(Painter2D p, Vector2 center, float half, Color color)
+        {
+            p.fillColor = color;
+            p.BeginPath();
+            p.MoveTo(center + new Vector2(0f, -half));
+            p.LineTo(center + new Vector2(half, 0f));
+            p.LineTo(center + new Vector2(0f, half));
+            p.LineTo(center + new Vector2(-half, 0f));
+            p.ClosePath();
             p.Fill();
         }
 

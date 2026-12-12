@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9b6f71876ea04d4a8de52171c9eafc1, type: 3}
+  m_Name: Spell_Empower
+  m_EditorClassIdentifier: Assembly-CSharp::Moba.Abilities.EmpowerSpell
+  displayName: Empower
+  description: 'For heroes who win with attacks: faster attacks that deal bonus damage
+    of your type, and every third one splashes.'
+  cost: 1
+  sellsAtFullPrice: 0
+  icon: {fileID: 0}
+  color: {r: 0.2, g: 0.45, b: 0.95, a: 1}
+  glyph: EM
+  tags: 16
+  damageType: 0
+  adaptive: 1
+  typeNames:
+  - Flaming Edge
+  - Frost Edge
+  - Venom Edge
+  - Charged Edge
+  - Keen Edge
+  - Wind Edge
+  typeGlyphs:
+  - FE
+  - FE
+  - VE
+  - CE
+  - KE
+  - WE
+  typeEffects: 0
+  targeting: 0
+  unitFilter: 0
+  range: 0
+  areaRadius: 0
+  cooldownByRank:
+  - 14
+  - 13
+  - 12
+  - 11
+  - 10
+  manaCostByRank:
+  - 50
+  charges: 0
+  seconds: 5
+  attackSpeed: 0.2
+  bonusByRank:
+  - 20
+  - 30
+  - 40
+  - 50
+  - 60
+  splashEvery: 3
+  splashRadius: 2

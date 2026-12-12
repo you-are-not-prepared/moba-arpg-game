@@ -9,7 +9,7 @@ using UnityEngine.UIElements;
 namespace Moba.UI
 {
     // The expanded part of a match history entry: per player K/D/A, CS, damage (to heroes, total, taken),
-    // spells with their mods, and final items. Both teams, the player's team first.
+    // spells with their mods, and final items. Both teams, the player's team first. Then the map objectives taken.
     public partial class FrontendController
     {
         Dictionary<string, InventoryItem> _itemsById;
@@ -33,9 +33,55 @@ namespace Moba.UI
                 foreach (MatchDetailPlayer p in detail.players.Where(p => (p.team == myTeam) == mine))
                     container.Add(DetailsRow(p, p.slot == detail.slot, maxHeroDamage, maxTaken));
             }
+            AddObjectives(container, detail, myTeam);
             if (detail.players.Any(p => !p.hasDetails))
                 container.Add(Text("Damage and items weren't recorded for matches played before they were tracked.",
                     "match-details__status"));
+        }
+
+        // Map objectives (game#51): a count per team, then every take in order ("4:12 Juggernaut · Torvald").
+        void AddObjectives(VisualElement container, MatchDetailResponse detail, string myTeam)
+        {
+            if (detail.objectives == null || detail.objectives.Count == 0) return;
+            container.Add(Text("OBJECTIVES", "match-details__team"));
+            foreach (bool mine in new[] { true, false })
+            {
+                var counts = detail.objectives.Where(o => (o.team == myTeam) == mine)
+                    .GroupBy(o => ObjectiveGroup(o.objective))
+                    .Select(g => $"{g.Count()} {(g.Count() == 1 ? g.Key : g.Key + "s")}");
+                string line = string.Join("  ·  ", counts);
+                container.Add(Text($"{(mine ? "Your team" : "Enemy team")}: {(line.Length > 0 ? line : "none")}",
+                    "match-objectives__summary"));
+            }
+            VisualElement timeline = Block("match-objectives");
+            foreach (ObjectiveTake take in detail.objectives)
+            {
+                string who = take.slot >= 0 ? detail.players.Find(p => p.slot == take.slot)?.heroId : null;
+                string text = $"{take.atSeconds / 60}:{take.atSeconds % 60:00}  {ObjectiveName(take.objective)}";
+                if (who != null) text += $"  ·  {HeroName(who)}";
+                Label chip = Text(text, "match-objectives__take");
+                chip.AddToClassList(take.team == myTeam ? "match-objectives__take--ours" : "match-objectives__take--theirs");
+                timeline.Add(chip);
+            }
+            container.Add(timeline);
+        }
+
+        // "juggernaut" → Juggernaut, "shrine_ember" → Ember Shrine, "shard_might" → Might Shard.
+        static string ObjectiveName(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return "Objective";
+            string[] parts = id.Split('_');
+            string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s.Substring(1);
+            return parts.Length == 2 ? $"{Cap(parts[1])} {Cap(parts[0])}" : Cap(id);
+        }
+
+        // What the per-team count groups by: shrines and shards of every kind together.
+        static string ObjectiveGroup(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return "Objective";
+            if (id.StartsWith("shrine")) return "Shrine";
+            if (id.StartsWith("shard")) return "Shard";
+            return ObjectiveName(id);
         }
 
         static VisualElement DetailsHeader()
