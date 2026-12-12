@@ -1,0 +1,86 @@
+---
+name: new-map
+description: Add a new map (layout) to moba-arpg-game, or change an existing map's lanes, walls, brush, camps, objectives, light, props or map mechanic. Covers the LayoutSpec in GameBuilder, mirroring for fairness, terrain and NavMesh rules, map mechanics that change the map during a match (like Breach's cracked walls and Tidewater's tide), every place that lists the maps, and the test checklist (offline with bots, Docker game server, rejoining). Use when the user proposes a map (often from moba-arpg-ideas maps-and-layouts) or asks to rework one.
+---
+
+# New map (moba-arpg-game)
+
+Maps are data. Each one is a `LayoutSpec` built by code; **MOBA > Rebuild All Scenes** (`GameBuilder.BuildAll()`) turns it into `Assets/_Project/Scenes/Map_<Id>.unity` with its NavMesh, terrain meshes, post-processing volume and minimap picture. Never hand-edit those; change the builder and rebuild.
+
+| File | What |
+|---|---|
+| `Editor/GameBuilder.cs` | `LayoutSpec`, `Layouts()` (the map list), `BuildMapScene` (ground, lanes, towers, spawners, shops, camera) |
+| `Editor/GameBuilder.Terrain.cs` | The solid grid, walls, strips, brush, camps, lighting, sight grid (`MapTerrain`), minimap picture, mirroring helpers |
+| `Editor/GameBuilder.Props.cs` | Code-made props per `PropTheme` (on wall tops, or small enough to walk over) |
+| `Editor/GameBuilder.Objectives.cs` | Objective kinds, timers, `CreateObjectiveSpawner` |
+| `Editor/GameBuilder.Breach.cs`, `GameBuilder.Tidewater.cs` | Two maps with mechanics of their own: good examples to copy |
+
+The proposals and pictures live in moba-arpg-ideas `maps-and-layouts/` (`mvp-layouts`, `mvp-objectives`, `tidewater-and-breach`). Coordinates there are the game's metres.
+
+## What every map has
+
+- **140 × 140 m** (`MapHalfSize = 70`), 3v3, `BlueCore` and `RedCore`.
+- **Lanes:** `Lane(name, points…)` from the Blue core to the Red core. Two towers per lane per team (at 0.17/0.33 and 0.67/0.83 along it); a lane's inner tower is protected by its outer one, the core by every inner one. Lane names become tower names (`Tower_Blue_West_Outer`) and creeps walk them. Bots pick a lane and follow it.
+- **Walls** (`Line(points…)` in `spec.Walls`, a `WallLine` 4.5 m wide by default) block walking and sight. Each base gets a rim wall, open where lanes and strips leave it. Walls never cut into lanes, strips, decor circles or camps (the solid grid keeps them out).
+- **Strips** (rivers, paths, bridges), **Decor** (flat coloured circles: zones, objective pits), **Floors** (rectangles walls may stand on).
+- **Brush** (`Brush4`), **jungle camps** (`Points4`, 4–8 per map), **objectives** (`ObjectiveSpot { Kind, Position }`: `shard`, `shrine`, `shrine_<zone>`, `juggernaut`, `reliquary`, `guardian`).
+- **Light** (`MapLighting`: sun, trilight ambient, post-processing, lamps with braziers or crystals), **colours** (`Ground`, `Lane`, `WallTop`, `WallSide`, `BrushColor`), **props** (`PropTheme`).
+- `Id` is lowercase and stored in match history: don't rename it later. The scene is `Map_<Id>` with the first letter capitalised.
+
+## Fairness: design one part, mirror it
+
+Lay out one team's quarter (or half) and mirror it: `Walls4(first, second, lines…)`, `Brush4(…)`, `Points4(…)` with `MirrorX` (x → −x), `MirrorZ` (z → −z), `MirrorDiagonal` (x ↔ z) or `PointFlip`. Use the mirror that swaps Blue and Red for one of the two. Anything placed by hand (objectives, single strips) must be mirrored by hand. Then **check it**: NavMesh path lengths from both bases to every objective and camp should match within a metre or two (`navpath`, below).
+
+## The traps
+
+- **Only `Map`'s children are baked** into the NavMesh, and from **render meshes** (`NavMeshCollectGeometry.RenderMeshes`). A flat visual under `Map` is walkable ground; a renderer anywhere under `Map` counts, even one meant only as a look. Things the NavMesh must not see go outside `Map`.
+- **Something that changes during a match** (a breakable wall, a sandbar) stays outside `Map`. Bake the NavMesh as if it were open, and close it at runtime with a carving `NavMeshObstacle` (`carveOnlyStationary = false`), as `CreateCrackedWalls` and the tide do. If it blocks sight, add its cells to the sight grid at build time and clear them at runtime (`MapTerrain.Open`); `FogOfWar` rebuilds its caches when `MapTerrain.Version` changes.
+- **Ground layers** are flat and only millimetres apart, bottom to top (y in the builder): strips 0.001, floors 0.002, decor and camp ground 0.003, lanes 0.005, base pads 0.01, objective pits 0.007 inside their own object. A new layer needs its own height in that order; at the same height two layers flicker. Tidewater's water is below the ground (−20 mm), seen through a hole cut in the ground mesh.
+- **Props** stand on wall tops or are small enough to walk over (grass, pebbles, shells): they never change walking or sight. Keep ground props out of anything special (water, bridges, objective pits) in the ground pass of `BuildProps`.
+- **NavMesh areas:** 0 Walkable, 1 Not Walkable, 2 Jump, 3 Sandbar (Tidewater). A new area gets a name in `ProjectSettings/NavMeshAreas.asset` through code, the way `EnsureSandbarArea` does it, and a const next to the code that uses it.
+- **Bots and creeps** path with the NavMesh. A shortcut that only some units may use is an area plus an `areaMask` (see `Tide.UpdateAreaMasks`). Bots follow their lane's waypoints. A lane layout bots haven't seen (lanes in a ring, long detours) needs a bot test, because lane-following bugs show up there (#83 found one).
+- **Timers need no network code:** `GameManager.MatchTime` is synced to game-server clients. A mechanic that follows match time can run the same on both sides; let only the server (`!NetSession.IsRemoteClient`) act on units, obstacles and objectives.
+- **Things in the scene that break** need `MakeNetworked(go, moving: false)` so clients hear about them. A client that **rejoins** a running match removes scene units the server no longer spawns (`GameClient.OnSceneEvent`): make sure its own state (a gap, rubble) follows when that happens, without banners.
+- **Objectives in odd places:** an objective has to stand on the NavMesh where heroes can reach it, and its spot shouldn't be inside a decor pit that a later layer hides.
+
+## Every place that lists the maps
+
+When a map is added, update all of these in the same PR:
+- `Layouts()` in `Editor/GameBuilder.cs` (this also puts it in `MapLayoutCatalog.asset` and the build settings on rebuild);
+- `Scripts/Net/NetLobby.cs` (the server's random map pool) and the `GameServer.cs` comment;
+- `docker-compose.yml` (the `MOBA_MAP` comment);
+- `README.md`: the status line (map count), the maps table, the objectives table, the props sentence, the `MOBA_MAP` values, and a paragraph for any map mechanic;
+- this repo's skills that list maps (`unity-playtest`, `game-server-deploy`, this one);
+- **another repo:** the backoffice's map filter (`MAPS` in moba-arpg-backoffice `src/pages/Matches.tsx`) and the backend's comment listing map ids (moba-arpg-backend `src/Moba.Api/Data/Entities.cs`). Tell the user, or open an issue there; don't change another repo inside this PR.
+
+## Steps
+
+1. **Read the proposal** and its picture; check every point against the real constants (`LaneHalfWidth = 5`, `BaseRadius = 13`, wall width). Pin down gaps with the user.
+2. **Branch** `content/<issue>-<map>-map` from `dev` (moba-ship), move the issue to In progress.
+3. **The layout:** a `<Name>Layout()` method in a new `Editor/GameBuilder.<Name>.cs` (partial class), added to `Layouts()`. Data first, no new code.
+4. **The mechanic** (if any): runtime code in `Scripts/Objectives/` (or where it fits), builder code in the map's file, hooks in `BuildMapScene` / `BuildTerrain` guarded by the spec's own field (`spec.Cracked.Count`, `spec.Lagoon != null`), so other maps don't change.
+5. **Props and light:** a `PropTheme` case in `WallProp` (and the ground pass if needed), `MapLighting` values.
+6. **Rebuild** (`rebuild_scenes`), look at `Scenes/Map_<Id>_Minimap.png` (Red at the top), then test (below).
+7. **README and the map lists**, commit, report to the user with screenshots and what differs from the proposal; push and PR on their word (moba-ship).
+
+## Testing (unity-playtest and game-server-deploy helpers)
+
+```bash
+source .claude/skills/game-server-deploy/scripts/server.sh   # loads the unity-playtest helpers too
+token_aside; testinput
+rebuild_scenes                     # Rebuild All Scenes and wait (other scenes' IDs change: expected)
+play; pve <id> kael oren ilsa vesh torvald nyx   # 3v3, Kael yours, the rest bots
+navpath "-48,-48" "24,24"          # length and status; run from both bases to every objective and camp
+matchtime 55                       # jump the clock offline: objective timers, map mechanics
+fast 4; bot oren; fast 1           # bots at 4x; a bot's lane state
+shot <name>                        # look at it: walls readable against the ground? objectives visible?
+```
+
+Checklist:
+- **Fair:** path lengths from both bases match; same for each team's camps and near objectives.
+- **Walls and walking:** no unit ever stands inside a wall (or water); every objective, camp and shop is reachable.
+- **Bots at 4x for 6–10 match minutes:** sample hero positions every ~30 match-seconds. A bot that holds one spot for minutes is either waiting for creeps at an enemy tower (normal) or lost (look with `bot <name>`).
+- **The mechanic:** before, during and after, offline (`matchtime`), including the edge cases (a unit standing in the way, a leap or push landing there, dying there).
+- **On the game server:** `build_server; deploy "$(map_override <id>)"`, `pvp_join`, check the mechanic syncs to the client; **rejoin** (pvp-e2e-test, a `tester_` account) after the map changed, and check the client shows it as it is.
+- **After:** `stop; token_restore; cleanshots; revert_noise; deploy` (back to `random`), `tester_delete …`.
+- There are no automated Editor tests in the repo (`unity command list_tests` finds none).
