@@ -43,11 +43,11 @@ MonoBehaviour:
   range: 0
   areaRadius: 0
   cooldownByRank:
+  - 5
+  - 4.5
   - 4
   - 3.75
   - 3.5
-  - 3
-  - 2.5
   manaCostByRank:
   - 35
   - 37
@@ -56,7 +56,7 @@ MonoBehaviour:
   - 43
   charges: 0
   baseDamage: 55
-  damagePerRank: 25
+  damagePerRank: 21
   explosionRadius: 1.5
   pierce: 0
   stunDuration: 0

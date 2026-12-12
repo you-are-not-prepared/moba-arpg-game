@@ -301,7 +301,7 @@ namespace Moba.EditorTools
             {
                 Id = "kael", Name = "Kael", Ascension = KaelAscension, Title = "Ranger", Glyph = "K", Color = new Color(0.35f, 0.78f, 0.45f),
                 Description = "A marksman who marks his prey from long range, showing it to his team and hitting it harder.",
-                Health = 560f, Damage = 34f, Range = 6.5f, AttacksPerSecond = 1.25f, Speed = 6.6f, Mana = 300f,
+                Health = 560f, Damage = 32f, Range = 6.5f, AttacksPerSecond = 1.25f, Speed = 6.6f, Mana = 300f,
                 PassiveName = "Hunter's Mark", PassiveDescription = "Every 3rd attack and every spell hit on a hero marks it for 4s: your team sees it through fog and brush, and it takes 12% more damage from you.",
                 MarkAttacks = 3,
                 Resistances = Res(-5, -5, 15, -10, 25, 5), SpellColors = Colors(Rgb(0.33f, 0.6f, 0.22f), Rgb(0.62f, 0.85f, 0.4f), Rgb(0.66f, 0.68f, 0.72f)),
@@ -351,7 +351,7 @@ namespace Moba.EditorTools
             {
                 Id = "thessa", Name = "Thessa", Ascension = ThessaAscension, Title = "Windrunner", Glyph = "Th", Color = new Color(0.4f, 0.85f, 0.8f),
                 Description = "A melee skirmisher who dashes through fights, faster with every spell she casts; her ultimate turns a fight into a spell storm.",
-                Health = 610f, Damage = 32f, Range = 1f, AttacksPerSecond = 1.25f, Speed = 6.8f, Mana = 320f, Melee = true,
+                Health = 610f, Damage = 34f, Range = 1f, AttacksPerSecond = 1.25f, Speed = 6.8f, Mana = 320f, Melee = true,
                 PassiveName = "Tailwind", PassiveDescription = "Each spell you cast gives 25% movement speed for 2s (casting again refreshes it).",
                 TailwindSpeed = 0.25f, TailwindDuration = 2f,
                 Resistances = Res(-10, 5, 5, 15, -10, 25), SpellColors = Colors(Rgb(0.4f, 0.85f, 0.8f), Rgb(0.8f, 0.97f, 0.95f), Rgb(0.7f, 0.75f, 0.78f)),
@@ -361,10 +361,10 @@ namespace Moba.EditorTools
             {
                 Id = "oren", Name = "Oren", Ascension = OrenAscension, Title = "Ember Duelist", Glyph = "O", Color = new Color(1f, 0.45f, 0.2f),
                 Description = "A melee bruiser who dives onto a target, sticks to it, and burns hotter the longer the fight lasts.",
-                Health = 670f, Damage = 35f, Range = 1f, AttacksPerSecond = 1.15f, Speed = 6.6f, Mana = 300f, Melee = true,
-                PassiveName = "Kindled Blade", PassiveDescription = "Each attack builds Heat (up to 5, +4% attack speed each). At 5, your next attack bursts for 50 fire damage around the target and burns. Cauterize: your burns heal you for 50% of their damage.",
-                HeatMaxStacks = 5, HeatAttackSpeed = 0.04f, HeatBurstDamage = 50f, PassiveMaterial = m => m.Explosion,
-                CauterizeFraction = 0.5f,
+                Health = 640f, Damage = 33f, Range = 1f, AttacksPerSecond = 1.05f, Speed = 6.6f, Mana = 300f, Melee = true,
+                PassiveName = "Kindled Blade", PassiveDescription = "Each attack builds Heat (up to 5, +3% attack speed each). At 5, your next attack bursts for 50 fire damage around the target and burns. Cauterize: your burns heal you for 40% of their damage.",
+                HeatMaxStacks = 5, HeatAttackSpeed = 0.03f, HeatBurstDamage = 50f, PassiveMaterial = m => m.Explosion,
+                CauterizeFraction = 0.4f,
                 Resistances = Res(25, -20, -5, 5, 10, -10), SpellColors = Colors(Rgb(0.9f, 0.25f, 0.15f), Rgb(1f, 0.55f, 0.15f), Rgb(1f, 0.82f, 0.3f)),
                 Signature = m => SearingStrike(m),
             },
@@ -382,7 +382,7 @@ namespace Moba.EditorTools
             {
                 Id = "maela", Name = "Maela", Ascension = MaelaAscension, Title = "Grovekeeper", Glyph = "M", Color = new Color(0.45f, 0.8f, 0.35f),
                 Description = "A support who heals her allies with every spell she lands, and can save one from death.",
-                Health = 580f, Damage = 25f, Range = 5.5f, AttacksPerSecond = 1f, Speed = 6.5f, Mana = 420f,
+                Health = 600f, Damage = 27f, Range = 5.5f, AttacksPerSecond = 1.1f, Speed = 6.5f, Mana = 420f,
                 PassiveName = "Verdant Bond", PassiveDescription = "Your spell hits heal the nearest allied hero (within 8m) for 15% of the damage dealt.",
                 AllyHealFraction = 0.15f,
                 Resistances = Res(-15, -5, 25, -10, 0, 10), SpellColors = Colors(Rgb(0.35f, 0.75f, 0.25f), Rgb(0.65f, 0.9f, 0.4f), Rgb(1f, 0.8f, 0.9f)),

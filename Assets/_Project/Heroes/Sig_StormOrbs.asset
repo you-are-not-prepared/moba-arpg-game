@@ -56,13 +56,13 @@ MonoBehaviour:
   - 67
   charges: 0
   damageByRank:
-  - 35
-  - 47
-  - 59
-  - 71
-  - 83
+  - 40
+  - 53
+  - 66
+  - 79
+  - 92
   orbs: 3
-  seconds: 4
-  orbitRadius: 2.2
+  seconds: 5
+  orbitRadius: 2.6
   turnsPerSecond: 0.45
   orbSize: 0.45

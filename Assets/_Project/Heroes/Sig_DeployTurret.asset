@@ -58,10 +58,10 @@ MonoBehaviour:
   turretPrefab: {fileID: 7039881904361634861, guid: 6237fcbf55efe5b47aa64745f9ae5aed, type: 3}
   damageByRank:
   - 20
-  - 26
-  - 32
-  - 38
-  - 44
+  - 25
+  - 30
+  - 35
+  - 40
   healthByRank:
   - 250
   - 300
