@@ -76,6 +76,10 @@ namespace Moba
         public bool IsAlive => Health > 0f;
         // False while the unit is hidden in the local player's fog of war (set by FogOfWar).
         public bool IsVisibleToPlayer { get; set; } = true;
+        // Seen in brush until this time (Time.time) after attacking or casting (see Vision.Expose).
+        [NonSerialized] public float ExposedUntil;
+        // Game-server clients: the server says the unit is exposed.
+        [NonSerialized] public bool ExposedFromServer;
         public bool IsTargetable => IsAlive && !IsProtected;
 
         bool IsProtected

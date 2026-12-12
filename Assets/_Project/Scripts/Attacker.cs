@@ -52,6 +52,7 @@ namespace Moba
             _nextAttackTime = Time.time + 1f / (attacksPerSecond * attackSpeedMultiplier);
             // Before the damage, so this attack is the ambush.
             Stealth.Break(_self);
+            Vision.Expose(_self);
 
             if (projectileSpeed <= 0f)
             {

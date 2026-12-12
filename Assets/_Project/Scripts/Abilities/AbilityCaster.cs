@@ -316,6 +316,7 @@ namespace Moba.Abilities
 
             // Before the spell, so its hit is the ambush (Vanish itself starts a new stealth in Execute).
             Stealth.Break(_unit);
+            Vision.Expose(_unit);
             var context = new AbilityCastContext(_unit, this, index, s.rank, point, target, m);
             a.Execute(context);
             Casted?.Invoke(index);

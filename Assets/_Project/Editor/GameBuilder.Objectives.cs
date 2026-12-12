@@ -68,7 +68,7 @@ namespace Moba.EditorTools
 
         static float ObjectiveTime(float real, bool first) => TestObjectiveTimers ? (first ? 20f : 30f) : real;
 
-        // A clearing for an objective (rocks keep out of decor circles).
+        // A clearing for an objective (walls keep out of decor circles).
         static Decor Pit(string name, Vector3 center, float radius) =>
             new() { Name = name, Center = center, Radius = radius, Color = new Color(0.3f, 0.27f, 0.22f) };
 
@@ -117,6 +117,7 @@ namespace Moba.EditorTools
             foreach ((string id, Color color, TimedBuff.Stats buff) in ZoneShrines)
                 CreateShrine(m, stone, $"Neutral_Shrine_{id}", color, buff);
             CreateEssenceShard();
+            CreateCampMonster(m);
         }
 
         // A Shrine: a stone circle (4m) with an obelisk. The circle takes the holder's colour; a bar above the

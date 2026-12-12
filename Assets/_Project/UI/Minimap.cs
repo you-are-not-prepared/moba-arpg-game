@@ -3,7 +3,8 @@ using UnityEngine.UIElements;
 
 namespace Moba.UI
 {
-    // Top-down map of the play area, drawn in layers: lane, fog of war, then units and the camera's view.
+    // Top-down map of the play area, drawn in layers: the map's picture (MapTerrain.minimap: walls, river, zones,
+    // brush, lanes; or just the lanes on a map without one), fog of war, then units and the camera's view.
     // LMB (click or drag) moves the camera there; RMB orders the hero to move there.
     public class Minimap : VisualElement
     {
@@ -23,6 +24,7 @@ namespace Moba.UI
         readonly VisualElement _fog;
         readonly VisualElement _overlay;
         Texture2D _fogTexture;
+        Texture2D _mapTexture;
         bool _dragging;
 
         public Minimap()
@@ -58,6 +60,12 @@ namespace Moba.UI
                 // The fog texture is runtime data, so it's assigned here rather than in USS.
                 _fog.style.backgroundImage = fog != null ? new StyleBackground(fog) : new StyleBackground(StyleKeyword.None);
             }
+            Texture2D map = MapTerrain.Instance != null ? MapTerrain.Instance.minimap : null;
+            if (map != _mapTexture)
+            {
+                _mapTexture = map;
+                _terrain.style.backgroundImage = map != null ? new StyleBackground(map) : new StyleBackground(StyleKeyword.None);
+            }
             _terrain.MarkDirtyRepaint();
             _overlay.MarkDirtyRepaint();
         }
@@ -81,7 +89,7 @@ namespace Moba.UI
 
         void DrawTerrain(MeshGenerationContext ctx)
         {
-            if (contentRect.width < 1f || contentRect.height < 1f) return;
+            if (contentRect.width < 1f || contentRect.height < 1f || _mapTexture != null) return;
             MapLayout layout = MapLayout.Current;
             if (layout == null || layout.info?.lanes == null) return;
 
@@ -117,7 +125,8 @@ namespace Moba.UI
                     UnitKind.Core => 7f,
                     UnitKind.Tower => 5f,
                     UnitKind.Hero => 5f,
-                    UnitKind.Monster => 5.5f,
+                    // Objectives are big; jungle camp monsters are small.
+                    UnitKind.Monster => u.maxHealth >= 1000f ? 5.5f : 3f,
                     _ => 2.2f,
                 };
                 if (u.kind == UnitKind.Tower || u.kind == UnitKind.Core) DrawSquare(p, WorldToLocal(u.transform.position), radius, c);
