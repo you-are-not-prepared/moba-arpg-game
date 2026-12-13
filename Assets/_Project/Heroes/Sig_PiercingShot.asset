@@ -78,6 +78,11 @@ MonoBehaviour:
   pullToCaster: 0
   allyHealByRank:
   - 0
+  homingLoseRange: 0
+  returns: 0
+  heroesOnly: 0
+  hexByRank:
+  - 0
   projectileSpeed: 24
   maxDistance: 16
   projectileSize: 0.6

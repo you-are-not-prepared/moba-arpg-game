@@ -38,16 +38,18 @@ flowchart TD
 
 Bots use the same path through `HeroController.OrderCast`: instant spells cast at once (an open recast gets the aim point), the rest become a pending cast.
 
+**Aimed channels** (Barrage: `AbilityDefinition.AimSeconds` above 0) keep reading the cursor after the cast: `HeroController.UpdateAim` puts it in `AbilityCaster.Aim` every frame offline, or sends it to the game server 10 times a second (`NetworkHero.SendAim`, unreliable), until the channel is over. Bots set the aim to the hero they fight.
+
 ## What can block a cast
 
 `AbilityCaster.GetCastBlock` checks in this order; the first that applies blocks the cast:
 
 ```mermaid
 flowchart LR
-    A[Dead] --> B[Stunned] --> C["Channeling<br/>(Busy)"] --> D[Taunted] --> E[Silenced] --> F["Empty slot"] --> G["Rooted<br/>(movement spells only)"] --> R(["Recast open:<br/>nothing else blocks"]) --> H["Not learned<br/>(rank 0)"] --> I[Passive] --> J["On cooldown"] --> K["Not enough mana<br/>(Fervor heroes: burned out,<br/>read as Silenced, instead)"]
+    A[Dead] --> B[Stunned] --> HX["Hexed"] --> C["Channeling<br/>(Busy)"] --> D[Taunted] --> E[Silenced] --> F["Empty slot"] --> G["Rooted<br/>(movement spells only)"] --> R(["Recast open:<br/>nothing else blocks"]) --> H["Not learned<br/>(rank 0)"] --> I[Passive] --> J["On cooldown"] --> K["Not enough mana<br/>(Fervor heroes: burned out,<br/>read as Silenced, instead)"]
 ```
 
-Stun, root, slow, taunt and silence (and Chill) all go through `CrowdControl.Duration` when applied: an **Unstoppable** unit gets none of them (0 s), and Wren's Still Mind shortens them for allies near him.
+Stun, root, slow, taunt, silence and hex (and Chill) all go through `CrowdControl.Duration` when applied: an **Unstoppable** unit gets none of them (0 s), and Wren's Still Mind shortens them for allies near him.
 
 ## TryCast
 

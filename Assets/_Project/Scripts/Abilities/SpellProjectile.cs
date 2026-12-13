@@ -57,6 +57,16 @@ namespace Moba.Abilities
             public bool TypeEffects;
             // The cast's modifiers (mods' hit bonuses and riders, through SpellHit; Sanctuary on healed allies).
             public SpellModifiers Mods;
+            // Seeker: steers toward this unit every frame and hits only it; lost when the caster's team can't see it
+            // or it gets further than HomingLoseRange from the projectile.
+            public Unit Homing;
+            public float HomingLoseRange;
+            // Glaive: at MaxDistance it turns and flies back to the caster, hitting everything again on the way.
+            public bool Returns;
+            // Hex and Leash: only enemy heroes are hit (creeps are passed through).
+            public bool HeroesOnly;
+            // Hex: seconds of hex on the hero hit.
+            public float Hex;
         }
 
         static readonly List<Unit> s_Targets = new();
@@ -72,6 +82,7 @@ namespace Moba.Abilities
         HashSet<Unit> _healed;
         int _netId;
         bool _visualOnly;
+        bool _returning;
 
         // `ignore` can't be hit by this projectile (forks never hit the target they split from).
         public static void Launch(Vector3 groundOrigin, Vector3 direction, in Payload payload, Unit ignore)
@@ -142,6 +153,7 @@ namespace Moba.Abilities
         void Update()
         {
             float step = _p.Speed * Time.deltaTime;
+            if (!Steer()) return;
             Vector3 from = transform.position;
             Vector3 to = from + _dir * step;
 
@@ -150,7 +162,8 @@ namespace Moba.Abilities
                 transform.position = to;
                 SetVisible(FogOfWar.ShouldShow(_p.Team, to));
                 _travelled += step;
-                if (_travelled >= _p.MaxDistance) Destroy(gameObject);
+                if (_travelled >= _p.MaxDistance && !_p.Returns && _p.Homing == null) Destroy(gameObject);
+                else if (_travelled >= _p.MaxDistance && _p.Returns) _returning = true;
                 return;
             }
 
@@ -172,8 +185,55 @@ namespace Moba.Abilities
             transform.position = to;
             SetVisible(FogOfWar.ShouldShow(_p.Team, to));
             _travelled += step;
-            if (_travelled >= _p.MaxDistance) Destroy(gameObject);
+            // A homing projectile can fly a few times its distance chasing (then it gives up).
+            if (_p.Homing != null && _travelled > _p.MaxDistance * 4f) Destroy(gameObject);
+            if (_travelled < _p.MaxDistance || _returning || _p.Homing != null) return;
+            if (!_p.Returns)
+            {
+                Destroy(gameObject);
+                return;
+            }
+            // Glaive: turn back; everything can be hit once more.
+            _returning = true;
+            _pierced?.Clear();
         }
+
+        // Homing and returning projectiles turn toward their unit each frame. False when the projectile ended here.
+        bool Steer()
+        {
+            Unit toward = null;
+            if (_p.Homing != null)
+            {
+                toward = _p.Homing;
+                bool lost = toward == null || !toward.IsAlive
+                            || (!_visualOnly && (!toward.IsTargetable || !Vision.CanSee(_p.Team, toward)))
+                            || Flat(toward.transform.position - transform.position).magnitude > _p.HomingLoseRange;
+                if (lost)
+                {
+                    if (!_visualOnly) Destroy(gameObject);
+                    return !lost || _visualOnly;
+                }
+            }
+            else if (_returning)
+            {
+                toward = _p.Caster;
+                if (toward == null || !toward.IsAlive || Flat(toward.transform.position - transform.position).magnitude <= toward.radius + 0.3f)
+                {
+                    if (!_visualOnly || toward == null) Destroy(gameObject);
+                    return false;
+                }
+            }
+            if (toward == null) return true;
+            Vector3 d = Flat(toward.transform.position - transform.position);
+            if (d.sqrMagnitude > 0.0001f)
+            {
+                _dir = d.normalized;
+                transform.rotation = Quaternion.LookRotation(_dir);
+            }
+            return true;
+        }
+
+        static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
 
         // Earliest enemy along this frame's movement (flat XZ swept circle).
         Unit FirstHit(Vector3 from, Vector3 to, out float bestT)
@@ -188,6 +248,8 @@ namespace Moba.Abilities
             foreach (Unit u in Unit.All)
             {
                 if (u.team == _p.Team || u == _ignore || !u.IsTargetable) continue;
+                if (_p.Homing != null && u != _p.Homing) continue;
+                if (_p.HeroesOnly && u.kind != UnitKind.Hero) continue;
                 if (_pierced != null && _pierced.Contains(u)) continue;
                 var c = new Vector2(u.transform.position.x, u.transform.position.z);
                 float t = len2 > 0f ? Mathf.Clamp01(Vector2.Dot(c - a, ab) / len2) : 0f;
@@ -330,12 +392,14 @@ namespace Moba.Abilities
                 if (u == null || !u.IsTargetable) continue;
                 // Before the hit, since the hit itself marks it (Kael's Hunter's Mark).
                 bool wasMarked = _p.MarkedStunBonus > 0f && Mark.IsMarkedBy(u, _p.Team);
-                SpellHit.Deal(_p.Caster, u, _p.Damage * distance, _p.Mods, _p.ExplosionRadius > 0f ? center : from);
+                // Hex deals no damage.
+                if (_p.Damage > 0f) SpellHit.Deal(_p.Caster, u, _p.Damage * distance, _p.Mods, _p.ExplosionRadius > 0f ? center : from);
                 if (!u.IsAlive) continue;
                 if (_p.BurnDps > 0f) Burning.Apply(u, _p.BurnDps, _p.BurnDuration, _p.Caster, _p.DamageType);
                 if (_p.StunDuration > 0f) Stun.Apply(u, _p.StunDuration + (wasMarked ? _p.MarkedStunBonus : 0f));
                 if (_p.Slow > 0f) Slow.Apply(u, _p.Slow, _p.SlowSeconds);
                 if (_p.Root > 0f) Root.Apply(u, _p.Root);
+                if (_p.Hex > 0f) Moba.Hex.Apply(u, _p.Hex);
                 if (_p.AfflictTotal > 0f && _p.AfflictSeconds > 0f)
                     Affliction.Apply(u, _p.Caster, _p.DamageType, _p.AfflictTotal, _p.AfflictSeconds, _p.AfflictKey, 1, _p.AfflictSpreads);
             }

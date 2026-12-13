@@ -1,13 +1,13 @@
 # Shop spells
 
-The 20 spells bought in the shop and cast from W and E (Q holds the hero's signature spell, see the [hero pages](README.md#heroes)). This page covers what every shop spell has, what each spell type does from cast to hit, and the numbers of each spell. Signature spells and ultimates are on the hero pages, and mods on [mods.md](mods.md).
+The 28 spells bought in the shop and cast from W and E (Q holds the hero's signature spell, see the [hero pages](README.md#heroes)). This page covers what every shop spell has, what each spell type does from cast to hit, and the numbers of each spell. Signature spells and ultimates are on the hero pages, and mods on [mods.md](mods.md).
 
-**Source files:** `Assets/_Project/Editor/GameBuilder.ShopSpells.cs` (the 20 spells and their numbers); in `Assets/_Project/Scripts/`: `Abilities/AbilityDefinition.cs`, `Abilities/AbilityCaster.cs` (ranks, sockets, casting), the spell types `Abilities/ProjectileSpell.cs`, `BurstSpell.cs`, `MeleeSpell.cs`, `ZoneSpell.cs`, `ChargeSpell.cs`, `TauntSpell.cs`, `BlinkStrikeSpell.cs`, `ParrySpell.cs`, `StrikeSpell.cs`, `ShieldSpell.cs`, `RallySpell.cs`, `EmpowerSpell.cs`, `StealthSpell.cs`, and what they use: `Abilities/SpellProjectile.cs`, `SpellArea.cs`, `SpellHit.cs`, `GroundZone.cs`, `Statuses/Affliction.cs`, `AttackBonus.cs`, `Parry.cs`, `Shield.cs`, `Stealth.cs`, `Taunt.cs`, `Root.cs`
+**Source files:** `Assets/_Project/Editor/GameBuilder.ShopSpells.cs` (the first 20 spells and their numbers) and `GameBuilder.ShopSpells2.cs` (the spells added in content round 2); in `Assets/_Project/Scripts/`: `Abilities/AbilityDefinition.cs`, `Abilities/AbilityCaster.cs` (ranks, sockets, casting), the spell types `Abilities/ProjectileSpell.cs`, `BurstSpell.cs`, `MeleeSpell.cs`, `ZoneSpell.cs`, `ChargeSpell.cs`, `ChargedSpell.cs`, `SurgeSpell.cs`, `BarrageSpell.cs`, `LeashSpell.cs`, `TauntSpell.cs`, `BlinkStrikeSpell.cs`, `ParrySpell.cs`, `StrikeSpell.cs`, `ShieldSpell.cs`, `RallySpell.cs`, `EmpowerSpell.cs`, `StealthSpell.cs`, and what they use: `Abilities/SpellProjectile.cs`, `SpellArea.cs`, `SpellHit.cs`, `GroundZone.cs`, `Statuses/Affliction.cs`, `AttackBonus.cs`, `Parry.cs`, `Shield.cs`, `Stealth.cs`, `Taunt.cs`, `Root.cs`, `Silence.cs`, `Tether.cs`, `TimedStatus.cs`, `Wither.cs`, `Hex.cs`
 
 ## What every shop spell has
 
 - **Adaptive:** it deals the caster's base damage type and takes a name per type ("Bolt" is a Firebolt for a Fire hero, an Arrow for a Physical one; see [Names per damage type](#names-per-damage-type)) and the hero's colours.
-- **Type effect:** most spells' direct hits also get the damage type's effect (Fire burns, Frost slows...; see [damage.md](damage.md#type-effects-spells-with-typeeffects-on)). Miasma, Challenge, Ward, Rally, Empower and Vanish don't.
+- **Type effect:** most spells' direct hits also get the damage type's effect (Fire burns, Frost slows...; see [damage.md](damage.md#type-effects-spells-with-typeeffects-on)). Miasma, Challenge, Ward, Rally, Empower, Vanish and Hex don't.
 - **Ranks 1 to 5,** learned with skill points at hero levels 1, 3, 5, 7 and 9. Damage, cooldown and mana change per rank; the tables below give rank 1 → rank 5.
 - **Targeting:** at a point on the ground, on a unit (an enemy or an ally), or instant (on key press).
 - **Tags:** Projectile, Area, Melee, Duration, Movement, Ally. They decide which mods work with the spell ([mods.md](mods.md)), and a root blocks spells with Movement.
@@ -29,29 +29,30 @@ flowchart TD
     EX --> AC["After the cast: Momentum, Evasive, Echo<br/>(see mods.md)"]
 ```
 
-Stuns from spells (Eruption's bullseye, Sunder, Charge, Riposte) and Challenge's taunt get the hero's ascension stun bonus on top.
+Stuns from spells (Eruption's bullseye, Sunder, Charge, Riposte, Leash) and Challenge's taunt get the hero's ascension stun bonus on top.
 
 ## Spell types
 
-### Projectile: Bolt, Lance, Blight, Snare, Hook, Mending Wave
+### Projectile: Bolt, Lance, Blight, Snare, Hook, Mending Wave, Seeker, Glaive, Hex, Leash
 
 ```mermaid
 flowchart TD
-    C["Cast toward a point"] --> W{"A wind-up?<br/>(Lance: 0.35 s)"}
+    C["Cast toward a point<br/>(Seeker: on an enemy within 11 m)"] --> W{"A wind-up?<br/>(Lance: 0.35 s)"}
     W -->|no| F
     W -->|yes| WL["The path flashes, the caster channels"] --> WS{"Stunned or dead<br/>at the end of it?"}
     WS -->|yes| X["Nothing fires"]
     WS -->|no| F["Fire 1 projectile<br/>(Volley: 2 more, fanned 12° apart)"]
-    F --> FLY["It flies at its speed up to its distance"]
+    F --> FLY["It flies at its speed up to its distance<br/>(Seeker: steers after its target until it hits;<br/>Glaive: then flies back to the caster)"]
+    FLY -.-> LOST["Seeker: gone if the target dies, hides,<br/>gets 16 m away from it, or after 4x its distance"]
     FLY -.-> AL["Mending Wave: heals each allied hero<br/>it passes once (not the caster)"]
-    FLY --> HIT{"Touches an enemy?"}
+    FLY --> HIT{"Touches an enemy?<br/>(Seeker: only its target;<br/>Hex, Leash: only heroes, it flies through the rest)"}
     HIT -->|"no, and its distance is used up"| END["Gone"]
-    HIT -->|yes| DEAL["SpellHit.Deal on it<br/>(Lance: up to +40% damage,<br/>growing with the distance flown)"]
-    DEAL --> RID["Then a root (Snare), a curse (Blight),<br/>a burn (mods)"]
+    HIT -->|yes| DEAL["SpellHit.Deal on it, if it has damage<br/>(Lance: up to +40% damage,<br/>growing with the distance flown)"]
+    DEAL --> RID["Then a root (Snare), a curse (Blight),<br/>a hex (Hex), a burn (mods)"]
     RID --> FIRST{"Its first hit?"}
-    FIRST -->|yes| FX["Fork: 2 new projectiles at ±30°<br/>Chain: jumps on for 50% (see mods.md)<br/>Hook: pulls the enemy to the caster"]
+    FIRST -->|yes| FX["Fork: 2 new projectiles at ±30°<br/>Chain: jumps on for 50% (see mods.md)<br/>Hook: pulls the enemy to the caster<br/>Leash: tethers the hero (below)"]
     FIRST -->|no| PI
-    FX --> PI{"Pierces?<br/>(Lance, Mending Wave, Pierce mod)"}
+    FX --> PI{"Pierces?<br/>(Lance, Mending Wave, Glaive, Pierce mod)"}
     PI -->|yes| FLY
     PI -->|no| END
 ```
@@ -59,20 +60,58 @@ flowchart TD
 - **Blight's curse** deals its damage over 5 s, in ticks every 0.5 s. A new curse on the same target replaces the old one, keeping the stronger damage and the longer time. If the target dies cursed, the curse jumps with its remaining time to the caster's nearest enemy within 5 m.
 - **Snare's root** stops the target moving, dashing and leaping, but it can still attack and cast.
 - **Hook** pulls the target to just in front of the caster, in 0.1 to 0.5 s depending on the distance.
-
-### Burst: Eruption, Vortex
+- **Glaive** turns back when its 10 m are used up and flies to the caster, hitting every enemy again on the way back (each enemy once per direction). It is gone when it reaches the caster, or if the caster dies.
+- **Hex** (a status, crowd control): for 1 to 1.5 s the hero can't attack or cast (`CastBlock.Hexed`, checked right after Stunned), moves 30% slower and shrinks to a small critter. The cleanse and Unstoppable remove it.
+- **Leash** tethers the hero hit to the caster for 2 s:
 
 ```mermaid
 flowchart TD
-    C["Cast at a point in range<br/>(Eruption 10 m, Vortex 9 m)"] --> R["A warning circle<br/>(Eruption 3 m, Vortex 3.5 m)"]
-    R --> WAIT["Wait: Eruption 0.8 s, Vortex 0.6 s<br/>(it lands even if the caster is stunned or dies)"]
+    H["Leash hits an enemy hero:<br/>its damage, then a tether for 2 s"] --> D{"Every moment: more than 7 m<br/>from the caster, cleansed, Unstoppable,<br/>or the caster dead?"}
+    D -->|yes| SN["The tether snaps: nothing more"]
+    D -->|"no, for the whole 2 s"| HELD["50% of the damage again<br/>and a 1 s stun"]
+```
+
+### Barrage (an aimed channel)
+
+```mermaid
+flowchart TD
+    C["Cast toward a point"] --> CH["The caster channels 1.2 s: it can't move,<br/>attack or cast (Busy), but it turns"]
+    CH --> AIM["Meanwhile the aim follows the cursor<br/>(sent to the game server 10 times a second;<br/>bots aim at the hero they fight)"]
+    CH --> B["Every 0.2 s, 6 times: unless stunned, hexed or dead,<br/>a bolt toward the aim, hitting the first enemy"]
+```
+
+### Charged: Surge (and Sable's Long Draw)
+
+Hold the key to charge, let go to cast; the shared base is `ChargedSpell`.
+
+```mermaid
+flowchart TD
+    K["Key down: the charge starts<br/>(the mana and cooldown are paid now),<br/>a bar over the hero fills"] --> SL["The caster moves 30% slower while charging"]
+    K --> UP{"What comes first?"}
+    UP -->|"key up (a recast at the cursor)"| R["Released: charge = held time / 1.2 s (up to 1)"]
+    UP -->|"stunned, or 4 s held"| X["The charge is lost"]
+    R --> W["A wave in a 40° cone toward the cursor:<br/>5 to 9 m long and 60% to 100% damage<br/>with the charge, to every enemy in it"]
+    W --> F{"Fully charged?"}
+    F -->|yes| P["Each one hit is pushed 1.5 m away"]
+
+
+### Burst: Eruption, Vortex, Wither, Null Field
+
+```mermaid
+flowchart TD
+    C["Cast at a point in range<br/>(Eruption 10 m, Vortex 9 m,<br/>Wither 9 m, Null Field 8 m)"] --> R["A warning circle<br/>(Eruption 3 m, Vortex 3.5 m,<br/>Wither 3 m, Null Field 2.5 m)"]
+    R --> WAIT["Wait: Eruption 0.8 s, Vortex 0.6 s,<br/>Wither 0.5 s, Null Field 0.6 s<br/>(it lands even if the caster is stunned or dies)"]
     WAIT --> PULL{"Vortex?"}
     PULL -->|yes| PI["Every enemy inside is<br/>pulled to the centre"] --> HIT
     PULL -->|no| HIT["Every enemy inside: SpellHit.Deal"]
     HIT --> IN{"Within 1.2 m of the centre?<br/>(Eruption's bullseye)"}
     IN -->|yes| STUN["Stunned 1 s"]
     IN -->|no| SL["Slowed: Eruption 30% for 1.5 s,<br/>Vortex 40% for 1 s"]
+    HIT --> WI["Wither: withered 5 s<br/>Null Field: silenced 1 to 1.5 s"]
 ```
+
+- **Withered** (a status, not crowd control): heals and shields on the unit are worth half (`Unit.Heal`, `Shield.Apply`). The cleanse removes it.
+- **Silenced** (crowd control): no spells, but attacks and moving still work.
 
 ### Melee: Rend, Sunder
 
@@ -185,6 +224,14 @@ Numbers per rank are rank 1 → rank 5 (in even steps). Cooldowns in seconds.
 | Snare | Projectile, point | Projectile | 550 | 13 → 10 | 70 | 50 → 150 damage to the first enemy hit, and a root of 1.2 → 1.6 s. Slower (16 m/s), 12 m. |
 | Vortex | Burst, point (9 m) | Area | 600 | 16 → 12 | 90 | After 0.6 s, every enemy in 3.5 m is pulled to the centre, takes 60 → 180 damage and is slowed 40% for 1 s. |
 | Hook | Projectile, point | Projectile | 600 | 16 → 12 | 80 | 60 → 160 damage to the first enemy hit, and pulls it to the caster. 22 m/s, 12 m, narrow. |
+| Seeker | Projectile, enemy (11 m) | Projectile | 450 | 6 → 4 | 35 → 45 | 60 → 160 damage. A slow orb (14 m/s) that follows its target until it hits; lost if the target gets 16 m away or out of sight. |
+| Glaive | Projectile, point | Projectile | 450 | 7 → 5 | 40 → 50 | 55 → 155 damage to every enemy it passes, out 10 m and back to the caster (each enemy can be hit both ways). 18 m/s. |
+| Barrage | Aimed channel, point | Projectile, Duration | 500 | 10 → 8 | 60 → 80 | 6 bolts over 1.2 s toward the cursor, 25 → 53 damage each to the first enemy hit. 26 m/s, 11 m. The caster turns but can't move. |
+| Surge | Charged cone, point | Area | 500 | 9 → 7 | 50 → 70 | Hold up to 1.2 s (30% slower), release: a 40° cone 5 → 9 m long by the charge, 60% → 100% of 110 → 270 damage. Fully charged, it pushes 1.5 m. |
+| Wither | Burst, point (9 m) | Area, Duration | 500 | 12 → 9 | 60 → 70 | After 0.5 s, 60 → 160 damage in 3 m, and the enemies are withered for 5 s: heals and shields on them are worth half. |
+| Null Field | Burst, point (8 m) | Area | 600 | 16 → 12 | 80 | After 0.6 s, 40 → 120 damage in 2.5 m and a silence of 1 / 1.1 / 1.2 / 1.3 / 1.5 s. |
+| Hex | Projectile, point | Projectile | 650 | 20 → 16 | 90 | Flies through everything but heroes; the first enemy hero hit is hexed for 1 / 1.1 / 1.2 / 1.3 / 1.5 s: no attacks or spells, 30% slower. No damage, no type effect. 18 m/s, 9 m. |
+| Leash | Projectile, point | Projectile, Duration | 550 | 14 → 11 | 70 | Heroes only: 50 → 150 damage and a 2 s tether. Still within 7 m at the end: 50% of the damage again and a 1 s stun. 22 m/s, 9 m. |
 
 ### Melee
 
@@ -222,6 +269,14 @@ Each spell takes the name of the caster's base damage type.
 | Snare | Cinder Chain | Frost Shackle | Entangle | Static Bind | Bola | Air Shackle |
 | Vortex | Firewhirl | Maelstrom | Grasping Vines | Magnetize | Gravity Well | Vortex |
 | Hook | Ember Chain | Ice Hook | Vine Lash | Arc Tether | Grappling Hook | Downwind |
+| Seeker | Flame Wisp | Frost Wisp | Firefly | Ball Lightning | Tracking Shot | Wind Wisp |
+| Glaive | Sun Disc | Ice Disc | Briar Ring | Arc Disc | Glaive | Gale Disc |
+| Barrage | Ember Barrage | Hail Barrage | Thorn Spray | Spark Barrage | Rapid Fire | Gust Barrage |
+| Surge | Flame Surge | Frost Surge | Spore Surge | Static Surge | Force Wave | Gale Surge |
+| Wither | Ashfall | Numbing Frost | Wither | Nerve Shock | Rust Cloud | Stifle |
+| Null Field | Smother | Still Frost | Hushing Spores | Null Field | Dampening Field | Vacuum |
+| Hex | Salamander Hex | Snowhare Hex | Toad Hex | Moth Hex | Rat Hex | Sparrow Hex |
+| Leash | Burning Leash | Frost Leash | Vine Leash | Static Leash | Chain Leash | Wind Leash |
 | Rend | Searing Cut | Rime Cut | Thorn Rake | Shock Slash | Rend | Razor Wind |
 | Sunder | Magma Slam | Glacier Slam | Earthsplitter | Thunder Slam | Sunder | Sky Hammer |
 | Charge | Blazing Charge | Frost Rush | Stampede | Thunder Rush | Charge | Gale Rush |

@@ -400,6 +400,7 @@ namespace Moba.Net
             AttackMoveServerRpc(point, hasTarget, r);
         }
         public void SendStop() => StopServerRpc();
+        public void SendAim(Vector3 point) => AimServerRpc(point);
 
         public void SendCast(int slot, Vector3 point, Unit target)
         {
@@ -457,6 +458,10 @@ namespace Moba.Net
 
         [ServerRpc]
         void StopServerRpc() => _hero.Stop();
+
+        // An aimed channel's aim (Barrage); frequent, so a lost one doesn't matter.
+        [ServerRpc(Delivery = RpcDelivery.Unreliable)]
+        void AimServerRpc(Vector3 point) => _caster.SetAim(point);
 
         // Walks into range first if needed; the spell's own checks (target, mana, cooldown) apply.
         [ServerRpc]

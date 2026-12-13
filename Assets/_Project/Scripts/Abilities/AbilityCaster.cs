@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Moba.Abilities
 {
-    public enum CastBlock { None, Dead, Stunned, Empty, NotLearned, Passive, OnCooldown, NotEnoughMana, Busy, Taunted, Rooted, Silenced }
+    public enum CastBlock { None, Dead, Stunned, Empty, NotLearned, Passive, OnCooldown, NotEnoughMana, Busy, Taunted, Rooted, Silenced, Hexed }
 
     // Four spell slots (Q/W/E/R), mana and cooldowns for one unit. Each slot holds an equipped spell and
     // three mod sockets. Ranks belong to the slot (learned with skill points from HeroProgression), so
@@ -82,6 +82,11 @@ namespace Moba.Abilities
         float _temporaryManaCostMultiplier = 1f;
 
         public float Mana { get; private set; }
+
+        // Where the hero aims during an aimed channel (Barrage reads it every shot): the player's cursor
+        // (HeroController, through NetworkHero on a game server) or a bot's target.
+        public Vector3 Aim { get; private set; }
+        public void SetAim(Vector3 point) => Aim = point;
 
         // Varga: her "mana" is Fervor (BurnoutPassive). Casting adds half the cost instead of paying it, nothing
         // restores it, and burning out blocks casting. Null for everyone else.
@@ -440,6 +445,7 @@ namespace Moba.Abilities
             Slot s = slots[index];
             if (!_unit.IsAlive) return CastBlock.Dead;
             if (Stun.IsStunned(_unit)) return CastBlock.Stunned;
+            if (Hex.Has(_unit)) return CastBlock.Hexed;
             if (Channel.IsChanneling(_unit)) return CastBlock.Busy;
             if (Taunt.IsTaunted(_unit)) return CastBlock.Taunted;
             if (Silence.IsSilenced(_unit)) return CastBlock.Silenced;

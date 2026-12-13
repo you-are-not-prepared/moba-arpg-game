@@ -69,3 +69,6 @@ MonoBehaviour:
   innerRadius: 0
   innerStun: 1
   pull: 1
+  silenceByRank:
+  - 0
+  witherSeconds: 0

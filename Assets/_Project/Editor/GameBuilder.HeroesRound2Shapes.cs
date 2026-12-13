@@ -53,12 +53,12 @@ namespace Moba.EditorTools
             s.targeting = AbilityTargeting.Instant;
             s.range = 0f;
             s.damageByRank = Ranks(120f, 165f, 210f, 255f, 300f);
-            s.drawSeconds = 1.5f;
+            s.chargeSeconds = 1.5f;
             s.holdLimit = 4f;
             s.minRange = 8f;
             s.maxRange = 16f;
             s.minFraction = 0.4f;
-            s.drawSlow = 0.4f;
+            s.chargeSlow = 0.4f;
             s.secondHero = 0.5f;
             return Done(s);
         }

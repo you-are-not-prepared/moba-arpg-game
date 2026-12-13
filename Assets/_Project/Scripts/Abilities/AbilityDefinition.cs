@@ -97,6 +97,9 @@ namespace Moba.Abilities
         // Hold to charge (Long Draw): the key press starts it, the key release casts the slot again (its recast) at the cursor.
         public virtual bool HoldToCharge => false;
 
+        // An aimed channel (Barrage): for this long after the cast, the player's cursor keeps updating AbilityCaster.Aim.
+        public virtual float AimSeconds => 0f;
+
         // Rank- and mod-aware summary for tooltips, e.g. "85 fire damage in a 2.5m radius".
         public virtual string Describe(int rank, in SpellModifiers modifiers) => "";
 

@@ -187,7 +187,7 @@ namespace Moba
 
         public void Heal(float amount)
         {
-            if (IsAlive) Health = Mathf.Min(maxHealth, Health + amount);
+            if (IsAlive) Health = Mathf.Min(maxHealth, Health + amount * Wither.HealingMultiplier(this));
         }
 
         // Raises max health and grants the same amount of current health (e.g. on level-up).

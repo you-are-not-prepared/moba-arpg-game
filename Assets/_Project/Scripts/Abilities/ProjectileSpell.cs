@@ -47,6 +47,14 @@ namespace Moba.Abilities
         public bool pullToCaster;
         [Tooltip("Per rank: allied heroes the projectile passes are healed this much (0 = none).")]
         public float[] allyHealByRank = { 0f };
+        [Tooltip("Seeker (Unit targeting): follows the target, hitting only it; lost past this distance from it (0 = off).")]
+        public float homingLoseRange;
+        [Tooltip("Glaive: flies back to the caster from its full distance, hitting everything again.")]
+        public bool returns;
+        [Tooltip("Hex, Leash: only enemy heroes are hit; creeps are passed through.")]
+        public bool heroesOnly;
+        [Tooltip("Hex: seconds the hero hit is hexed, by rank.")]
+        public float[] hexByRank = { 0f };
 
         [Header("Projectile")]
         public float projectileSpeed = 18f;
@@ -83,9 +91,10 @@ namespace Moba.Abilities
             dir = dir.sqrMagnitude > 0.001f ? dir.normalized : caster.transform.forward;
 
             System.Action<Unit> onHit = DirectHitCallback(context);
+            Unit target = context.Target;
             if (windup <= 0f)
             {
-                Fire(caster, m, rank, dir, onHit);
+                Fire(caster, m, rank, dir, onHit, context.Target);
                 return;
             }
             // Wind-up: the path flashes, then it fires unless the caster was stunned or died meanwhile.
@@ -93,14 +102,14 @@ namespace Moba.Abilities
             SpellLook.Play(SpellLookKind.Line, m.damageType, caster, caster.transform.position, dir * MaxDistance(m), 0.25f, 0f);
             Delayed.Run(windup, () =>
             {
-                if (caster != null && caster.IsAlive && !Stun.IsStunned(caster)) Fire(caster, m, rank, dir, onHit);
+                if (caster != null && caster.IsAlive && !Stun.IsStunned(caster)) Fire(caster, m, rank, dir, onHit, target);
             });
         }
 
         // A spell's own reaction to what this cast's projectiles hit (Storm Hammer's recast), or null.
         protected virtual System.Action<Unit> DirectHitCallback(in AbilityCastContext context) => null;
 
-        void Fire(Unit caster, SpellModifiers m, int rank, Vector3 dir, System.Action<Unit> onHit)
+        protected void Fire(Unit caster, SpellModifiers m, int rank, Vector3 dir, System.Action<Unit> onHit, Unit target = null)
         {
             float damage = DamageAt(rank) * m.damageMultiplier;
             var payload = new SpellProjectile.Payload
@@ -142,6 +151,11 @@ namespace Moba.Abilities
                 AllyHeal = m.Heal(ValueAt(allyHealByRank, rank)),
                 TypeEffects = m.typeEffects,
                 Mods = m,
+                Homing = homingLoseRange > 0f ? target : null,
+                HomingLoseRange = homingLoseRange,
+                Returns = returns,
+                HeroesOnly = heroesOnly,
+                Hex = ValueAt(hexByRank, rank),
             };
 
             if (caster.TryGetComponent(out StaticCharge charge) && charge.NextIsCharged)
@@ -166,12 +180,15 @@ namespace Moba.Abilities
         public override string Describe(int rank, in SpellModifiers m)
         {
             float damage = DamageAt(rank) * m.damageMultiplier;
-            var parts = new List<string>
-            {
-                explosionRadius > 0f
+            var parts = new List<string>();
+            if (damage > 0f)
+                parts.Add(explosionRadius > 0f
                     ? $"{damage:0} {DamageWord(m)} in a {explosionRadius:0.#}m explosion"
-                    : $"{damage:0} {DamageWord(m)}",
-            };
+                    : $"{damage:0} {DamageWord(m)}");
+            if (homingLoseRange > 0f) parts.Add($"follows the target until it hits (lost past {homingLoseRange:0}m or out of sight)");
+            if (returns) parts.Add("comes back to you, hitting everything again");
+            if (heroesOnly) parts.Add("passes through creeps to the first enemy hero");
+            if (ValueAt(hexByRank, rank) > 0f) parts.Add($"hexes for {ValueAt(hexByRank, rank):0.#}s: no attacks or spells, {Moba.Hex.Slow * 100f:0}% slower");
             int count = 1 + Mathf.Max(0, m.extraProjectiles);
             if (count > 1) parts.Add($"{count} projectiles");
             if (pierce || m.pierce) parts.Add("pierces");
