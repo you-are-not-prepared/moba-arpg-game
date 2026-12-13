@@ -34,7 +34,7 @@ A marksman who marks his prey from long range, showing it to his team and hittin
 
 ## Passive: Hunter's Mark
 
-Every 3rd attack in a row on the same enemy hero, and every spell hit on an enemy hero, marks it for 4 s. Kael's team sees a marked hero through fog and brush (not through stealth), and it takes 12% more damage from Kael. Marking it again refreshes the time.
+Every 3rd attack in a row on the same enemy hero, and every spell hit on an enemy hero, marks it for 4 s. Kael's team sees a marked hero through fog and brush (not through stealth), and it takes 12% more damage from Kael. Marking it again refreshes the time. (The Marking mod's reveal is not Hunter's Mark: it gives no +12% damage and no Skybreaker stun bonus; Kael's bonuses check `Mark.IsHuntedBy`.)
 
 ```mermaid
 flowchart TD

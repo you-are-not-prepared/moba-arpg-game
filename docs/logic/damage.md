@@ -52,7 +52,7 @@ flowchart TD
     T3b -- no --> T4
     T3c --> T4["× matchup (0.9 / 1.0 / 1.1)<br/>× (1 − resistance to the type)<br/>× incomingDamageMultiplier"]
     T4 --> T5["Remember the enemy hero for assists<br/>(a turret counts for its owner)"]
-    T5 --> T6["Absorbers, newest first:<br/>shields, parry, a Sentry ward<br/>(only its own hit counting gets through)"]
+    T5 --> T6["Absorbers, newest first:<br/>shields (twice the damage from a spell<br/>with Shieldbreaker), parry, a Sentry ward<br/>(only its own hit counting gets through)"]
     T6 --> T7{"Anything left?"}
     T7 -- no --> X2(["Fully absorbed"])
     T7 -- yes --> T8{"Would it kill?"}

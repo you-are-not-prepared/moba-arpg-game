@@ -47,6 +47,11 @@ namespace Moba.Abilities
         public bool pullToCaster;
         [Tooltip("Per rank: allied heroes the projectile passes are healed this much (0 = none).")]
         public float[] allyHealByRank = { 0f };
+
+        // Hex deals none: it takes no damage mods.
+        public override bool DealsDamage => baseDamage > 0f || damagePerRank > 0f || ValueAt(afflictByRank, 1) > 0f;
+
+        public override SpellTraits Traits => ValueAt(allyHealByRank, 1) > 0f ? SpellTraits.Heals : SpellTraits.None;
         [Tooltip("Seeker (Unit targeting): follows the target, hitting only it; lost past this distance from it (0 = off).")]
         public float homingLoseRange;
         [Tooltip("Glaive: flies back to the caster from its full distance, hitting everything again.")]

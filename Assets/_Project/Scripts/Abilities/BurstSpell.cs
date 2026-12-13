@@ -39,6 +39,8 @@ namespace Moba.Abilities
             areaRadius = radius;
         }
 
+        public override SpellTraits Traits => SpellTraits.DelayedArea | SpellTraits.AreaHits;
+
         public float DamageAt(int rank) =>
             damageByRank is { Length: > 0 } ? damageByRank[Mathf.Clamp(rank - 1, 0, damageByRank.Length - 1)] : 0f;
 
@@ -72,7 +74,8 @@ namespace Moba.Abilities
             {
                 // A line ends at the target point; each burst lands a little after the one before.
                 Vector3 center = count > 1 ? context.Point - dir * spacing * (count - 1 - i) : context.Point;
-                float wait = delay + i * 0.25f;
+                // Primed: later, and harder (its damage is in the mod's multiplier).
+                float wait = delay + m.primedDelay + i * 0.25f;
                 SpellLook.Play(SpellLookKind.Burst, m.damageType, caster, center, Vector3.zero, r, wait);
                 SpellHitEffects fx = effects;
                 fx.InnerCenter = center;
@@ -104,7 +107,7 @@ namespace Moba.Abilities
         public override string Describe(int rank, in SpellModifiers m)
         {
             string where = count > 1 ? $"{count} {m.Radius(radius):0.#}m circles in a line" : $"a {m.Radius(radius):0.#}m circle";
-            var parts = new List<string> { $"after {delay:0.#}s, {DamageAt(rank) * m.damageMultiplier:0} {DamageWord(m)} in {where}" };
+            var parts = new List<string> { $"after {delay + m.primedDelay:0.##}s, {DamageAt(rank) * m.damageMultiplier:0} {DamageWord(m)} in {where}" };
             if (pull) parts.Add("pulls enemies inside to the centre first");
             if (stunSeconds > 0f) parts.Add($"stuns for {stunSeconds:0.#}s");
             if (ValueAt(silenceByRank, rank) > 0f) parts.Add($"silences for {ValueAt(silenceByRank, rank):0.#}s");

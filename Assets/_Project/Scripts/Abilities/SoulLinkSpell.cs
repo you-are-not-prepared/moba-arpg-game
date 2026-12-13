@@ -13,6 +13,7 @@ namespace Moba.Abilities
         public float[] healByRank = { 40f, 60f, 80f, 100f, 120f };
 
         public override bool DealsDamage => false;
+        public override SpellTraits Traits => SpellTraits.Heals;
 
         public override bool IsValidTarget(Unit caster, Unit target) =>
             base.IsValidTarget(caster, target) && target != caster && target.kind == UnitKind.Hero;
@@ -22,7 +23,9 @@ namespace Moba.Abilities
             if (context.Target == null) return;
             DamageType type = context.Modifiers.damageType != DamageType.None ? context.Modifiers.damageType : context.Caster.baseDamageType;
             SoulLink.Apply(context.Target, context.Caster, context.Modifiers.Duration(seconds), breakRange, share,
-                context.Modifiers.Heal(ValueAt(healByRank, context.Rank) * context.Modifiers.damageMultiplier), type);
+                context.Modifiers.Heal(ValueAt(healByRank, context.Rank) * context.Modifiers.damageMultiplier), type,
+                context.Modifiers.overflow, context.Modifiers.overflowSeconds);
+            AllyMods.Touched(context.Target, context.Modifiers);
         }
 
         public override string StatsText => Describe(1, SpellModifiers.None);

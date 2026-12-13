@@ -517,6 +517,7 @@ namespace Moba.Abilities
             if (!InCastRange(index, point, target)) return false;
 
             SpellModifiers m = BuildModifiers(index);
+            if (m.NeedsLedger) m.ledger = new CastLedger();
             // Fervor is added after the spell runs, so it sees the Fervor it was cast at and Wildfire's marker is
             // already on when its own Fervor lands.
             float fervorGain = _fervor != null && !NoManaCost ? ManaCostOf(index) * BurnoutPassive.FervorPerMana : 0f;
@@ -595,6 +596,12 @@ namespace Moba.Abilities
         }
 
         public void RestoreMana() { if (_fervor == null) Mana = maxMana; }
+
+        // Mana Leech: mana back (heroes with Fervor have none).
+        public void GainMana(float amount)
+        {
+            if (_fervor == null && amount > 0f) Mana = Mathf.Min(maxMana, Mana + amount);
+        }
 
         // Gives back what casting the slot just cost (a spell that turned out free: Primal Fury's Shift).
         public void RestoreManaSpent(int index) { if (_fervor == null && !NoManaCost) Mana = Mathf.Min(maxMana, Mana + ManaCostOf(index)); }

@@ -280,25 +280,30 @@ namespace Moba.Abilities
                 float t = len2 > 0f ? Mathf.Clamp01(Vector2.Dot(c - a, ab) / len2) : 0f;
                 if ((c - (a + ab * t)).magnitude > u.radius + radius) continue;
                 (_healed ??= new HashSet<Unit>()).Add(u);
-                u.Heal(_p.AllyHeal);
-                if (_p.Mods.allyDamageReduction > 0f)
-                    TimedBuff.Apply(u, "sanctuary", _p.Mods.allyDamageReductionSeconds,
-                        new TimedBuff.Stats { DamageReduction = _p.Mods.allyDamageReduction });
+                AllyMods.Heal(_p.Caster, u, _p.AllyHeal, _p.Mods);
+                AllyMods.Touched(u, _p.Mods);
                 SpellLook.Play(SpellLookKind.Pulse, _p.Look, _p.Caster, u.transform.position, Vector3.zero, 1.2f, 0f);
             }
         }
 
-        // Damage grows with the distance flown (Lance).
-        float DistanceMultiplier =>
-            _p.DistanceBonus > 0f && _p.MaxDistance > 0f ? 1f + _p.DistanceBonus * Mathf.Clamp01(_travelled / _p.MaxDistance) : 1f;
+        // Damage grows with the distance flown (Lance; the Farshot mod adds to it).
+        float DistanceMultiplier
+        {
+            get
+            {
+                float bonus = _p.DistanceBonus + _p.Mods.farshotBonus;
+                return bonus > 0f && _p.MaxDistance > 0f ? 1f + bonus * Mathf.Clamp01(_travelled / _p.MaxDistance) : 1f;
+            }
+        }
 
         void OnHit(Unit hit)
         {
             Vector3 hitGround = hit.transform.position;
-            Explode(new Vector3(transform.position.x, hitGround.y, transform.position.z), hit);
-
             bool firstHit = !_hitOnce;
+            float distance = DistanceMultiplier;
+            Explode(new Vector3(transform.position.x, hitGround.y, transform.position.z), hit);
             _hitOnce = true;
+            if (firstHit && _p.Mods.detonateFraction > 0f && !_p.Pierce) Detonate(hit, distance);
             if (_p.ForksRemaining > 0 && firstHit)
             {
                 Payload child = _p;
@@ -324,6 +329,25 @@ namespace Moba.Abilities
                 return;
             }
             Destroy(gameObject);
+        }
+
+        // Detonate (mod): the first hit also blasts everything else around the target, damage only.
+        void Detonate(Unit hit, float distance)
+        {
+            float radius = _p.Mods.detonateRadius;
+            float damage = _p.Damage * distance * _p.Mods.detonateFraction;
+            if (radius <= 0f || damage <= 0f || _p.Caster == null) return;
+            Vector3 center = hit.transform.position;
+            SpellLook.Play(SpellLookKind.Explosion, _p.Look != DamageType.None ? _p.Look : _p.DamageType, _p.Caster, center, Vector3.zero, radius, 0f);
+            foreach (Unit u in new List<Unit>(Unit.All))
+            {
+                if (u == hit || u.team == _p.Team || !u.IsTargetable || !_p.Caster.IsEnemyOf(u)) continue;
+                if (Flat(u.transform.position - center).magnitude - u.radius > radius) continue;
+                // Already caught in the projectile's own explosion.
+                if (_p.ExplosionRadius > 0f && Flat(u.transform.position - transform.position).magnitude - u.radius <= _p.ExplosionRadius) continue;
+                u.TakeDamage(damage, _p.Caster, _p.DamageType);
+                SpellEvents.RaiseHit(_p.Caster, u, damage, _p.DamageType);
+            }
         }
 
         // Hook: drags the target to just in front of the caster.
@@ -396,7 +420,7 @@ namespace Moba.Abilities
             {
                 if (u == null || !u.IsTargetable) continue;
                 // Before the hit, since the hit itself marks it (Kael's Hunter's Mark).
-                bool wasMarked = _p.MarkedStunBonus > 0f && Mark.IsMarkedBy(u, _p.Team);
+                bool wasMarked = _p.MarkedStunBonus > 0f && Mark.IsHuntedBy(u, _p.Team);
                 // Hex deals no damage.
                 if (_p.Damage > 0f) SpellHit.Deal(_p.Caster, u, _p.Damage * distance, _p.Mods, _p.ExplosionRadius > 0f ? center : from);
                 if (!u.IsAlive) continue;

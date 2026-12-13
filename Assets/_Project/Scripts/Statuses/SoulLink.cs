@@ -11,10 +11,12 @@ namespace Moba
     public class SoulLink : MonoBehaviour
     {
         Unit _unit, _linker;
-        float _remaining, _range, _share, _heal;
+        float _remaining, _range, _share, _heal, _overflow, _overflowSeconds;
+        DamageType _type;
         int _look;
 
-        public static void Apply(Unit ally, Unit linker, float seconds, float range, float share, float healAtEnd, DamageType type)
+        public static void Apply(Unit ally, Unit linker, float seconds, float range, float share, float healAtEnd, DamageType type,
+            float overflow = 0f, float overflowSeconds = 0f)
         {
             if (ally == null || linker == null || ally == linker || !ally.IsAlive || !linker.IsAlive || seconds <= 0f) return;
             SoulLink link = ally.TryGetComponent(out SoulLink existing) ? existing : ally.gameObject.AddComponent<SoulLink>();
@@ -24,6 +26,9 @@ namespace Moba
             link._range = range;
             link._share = Mathf.Clamp01(share);
             link._heal = healAtEnd;
+            link._overflow = overflow;
+            link._overflowSeconds = overflowSeconds;
+            link._type = type;
             link._look = WorldLook.Show(WorldLookKind.Link, type, linker, ally, default, default, 0f, seconds + 0.2f);
             link.enabled = true;
         }
@@ -54,8 +59,8 @@ namespace Moba
         {
             if (heal)
             {
-                if (_unit != null && _unit.IsAlive) _unit.Heal(_heal);
-                if (_linker != null && _linker.IsAlive) _linker.Heal(_heal);
+                Abilities.AllyMods.Heal(_linker, _unit, _heal, _overflow, _overflowSeconds, _type);
+                Abilities.AllyMods.Heal(_linker, _linker, _heal, _overflow, _overflowSeconds, _type);
             }
             WorldLook.End(_look);
             _linker = null;

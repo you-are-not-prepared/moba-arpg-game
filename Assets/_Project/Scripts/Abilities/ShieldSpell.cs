@@ -34,8 +34,7 @@ namespace Moba.Abilities
             SpellLook.Play(SpellLookKind.Pulse, context.Modifiers.damageType, context.Caster, target.transform.position, Vector3.zero, 1.5f, 0f);
             SpellModifiers m = context.Modifiers;
             float duration = m.Duration(seconds + HeroAscension.DurationBonusOf(context.Caster));
-            if (m.allyDamageReduction > 0f)
-                TimedBuff.Apply(target, "sanctuary", m.allyDamageReductionSeconds, new TimedBuff.Stats { DamageReduction = m.allyDamageReduction });
+            AllyMods.Touched(target, m);
             Shield.Apply(target, context.Caster, m.Heal(ShieldAt(context.Rank)), duration,
                 context.Modifiers.damageType, burstFraction, burstRadius);
         }

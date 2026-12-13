@@ -1,8 +1,8 @@
 # Mods
 
-The 30 support mods bought in the shop and socketed into a spell slot. A mod changes the spell in its slot: its cost, its shape, its hits, or what happens after the cast. This page covers sockets, how mods add up, where each one acts, their numbers, and which spells each one fits. The spells are on [spells.md](spells.md).
+The 43 support mods bought in the shop (the first 30, and 13 of content round 2's 30, game#106) and socketed into a spell slot. A mod changes the spell in its slot: its cost, its shape, its hits, or what happens after the cast. This page covers sockets, how mods add up, where each one acts, their numbers, and which spells each one fits. The spells are on [spells.md](spells.md).
 
-**Source files:** `Assets/_Project/Editor/GameBuilder.Mods.cs` (the 30 mods and their numbers); in `Assets/_Project/Scripts/`: `Abilities/ModDefinition.cs` (`Supports`, `Apply`), `Abilities/SpellModifiers.cs`, `Abilities/AbilityCaster.cs` (sockets, `BuildModifiers`, `TryCast`, `AfterCast`), `Abilities/SpellHit.cs`, `Abilities/SpellProjectile.cs`
+**Source files:** `Assets/_Project/Editor/GameBuilder.Mods.cs` (the first 30 and their numbers), `GameBuilder.Mods2.cs` (round 2's); in `Assets/_Project/Scripts/`: `Abilities/ModDefinition.cs` (`Supports`, `Apply`), `Abilities/SpellModifiers.cs` (also `SpellTraits`, `CastLedger`), `Abilities/AbilityCaster.cs` (sockets, `BuildModifiers`, `TryCast`, `AfterCast`), `Abilities/SpellHit.cs`, `Abilities/SpellArea.cs`, `Abilities/SpellProjectile.cs`, `Abilities/AllyMods.cs`, `Unit.cs` (`Cull`, shields under Shieldbreaker)
 
 ## Sockets
 
@@ -23,21 +23,26 @@ flowchart TD
     D -->|yes| OFF
     D -->|no| P{"Does it need a spell cast at a point,<br/>and the spell isn't? (Echo)"}
     P -->|yes| OFF
-    P -->|no| H{"Does it act on direct hits,<br/>and the spell has none?<br/>(zones, auras, storm clouds)"}
+    P -->|no| TR{"Does it need a cone, an area that lands<br/>after a warning, or a heal, and the spell<br/>doesn't do that? (Wide Arc, Primed, Overflow)"}
+    TR -->|yes| OFF
+    TR -->|no| H{"Does it act on direct hits,<br/>and the spell has none?<br/>(zones, auras, storm clouds)"}
     H -->|yes| OFF
     H -->|no| ON["Active"]
 ```
 
-A mod acts on direct hits when it has a hit rider or a target bonus: Echo, Shockwave, Implosion, Brutal, Rupture, Sweep, Bloodthirst, Infused, Finisher, Opener, Duelist, Crippling, Concussive and Weakening.
+A mod acts on direct hits when it has a hit rider or a target bonus: Echo, Shockwave, Implosion, Brutal, Rupture, Sweep, Bloodthirst, Infused, Finisher, Opener, Duelist, Crippling, Concussive, Weakening, Detonate, Farshot, Epicentre, Aftermath, Follow-through, Marking, Culling, Mana Leech and Shieldbreaker.
+
+**Traits** are what a spell does beyond its tags (`AbilityDefinition.Traits`): **Area hits** (its area hits go through `SpellArea` or do the same: Eruption, Vortex, Wither, Null Field, Blinding Flash, Surge, Dread, Riposte and the melee spells; Epicentre and Aftermath need it), **Cone** (Rend, Reap, Surge and the heroes' melee cones), **Delayed area** (the Burst spells: Eruption, Vortex, Wither, Null Field, Blinding Flash, and heroes' bursts), **Heals** (Mending Wave, Lifeline, Soul Link, and heroes' heals). A spell that deals no damage (Hex) takes no damage mods.
 
 ## How mods add up
 
 On every cast, `BuildModifiers` starts from the hero's own numbers, then applies each active mod in socket order:
 
 - **From the hero first:** the passive's extra projectiles, the spell damage from items and talents, and in R the ascension's ultimate damage and area.
-- **Multiplied:** damage and area size. Volley (×0.8) with Heavy Shot (×1.3) deals ×1.04.
-- **Added up:** extra projectiles, forks, chain jumps, projectile speed, distance and size, reach, push and pull, the target bonuses, the type effect's strength, bleed, lifesteal, sweep, cooldown and mana changes, after-cast effects, duration and healing.
-- **The strongest one counts:** the slow, stun and weaken from Crippling, Concussive and Weakening.
+- **Multiplied:** damage and area size. Volley (×0.8) with Heavy Shot (×1.3) deals ×1.04. Primed's ×1.35 is a damage multiplier too.
+- **Added up:** extra projectiles, forks, chain jumps, projectile speed, distance and size, reach, push and pull, the target bonuses, the type effect's strength, bleed, lifesteal, sweep, cooldown and mana changes, after-cast effects, duration and healing; Detonate, Farshot, Epicentre, Primed's delay, Wide Arc's degrees, Follow-through, Mana Leech, Shieldbreaker, Hastening and Overflow.
+- **The strongest one counts:** the slow, stun and weaken from Crippling, Concussive and Weakening; Aftermath's slow, Marking's seconds, Culling's threshold.
+- **Once per cast:** Mana Leech gives mana back on the cast's first hit on a hero only, and Follow-through arms the next attack with the cast's biggest hit so far (`CastLedger`, shared by the cast's hits and its Echo).
 - **Costs:** mana × (1 + the mana changes), at least 0. Cooldown × (1 + the cooldown changes), at least 10% of it.
 
 ## Where mods act
@@ -45,12 +50,14 @@ On every cast, `BuildModifiers` starts from the hero's own numbers, then applies
 ```mermaid
 flowchart TD
     B["The cast: BuildModifiers adds up the active mods"] --> COST["Its cost: Efficient (mana),<br/>Quickened and Concussive (cooldown)"]
-    COST --> BUILD["The spell: damage × every multiplier<br/>(Volley, Pierce, Heavy Shot, Expanse, Concentrate,<br/>Brutal, Infused, Quickened), its shape<br/>(Volley, Pierce, Velocity, Heavy Shot, Expanse,<br/>Concentrate, Reach), how long it lasts (Prolonged),<br/>its heals and shields (Bolstering, Sanctuary)"]
+    COST --> BUILD["The spell: damage × every multiplier<br/>(Volley, Pierce, Heavy Shot, Expanse, Concentrate,<br/>Brutal, Infused, Quickened, Primed), its shape<br/>(Volley, Pierce, Velocity, Heavy Shot, Expanse,<br/>Concentrate, Reach, Wide Arc), when it lands (Primed),<br/>how long it lasts (Prolonged), its heals and shields<br/>(Bolstering, Sanctuary, Hastening, Overflow)"]
+    BUILD --> AREA["An area hit (SpellArea): Epicentre on the inner 40%,<br/>then Aftermath leaves slowing ground"]
+    AREA --> HIT
     BUILD --> HIT["Each direct hit (SpellHit)"]
-    HIT --> PRE["Before the damage: Finisher, Opener, Duelist,<br/>and Physical's bonus (twice with Infused)"]
-    PRE --> DMG["The damage"]
-    DMG --> POST["After it: the type effect (twice as strong with Infused,<br/>none with Brutal), then Bloodthirst, Sweep,<br/>and if the target lives: Shockwave or Implosion,<br/>Crippling, Concussive, Weakening, Rupture"]
-    HIT --> PROJ["A projectile's first hit: Fork, Chain"]
+    HIT --> PRE["Before the damage: Finisher, Opener, Duelist,<br/>Farshot (projectiles), and Physical's bonus (twice with Infused)"]
+    PRE --> DMG["The damage (Shieldbreaker: shields take double)"]
+    DMG --> POST["After it: the type effect (twice as strong with Infused,<br/>none with Brutal), then Bloodthirst, Sweep, Mana Leech,<br/>Follow-through, and if the target lives: Culling,<br/>Marking, Shockwave or Implosion, Crippling,<br/>Concussive, Weakening, Rupture"]
+    HIT --> PROJ["A projectile's first hit: Fork, Chain, Detonate"]
     B --> AFTER["After the cast: Momentum, Evasive,<br/>then Echo 0.8 s later"]
 ```
 
@@ -58,6 +65,18 @@ flowchart TD
 - **Fork:** the two new projectiles hit like the first (same damage, mods and riders) but don't fork again. Each one's own first hit counts as a first hit too, so with Chain every fork also chains, and Fork on Hook pulls each enemy a fork hits.
 - **Chain:** each jump deals 50% of the projectile's damage to the nearest enemy not yet struck within 5 m of the previous one, with no type effect or riders.
 - **Echo:** 0.8 s after the cast, the spell runs again at the same point for 50% of its damage, unless the caster is stunned or dead by then. The echo doesn't echo again or repeat Momentum and Evasive.
+- **Detonate:** on a projectile's first hit, everything else within 2 m of the target (not already in the projectile's own explosion) takes 40% of the hit, damage only. It does nothing on a projectile with Pierce.
+- **Farshot:** adds up to 30% to the damage by the distance flown, full at the projectile's range; on Lance it adds to Lance's own 40%.
+- **Epicentre:** in a circle, enemies within 40% of the radius from the centre; in a cone, within 40% of its reach from the caster; in a line, within the middle 40% of its width.
+- **Primed:** the warning circle stays 0.5 s longer (Eruption lands after 1.3 s instead of 0.8 s) and the hit is ×1.35.
+- **Aftermath:** a slowing zone (25%, 2 s) where the area hit: the circle itself, half the cone's reach in front of the caster, or a row of circles along a line. It slows enemies only while they stand in it.
+- **Wide Arc:** +40° to a cone (Rend 60° → 100°); a full circle stays one.
+- **Follow-through:** the caster's next attack within 3 s adds 25% of the spell's biggest hit as a separate hit of the spell's type (like Shadowstep's), with no riders.
+- **Marking:** a hero hit is seen by the caster's team for 3 s through fog and brush, like Kael's Hunter's Mark but without its +12% damage or its stun bonus (`Mark.IsHuntedBy` is Kael's own mark only).
+- **Culling:** after the damage and the type effect, an enemy hero left below 6% of its max health dies at once (`Unit.Cull`), credited to the caster. Second Bloom can still save it.
+- **Shieldbreaker:** while the spell's hit is dealt, shields (`Shield`: Ward, Purifying Bloom, Petal Storm, Overflow…) take twice the damage; parries and other absorbers don't.
+- **Hastening and Sanctuary** act on every ally the spell heals, shields or buffs, the caster included (`AllyMods.Touched`): Mending Wave, Ward, Rally, Lifeline, Soul Link, and heroes' ally spells.
+- **Overflow:** a heal past full health (Mending Wave, each Lifeline heal, Soul Link's end heal) gives the rest as a shield for 3 s, up to 30% of that heal, unless the ally already has a bigger shield.
 - **Prolonged on damage over time** (Blight, Rend, Miasma): the damage per second stays the same and it lasts 40% longer, so it deals 40% more in total.
 
 ## Catalog
@@ -100,6 +119,24 @@ flowchart TD
 | Evasive | 450 | movement spells | After the cast, the caster takes 25% less damage for 2 s |
 | Bolstering | 450 | heals and shields | Heals and shields 30% stronger |
 | Sanctuary | 450 | heals and shields | Allies healed or shielded take 15% less damage for 3 s |
+| **Round 2: projectile** | | | |
+| Detonate | 550 | projectile spells that deal damage | The first hit also blasts everything else within 2 m for 40% (not with Pierce) |
+| Farshot | 450 | projectile spells that deal damage | Up to 30% more damage by the distance flown |
+| **Round 2: area** | | | |
+| Epicentre | 350 | area spells that hit | +30% damage to enemies in the inner 40% |
+| Primed | 350 | area spells that land after a warning | Lands 0.5 s later, ×1.35 damage |
+| Aftermath | 450 | area spells that hit | The ground it hit slows enemies 25% for 2 s |
+| **Round 2: melee** | | | |
+| Wide Arc | 350 | cone spells | Cones 40° wider |
+| Follow-through | 450 | melee spells that deal damage | The next attack within 3 s adds 25% of the spell's hit |
+| **Round 2: any damaging spell** | | | |
+| Marking | 450 | spells that hit | Heroes hit are revealed to your team for 3 s |
+| Culling | 550 | spells that hit | A hit leaving an enemy hero below 6% health kills it |
+| Mana Leech | 350 | spells that hit | The first hit on a hero gives back 4% of your max mana |
+| Shieldbreaker | 450 | spells that hit | Double damage to shields |
+| **Round 2: ally** | | | |
+| Hastening | 350 | heals, shields and buffs on allies | Allies you heal, shield or buff move 25% faster for 2 s |
+| Overflow | 450 | heals | Healing past full health becomes a shield (up to 30% of the heal) for 3 s |
 
 The target bonuses (Finisher, Opener, Duelist) add up with each other before multiplying the hit. While `GameBuilder.TestPrices` is on, every item in the shop costs 1.
 
@@ -109,20 +146,23 @@ Worked out from the mods' rules and the spells' tags, damage and targeting, as `
 
 | Mod | Spells | Which |
 |---|---|---|
-| Volley, Fork, Pierce, Chain, Velocity, Heavy Shot | 6 | Bolt, Lance, Blight, Snare, Hook, Mending Wave |
-| Expanse | 8 | Eruption, Miasma, Vortex, Rend, Sunder, Challenge, Riposte, Rally |
-| Concentrate | 6 | Eruption, Miasma, Vortex, Rend, Sunder, Riposte |
-| Echo | 4 | Eruption, Vortex, Rend, Sunder |
-| Shockwave, Implosion | 5 | Eruption, Vortex, Rend, Sunder, Riposte |
-| Brutal, Rupture, Bloodthirst | 6 | Rend, Sunder, Charge, Shadowstep, Riposte, Drain Strike |
-| Reach | 4 | Rend, Sunder, Challenge, Riposte |
-| Sweep | 3 | Charge, Shadowstep, Drain Strike |
-| Infused, Finisher, Opener, Duelist, Crippling, Concussive, Weakening | 14 | every spell but Miasma, Challenge, Ward, Rally, Empower and Vanish |
-| Quickened, Efficient, Momentum | 20 | all |
-| Prolonged | 8 | Blight, Miasma, Rend, Challenge, Ward, Rally, Empower, Vanish |
-| Evasive | 3 | Charge, Shadowstep, Vanish |
-| Bolstering, Sanctuary | 3 | Mending Wave, Ward, Rally |
+| Volley, Fork, Pierce, Chain, Velocity, Heavy Shot, Detonate, Farshot | 12 | Bolt, Lance, Blight, Snare, Hook, Seeker, Glaive, Barrage, Hex, Leash, Latch, Mending Wave (Detonate and Farshot: not Hex, which deals no damage, so 11) |
+| Expanse | 16 | Eruption, Miasma, Vortex, Surge, Wither, Null Field, Rend, Sunder, Challenge, Riposte, Leap Slam, Whirl, Reap, Dread, Rally, Blinding Flash |
+| Concentrate | 14 | the same but Challenge and Rally |
+| Shockwave, Implosion, Epicentre, Aftermath | 12 | Eruption, Vortex, Surge, Wither, Null Field, Rend, Sunder, Riposte, Leap Slam, Reap, Dread, Blinding Flash |
+| Echo | 9 | Eruption, Vortex, Wither, Null Field, Rend, Sunder, Leap Slam, Reap, Blinding Flash |
+| Primed | 5 | Eruption, Vortex, Wither, Null Field, Blinding Flash |
+| Brutal, Rupture, Bloodthirst, Follow-through | 10 | Rend, Sunder, Charge, Shadowstep, Riposte, Drain Strike, Leap Slam, Latch, Reap, Dread |
+| Reach | 8 | Rend, Sunder, Challenge, Riposte, Leap Slam, Whirl, Reap, Dread |
+| Sweep | 4 | Charge, Shadowstep, Drain Strike, Latch |
+| Wide Arc | 3 | Surge, Rend, Reap |
+| Infused, Finisher, Opener, Duelist, Crippling, Concussive, Weakening, Marking, Culling, Mana Leech, Shieldbreaker | 26 | every spell that hits: all but Miasma, Hex, Challenge, Whirl, Spiked Guard, Ward, Rally, Empower, Vanish, Blink, Purify, Lifeline, Soul Link and Sentry |
+| Quickened, Efficient, Momentum | 40 | all |
+| Prolonged | 17 | Blight, Miasma, Barrage, Wither, Leash, Rend, Challenge, Whirl, Spiked Guard, Ward, Rally, Empower, Vanish, Lifeline, Soul Link, Sentry, Blinding Flash |
+| Evasive | 7 | Charge, Shadowstep, Leap Slam, Latch, Vanish, Blink, Purify |
+| Bolstering, Sanctuary, Hastening | 5 | Mending Wave, Ward, Rally, Lifeline, Soul Link |
+| Overflow | 3 | Mending Wave, Lifeline, Soul Link |
 
-- **Most mods:** Rend (20 of 30), Sunder (19), Riposte and Mending Wave (18).
-- **Fewest:** Empower (4: Quickened, Efficient, Momentum, Prolonged) and Vanish (5).
-- **Fits but does nothing:** Bolstering and Sanctuary fit Rally through its Ally tag, but Rally neither heals nor shields, so they have no effect on it.
+- **Most mods:** Rend and Latch (28 of 43), Leap Slam and Reap (27), Mending Wave and Sunder (26).
+- **Fewest:** Spiked Guard, Empower, Blink, Purify and Sentry (4 each), then Vanish (5).
+- **Fits but does nothing:** Bolstering and Sanctuary fit Rally through its Ally tag, but Rally neither heals nor shields, so they have no effect on it (Hastening does: Rally is a buff on allies).

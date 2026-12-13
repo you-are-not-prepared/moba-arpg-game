@@ -33,7 +33,7 @@ namespace Moba.EditorTools
                 if (AssetDatabase.LoadAssetAtPath<ModDefinition>($"{ItemsDir}/{id}.asset") != null)
                     AssetDatabase.DeleteAsset($"{ItemsDir}/{id}.asset");
 
-            return new List<InventoryItem>
+            var mods = new List<InventoryItem>
             {
                 // ---------- Projectile ----------
                 Mod("Volley", "Volley", 550, ProjectileModColor, "Fires two more projectiles in a fan.",
@@ -253,6 +253,9 @@ namespace Moba.EditorTools
                         mod.allyDamageReductionSeconds = 3f;
                     }),
             };
+            // Mods 31-60 (content round 2, game#106).
+            mods.AddRange(ShopMods2());
+            return mods;
         }
 
         static void ProjectileRules(ModDefinition mod)
