@@ -2,7 +2,7 @@
 
 A ranged mage who reshapes the battlefield with walls of ice that block walking for both teams.
 
-**Source files:** `Assets/_Project/Editor/GameBuilder.HeroesRound2.cs` (hero spec, spells, ascension tree); in `Assets/_Project/Scripts/`: `Heroes/ColdFrontPassive.cs`, `Abilities/IceWall.cs`, `Abilities/IceWallSpell.cs`, `Abilities/WorldLook.cs` (Wall, SlidingWall), `Abilities/SpellHit.cs` (`Deal`), `Match/HeroDefinition.cs` (`ApplyTo`), `Heroes/HeroAscension.cs`
+**Source files:** `Assets/_Project/Editor/GameBuilder.HeroesRound2Walls.cs` (hero spec, spells, ascension tree); in `Assets/_Project/Scripts/`: `Heroes/ColdFrontPassive.cs`, `Abilities/IceWall.cs`, `Abilities/IceWallSpell.cs`, `Abilities/WorldLook.cs` (Wall, SlidingWall), `Abilities/SpellHit.cs` (`Deal`), `Match/HeroDefinition.cs` (`ApplyTo`), `Heroes/HeroAscension.cs`
 
 ## Kit
 

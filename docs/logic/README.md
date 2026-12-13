@@ -34,6 +34,9 @@ One page per hero: stats, resistances and base type, the signature spell and the
 | [Mirela](heroes/mirela.md) | Rimeshaper · Cold Front |
 | [Ottar](heroes/ottar.md) | Snarewright · Snare Mastery |
 | [Wren](heroes/wren.md) | Wind Sage · Still Mind |
+| [Sable](heroes/sable.md) | Skyhunter · Steady Aim |
+| [Varga](heroes/varga.md) | Pyromancer · Burnout |
+| [Fen](heroes/fen.md) | Wildheart · Wild Shape |
 
 ## Keeping them up to date
 

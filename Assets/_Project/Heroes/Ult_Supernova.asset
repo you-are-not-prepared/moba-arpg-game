@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27b1d16466e953d419a55ed86bd14ad1, type: 3}
+  m_Name: Ult_Supernova
+  m_EditorClassIdentifier: Assembly-CSharp::Moba.Abilities.SupernovaSpell
+  displayName: Supernova
+  description: 'After a second, all your Fervor goes off in a blast round you: more
+    damage the more Fervor you had. Then your Fervor is 0.'
+  cost: 0
+  sellsAtFullPrice: 0
+  icon: {fileID: 0}
+  color: {r: 0.9, g: 0.25, b: 0.15, a: 1}
+  glyph: SN
+  tags: 2
+  damageType: 0
+  adaptive: 1
+  typeNames:
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  typeGlyphs:
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  typeEffects: 0
+  targeting: 0
+  unitFilter: 0
+  range: 0
+  areaRadius: 4
+  cooldownByRank:
+  - 70
+  - 60
+  - 50
+  manaCostByRank:
+  - 0
+  charges: 0
+  cooldownHook: 
+  damageByRank:
+  - 150
+  - 225
+  - 300
+  radius: 4
+  delay: 1
+  perFervor: 0.01

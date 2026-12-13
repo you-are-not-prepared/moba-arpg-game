@@ -62,7 +62,9 @@ namespace Moba.Bots
         Vector3 _lastMove;
 
         float HealthFraction => _unit.Health / _unit.maxHealth;
-        float ManaFraction => _abilities.maxMana > 0f ? _abilities.Mana / _abilities.maxMana : 1f;
+        // Varga's Fervor fills as she casts: the room left to cast is what counts.
+        float ManaFraction => _abilities.maxMana <= 0f ? 1f
+            : _abilities.UsesFervor ? 1f - _abilities.Mana / _abilities.maxMana : _abilities.Mana / _abilities.maxMana;
 
         // Lane from this bot's base to the enemy base.
         public void Init(Vector3[] lane)
@@ -390,11 +392,51 @@ namespace Moba.Bots
                 AbilityDefinition ability = _abilities.GetSlot(slot).ability;
                 if (_abilities.HasRecast(slot))
                 {
-                    if (WantsRecast(ability, enemyHero) && _hero.OrderCast(slot, default, null)) return true;
+                    Vector3 aim = enemyHero != null ? enemyHero.transform.position : transform.position + transform.forward;
+                    if (WantsRecast(ability, enemyHero) && _hero.OrderCast(slot, aim, null)) return true;
                     continue;
                 }
+                // Varga: casts freely below 70 Fervor; above 85, only to finish a hero (or Supernova, which spends it).
+                if (_abilities.UsesFervor && _abilities.Mana > 70f && ability is not SupernovaSpell
+                    && (_abilities.Mana > 85f ? enemyHero == null || enemyHero.Health / enemyHero.maxHealth > 0.2f : enemyHero == null))
+                    continue;
                 switch (ability)
                 {
+                    case LongDrawSpell draw:
+                        // Start drawing at a hero in full-draw reach; the release is WantsRecast.
+                        if (enemyHero != null && _unit.EdgeDistanceTo(enemyHero) <= draw.maxRange * 0.9f
+                            && _hero.OrderCast(slot, enemyHero.transform.position, null)) return true;
+                        break;
+                    case HorizonShotSpell shot:
+                        if (enemyHero != null && _unit.EdgeDistanceTo(enemyHero) <= shot.length * 0.8f
+                            && enemyHero.Health / enemyHero.maxHealth < 0.6f
+                            && _hero.OrderCast(slot, enemyHero.transform.position, null)) return true;
+                        break;
+                    case UpdraftSpell:
+                        // Away from a hero that got close.
+                        if (enemyHero != null && _unit.EdgeDistanceTo(enemyHero) <= 3f
+                            && _hero.OrderCast(slot, enemyHero.transform.position, null)) return true;
+                        break;
+                    case SupernovaSpell nova:
+                        if (EnemyHeroesNear(transform.position, nova.radius) >= 2 && _abilities.Mana >= 60f
+                            && _hero.OrderCast(slot, default, null)) return true;
+                        break;
+                    case ShiftSpell shift:
+                    {
+                        // Bear: Maul whatever is in front; Wolf: Lunge Bite a hero.
+                        MeleeSpell part = shift.Current(_unit);
+                        if (part == null) break;
+                        float reach = part.lunge ? part.range : part.reach;
+                        Unit target = enemyHero != null && _unit.EdgeDistanceTo(enemyHero) <= reach ? enemyHero : null;
+                        if (target == null && !part.lunge && ManaFraction > 0.5f)
+                            target = _unit.FindClosestEnemy(reach, u => u.kind == UnitKind.Creep && !IsUnsafe(u.transform.position));
+                        if (target != null && _hero.OrderCast(slot, target.transform.position, null)) return true;
+                        break;
+                    }
+                    case BrambleRingSpell ring:
+                        if (enemyHero != null && _unit.EdgeDistanceTo(enemyHero) <= ring.radius
+                            && _hero.OrderCast(slot, default, null)) return true;
+                        break;
                     case DashSpell dash when dash.stopAtHero:
                         // Rampage: onto a hero it wants to fight.
                         if (enemyHero != null && WantsToFight(enemyHero) && _unit.EdgeDistanceTo(enemyHero) <= dash.distance - 1f
@@ -671,6 +713,9 @@ namespace Moba.Bots
         bool WantsRecast(AbilityDefinition ability, Unit enemyHero) => ability switch
         {
             StormHammerSpell => enemyHero != null && (WantsToFight(enemyHero) || enemyHero.Health / enemyHero.maxHealth < 0.3f),
+            // Long Draw: release after a near-full draw, at a hero still in reach (else let it go after the limit).
+            LongDrawSpell draw => enemyHero != null && LongDrawSpell.DrawFraction(_unit, draw.drawSeconds) >= 0.8f
+                                  && _unit.EdgeDistanceTo(enemyHero) <= Mathf.Lerp(draw.minRange, draw.maxRange, LongDrawSpell.DrawFraction(_unit, draw.drawSeconds)),
             _ => _unit.Health / _unit.maxHealth < 0.5f || EnemyHeroesNear(transform.position, 4f) >= 2,
         };
 

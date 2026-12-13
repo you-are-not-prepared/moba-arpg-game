@@ -1,0 +1,821 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e55224470eb2f97458b7a9126a49ec1e, type: 3}
+  m_Name: Hero_Varga
+  m_EditorClassIdentifier: Assembly-CSharp::Moba.HeroDefinition
+  id: varga
+  displayName: Varga
+  title: Pyromancer
+  description: 'A mage who runs hot: every spell stokes her Fervor and her damage,
+    until she burns out.'
+  color: {r: 0.9, g: 0.25, b: 0.15, a: 1}
+  glyph: Va
+  prefab: {fileID: 2690359616605338088, guid: 8514dbdbc4b12ef44b258a73a83734eb, type: 3}
+  resistances:
+  - 0.25
+  - -0.05
+  - 0.05
+  - 0.05
+  - -0.05
+  - -0.15
+  spellColors:
+  - {r: 0.8, g: 0.1, b: 0.12, a: 1}
+  - {r: 1, g: 0.55, b: 0.1, a: 1}
+  - {r: 0.2, g: 0.18, b: 0.18, a: 1}
+  passiveName: Burnout
+  passiveDescription: 'You have Fervor (0-100) instead of mana: each spell adds half
+    its cost, and it cools after 1.5s without casting. Each point is 0.3% more spell
+    damage. At 100 you burn out: no spells for 2.5s, you take 5% of your max health
+    as fire damage, and Fervor drops to 50.'
+  extraProjectiles: 0
+  cooldownMultiplier: 1
+  itemStatMultiplier: 1
+  healthPerLevelBonus: 0
+  moveSpeedMultiplier: 1
+  isolationDamageBonus: 0
+  isolationRadius: 7
+  tailwindSpeed: 0
+  tailwindDuration: 2
+  heatMaxStacks: 0
+  heatAttackSpeed: 0.04
+  heatBurstDamage: 50
+  spellSlow: 0
+  spellSlowSeconds: 1.5
+  slowedDamageBonus: 0
+  allyHealFraction: 0
+  chargeEvery: 0
+  chargeJumps: 1
+  passiveEffectMaterial: {fileID: 0}
+  chillFreezeAt: 0
+  chillSlowPerStack: 0.06
+  cauterizeFraction: 0
+  bulwarkShare: 0
+  bulwarkRange: 5
+  ambushUnseenSeconds: 0
+  ambushBonus: 0.35
+  ambushSilenceSeconds: 1
+  markAttacks: 0
+  markSeconds: 4
+  markDamageBonus: 0.12
+  echoFraction: 0
+  echoDelay: 1.5
+  passiveKind: 6
+  ascension:
+    paths:
+    - ultimate: {fileID: 11400000, guid: ce9b7bd9562a2084c893ba97f612f727, type: 2}
+      root:
+        id: varga_a
+        name: Supernova
+        flavor: 'After a second, all your Fervor goes off in a blast round you: more
+          damage the more Fervor you had. Then your Fervor is 0.'
+        maxHealth: 0
+        maxMana: 0
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0
+        ultimateDamage: 0
+        ultimateRadius: 0
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0
+        healthPerLevel: 0
+        isolationDamage: 0
+        ultimateDuration: 0
+        stunDuration: 0
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+        hooks: []
+      second:
+      - id: varga_a1
+        name: Wide Supernova
+        flavor: 'Burnout: 0.4% spell damage per Fervor.'
+        maxHealth: 0
+        maxMana: 0
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0
+        ultimateDamage: 0
+        ultimateRadius: 0.25
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0
+        healthPerLevel: 0
+        isolationDamage: 0
+        ultimateDuration: 0
+        stunDuration: 0
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+        hooks:
+        - key: fervor_bonus
+          value: 0.001
+          label: 
+      - id: varga_a2
+        name: Swift Supernova
+        flavor: Fervor cools 30% faster.
+        maxHealth: 0
+        maxMana: 0
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0.15
+        ultimateDamage: 0
+        ultimateRadius: 0
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0
+        healthPerLevel: 0
+        isolationDamage: 0
+        ultimateDuration: 0
+        stunDuration: 0
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+        hooks:
+        - key: fervor_cooling
+          value: 0.3
+          label: 
+      third:
+      - id: varga_a3
+        name: Mighty Supernova
+        flavor: Burning out lasts 1.5s.
+        maxHealth: 0
+        maxMana: 0
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0
+        ultimateDamage: 0.3
+        ultimateRadius: 0
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0
+        healthPerLevel: 0
+        isolationDamage: 0
+        ultimateDuration: 0
+        stunDuration: 0
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+        hooks:
+        - key: burnout_shorter
+          value: 1
+          label: 
+      - id: varga_a4
+        name: Ever-Ready Supernova
+        flavor: 'Fireproof: +100 max health.'
+        maxHealth: 100
+        maxMana: 0
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0.25
+        ultimateDamage: 0
+        ultimateRadius: 0
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0
+        healthPerLevel: 0
+        isolationDamage: 0
+        ultimateDuration: 0
+        stunDuration: 0
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+        hooks: []
+    - ultimate: {fileID: 11400000, guid: 022a1a8756946ab4e9ec84035a503eb8, type: 2}
+      root:
+        id: varga_b
+        name: Wildfire
+        flavor: For 6s you can't burn out and Burnout's spell damage is doubled.
+          If you're at 100 when it ends, you burn out.
+        maxHealth: 0
+        maxMana: 0
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0
+        ultimateDamage: 0
+        ultimateRadius: 0
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0
+        healthPerLevel: 0
+        isolationDamage: 0
+        ultimateDuration: 0
+        stunDuration: 0
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+        hooks: []
+      second:
+      - id: varga_b1
+        name: Lasting Wildfire
+        flavor: 'Burnout: 0.4% spell damage per Fervor.'
+        maxHealth: 0
+        maxMana: 0
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0
+        ultimateDamage: 0
+        ultimateRadius: 0
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0
+        healthPerLevel: 0
+        isolationDamage: 0
+        ultimateDuration: 1.5
+        stunDuration: 0
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+        hooks:
+        - key: fervor_bonus
+          value: 0.001
+          label: 
+      - id: varga_b2
+        name: Swift Wildfire
+        flavor: Fervor cools 30% faster.
+        maxHealth: 0
+        maxMana: 0
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0.15
+        ultimateDamage: 0
+        ultimateRadius: 0
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0
+        healthPerLevel: 0
+        isolationDamage: 0
+        ultimateDuration: 0
+        stunDuration: 0
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+        hooks:
+        - key: fervor_cooling
+          value: 0.3
+          label: 
+      third:
+      - id: varga_b3
+        name: Endless Wildfire
+        flavor: Burning out lasts 1.5s.
+        maxHealth: 0
+        maxMana: 0
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0
+        ultimateDamage: 0
+        ultimateRadius: 0
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0
+        healthPerLevel: 0
+        isolationDamage: 0
+        ultimateDuration: 2
+        stunDuration: 0
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+        hooks:
+        - key: burnout_shorter
+          value: 1
+          label: 
+      - id: varga_b4
+        name: Ever-Ready Wildfire
+        flavor: 'Fireproof: +100 max health.'
+        maxHealth: 100
+        maxMana: 0
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0.25
+        ultimateDamage: 0
+        ultimateRadius: 0
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0
+        healthPerLevel: 0
+        isolationDamage: 0
+        ultimateDuration: 0
+        stunDuration: 0
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+        hooks: []
+    - ultimate: {fileID: 11400000, guid: aade13204fd24c14b90e992a514f1778, type: 2}
+      root:
+        id: varga_c
+        name: Meteor
+        flavor: Fire, ranged. A meteor crashes down on a wide area after a second
+          and leaves it burning.
+        maxHealth: 0
+        maxMana: 0
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0
+        ultimateDamage: 0
+        ultimateRadius: 0
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0
+        healthPerLevel: 0
+        isolationDamage: 0
+        ultimateDuration: 0
+        stunDuration: 0
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+        hooks: []
+      second:
+      - id: varga_c1
+        name: Wide Meteor
+        flavor: 'Burnout: 0.4% spell damage per Fervor.'
+        maxHealth: 0
+        maxMana: 0
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0
+        ultimateDamage: 0
+        ultimateRadius: 0.2
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0
+        healthPerLevel: 0
+        isolationDamage: 0
+        ultimateDuration: 0
+        stunDuration: 0
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+        hooks:
+        - key: fervor_bonus
+          value: 0.001
+          label: 
+      - id: varga_c2
+        name: Empowered Meteor
+        flavor: Fervor cools 30% faster.
+        maxHealth: 0
+        maxMana: 0
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0
+        ultimateDamage: 0.2
+        ultimateRadius: 0
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0
+        healthPerLevel: 0
+        isolationDamage: 0
+        ultimateDuration: 0
+        stunDuration: 0
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+        hooks:
+        - key: fervor_cooling
+          value: 0.3
+          label: 
+      third:
+      - id: varga_c3
+        name: Mighty Meteor
+        flavor: Burning out lasts 1.5s.
+        maxHealth: 0
+        maxMana: 0
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0
+        ultimateDamage: 0.3
+        ultimateRadius: 0
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0
+        healthPerLevel: 0
+        isolationDamage: 0
+        ultimateDuration: 0
+        stunDuration: 0
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+        hooks:
+        - key: burnout_shorter
+          value: 1
+          label: 
+      - id: varga_c4
+        name: Ever-Ready Meteor
+        flavor: 'Fireproof: +100 max health.'
+        maxHealth: 100
+        maxMana: 0
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0.25
+        ultimateDamage: 0
+        ultimateRadius: 0
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0
+        healthPerLevel: 0
+        isolationDamage: 0
+        ultimateDuration: 0
+        stunDuration: 0
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+        hooks: []
+  signature: {fileID: 11400000, guid: f40f261e4bd9b9a458b8772e19553762, type: 2}

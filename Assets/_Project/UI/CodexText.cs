@@ -195,6 +195,24 @@ namespace Moba.UI
             },
             new()
             {
+                Id = "charge", Name = "Hold to charge", Glyph = "HC", Summary = "Hold, aim, let go",
+                Text = "Sable's Long Draw starts when you press its key and fires at the cursor when you let go. The longer " +
+                       "you hold (up to 1.5s), the further and harder the arrow; she moves slower while drawing, and a stun loses the draw.",
+            },
+            new()
+            {
+                Id = "fervor", Name = "Fervor", Glyph = "FV", Summary = "Run hot, not dry",
+                Text = "Varga has Fervor instead of mana: every spell adds half its cost, and it cools after 1.5s without casting. " +
+                       "Each point is more spell damage. At 100 she burns out: no spells for 2.5s, some fire damage, back to 50.",
+            },
+            new()
+            {
+                Id = "forms", Name = "Forms", Glyph = "FM", Summary = "Bear or Wolf",
+                Text = "Fen is a Bear (takes less damage, heals, a bit slower) or a Wolf (attacks and moves faster, takes more). " +
+                       "Shift does something different in each form and changes it afterwards, at most every 4s.",
+            },
+            new()
+            {
                 Id = "recast", Name = "Recast", Glyph = "RC", Summary = "The second part",
                 Text = "Some spells can be cast a second time for a few seconds after the first, to do their second part " +
                        "(dash to what the hammer hit, snap back to your afterimage). The cooldown starts when that time is over.",

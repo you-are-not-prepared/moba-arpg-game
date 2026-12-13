@@ -153,16 +153,17 @@ Every hero has a **passive**, a **signature spell** in **Q** from the start, and
 | **Mirela**, Rimeshaper | **Cold Front:** enemies within 1.5m of her ice are slowed 20% and take 10% more from her spells | **Ice Wall:** a wall of ice that blocks walking for both teams | **Frozen Ring** (a ring of ice traps whoever is inside) · **Glacier** (a wall that slides forward, pushing) · **Blizzard** |
 | **Ottar**, Snarewright | **Snare Mastery:** enemies caught in his traps are revealed for 4s and take 15% more from him | **Briar Trap:** a hidden trap that roots and hurts; up to 3 | **Killing Field** (6 armed traps round a spot) · **Deadfall** (a big hidden trap: area damage and stun) · **Overgrowth** |
 | **Wren**, Wind Sage (melee) | **Still Mind:** crowd control on her and allies within 6m is 20% shorter | **Changing Winds:** swap places with a hero; an enemy is hurt and slowed, an ally shielded | **Second Wind** (allies heal part of their missing health, move faster) · **Whirling Kick** (pushes enemies away, stuns where they land) · **Tempest** |
+| **Sable**, Skyhunter | **Steady Aim:** after standing still for 1s, +2m attack range and 15% more attack damage until she moves | **Long Draw:** hold to draw, release to fire; a full draw goes further, hits harder and passes through creeps and the first hero | **Horizon Shot** (a 30m shot after a 1.5s aim both teams see) · **Updraft** (leap back; the next Long Draw is full at once) · **Cyclone** |
+| **Varga**, Pyromancer | **Burnout:** Fervor (0-100) instead of mana: casting raises it, each point is 0.3% more spell damage, at 100 she burns out (no spells for 2.5s) | **Flare:** a fast fireball; at 60+ Fervor it leaves the ground burning | **Supernova** (a blast round her, 1% more per Fervor, then Fervor 0) · **Wildfire** (6s: can't burn out, double bonus) · **Meteor** |
+| **Fen**, Wildheart (melee) | **Wild Shape:** a tough Bear (less damage taken, regenerates, slower) or a quick Wolf (faster attacks and moves, more damage taken) | **Shift:** Bear: Maul (a slowing slam); Wolf: Lunge Bite (a dash and root); then he changes form | **Primal Fury** (both forms, Shift every 2s) · **Thornhide** (attacks on him hurt the attacker) · **Bramble Ring** |
 
 **Shared ultimates** (by base damage type and range; they take the hero's look):
 
-| Physical, ranged | Physical, melee | Lightning, ranged | Lightning, melee | Fire, ranged | Fire, melee | Air, melee | Frost, melee | Frost, ranged | Nature, ranged |
-|---|---|---|---|---|---|---|---|---|---|
-| Arrow Storm: a wide area, slows | Whirlwind: hits all around twice a second, +15% speed | Thunderstrike: an area stun | Stormbreak: an area stun, then static that arcs for 3s | Meteor: a big area, burns | Inferno: a burning aura | Tempest: winds all around for 4s, 30% slow | Frost Nova: a burst all around, 3 Chill (a 35% slow without Permafrost) | Blizzard: a wide area for 4-5s, 40% slow | Overgrowth: roots an area |
+| Physical, ranged | Physical, melee | Lightning, ranged | Lightning, melee | Fire, ranged | Fire, melee | Air, ranged | Air, melee | Frost, melee | Frost, ranged | Nature, ranged | Nature, melee |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Arrow Storm: a wide area, slows | Whirlwind: hits all around twice a second, +15% speed | Thunderstrike: an area stun | Stormbreak: an area stun, then static that arcs for 3s | Meteor: a big area, burns | Inferno: a burning aura | Cyclone: a wide area after a moment, 50% slow | Tempest: winds all around for 4s, 30% slow | Frost Nova: a burst all around, 3 Chill (a 35% slow without Permafrost) | Blizzard: a wide area for 4-5s, 40% slow | Overgrowth: roots an area | Bramble Ring: a 4m ring for 4s; crossing it hurts and roots |
 
-Cyclone (Air, ranged) stays in the game for a future ranged Air hero.
-
-The kits are built in `Assets/_Project/Editor/GameBuilder.Kits.cs` (signatures, new and shared ultimates) and `GameBuilder.cs` (the original ultimates); the second ten heroes, their spells and trees in `GameBuilder.HeroesRound2.cs` and `GameBuilder.HeroesRound2Walls.cs`.
+The kits are built in `Assets/_Project/Editor/GameBuilder.Kits.cs` (signatures, new and shared ultimates) and `GameBuilder.cs` (the original ultimates); the second ten heroes, their spells and trees in `GameBuilder.HeroesRound2.cs`, `GameBuilder.HeroesRound2Walls.cs` and `GameBuilder.HeroesRound2Shapes.cs`.
 
 Building blocks the heroes added (the shop spells added more, below): **slows** (a status like stun and burn, shown as an icy border on health bars), **ground zones** (`ZoneSpell`: warning ring, freeze, slow, damage, ally healing and speed), a **leap** (`LeapSpell`), **chain lightning** on spell hits, timed buffs (`SpellStorm`, `StormCloud`, `BurningBlades`, and the generic `BuffSpell`/`Buff`: attack speed, range, movement speed, damage reduction, Heat), self-centred auras (`AuraSpell`), heals (`HealSpell`: one ally or everyone around), incoming damage reduction (`Unit.incomingDamageMultiplier`), and `SpellEvents.Hit` for passives that react to spell hits. Projectile spells can also slow, chain and refund cooldowns; Burst can stun, slow, burn and fire several blasts in a line; melee spells can stun, execute, slow, add Heat and add Chill.
 - **Chill** (`Chill`, from Ilsa's `PermafrostPassive`): stacks that slow a little more each, shown as frost pips under the health bar; enough of them freeze the target (a stun), then it can't be chilled for 4s.
@@ -185,6 +186,9 @@ Building blocks the heroes added (the shop spells added more, below): **slows** 
 - **Hidden traps** (`Trap`, Ottar's `TrapSpell`): arm after a moment, then wait for an enemy hero (Briar: or monster); his team sees them, enemies only within 1.5m (`WorldLook` Trap). Bots never see them.
 - **Swaps** (Wren's `SwapSpell`): two heroes trade places at once (`DashSpell.SnapTo` on both).
 - **Crowd-control reduction** (Wren's `StillMindPassive`, read by `CrowdControl.Duration`).
+- **Hold to charge** (Sable's `LongDrawSpell`, `AbilityDefinition.HoldToCharge`): the key press starts it and opens the slot's recast; `HeroController` sends the recast at the cursor when the key comes up.
+- **Fervor instead of mana** (Varga's `BurnoutPassive`): `AbilityCaster.UseFervor` turns the mana pool into Fervor, which casting fills; burned out blocks casting (synced in the hero bits).
+- **Forms** (Fen's `WildShapePassive`, `ShiftSpell`): a kept-up buff per form, changed by Shift; the form reaches clients in the hero bits.
 
 Melee heroes and creeps show each attack as a swing: the model lunges at the target while a slash arc sweeps across in front (`MeleeSwing`, shader `Moba/MeleeSlash`). On the game server, every player sees it.
 
@@ -207,7 +211,8 @@ Spells and ultimates deal one of six damage types: **Fire, Frost, Nature, Lightn
 | Dagna | Physical | Eira | Frost |
 | Halvard | Lightning | Calla | Nature |
 | Mirela | Frost | Ottar | Nature |
-| Wren | Air | | |
+| Wren | Air | Sable | Air |
+| Varga | Fire | Fen | Nature |
 
 The numbers are in `GameBuilder.Heroes()` (`Res(...)`, `Colors(...)`); the cycle and type colours in `Scripts/DamageTypes.cs`.
 

@@ -52,7 +52,8 @@ namespace Moba.Abilities
             {
                 Stun = stunSeconds > 0f ? stunSeconds + HeroAscension.StunBonusOf(caster) : 0f,
                 Slow = slow,
-                SlowSeconds = slowSeconds,
+                // A Duration talent on the ultimate (Cyclone) makes its slow last longer.
+                SlowSeconds = slowSeconds + (context.Slot == AbilityCaster.UltimateSlot ? HeroAscension.DurationBonusOf(caster) : 0f),
                 InnerRadius = innerRadius,
                 InnerStun = innerStun > 0f ? innerStun + HeroAscension.StunBonusOf(caster) : 0f,
             };

@@ -2,7 +2,7 @@
 
 A melee support who moves people: she pulls an ally out of a fight, or drags an enemy into hers.
 
-**Source files:** `Assets/_Project/Editor/GameBuilder.HeroesRound2.cs` (hero spec, spells, ascension tree); in `Assets/_Project/Scripts/`: `Heroes/StillMindPassive.cs`, `Statuses/CrowdControl.cs` (`Duration`), `Abilities/SwapSpell.cs`, `Abilities/ShieldAllySpell.cs`, `Abilities/PulseZoneSpell.cs` (push), `Match/HeroDefinition.cs` (`ApplyTo`), `Heroes/HeroAscension.cs`
+**Source files:** `Assets/_Project/Editor/GameBuilder.HeroesRound2Walls.cs` (hero spec, spells, ascension tree); in `Assets/_Project/Scripts/`: `Heroes/StillMindPassive.cs`, `Statuses/CrowdControl.cs` (`Duration`), `Abilities/SwapSpell.cs`, `Abilities/ShieldAllySpell.cs`, `Abilities/PulseZoneSpell.cs` (push), `Match/HeroDefinition.cs` (`ApplyTo`), `Heroes/HeroAscension.cs`
 
 ## Kit
 

@@ -94,6 +94,9 @@ namespace Moba.Abilities
         // Cast range for this caster (talents can add to it).
         public virtual float RangeFor(Unit caster) => range;
 
+        // Hold to charge (Long Draw): the key press starts it, the key release casts the slot again (its recast) at the cursor.
+        public virtual bool HoldToCharge => false;
+
         // Rank- and mod-aware summary for tooltips, e.g. "85 fire damage in a 2.5m radius".
         public virtual string Describe(int rank, in SpellModifiers modifiers) => "";
 

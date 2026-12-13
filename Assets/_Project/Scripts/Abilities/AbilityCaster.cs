@@ -83,6 +83,18 @@ namespace Moba.Abilities
 
         public float Mana { get; private set; }
 
+        // Varga: her "mana" is Fervor (BurnoutPassive). Casting adds half the cost instead of paying it, nothing
+        // restores it, and burning out blocks casting. Null for everyone else.
+        BurnoutPassive _fervor;
+        public bool UsesFervor => _fervor != null;
+        public void UseFervor(BurnoutPassive fervor)
+        {
+            _fervor = fervor;
+            Mana = 0f;
+        }
+        // Fervor only (BurnoutPassive): sets the pool directly.
+        public void SetFervor(float value) => Mana = Mathf.Clamp(value, 0f, maxMana);
+
         // Cheat menu: casts cost no mana.
         public bool NoManaCost { get; set; }
 
@@ -159,7 +171,7 @@ namespace Moba.Abilities
                 if (!_chargesFromServer) TickCharges(s, MaxChargesOf(i));
             }
 
-            if (_unit.IsAlive) Mana = Mathf.Min(maxMana, Mana + manaRegenPerSecond * Time.deltaTime);
+            if (_unit.IsAlive && _fervor == null) Mana = Mathf.Min(maxMana, Mana + manaRegenPerSecond * Time.deltaTime);
         }
 
         public Slot GetSlot(int index) => slots[index];
@@ -242,6 +254,14 @@ namespace Moba.Abilities
         }
 
         public bool HasRecast(int index) => slots[index].recastRemaining > 0f;
+
+        // The slot's running cooldown is at most `seconds` (Primal Fury's Shift).
+        public void LimitCooldown(int index, float seconds)
+        {
+            Slot s = slots[index];
+            if (s.cooldownRemaining > seconds) s.cooldownRemaining = seconds;
+            if (s.recastCooldown > seconds) s.recastCooldown = seconds;
+        }
 
         // Closes the window without the second part (it timed out, or the spell gave up on it) and starts the cooldown.
         public void CloseRecast(int index)
@@ -429,7 +449,8 @@ namespace Moba.Abilities
             if (s.rank <= 0) return CastBlock.NotLearned;
             if (s.ability.IsPassive) return CastBlock.Passive;
             if (s.cooldownRemaining > 0f) return CastBlock.OnCooldown;
-            if (!NoManaCost && Mana < ManaCostOf(index)) return CastBlock.NotEnoughMana;
+            if (_fervor != null) { if (_fervor.BurnedOut) return CastBlock.Silenced; }
+            else if (!NoManaCost && Mana < ManaCostOf(index)) return CastBlock.NotEnoughMana;
             return CastBlock.None;
         }
 
@@ -480,7 +501,8 @@ namespace Moba.Abilities
             if (!InCastRange(index, point, target)) return false;
 
             SpellModifiers m = BuildModifiers(index);
-            if (!NoManaCost) Mana -= ManaCostOf(index);
+            if (_fervor != null) _fervor.Add(NoManaCost ? 0f : ManaCostOf(index) * BurnoutPassive.FervorPerMana);
+            else if (!NoManaCost) Mana -= ManaCostOf(index);
             float ultimate = index == UltimateSlot ? ultimateCooldownMultiplier : 1f;
             float baseCooldown = a.Cooldown(s.rank) - (string.IsNullOrEmpty(a.cooldownHook) ? 0f : HeroAscension.Hook(_unit, a.cooldownHook));
             float cooldown = NoCooldowns ? 0f : Mathf.Max(0.5f, baseCooldown) * cooldownMultiplier * ultimate * Mathf.Max(0.1f, 1f + m.cooldownBonus);
@@ -553,14 +575,18 @@ namespace Moba.Abilities
             Mana = Mathf.Clamp(mana, 0f, max);
         }
 
-        public void RestoreMana() => Mana = maxMana;
+        public void RestoreMana() { if (_fervor == null) Mana = maxMana; }
 
-        public void RestoreMana(float amount) => Mana = Mathf.Min(maxMana, Mana + amount);
+        // Gives back what casting the slot just cost (a spell that turned out free: Primal Fury's Shift).
+        public void RestoreManaSpent(int index) { if (_fervor == null && !NoManaCost) Mana = Mathf.Min(maxMana, Mana + ManaCostOf(index)); }
+
+        public void RestoreMana(float amount) { if (_fervor == null) Mana = Mathf.Min(maxMana, Mana + amount); }
 
         public void SpendMana(float amount) => Mana = Mathf.Max(0f, Mana - amount);
 
         public void AddMaxMana(float amount)
         {
+            if (_fervor != null) return;
             maxMana += amount;
             Mana += amount;
         }

@@ -34,6 +34,7 @@ namespace Moba.Abilities
 
         [Header("On hit")]
         public float stunSeconds;
+        [Tooltip("Seconds the targets can't move (Lunge Bite).")] public float rootSeconds;
         [Tooltip("Bonus damage: this fraction of the target's missing health.")]
         public float executeFraction;
         [Tooltip("Heat the caster gains when the spell hits anything (Kindled Blade).")]
@@ -74,6 +75,7 @@ namespace Moba.Abilities
             var effects = new SpellHitEffects
             {
                 Stun = stunSeconds > 0f ? stunSeconds + HeroAscension.StunBonusOf(caster) : 0f,
+                Root = rootSeconds,
                 Execute = executeFraction,
                 Weaken = weaken,
                 WeakenSeconds = weakenSeconds,
@@ -166,6 +168,7 @@ namespace Moba.Abilities
             };
             if (windup > 0f) parts.Add($"{windup:0.##}s wind-up");
             if (stunSeconds > 0f) parts.Add($"stuns for {stunSeconds:0.##}s");
+            if (rootSeconds > 0f) parts.Add($"roots for {rootSeconds:0.##}s");
             if (executeFraction > 0f) parts.Add($"+{executeFraction * 100f:0}% of the target's missing health");
             if (heatStacks > 0) parts.Add($"+{heatStacks} Heat on hit");
             if (chillStacks > 0) parts.Add($"+{chillStacks} Chill (Permafrost; otherwise slows {slow * 100f:0}% for {slowSeconds:0.#}s)");
