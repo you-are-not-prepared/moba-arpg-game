@@ -501,8 +501,10 @@ namespace Moba.Abilities
             if (!InCastRange(index, point, target)) return false;
 
             SpellModifiers m = BuildModifiers(index);
-            if (_fervor != null) _fervor.Add(NoManaCost ? 0f : ManaCostOf(index) * BurnoutPassive.FervorPerMana);
-            else if (!NoManaCost) Mana -= ManaCostOf(index);
+            // Fervor is added after the spell runs, so it sees the Fervor it was cast at and Wildfire's marker is
+            // already on when its own Fervor lands.
+            float fervorGain = _fervor != null && !NoManaCost ? ManaCostOf(index) * BurnoutPassive.FervorPerMana : 0f;
+            if (_fervor == null && !NoManaCost) Mana -= ManaCostOf(index);
             float ultimate = index == UltimateSlot ? ultimateCooldownMultiplier : 1f;
             float baseCooldown = a.Cooldown(s.rank) - (string.IsNullOrEmpty(a.cooldownHook) ? 0f : HeroAscension.Hook(_unit, a.cooldownHook));
             float cooldown = NoCooldowns ? 0f : Mathf.Max(0.5f, baseCooldown) * cooldownMultiplier * ultimate * Mathf.Max(0.1f, 1f + m.cooldownBonus);
@@ -524,6 +526,7 @@ namespace Moba.Abilities
             Vision.Expose(_unit);
             var context = new AbilityCastContext(_unit, this, index, s.rank, point, target, m);
             a.Execute(context);
+            if (_fervor != null) _fervor.Add(fervorGain);
             Casted?.Invoke(index);
             AfterCast(a, context);
             return true;

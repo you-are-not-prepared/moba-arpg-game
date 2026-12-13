@@ -3,8 +3,9 @@ using UnityEngine;
 
 namespace Moba.Abilities
 {
-    // Varga's Flare: a projectile that explodes; cast at `groundFervor` Fervor or more, it also leaves burning ground
-    // where it hits (`groundDps` × the hit's damage multiplier for `groundSeconds`, `groundRadius`).
+    // Varga's Flare: a projectile that explodes. Cast at `groundFervor` Fervor or more (counted before its own Fervor is
+    // added), it also leaves burning ground where it hits: `groundFraction` of its damage a second, for `groundSeconds`,
+    // within `groundRadius`.
     [CreateAssetMenu(menuName = "MOBA/Spells/Flare Spell", fileName = "FlareSpell")]
     public class FlareSpell : ProjectileSpell
     {
