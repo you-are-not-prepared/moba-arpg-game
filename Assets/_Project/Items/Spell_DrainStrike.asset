@@ -55,6 +55,7 @@ MonoBehaviour:
   - 55
   - 60
   charges: 0
+  cooldownHook: 
   damageByRank:
   - 80
   - 120

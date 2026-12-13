@@ -160,6 +160,30 @@ namespace Moba.UI
             },
             new()
             {
+                Id = "unstoppable", Name = "Unstoppable", Glyph = "UN", Summary = "Nothing holds you",
+                Text = "An Unstoppable hero can't be stunned, rooted, slowed, taunted, silenced, chilled, tethered, pushed or " +
+                       "pulled, and any of those already on it end. Damage, burns and weaken still land. A bronze ring shows it.",
+            },
+            new()
+            {
+                Id = "tethers", Name = "Tethers", Glyph = "TE", Summary = "Get away in time",
+                Text = "A tether is a crackling line between a hero and an enemy. If the enemy stays close until it runs out, " +
+                       "something happens (a stun); if the enemy gets far enough away, it snaps. Cleanse and Unstoppable break it.",
+            },
+            new()
+            {
+                Id = "cleanse", Name = "Cleanse", Glyph = "CL", Summary = "Washed clean",
+                Text = "A cleanse removes stuns, roots, slows, taunts, silence, Chill, tethers, burns, bleeds and weaken from " +
+                       "an ally at once. Damage already dealt stays dealt.",
+            },
+            new()
+            {
+                Id = "recast", Name = "Recast", Glyph = "RC", Summary = "The second part",
+                Text = "Some spells can be cast a second time for a few seconds after the first, to do their second part " +
+                       "(dash to what the hammer hit, snap back to your afterimage). The cooldown starts when that time is over.",
+            },
+            new()
+            {
                 Id = "respawn", Name = "Fountain and respawn", Glyph = "FR", Summary = "Back in the fight",
                 Text = "Standing in your base restores health and mana quickly. Dead heroes respawn there after 5 seconds.",
             },

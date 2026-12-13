@@ -38,6 +38,16 @@ namespace Moba
             burn.enabled = burning;
         }
 
+        public static bool Clear(Unit unit)
+        {
+            if (!IsBurning(unit)) return false;
+            Burning burn = unit.GetComponent<Burning>();
+            burn._remaining = 0f;
+            burn._pending = 0f;
+            burn.enabled = false;
+            return true;
+        }
+
         public static bool IsBurning(Unit unit) =>
             unit != null && unit.TryGetComponent(out Burning burn) && burn.enabled && burn._remaining > 0f;
 

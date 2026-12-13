@@ -67,6 +67,7 @@ MonoBehaviour:
   markDamageBonus: 0.12
   echoFraction: 0
   echoDelay: 1.5
+  passiveKind: 0
   ascension:
     paths:
     - ultimate: {fileID: 11400000, guid: 7bd2db61be6dec244ba12523ec7649a7, type: 2}
@@ -118,6 +119,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       second:
       - id: kael_a1
         name: Crushing Skybreaker Arrow
@@ -165,6 +167,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       - id: kael_a2
         name: Empowered Skybreaker Arrow
         flavor: 'Quick hands: 15% more attack speed.'
@@ -211,6 +214,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       third:
       - id: kael_a3
         name: Mighty Skybreaker Arrow
@@ -258,6 +262,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       - id: kael_a4
         name: Ever-Ready Skybreaker Arrow
         flavor: 'Hunter''s Mark: marked heroes take another 8% more from you.'
@@ -304,6 +309,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
     - ultimate: {fileID: 11400000, guid: 2b99c3432877b6841aed48c82f70a917, type: 2}
       root:
         id: kael_b
@@ -353,6 +359,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       second:
       - id: kael_b1
         name: Lasting Hawk Eye
@@ -400,6 +407,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       - id: kael_b2
         name: Swift Hawk Eye
         flavor: 'Quick hands: 15% more attack speed.'
@@ -446,6 +454,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       third:
       - id: kael_b3
         name: Endless Hawk Eye
@@ -493,6 +502,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       - id: kael_b4
         name: Ever-Ready Hawk Eye
         flavor: 'Hunter''s Mark: marked heroes take another 8% more from you.'
@@ -539,6 +549,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
     - ultimate: {fileID: 11400000, guid: 25bd07efaeef9c34da3a7eda8f07a324, type: 2}
       root:
         id: kael_c
@@ -588,6 +599,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       second:
       - id: kael_c1
         name: Wide Arrow Storm
@@ -635,6 +647,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       - id: kael_c2
         name: Empowered Arrow Storm
         flavor: 'Quick hands: 15% more attack speed.'
@@ -681,6 +694,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       third:
       - id: kael_c3
         name: Sweeping Arrow Storm
@@ -728,6 +742,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       - id: kael_c4
         name: Mighty Arrow Storm
         flavor: 'Hunter''s Mark: marked heroes take another 8% more from you.'
@@ -774,4 +789,5 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
   signature: {fileID: 11400000, guid: 635a2e86736471945a8188c8c31f06a4, type: 2}

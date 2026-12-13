@@ -15,10 +15,21 @@ namespace Moba
         {
             if (target == null || !target.IsAlive || source == null || duration <= 0f) return;
             if (target.IsStructure) return;
+            duration = CrowdControl.Duration(target, duration);
+            if (duration <= 0f) return;
             Taunt taunt = Get(target);
             taunt._source = source;
             taunt._remaining = duration;
             taunt.enabled = true;
+        }
+
+        public static bool Clear(Unit unit)
+        {
+            if (!IsTaunted(unit)) return false;
+            Taunt taunt = unit.GetComponent<Taunt>();
+            taunt._remaining = 0f;
+            taunt.enabled = false;
+            return true;
         }
 
         public static bool IsTaunted(Unit unit) =>

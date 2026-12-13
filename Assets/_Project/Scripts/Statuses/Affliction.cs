@@ -64,6 +64,15 @@ namespace Moba
             a.enabled = true;
         }
 
+        public static bool Clear(Unit unit)
+        {
+            if (!IsAfflicted(unit) || unit.GetComponent<Affliction>()._fromServer) return false;
+            Affliction a = unit.GetComponent<Affliction>();
+            a._entries.Clear();
+            a.enabled = false;
+            return true;
+        }
+
         // How many stacks of `key` the unit has.
         public static int Stacks(Unit unit, string key)
         {

@@ -54,6 +54,7 @@ MonoBehaviour:
   - 62
   - 66
   charges: 0
+  cooldownHook: 
   healByRank:
   - 80
   - 110

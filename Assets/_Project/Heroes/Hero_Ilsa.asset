@@ -66,6 +66,7 @@ MonoBehaviour:
   markDamageBonus: 0.12
   echoFraction: 0
   echoDelay: 1.5
+  passiveKind: 0
   ascension:
     paths:
     - ultimate: {fileID: 11400000, guid: 2fb1c5d4e6ef53b4186073acf6ef1280, type: 2}
@@ -117,6 +118,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       second:
       - id: ilsa_a1
         name: Crushing Glacial Prison
@@ -164,6 +166,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       - id: ilsa_a2
         name: Wide Glacial Prison
         flavor: 'Deep Freeze: her freezes and stuns last 0.5s longer.'
@@ -210,6 +213,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       third:
       - id: ilsa_a3
         name: Paralyzing Glacial Prison
@@ -257,6 +261,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       - id: ilsa_a4
         name: Ever-Ready Glacial Prison
         flavor: 'Permafrost: enemies freeze at 1 less Chill.'
@@ -303,6 +308,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
     - ultimate: {fileID: 11400000, guid: e969f4accc16a0e4db57c9fa40b5ba1a, type: 2}
       root:
         id: ilsa_b
@@ -352,6 +358,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       second:
       - id: ilsa_b1
         name: Crushing Avalanche
@@ -399,6 +406,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       - id: ilsa_b2
         name: Empowered Avalanche
         flavor: 'Deep Freeze: her freezes and stuns last 0.5s longer.'
@@ -445,6 +453,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       third:
       - id: ilsa_b3
         name: Paralyzing Avalanche
@@ -492,6 +501,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       - id: ilsa_b4
         name: Mighty Avalanche
         flavor: 'Permafrost: enemies freeze at 1 less Chill.'
@@ -538,6 +548,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
     - ultimate: {fileID: 11400000, guid: c99e11d31aeb71c49b3090d8860873bc, type: 2}
       root:
         id: ilsa_c
@@ -587,6 +598,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       second:
       - id: ilsa_c1
         name: Wide Frost Nova
@@ -634,6 +646,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       - id: ilsa_c2
         name: Empowered Frost Nova
         flavor: 'Deep Freeze: her freezes and stuns last 0.5s longer.'
@@ -680,6 +693,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       third:
       - id: ilsa_c3
         name: Sweeping Frost Nova
@@ -727,6 +741,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       - id: ilsa_c4
         name: Mighty Frost Nova
         flavor: 'Permafrost: enemies freeze at 1 less Chill.'
@@ -773,4 +788,5 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
   signature: {fileID: 11400000, guid: d4184bbd5272fe145a8f45f03e9544ac, type: 2}

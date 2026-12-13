@@ -14,9 +14,19 @@ namespace Moba
         {
             if (target == null || !target.IsAlive || duration <= 0f) return;
             if (target.IsStructure) return;
+            duration = CrowdControl.Duration(target, duration);
+            if (duration <= 0f) return;
             Root root = Get(target);
             root._remaining = Mathf.Max(root._remaining, duration);
             root.enabled = true;
+        }
+
+        public static bool Clear(Unit unit)
+        {
+            if (!IsRooted(unit)) return false;
+            unit.GetComponent<Root>().enabled = false;
+            unit.GetComponent<Root>()._remaining = 0f;
+            return true;
         }
 
         public static bool IsRooted(Unit unit) =>

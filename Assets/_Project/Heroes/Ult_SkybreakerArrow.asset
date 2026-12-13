@@ -49,6 +49,7 @@ MonoBehaviour:
   manaCostByRank:
   - 100
   charges: 0
+  cooldownHook: 
   baseDamage: 200
   damagePerRank: 100
   explosionRadius: 0

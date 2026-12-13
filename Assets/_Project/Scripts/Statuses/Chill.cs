@@ -26,7 +26,8 @@ namespace Moba
             float freezeSeconds, float immuneSeconds)
         {
             if (target == null || !target.IsAlive || stacks <= 0) return false;
-            if (target.IsStructure) return false;
+            if (target.IsStructure || Unstoppable.IsUnstoppable(target)) return false;
+            seconds = CrowdControl.Duration(target, seconds);
             if (!target.TryGetComponent(out Chill chill)) chill = target.gameObject.AddComponent<Chill>();
             if (chill.enabled && chill._immune > 0f) return false;
             if (!chill.enabled) chill._stacks = 0;
@@ -49,6 +50,17 @@ namespace Moba
             Slow.Limit(target, freezeSeconds);
             SpellLook.Play(SpellLookKind.Burst, DamageType.Frost, caster, target.transform.position, target.transform.forward,
                 target.radius + 0.6f, 0f);
+            return true;
+        }
+
+        public static bool Clear(Unit unit)
+        {
+            if (StacksOf(unit) <= 0 || unit.GetComponent<Chill>()._fromServer) return false;
+            Chill chill = unit.GetComponent<Chill>();
+            chill._stacks = 0;
+            chill._remaining = 0f;
+            chill._immune = 0f;
+            chill.enabled = false;
             return true;
         }
 

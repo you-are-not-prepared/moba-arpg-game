@@ -22,6 +22,7 @@ namespace Moba
             float burstFraction = 0f, float burstRadius = 0f)
         {
             if (target == null || !target.IsAlive || amount <= 0f || duration <= 0f) return;
+            amount *= RenewalPassive.Multiplier(caster, target);
             Shield s = Get(target);
             s._fromServer = false;
             s._caster = caster;

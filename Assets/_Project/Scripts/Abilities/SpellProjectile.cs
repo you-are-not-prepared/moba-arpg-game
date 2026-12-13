@@ -13,6 +13,8 @@ namespace Moba.Abilities
         public struct Payload
         {
             public Unit Caster;
+            // Called with the unit a projectile of this cast hits directly (forks and extra projectiles too).
+            public System.Action<Unit> OnDirectHit;
             public Team Team;
             public float Damage;
             public DamageType DamageType;
@@ -247,6 +249,7 @@ namespace Moba.Abilities
             if (_p.CooldownRefund > 0f && firstHit && _p.Caster != null && _p.Caster.TryGetComponent(out AbilityCaster abilities))
                 abilities.ReduceBasicCooldowns(_p.CooldownRefund);
             if (_p.PullToCaster && firstHit) Pull(hit);
+            if (firstHit) _p.OnDirectHit?.Invoke(hit);
 
             if (_p.Pierce)
             {

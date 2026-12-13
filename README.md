@@ -146,16 +146,20 @@ Every hero has a **passive**, a **signature spell** in **Q** from the start, and
 | **Ilsa**, Frostwarden (melee) | **Permafrost:** attacks and spell hits add Chill (6% slow each); 5 Chill freezes for 1s | **Frozen Strike:** a cone that adds 2 Chill | **Glacial Prison** (freeze area) · **Avalanche** (wide piercing stun) · **Frost Nova** |
 | **Maela**, Grovekeeper | Spell hits heal the nearest ally for 15% of the damage | **Mending Seed:** heals an allied hero | **Sanctuary** (healing grove) · **Second Bloom** (an ally survives a killing hit at 1 health and heals 30%) · **Overgrowth** |
 | **Corvin**, Stormcaller | Every 4th spell is charged and chains | **Storm Orbs:** 3 orbs circle him for 5s, each hits the first enemy it touches | **Thunderhead** (storm cloud) · **Chain Storm** (chains 5 times) · **Thunderstrike** |
+| **Dagna**, Ironclad (melee) | **Iron Will:** when a stun, root or taunt ends, Unstoppable for 2s (every 12s), 10% less damage while Unstoppable | **Rampage:** an Unstoppable charge; knocks enemies aside and stuns the first hero | **Siege Breaker** (Unstoppable leap, stun) · **Unstoppable Force** (Unstoppable, faster, attacks push) · **Whirlwind** |
+| **Halvard**, Stormhammer (melee) | **Live Wire:** spell hits tether him to the hero; if it stays within 6m for 2.5s, damage and a stun | **Storm Hammer:** a thrown hammer; recast to dash to what it hit | **High Voltage** (faster tethers, attacks arc) · **Storm Anchor** (tethers heroes to a spot, then pulls and stuns) · **Stormbreak** |
+| **Eira**, Frostblade (melee) | **Cold Steel:** +15% attack damage on slowed enemies, slows last longer | **Frostcut:** a slowing dash; recast to snap back to her afterimage | **Shatterpoint** (lunge, 3 cuts, snap back) · **Deep Winter** (faster attacks that slow and cleave) · **Frost Nova** |
+| **Calla**, Bloomcaller | **Renewal:** heals and shields on others 15% stronger; her cleanses heal 4% per effect removed | **Purifying Bloom:** cleanses an ally, then shields them | **Garden of Dawn** (healing, cleansing garden) · **Petal Storm** (shield and speed for allies around her) · **Overgrowth** |
 
 **Shared ultimates** (by base damage type and range; they take the hero's look):
 
-| Physical, ranged | Physical, melee | Lightning, ranged | Fire, ranged | Fire, melee | Air, melee | Frost, melee | Nature, ranged |
-|---|---|---|---|---|---|---|---|
-| Arrow Storm: a wide area, slows | Whirlwind: hits all around twice a second, +15% speed | Thunderstrike: an area stun | Meteor: a big area, burns | Inferno: a burning aura | Tempest: winds all around for 4s, 30% slow | Frost Nova: a burst all around, 3 Chill (a 35% slow without Permafrost) | Overgrowth: roots an area |
+| Physical, ranged | Physical, melee | Lightning, ranged | Lightning, melee | Fire, ranged | Fire, melee | Air, melee | Frost, melee | Nature, ranged |
+|---|---|---|---|---|---|---|---|---|
+| Arrow Storm: a wide area, slows | Whirlwind: hits all around twice a second, +15% speed | Thunderstrike: an area stun | Stormbreak: an area stun, then static that arcs for 3s | Meteor: a big area, burns | Inferno: a burning aura | Tempest: winds all around for 4s, 30% slow | Frost Nova: a burst all around, 3 Chill (a 35% slow without Permafrost) | Overgrowth: roots an area |
 
 Cyclone (Air, ranged) and Blizzard (Frost, ranged) stay in the game for a future ranged hero of those types.
 
-The kits are built in `Assets/_Project/Editor/GameBuilder.Kits.cs` (signatures, new and shared ultimates) and `GameBuilder.cs` (the original ultimates).
+The kits are built in `Assets/_Project/Editor/GameBuilder.Kits.cs` (signatures, new and shared ultimates) and `GameBuilder.cs` (the original ultimates); the second ten heroes, their spells and trees in `GameBuilder.HeroesRound2.cs`.
 
 Building blocks the heroes added (the shop spells added more, below): **slows** (a status like stun and burn, shown as an icy border on health bars), **ground zones** (`ZoneSpell`: warning ring, freeze, slow, damage, ally healing and speed), a **leap** (`LeapSpell`), **chain lightning** on spell hits, timed buffs (`SpellStorm`, `StormCloud`, `BurningBlades`, and the generic `BuffSpell`/`Buff`: attack speed, range, movement speed, damage reduction, Heat), self-centred auras (`AuraSpell`), heals (`HealSpell`: one ally or everyone around), incoming damage reduction (`Unit.incomingDamageMultiplier`), and `SpellEvents.Hit` for passives that react to spell hits. Projectile spells can also slow, chain and refund cooldowns; Burst can stun, slow, burn and fire several blasts in a line; melee spells can stun, execute, slow, add Heat and add Chill.
 - **Chill** (`Chill`, from Ilsa's `PermafrostPassive`): stacks that slow a little more each, shown as frost pips under the health bar; enough of them freeze the target (a stun), then it can't be chilled for 4s.
@@ -168,6 +172,12 @@ Building blocks the heroes added (the shop spells added more, below): **slows** 
 - **Orbiting orbs** (`StormOrbsSpell`, `OrbitingOrbs`): orbs circle the caster and hit the first enemy they touch; one cast for Static Charge. Clients get a look-only copy (`NetworkMatch.BroadcastOrbs`).
 - **Summons** (`DeployTurretSpell`, `Turret`, the `Summon_Turret` network prefab, `UnitKind.Summon`): a turret with its own health that shoots creeps and heroes; towers target it like a creep, and its kills count for its owner (`Turret.Credit`). It turns to face what it shoots, on game-server clients too.
 - **Spell charges** (`AbilityDefinition.charges`, Gale Step): the spell holds several casts, each recharging on its own; dots on the slot show the charges ready. Timed cooldown buffs (Eye of the Storm) make them recharge faster, and a talent can add one (`Talent.extraCharges`).
+- **Unstoppable** (`Unstoppable`, `CrowdControl`): blocks and ends stuns, roots, slows, taunts, silences, Chill, tethers and pushes; every crowd-control `Apply` asks `CrowdControl.Duration` first (which also applies Still Mind). A bronze ring.
+- **Tethers** (`Tether`, `WorldLook` link): a line from a source to a unit or a spot; it snaps beyond its range, and when it holds to the end its effect runs (Live Wire, Storm Anchor). Cleanse and Unstoppable break it.
+- **Cleanse** (`CrowdControl.Cleanse`, Calla's `ShieldAllySpell`, `PulseZoneSpell`): removes crowd control, tethers, burns, afflictions and weaken at once.
+- **Recast** (`AbilityCaster.OpenRecast`): after the first part, the slot casts a second part for a few seconds (instant, free) and the cooldown waits until it closes: Storm Hammer's dash, Frostcut's and Shatterpoint's snap back to the afterimage (`DashSpell.SnapTo`).
+- **Synced looks** (`WorldLook`, `NetworkMatch.BroadcastWorldLook`): tethers, afterimages, aim lines, walls, traps and rings that last a while, shown on every client. Hero-specific state (forms, Fervor) goes in `NetworkHero`'s hero bits (`IHeroState`).
+- **Talent hooks** (`TalentHook`, `HeroAscension.Hook`): a talent can carry named numbers (`"ironwill_seconds"`) that a passive or spell reads, for talents the standard upgrades don't cover.
 
 Melee heroes and creeps show each attack as a swing: the model lunges at the target while a slash arc sweeps across in front (`MeleeSwing`, shader `Moba/MeleeSlash`). On the game server, every player sees it.
 
@@ -187,6 +197,8 @@ Spells and ultimates deal one of six damage types: **Fire, Frost, Nature, Lightn
 | Brann | Fire | Ilsa | Frost |
 | Torvald | Physical | Maela | Nature |
 | Nyx | Physical | Corvin | Lightning |
+| Dagna | Physical | Eira | Frost |
+| Halvard | Lightning | Calla | Nature |
 
 The numbers are in `GameBuilder.Heroes()` (`Res(...)`, `Colors(...)`); the cycle and type colours in `Scripts/DamageTypes.cs`.
 

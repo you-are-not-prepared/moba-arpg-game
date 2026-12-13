@@ -284,6 +284,8 @@ namespace Moba.EditorTools
             // Cauterize: share of the hero's burn damage healed back (Oren). 0 = none.
             public float CauterizeFraction;
             public int MarkAttacks;
+            // Round-2 heroes' passives (components with their own numbers).
+            public HeroPassiveKind Passive;
             public bool Melee;
             // Fire, Frost, Nature, Lightning, Physical, Air (see Aff); the highest is the base damage type.
             public float[] Resistances = new float[DamageTypes.Count];
@@ -303,7 +305,15 @@ namespace Moba.EditorTools
 
         static Color Rgb(float r, float g, float b) => new(r, g, b);
 
-        static List<HeroSpec> Heroes() => new()
+        // The first ten (game#47), then the heroes of content round 2 (game#104, GameBuilder.HeroesRound2).
+        static List<HeroSpec> Heroes()
+        {
+            List<HeroSpec> heroes = FirstHeroes();
+            heroes.AddRange(RoundTwoHeroes());
+            return heroes;
+        }
+
+        static List<HeroSpec> FirstHeroes() => new()
         {
             new HeroSpec
             {
@@ -996,6 +1006,7 @@ namespace Moba.EditorTools
                 def.markAttacks = spec.MarkAttacks;
                 def.echoFraction = spec.EchoFraction;
                 def.cauterizeFraction = spec.CauterizeFraction;
+                def.passiveKind = spec.Passive;
                 def.resistances = spec.Resistances;
                 def.spellColors = spec.SpellColors ?? Colors(spec.Color, spec.Color, Color.white);
                 def.signature = spec.Signature?.Invoke(m);
