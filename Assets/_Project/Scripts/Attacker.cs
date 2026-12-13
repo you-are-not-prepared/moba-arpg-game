@@ -88,7 +88,8 @@ namespace Moba
                 // On the game server, clients see the shot too.
                 Net.NetworkMatch.Instance?.BroadcastProjectile(_self, target);
             }
-            Hit?.Invoke(target);
+            // A miss isn't a hit: no on-hit effects (Kindled Blade, Permafrost, attack bonuses).
+            if (!miss) Hit?.Invoke(target);
             return true;
         }
     }

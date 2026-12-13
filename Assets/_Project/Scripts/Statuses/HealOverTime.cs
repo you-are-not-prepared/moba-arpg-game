@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Moba
@@ -14,12 +15,11 @@ namespace Moba
         StatusRing _ring;
         bool _fromServer;
 
-        public static bool Has(Unit unit)
-        {
-            if (unit == null) return false;
-            foreach (HealOverTime h in unit.GetComponents<HealOverTime>()) if (h.enabled) return true;
-            return false;
-        }
+        // How many enabled heals each unit has (NetworkUnit asks every frame, so no component lookups).
+        static readonly Dictionary<Unit, int> s_Active = new();
+        static readonly List<HealOverTime> s_Found = new();
+
+        public static bool Has(Unit unit) => unit != null && s_Active.TryGetValue(unit, out int n) && n > 0;
 
         // Game-server clients: the ring shows for as long as the server says.
         public static void SetFromServer(Unit unit, bool on)
@@ -27,7 +27,8 @@ namespace Moba
             if (on == Has(unit)) return;
             if (!on)
             {
-                foreach (HealOverTime h in unit.GetComponents<HealOverTime>()) h.enabled = false;
+                unit.GetComponents(s_Found);
+                foreach (HealOverTime h in s_Found) h.enabled = false;
                 return;
             }
             HealOverTime hot = unit.TryGetComponent(out HealOverTime existing) ? existing : unit.gameObject.AddComponent<HealOverTime>();
@@ -39,7 +40,8 @@ namespace Moba
         {
             if (target == null || !target.IsAlive || perTick <= 0f || ticks <= 0) return;
             HealOverTime hot = null;
-            foreach (HealOverTime h in target.GetComponents<HealOverTime>()) if (h._key == key) hot = h;
+            target.GetComponents(s_Found);
+            foreach (HealOverTime h in s_Found) if (h._key == key) hot = h;
             if (hot == null) hot = target.gameObject.AddComponent<HealOverTime>();
             hot._key = key;
             hot._perTick = perTick;
@@ -55,8 +57,19 @@ namespace Moba
             _ring = new StatusRing(_unit, "Healing", new Color(0.45f, 1f, 0.55f, 1f), 0.35f, pulse: 0.1f);
         }
 
-        void OnEnable() => _ring?.Show(true);
-        void OnDisable() => _ring?.Show(false);
+        void OnEnable()
+        {
+            _ring?.Show(true);
+            if (_unit != null) s_Active[_unit] = (s_Active.TryGetValue(_unit, out int n) ? n : 0) + 1;
+        }
+
+        void OnDisable()
+        {
+            _ring?.Show(false);
+            if (_unit == null || !s_Active.TryGetValue(_unit, out int n)) return;
+            if (n <= 1) s_Active.Remove(_unit);
+            else s_Active[_unit] = n - 1;
+        }
 
         void Update()
         {
