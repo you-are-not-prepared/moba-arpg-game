@@ -32,6 +32,7 @@ namespace Moba.EditorTools
                 mod =>
                 {
                     Area(mod, HittingAreaSpells, damage: true);
+                    mod.requiredTraits = SpellTraits.AreaHits;
                     mod.epicentreBonus = 0.3f;
                     mod.epicentreInner = 0.4f;
                 }),
@@ -48,6 +49,7 @@ namespace Moba.EditorTools
                 mod =>
                 {
                     Area(mod, HittingAreaSpells, damage: true);
+                    mod.requiredTraits = SpellTraits.AreaHits;
                     mod.aftermathSlow = 0.25f;
                     mod.aftermathSeconds = 2f;
                 }),

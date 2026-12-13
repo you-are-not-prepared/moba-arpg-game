@@ -32,7 +32,7 @@ flowchart TD
 
 A mod acts on direct hits when it has a hit rider or a target bonus: Echo, Shockwave, Implosion, Brutal, Rupture, Sweep, Bloodthirst, Infused, Finisher, Opener, Duelist, Crippling, Concussive, Weakening, Detonate, Farshot, Epicentre, Aftermath, Follow-through, Marking, Culling, Mana Leech and Shieldbreaker.
 
-**Traits** are what a spell does beyond its tags (`AbilityDefinition.Traits`): **Cone** (Rend, Reap, Surge and the heroes' melee cones), **Delayed area** (the Burst spells: Eruption, Vortex, Wither, Null Field, Blinding Flash, and heroes' bursts), **Heals** (Mending Wave, Lifeline, Soul Link, and heroes' heals). A spell that deals no damage (Hex) takes no damage mods.
+**Traits** are what a spell does beyond its tags (`AbilityDefinition.Traits`): **Area hits** (its area hits go through `SpellArea` or do the same: Eruption, Vortex, Wither, Null Field, Blinding Flash, Surge, Dread, Riposte and the melee spells; Epicentre and Aftermath need it), **Cone** (Rend, Reap, Surge and the heroes' melee cones), **Delayed area** (the Burst spells: Eruption, Vortex, Wither, Null Field, Blinding Flash, and heroes' bursts), **Heals** (Mending Wave, Lifeline, Soul Link, and heroes' heals). A spell that deals no damage (Hex) takes no damage mods.
 
 ## How mods add up
 

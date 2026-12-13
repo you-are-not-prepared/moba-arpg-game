@@ -39,7 +39,7 @@ namespace Moba.Abilities
             areaRadius = radius;
         }
 
-        public override SpellTraits Traits => SpellTraits.DelayedArea;
+        public override SpellTraits Traits => SpellTraits.DelayedArea | SpellTraits.AreaHits;
 
         public float DamageAt(int rank) =>
             damageByRank is { Length: > 0 } ? damageByRank[Mathf.Clamp(rank - 1, 0, damageByRank.Length - 1)] : 0f;

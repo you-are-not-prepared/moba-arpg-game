@@ -47,7 +47,7 @@ namespace Moba.Abilities
             SpellArea.Aftermath(caster, from + dir * (caster.radius + length * 0.5f), length * 0.5f, m);
         }
 
-        public override SpellTraits Traits => SpellTraits.Cone;
+        public override SpellTraits Traits => SpellTraits.Cone | SpellTraits.AreaHits;
 
         public override string StatsText => Describe(1, SpellModifiers.None);
 

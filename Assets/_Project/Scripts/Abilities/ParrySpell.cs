@@ -10,6 +10,8 @@ namespace Moba.Abilities
     public class ParrySpell : AbilityDefinition
     {
         public float[] damageByRank = { 80f, 120f, 160f, 200f, 240f };
+
+        public override SpellTraits Traits => SpellTraits.AreaHits;
         public float stanceSeconds = 1f;
         [Tooltip("0.5 = half speed during the stance.")]
         public float slowDuringStance = 0.5f;

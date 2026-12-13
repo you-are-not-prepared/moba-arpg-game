@@ -14,6 +14,8 @@ namespace Moba.Abilities
         public override float IndicatorRange => radius;
         public float DamageAt(int rank) => ValueAt(damageByRank, rank);
 
+        public override SpellTraits Traits => SpellTraits.AreaHits;
+
         public override void Execute(in AbilityCastContext context)
         {
             Unit caster = context.Caster;
@@ -29,9 +31,12 @@ namespace Moba.Abilities
                 Vector3 d = u.transform.position - center;
                 d.y = 0f;
                 if (d.magnitude - u.radius - caster.radius > r) continue;
-                SpellHit.Deal(caster, u, damage, m, center);
+                // Epicentre: enemies close to the caster take more.
+                bool core = m.epicentreBonus > 0f && d.magnitude - caster.radius <= r * m.epicentreInner;
+                SpellHit.Deal(caster, u, core ? damage * (1f + m.epicentreBonus) : damage, m, center);
                 if (u.IsAlive) Fear.Apply(u, center, fear);
             }
+            SpellArea.Aftermath(caster, center, caster.radius + r, m);
         }
 
         public override string StatsText => Describe(1, SpellModifiers.None);

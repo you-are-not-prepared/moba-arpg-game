@@ -30,6 +30,8 @@ namespace Moba.Abilities
         DelayedArea = 1 << 1,
         // Heals someone (Mending Wave, Lifeline, Soul Link; Overflow).
         Heals = 1 << 2,
+        // Its area hits go through SpellArea or do the same (Epicentre, Aftermath).
+        AreaHits = 1 << 3,
     }
 
     // Once-per-cast bookkeeping the cast's hits share (a class, so every copy of the modifiers points at the same one).

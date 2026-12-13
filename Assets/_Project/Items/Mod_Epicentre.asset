@@ -24,7 +24,7 @@ MonoBehaviour:
   requiresDamage: 1
   requiresPointTarget: 0
   requiresDirectHits: 0
-  requiredTraits: 0
+  requiredTraits: 8
   worksWith: area spells that hit (not zones or auras)
   extraProjectiles: 0
   forkCount: 0
