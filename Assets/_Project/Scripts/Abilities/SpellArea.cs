@@ -32,6 +32,7 @@ namespace Moba.Abilities
         // Null Field: seconds of silence. Wither: seconds of less healing (Wither.HealingTaken).
         public float Silence;
         public float Wither;
+        public float Blind;
     }
 
     // Damage to every enemy in a circle, a cone or a line, as spells hit: each hit goes through SpellHit (damage bonuses,
@@ -108,6 +109,7 @@ namespace Moba.Abilities
             if (fx.Weaken > 0f) Weaken.Apply(u, fx.Weaken, fx.WeakenSeconds);
             if (fx.Silence > 0f) Silence.Apply(u, fx.Silence);
             if (fx.Wither > 0f) Wither.Apply(u, fx.Wither);
+            if (fx.Blind > 0f) Blind.Apply(u, fx.Blind);
             if (fx.AfflictTotal > 0f && fx.AfflictSeconds > 0f)
                 Affliction.Apply(u, caster, m.damageType, fx.AfflictTotal * m.damageMultiplier, fx.AfflictSeconds,
                     fx.AfflictKey ?? "spell", Mathf.Max(1, fx.AfflictStacks));

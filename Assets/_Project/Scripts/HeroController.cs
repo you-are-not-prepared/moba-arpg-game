@@ -136,6 +136,7 @@ namespace Moba
             if (_agent.isOnNavMesh) _agent.isStopped = stunned || Root.IsRooted(_unit);
             if (stunned)
             {
+                HandleBreakFreeKeys();
                 UpdateIndicators();
                 return;
             }
@@ -148,6 +149,7 @@ namespace Moba
                 _attackMoving = false;
                 _attackTarget = null;
                 if (!Net.NetSession.IsRemoteClient && _agent.isOnNavMesh) _agent.SetDestination(Fear.FleePoint(_unit));
+                HandleBreakFreeKeys();
                 UpdateIndicators();
                 return;
             }
@@ -161,6 +163,7 @@ namespace Moba
                 _attackMoving = false;
                 _attackTarget = taunter;
                 UpdateAttack();
+                HandleBreakFreeKeys();
                 UpdateIndicators();
                 return;
             }
@@ -361,6 +364,16 @@ namespace Moba
         }
 
         // ---------- Input ----------
+
+        // While stunned, feared or taunted the keys are ignored, except for a spell that breaks free (Purify).
+        void HandleBreakFreeKeys()
+        {
+            if (!isPlayer || !_unit.IsAlive || GameInput.Instance == null) return;
+            if (GameManager.Instance != null && (GameManager.Instance.IsOver || GameManager.Instance.IsPaused)) return;
+            for (int i = 0; i < AbilityCaster.SlotCount; i++)
+                if (GameInput.Instance.Abilities[i].WasPressedThisFrame() && _abilities.GetSlot(i).ability is { CastWhileDisabled: true })
+                    BeginCast(i);
+        }
 
         void HandleKeys()
         {

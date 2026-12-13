@@ -29,6 +29,7 @@ namespace Moba.Abilities
         public float[] silenceByRank = { 0f };
         [Tooltip("Wither: seconds the enemies hit get less from heals and shields.")]
         public float witherSeconds;
+        [Tooltip("Per rank: seconds the enemies hit are blinded, their attacks missing (Blinding Flash). 0 = none.")] public float[] blindByRank = { 0f };
 
         void Reset()
         {
@@ -62,6 +63,7 @@ namespace Moba.Abilities
                 InnerStun = innerStun > 0f ? innerStun + HeroAscension.StunBonusOf(caster) : 0f,
                 Silence = ValueAt(silenceByRank, context.Rank),
                 Wither = m.Duration(witherSeconds),
+                Blind = ValueAt(blindByRank, context.Rank),
             };
             Vector3 dir = context.Point - caster.transform.position;
             dir.y = 0f;
@@ -106,6 +108,7 @@ namespace Moba.Abilities
             if (pull) parts.Add("pulls enemies inside to the centre first");
             if (stunSeconds > 0f) parts.Add($"stuns for {stunSeconds:0.#}s");
             if (ValueAt(silenceByRank, rank) > 0f) parts.Add($"silences for {ValueAt(silenceByRank, rank):0.#}s");
+            if (ValueAt(blindByRank, rank) > 0f) parts.Add($"blinds for {ValueAt(blindByRank, rank):0.##}s: their attacks miss");
             if (witherSeconds > 0f) parts.Add($"withers for {m.Duration(witherSeconds):0.#}s: {(1f - Wither.HealingTaken) * 100f:0}% less from heals and shields");
             if (innerRadius > 0f) parts.Add($"stuns for {innerStun:0.#}s within {innerRadius:0.#}m of the centre");
             if (slow > 0f) parts.Add(innerRadius > 0f ? $"slows the rest {slow * 100f:0}% for {slowSeconds:0.#}s" : $"slows {slow * 100f:0}% for {slowSeconds:0.#}s");

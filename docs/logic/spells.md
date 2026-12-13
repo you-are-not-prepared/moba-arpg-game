@@ -1,13 +1,13 @@
 # Shop spells
 
-The 34 spells bought in the shop and cast from W and E (Q holds the hero's signature spell, see the [hero pages](README.md#heroes)). This page covers what every shop spell has, what each spell type does from cast to hit, and the numbers of each spell. Signature spells and ultimates are on the hero pages, and mods on [mods.md](mods.md).
+The 40 spells bought in the shop and cast from W and E (Q holds the hero's signature spell, see the [hero pages](README.md#heroes)). This page covers what every shop spell has, what each spell type does from cast to hit, and the numbers of each spell. Signature spells and ultimates are on the hero pages, and mods on [mods.md](mods.md).
 
-**Source files:** `Assets/_Project/Editor/GameBuilder.ShopSpells.cs` (the first 20 spells and their numbers) and `GameBuilder.ShopSpells2.cs` (the spells added in content round 2); in `Assets/_Project/Scripts/`: `Abilities/AbilityDefinition.cs`, `Abilities/AbilityCaster.cs` (ranks, sockets, casting), the spell types `Abilities/ProjectileSpell.cs`, `BurstSpell.cs`, `MeleeSpell.cs`, `ZoneSpell.cs`, `ChargeSpell.cs`, `ChargedSpell.cs`, `SurgeSpell.cs`, `BarrageSpell.cs`, `LeashSpell.cs`, `LatchSpell.cs`, `DreadSpell.cs`, `AuraSpell.cs`, `BuffSpell.cs`, `TauntSpell.cs`, `BlinkStrikeSpell.cs`, `ParrySpell.cs`, `StrikeSpell.cs`, `ShieldSpell.cs`, `RallySpell.cs`, `EmpowerSpell.cs`, `StealthSpell.cs`, and what they use: `Abilities/SpellProjectile.cs`, `SpellArea.cs`, `SpellHit.cs`, `GroundZone.cs`, `Statuses/Affliction.cs`, `AttackBonus.cs`, `Parry.cs`, `Shield.cs`, `Stealth.cs`, `Taunt.cs`, `Root.cs`, `Silence.cs`, `Tether.cs`, `TimedStatus.cs`, `Wither.cs`, `Hex.cs`, `Fear.cs`, `Heroes/AttackRiders.cs` (thorns)
+**Source files:** `Assets/_Project/Editor/GameBuilder.ShopSpells.cs` (the first 20 spells and their numbers) and `GameBuilder.ShopSpells2.cs` (the spells added in content round 2); in `Assets/_Project/Scripts/`: `Abilities/AbilityDefinition.cs`, `Abilities/AbilityCaster.cs` (ranks, sockets, casting), the spell types `Abilities/ProjectileSpell.cs`, `BurstSpell.cs`, `MeleeSpell.cs`, `ZoneSpell.cs`, `ChargeSpell.cs`, `ChargedSpell.cs`, `SurgeSpell.cs`, `BarrageSpell.cs`, `LeashSpell.cs`, `LatchSpell.cs`, `DreadSpell.cs`, `AuraSpell.cs`, `BuffSpell.cs`, `BlinkSpell.cs`, `PurifySpell.cs`, `LifelineSpell.cs`, `SoulLinkSpell.cs`, `SentrySpell.cs`, `TauntSpell.cs`, `BlinkStrikeSpell.cs`, `ParrySpell.cs`, `StrikeSpell.cs`, `ShieldSpell.cs`, `RallySpell.cs`, `EmpowerSpell.cs`, `StealthSpell.cs`, and what they use: `Abilities/SpellProjectile.cs`, `SpellArea.cs`, `SpellHit.cs`, `GroundZone.cs`, `Statuses/Affliction.cs`, `AttackBonus.cs`, `Parry.cs`, `Shield.cs`, `Stealth.cs`, `Taunt.cs`, `Root.cs`, `Silence.cs`, `Tether.cs`, `TimedStatus.cs`, `Wither.cs`, `Hex.cs`, `Fear.cs`, `Blind.cs`, `HealOverTime.cs`, `SoulLink.cs`, `Heroes/AttackRiders.cs` (thorns), `Heroes/SentryWard.cs`
 
 ## What every shop spell has
 
 - **Adaptive:** it deals the caster's base damage type and takes a name per type ("Bolt" is a Firebolt for a Fire hero, an Arrow for a Physical one; see [Names per damage type](#names-per-damage-type)) and the hero's colours.
-- **Type effect:** most spells' direct hits also get the damage type's effect (Fire burns, Frost slows...; see [damage.md](damage.md#type-effects-spells-with-typeeffects-on)). Miasma, Challenge, Ward, Rally, Empower, Vanish, Hex, Whirl and Spiked Guard don't.
+- **Type effect:** most spells' direct hits also get the damage type's effect (Fire burns, Frost slows...; see [damage.md](damage.md#type-effects-spells-with-typeeffects-on)). Miasma, Challenge, Ward, Rally, Empower, Vanish, Hex, Whirl and Spiked Guard don't, nor do the spells without damage (Blink, Purify, Lifeline, Soul Link, Sentry).
 - **Ranks 1 to 5,** learned with skill points at hero levels 1, 3, 5, 7 and 9. Damage, cooldown and mana change per rank; the tables below give rank 1 → rank 5.
 - **Targeting:** at a point on the ground, on a unit (an enemy or an ally), or instant (on key press).
 - **Tags:** Projectile, Area, Melee, Duration, Movement, Ally. They decide which mods work with the spell ([mods.md](mods.md)), and a root blocks spells with Movement.
@@ -97,23 +97,24 @@ flowchart TD
     F -->|yes| P["Each one hit is pushed 1.5 m away"]
 
 
-### Burst: Eruption, Vortex, Wither, Null Field
+### Burst: Eruption, Vortex, Wither, Null Field, Blinding Flash
 
 ```mermaid
 flowchart TD
-    C["Cast at a point in range<br/>(Eruption 10 m, Vortex 9 m,<br/>Wither 9 m, Null Field 8 m)"] --> R["A warning circle<br/>(Eruption 3 m, Vortex 3.5 m,<br/>Wither 3 m, Null Field 2.5 m)"]
-    R --> WAIT["Wait: Eruption 0.8 s, Vortex 0.6 s,<br/>Wither 0.5 s, Null Field 0.6 s<br/>(it lands even if the caster is stunned or dies)"]
+    C["Cast at a point in range<br/>(Eruption 10 m, Vortex 9 m,<br/>Wither 9 m, Null Field 8 m,<br/>Blinding Flash 7 m)"] --> R["A warning circle<br/>(Eruption 3 m, Vortex 3.5 m,<br/>Wither 3 m, Null Field 2.5 m,<br/>Blinding Flash 3 m)"]
+    R --> WAIT["Wait: Eruption 0.8 s, Vortex 0.6 s,<br/>Wither 0.5 s, Null Field 0.6 s,<br/>Blinding Flash 0.25 s<br/>(it lands even if the caster is stunned or dies)"]
     WAIT --> PULL{"Vortex?"}
     PULL -->|yes| PI["Every enemy inside is<br/>pulled to the centre"] --> HIT
     PULL -->|no| HIT["Every enemy inside: SpellHit.Deal"]
     HIT --> IN{"Within 1.2 m of the centre?<br/>(Eruption's bullseye)"}
     IN -->|yes| STUN["Stunned 1 s"]
     IN -->|no| SL["Slowed: Eruption 30% for 1.5 s,<br/>Vortex 40% for 1 s"]
-    HIT --> WI["Wither: withered 5 s<br/>Null Field: silenced 1 to 1.5 s"]
+    HIT --> WI["Wither: withered 5 s<br/>Null Field: silenced 1 to 1.5 s<br/>Blinding Flash: blinded 2 to 3 s"]
 ```
 
 - **Withered** (a status, not crowd control): heals and shields on the unit are worth half (`Unit.Heal`, `Shield.Apply`), but not a neutral's reset to full health when it walks home. The cleanse removes it.
 - **Silenced** (crowd control): no spells, but attacks and moving still work.
+- **Blinded** (crowd control): the unit's attacks miss: it still swings or shoots and its attack timer runs, but they deal no damage and land nothing (no on-hit effects, no thorns); "miss" shows instead of a number. Spells still hit. Creeps, towers and monsters can be blinded too.
 
 ### Melee: Rend, Sunder, Reap, Leap Slam
 
@@ -229,6 +230,48 @@ flowchart TD
     B -->|no| N["No burst"]
 ```
 
+### Blink
+
+`BlinkSpell`: the caster is placed at once up to 6 m toward the click (a click further away still blinks the full 6 m). Over walls too: the furthest walkable spot on that line, checked every 0.5 m back from the end. A root blocks it (Movement).
+
+### Purify
+
+```mermaid
+flowchart TD
+    K["Key pressed, even while stunned, hexed,<br/>feared, taunted, silenced or rooted<br/>(CastWhileDisabled; a channel, the cooldown<br/>or no mana still block it)"] --> C["Cleanse the caster: stun, root, slow, taunt,<br/>silence, hex, fear, blind, Chill, tethers,<br/>burns, afflictions, weaken, wither"]
+    C --> U["Unstoppable 1 s"] --> F["20% faster for 1.5 s"]
+```
+
+### Lifeline
+
+An allied hero within 8 m, or the caster: a heal over time (`HealOverTime`) of 4 heals, one a second, each a quarter of the total (with the caster's heal bonuses), and doubled if the hero is below 40% health at that moment. A new Lifeline replaces the old one. Wither halves each heal. A green ring shows while it lasts.
+
+### Soul Link
+
+```mermaid
+flowchart TD
+    C["An allied hero within 8 m (not the caster)"] --> L["Linked for 4 s, a line between them"]
+    L --> D["Each enemy hit on the ally: 30% of it<br/>goes to the caster instead (after a Bulwark share)"]
+    L --> B{"Every moment: more than 10 m apart,<br/>or either of them dead?"}
+    B -->|yes| X["Broken: nothing more"]
+    B -->|"no, for the whole 4 s"| H["Both heal 40 → 120"]
+```
+
+A new link on the same ally replaces the old one. Linking isn't crowd control: Unstoppable and the cleanse don't stop it.
+
+### Sentry
+
+```mermaid
+flowchart TD
+    C["Cast at a point within 6 m"] --> R{"The caster already has 2 wards?"}
+    R -->|yes| O["The oldest one goes"] --> W
+    R -->|no| W["A ward (SentryWard) for 60 → 100 s"]
+    W --> S["Its team sees within 7 m (a sight radius,<br/>walls still block it)"]
+    W --> V["Enemy stealth and traps within 4 m<br/>are revealed to its team"]
+    W --> K["Enemies see it in their sight; any 2 attacks kill it<br/>(spells do nothing); 10 gold to the killer"]
+    W --> N["Creeps, towers, turrets and attack-move<br/>never pick it on their own"]
+```
+
 ### Single steps: Drain Strike, Challenge, Rally
 
 | Spell | Type | What it does |
@@ -289,6 +332,12 @@ Numbers per rank are rank 1 → rank 5 (in even steps). Cooldowns in seconds.
 | Rally | Rally, instant | Ally, Duration, Area | 450 | 20 → 16 | 80 | The caster and allied heroes within 7 m: +30% move speed fading over 2.5 s, +20% → +40% attack speed for 4 s. |
 | Empower | Empower, instant | Duration | 500 | 14 → 10 | 50 | For 5 s: +20% attack speed, attacks deal 20 → 60 more damage of the hero's type, and every 3rd one splashes within 2 m. |
 | Vanish | Stealth, instant | Movement, Duration | 600 | 24 → 18 | 70 | Invisible to enemies for 3 → 4 s, 25% faster. The first hit after it ends by attacking or casting deals 30% more and slows 40% for 1.5 s. |
+| Blink | Blink, point (6 m) | Movement | 500 | 16 → 12 | 50 | Teleport up to 6 m toward the click, at once, over walls if the spot is walkable. |
+| Purify | Cleanse, instant | Movement | 500 | 24 → 16 | 50 | Castable while stunned, hexed, feared, taunted, silenced or rooted: cleanses the caster, then Unstoppable 1 s and 20% faster for 1.5 s. |
+| Lifeline | Heal over time, ally (8 m) | Ally, Duration | 450 | 12 → 9 | 60 → 80 | 100 → 260 over 4 s, a heal a second, each doubled while the hero is below 40% health. |
+| Soul Link | Link, allied hero (8 m) | Ally, Duration | 500 | 18 → 14 | 70 | 4 s: 30% of the damage enemies deal the ally goes to the caster. Breaks past 10 m; held to the end, both heal 40 → 120. |
+| Sentry | Ward, point (6 m) | Duration | 300 | 30 → 20 | 25 | A ward for 60 → 100 s: sight in 7 m, reveals stealth and traps within 4 m, dies to 2 enemy attacks. 2 at a time. |
+| Blinding Flash | Burst, point (7 m) | Area, Duration | 500 | 14 → 10 | 60 | After 0.25 s, 40 → 120 damage in 3 m and a blind of 2 / 2.25 / 2.5 / 2.75 / 3 s: their attacks miss. |
 
 ## Names per damage type
 
@@ -330,3 +379,9 @@ Each spell takes the name of the caster's base damage type.
 | Rally | Battle Fervor | Cold Resolve | Wild Call | Overcharge | Rally | Fair Winds |
 | Empower | Flaming Edge | Frost Edge | Venom Edge | Charged Edge | Keen Edge | Wind Edge |
 | Vanish | Smokescreen | Frost Mist | Camouflage | Flicker | Vanish | Fade |
+| Blink | Flame Blink | Ice Blink | Leaf Blink | Arc Blink | Blink | Wind Blink |
+| Purify | Cleansing Fire | Clear Ice | Purify | Discharge | Shake Off | Clear Wind |
+| Lifeline | Kindle | Soothing Frost | Regrowth | Vital Spark | Field Dressing | Breath of Life |
+| Soul Link | Flame Pact | Frost Pact | Root Pact | Arc Link | Iron Pact | Wind Pact |
+| Sentry | Watchfire | Ice Eye | Watchful Sapling | Static Sensor | Sentry | Wind Chime |
+| Blinding Flash | Blinding Flare | Snow Blind | Pollen Cloud | Arc Flash | Sand Toss | Dust Devil |

@@ -1,0 +1,66 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2272188849909c745b9a69984924ae0d, type: 3}
+  m_Name: Spell_Lifeline
+  m_EditorClassIdentifier: Assembly-CSharp::Moba.Abilities.LifelineSpell
+  displayName: Lifeline
+  description: 'Heal over time that''s strongest when it''s needed: an ally (or you)
+    heals each second, twice as much while low.'
+  cost: 1
+  sellsAtFullPrice: 0
+  icon: {fileID: 0}
+  color: {r: 0.2, g: 0.45, b: 0.95, a: 1}
+  glyph: LI
+  tags: 80
+  damageType: 0
+  adaptive: 1
+  typeNames:
+  - Kindle
+  - Soothing Frost
+  - Regrowth
+  - Vital Spark
+  - Field Dressing
+  - Breath of Life
+  typeGlyphs:
+  - KI
+  - SF
+  - RE
+  - VS
+  - FD
+  - BO
+  typeEffects: 0
+  targeting: 2
+  unitFilter: 1
+  range: 8
+  areaRadius: 0
+  cooldownByRank:
+  - 12
+  - 11.25
+  - 10.5
+  - 9.75
+  - 9
+  manaCostByRank:
+  - 60
+  - 65
+  - 70
+  - 75
+  - 80
+  charges: 0
+  cooldownHook: 
+  healByRank:
+  - 100
+  - 140
+  - 180
+  - 220
+  - 260
+  seconds: 4
+  lowHealth: 0.4

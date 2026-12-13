@@ -451,14 +451,16 @@ namespace Moba.Abilities
         {
             Slot s = slots[index];
             if (!_unit.IsAlive) return CastBlock.Dead;
-            if (Stun.IsStunned(_unit)) return CastBlock.Stunned;
-            if (Hex.Has(_unit)) return CastBlock.Hexed;
-            if (Fear.Has(_unit)) return CastBlock.Feared;
+            // Purify breaks free: crowd control doesn't block it (its own wind-ups and channels still do).
+            bool breaksFree = s.ability != null && s.ability.CastWhileDisabled;
+            if (!breaksFree && Stun.IsStunned(_unit)) return CastBlock.Stunned;
+            if (!breaksFree && Hex.Has(_unit)) return CastBlock.Hexed;
+            if (!breaksFree && Fear.Has(_unit)) return CastBlock.Feared;
             if (Channel.IsChanneling(_unit)) return CastBlock.Busy;
-            if (Taunt.IsTaunted(_unit)) return CastBlock.Taunted;
-            if (Silence.IsSilenced(_unit)) return CastBlock.Silenced;
+            if (!breaksFree && Taunt.IsTaunted(_unit)) return CastBlock.Taunted;
+            if (!breaksFree && Silence.IsSilenced(_unit)) return CastBlock.Silenced;
             if (s.ability == null) return CastBlock.Empty;
-            if (Root.IsRooted(_unit) && (s.ability.tags & SpellTags.Movement) != 0) return CastBlock.Rooted;
+            if (!breaksFree && Root.IsRooted(_unit) && (s.ability.tags & SpellTags.Movement) != 0) return CastBlock.Rooted;
             if (s.recastRemaining > 0f) return CastBlock.None;
             if (s.rank <= 0) return CastBlock.NotLearned;
             if (s.ability.IsPassive) return CastBlock.Passive;

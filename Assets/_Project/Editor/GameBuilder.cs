@@ -674,6 +674,8 @@ namespace Moba.EditorTools
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             Mats m = CreateMaterials();
             CreateSpellLooks(m);
+            // Before the items: Sentry needs its ward.
+            s_WardPrefab = CreateWardPrefab(m);
             CreateItems(m);
             CreateCreepPrefab("Creep_Melee", m, ranged: false);
             CreateCreepPrefab("Creep_Ranged", m, ranged: true);
@@ -1085,6 +1087,29 @@ namespace Moba.EditorTools
 
         // Brann's turret (Deploy Turret): a summon the server spawns at runtime, so a network prefab.
         static Turret s_TurretPrefab;
+        static SentryWard s_WardPrefab;
+
+        // Sentry's ward: a small post with an eye, 2 hits of health, sight 7 m, never auto-targeted.
+        static SentryWard CreateWardPrefab(Mats m)
+        {
+            const float radius = 0.3f, height = 0.9f;
+            GameObject go = UnitRoot("Summon_Ward", radius, height);
+            GameObject post = Visual(PrimitiveType.Cylinder, go.transform, new Vector3(0f, height * 0.4f, 0f),
+                new Vector3(0.18f, height * 0.4f, 0.18f), m.Blue);
+            Visual(PrimitiveType.Sphere, go.transform, new Vector3(0f, height * 0.9f, 0f), Vector3.one * 0.32f, m.Lightning);
+            Unit unit = ConfigureUnit(go, Team.Blue, UnitKind.Summon, health: 2f, radius: radius, barHeight: height + 0.3f);
+            unit.sightRadius = 7f;
+            unit.goldBounty = 10;
+            unit.xpBounty = 0f;
+            unit.ignoredByAutoTarget = true;
+            var colors = go.AddComponent<TeamColors>();
+            colors.blue = m.Blue;
+            colors.red = m.Red;
+            colors.only = new[] { post.GetComponent<Renderer>() };
+            go.AddComponent<SentryWard>().hits = 2;
+            MakeNetworked(go, moving: false);
+            return SavePrefab(go, "Summon_Ward").GetComponent<SentryWard>();
+        }
 
         static Turret CreateTurretPrefab(Mats m)
         {

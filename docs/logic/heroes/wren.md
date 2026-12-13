@@ -38,7 +38,7 @@ Crowd control on Wren and allied heroes within 6 m of her is 20% shorter: stuns,
 
 ```mermaid
 flowchart TD
-    A["A stun, root, slow, taunt, silence,<br/>hex, fear or Chill lands on a hero"] --> B{"Unstoppable?"}
+    A["A stun, root, slow, taunt, silence,<br/>hex, fear, blind or Chill lands on a hero"] --> B{"Unstoppable?"}
     B -- yes --> X(["None"])
     B -- no --> C{"Wren on its team,<br/>alive, within 6 m (or it's her)?"}
     C -- no --> D(["Full length"])

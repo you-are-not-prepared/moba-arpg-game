@@ -52,6 +52,8 @@ namespace Moba
                  "tower; every lane's inner tower protects the core, so losing any one exposes it).")]
         public Unit[] protectedBy = System.Array.Empty<Unit>();
         public bool destroyOnDeath = true;
+        [Tooltip("Never picked by FindClosestEnemy (creeps, towers, turrets, attack-move): a ward. Ordered attacks still work.")]
+        public bool ignoredByAutoTarget;
         [Tooltip("Vision radius this unit gives its team (fog of war). 0 = none.")]
         public float sightRadius;
         [Tooltip("Heroes: their base damage type (set from the HeroDefinition). Typed hits on them get the elemental " +
@@ -117,6 +119,9 @@ namespace Moba
             // A hero hit by an enemy near a Bulwark ally takes only part of it.
             if (!shared && kind == UnitKind.Hero && source != null && source.team != team)
                 amount = BulwarkPassive.TakeShare(this, amount, source, type);
+            // Soul Link: the linker takes its share too.
+            if (!shared && kind == UnitKind.Hero && source != null && source.team != team)
+                amount = SoulLink.TakeShare(this, amount, source, type);
             amount *= DamageTypes.Matchup(type, baseDamageType) * Mathf.Max(0f, 1f - Resistance(type)) * incomingDamageMultiplier;
             Unit credited = Turret.Credit(source);
             if (kind == UnitKind.Hero && credited != null && credited.kind == UnitKind.Hero && credited.team != team)
@@ -142,6 +147,12 @@ namespace Moba
         {
             int i = DamageTypes.Index(type);
             return i >= 0 && resistances != null && i < resistances.Length ? resistances[i] : 0f;
+        }
+
+        // A blinded attack that missed (Blind): shown as "miss" (an amount of 0), also on game-server clients.
+        public static void ShowMiss(Unit victim, Unit source)
+        {
+            if (victim != null) AnyDamageNumber?.Invoke(victim, source, 0f, DamageType.None, victim.AimPoint);
         }
 
         // Game-server clients: a hit the server dealt, for damage numbers.
@@ -222,7 +233,7 @@ namespace Moba
             float bestDist = range;
             foreach (Unit u in s_All)
             {
-                if (u.team == team || !u.IsTargetable || Stealth.IsHiddenFrom(u, team)) continue;
+                if (u.team == team || !u.IsTargetable || u.ignoredByAutoTarget || Stealth.IsHiddenFrom(u, team)) continue;
                 if (u.team == Team.Neutral && !includeNeutrals) continue;
                 if (filter != null && !filter(u)) continue;
                 float d = EdgeDistanceTo(u);

@@ -31,6 +31,7 @@ namespace Moba.EditorTools
                 LeapSlam(), Whirl(), Latch(m), Reap(), SpikedGuard(), Dread(),
                 // Any range
                 MendingWave(m), Ward(), Rally(), Empower(), Vanish(),
+                Blink(), Purify(), Lifeline(), SoulLink(), Sentry(), BlindingFlash(),
             };
         }
 
@@ -110,6 +111,7 @@ namespace Moba.EditorTools
             spell.pull = false;
             spell.silenceByRank = new[] { 0f };
             spell.witherSeconds = 0f;
+            spell.blindByRank = new[] { 0f };
             return spell;
         }
 
