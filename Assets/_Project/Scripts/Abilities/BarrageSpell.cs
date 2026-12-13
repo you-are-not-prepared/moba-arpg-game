@@ -20,12 +20,15 @@ namespace Moba.Abilities
             int rank = context.Rank;
             AbilityCaster abilities = context.Abilities;
             abilities.SetAim(context.Point);
-            Channel.Begin(caster, shots * interval);
+            // Quickdraw: faster bolts; Focused: crowd control doesn't stop them.
+            float every = m.ChannelTime(interval);
+            Channel.Begin(caster, shots * every, m);
+            bool focused = m.focused;
             for (int i = 0; i < shots; i++)
             {
-                Delayed.Run(i * interval, () =>
+                Delayed.Run(i * every, () =>
                 {
-                    if (caster == null || !caster.IsAlive || Stun.IsStunned(caster) || Moba.Hex.Has(caster)) return;
+                    if (caster == null || !caster.IsAlive || (!focused && (Stun.IsStunned(caster) || Moba.Hex.Has(caster)))) return;
                     Vector3 dir = abilities.Aim - caster.transform.position;
                     dir.y = 0f;
                     dir = dir.sqrMagnitude > 0.01f ? dir.normalized : caster.transform.forward;
@@ -36,7 +39,7 @@ namespace Moba.Abilities
         }
 
         public override string Describe(int rank, in SpellModifiers m) =>
-            $"{shots} bolts over {shots * interval:0.#}s toward where you aim, each " + base.Describe(rank, m) +
+            $"{shots} bolts over {m.ChannelTime(shots * interval):0.##}s toward where you aim, each " + base.Describe(rank, m) +
             " · you can turn but not move while firing";
     }
 }

@@ -59,7 +59,11 @@ namespace Moba.Abilities
                 abilities.GainMana(abilities.maxMana * m.manaLeech);
             }
             if (m.followThrough > 0f) FollowThrough(caster, damage, m);
-            if (!target.IsAlive) return;
+            if (!target.IsAlive)
+            {
+                if (m.relentlessHero > 0f || m.relentlessOther > 0f) Relentless(caster, target, m);
+                return;
+            }
             // Culling: after the damage and the type effect (Physical's bonus, Finisher), an enemy hero left low dies.
             if (m.cullBelow > 0f && target.kind == UnitKind.Hero && target.Health < target.maxHealth * m.cullBelow)
             {
@@ -67,6 +71,8 @@ namespace Moba.Abilities
                 if (!target.IsAlive) return;
             }
             if (m.markSeconds > 0f && target.kind == UnitKind.Hero) Mark.Apply(target, caster.team, m.markSeconds, hunt: false);
+            if (m.witherSeconds > 0f) Wither.Apply(target, m.witherSeconds, m.witherTaken);
+            if (m.contagionRange > 0f) Contagion.Tag(target, caster, m.contagionRange);
             if (m.knockback != 0f) Knock(target, from, m.knockback);
             if (m.hitSlow > 0f && m.hitSlowSeconds > 0f) Slow.Apply(target, m.hitSlow, m.hitSlowSeconds);
             if (m.hitStun > 0f) Stun.Apply(target, m.hitStun);
@@ -81,6 +87,19 @@ namespace Moba.Abilities
             if (!caster.IsAlive) return;
             float best = m.ledger != null ? m.ledger.BestHit = Mathf.Max(m.ledger.BestHit, damage) : damage;
             AttackBonus.Apply(caster, "mod_follow_through", m.followThroughSeconds, best * m.followThrough, m.damageType, attacks: 1);
+        }
+
+        // Relentless: a kill by the spell gives back part of its cooldown, at most the hero share per cast.
+        static void Relentless(Unit caster, Unit target, in SpellModifiers m)
+        {
+            if (!target.IsEnemyOf(caster) || m.slot < 0 || !caster.TryGetComponent(out AbilityCaster abilities)) return;
+            float fraction = target.kind == UnitKind.Hero ? m.relentlessHero : m.relentlessOther;
+            if (m.ledger != null)
+            {
+                fraction = Mathf.Min(fraction, m.relentlessHero - m.ledger.Refunded);
+                m.ledger.Refunded += Mathf.Max(0f, fraction);
+            }
+            if (fraction > 0f) abilities.RefundCooldown(m.slot, fraction);
         }
 
         // Sweep: the other enemies close to the target take part of the hit (damage only).

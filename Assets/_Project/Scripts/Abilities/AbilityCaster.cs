@@ -134,6 +134,9 @@ namespace Moba.Abilities
             return s.ability.ManaCost(s.rank) * _temporaryManaCostMultiplier * Mathf.Max(0f, 1f + ModSum(index, m => m.manaBonus));
         }
 
+        // How much faster the slot's channels, aims and charges are (Quickdraw), for the charge bar.
+        public float ChannelSpeedOf(int index) => ModSum(index, m => m.channelSpeed);
+
         // A number added up over the slot's active mods (cheaper than BuildModifiers for costs shown every frame).
         float ModSum(int index, Func<ModDefinition, float> value)
         {
@@ -435,6 +438,7 @@ namespace Moba.Abilities
             m.damageMultiplier *= spellDamageMultiplier;
             m.damageType = DamageTypeOf(slots[index].ability);
             m.typeEffects = slots[index].ability != null && slots[index].ability.typeEffects;
+            m.slot = index;
             if (index == UltimateSlot)
             {
                 m.damageMultiplier *= ultimateDamageMultiplier;

@@ -132,7 +132,7 @@ namespace Moba
             }
 
             // Stunned (or mid-leap): frozen in place, input ignored; orders resume when it wears off.
-            bool stunned = Stun.IsStunned(_unit) || Leap.IsLeaping(_unit) || Channel.IsChanneling(_unit);
+            bool stunned = Stun.IsStunned(_unit) || Leap.IsLeaping(_unit) || Channel.Roots(_unit);
             if (_agent.isOnNavMesh) _agent.isStopped = stunned || Root.IsRooted(_unit);
             if (stunned)
             {

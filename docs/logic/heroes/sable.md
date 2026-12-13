@@ -30,6 +30,8 @@ A ranged sniper who hits from far beyond attack range and is weak up close.
 | B | Updraft | A gust lifts her 6 m back, away from where she aims; her next Long Draw within 4 s is fully drawn at once. |
 | C | Cyclone (shared) | A cyclone tears through a wide area after a moment and leaves everything in it badly slowed. |
 
+Long Draw and Horizon Shot have the `Channel` tag, so they take the channel mods (game#106): Nimble (she walks at 60% while aiming, and the draw slows her half as much), Quickdraw (30% faster draw and aim) and Focused (stuns don't break the draw or the aim; 15% less damage meanwhile).
+
 "Shared" ultimates belong to every hero with the same damage type and range.
 
 ## Passive: Steady Aim

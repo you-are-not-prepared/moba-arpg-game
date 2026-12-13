@@ -21,7 +21,7 @@ MonoBehaviour:
   icon: {fileID: 0}
   color: {r: 0.2, g: 0.45, b: 0.95, a: 1}
   glyph: LD
-  tags: 1
+  tags: 129
   damageType: 0
   adaptive: 1
   typeNames:

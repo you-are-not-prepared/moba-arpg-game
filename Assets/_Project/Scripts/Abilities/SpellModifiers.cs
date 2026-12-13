@@ -17,6 +17,8 @@ namespace Moba.Abilities
         Movement = 1 << 5,
         // Helps allies: heals, shields, buffs on others.
         Ally = 1 << 6,
+        // Channelled or held (Barrage, Surge, Long Draw, Horizon Shot): Nimble, Quickdraw, Focused.
+        Channel = 1 << 7,
     }
 
     // What a spell does, for mods that need more than tags (ModDefinition.requiredTraits; AbilityDefinition.Traits).
@@ -32,6 +34,14 @@ namespace Moba.Abilities
         Heals = 1 << 2,
         // Its area hits go through SpellArea or do the same (Epicentre, Aftermath).
         AreaHits = 1 << 3,
+        // Its projectile follows a target (Seeker).
+        Homes = 1 << 4,
+        // Its projectile comes back on its own (Glaive).
+        Returns = 1 << 5,
+        // A kill already resets it (Reap).
+        KillReset = 1 << 6,
+        // Leaves damage over time of its own (Blight's curse, Rend's bleeds): Contagion.
+        DamageOverTime = 1 << 7,
     }
 
     // Once-per-cast bookkeeping the cast's hits share (a class, so every copy of the modifiers points at the same one).
@@ -41,6 +51,8 @@ namespace Moba.Abilities
         public bool ManaLeeched;
         // Follow-through: the biggest hit so far.
         public float BestHit;
+        // Relentless: the share of the cooldown already given back.
+        public float Refunded;
     }
 
     // The combined effect of the mods socketed with a spell, computed once per cast.
@@ -154,8 +166,29 @@ namespace Moba.Abilities
         // Overflow: healing past full becomes a shield, up to this fraction of the heal, for overflowSeconds.
         public float overflow;
         public float overflowSeconds;
-        // Shared by this cast's hits (Mana Leech, Follow-through); null when no mod needs it.
+        // Shared by this cast's hits (Mana Leech, Follow-through, Relentless); null when no mod needs it.
         public CastLedger ledger;
+        // Rebound: a projectile that reaches its range flies back, hitting for this fraction.
+        public float reboundFraction;
+        // Guided: projectiles turn toward the nearest enemy ahead, up to this many degrees a second.
+        public float guideDegrees;
+        // Relentless: a kill by the spell gives back this share of its cooldown (an enemy hero / anything else).
+        public float relentlessHero;
+        public float relentlessOther;
+        // Withering: hits wither for this long, leaving witherTaken of heals and shields.
+        public float witherSeconds;
+        public float witherTaken;
+        // Contagion: an enemy hit that dies with the caster's damage over time passes it on within this range.
+        public float contagionRange;
+        // Nimble: the share of movement speed kept while channelling (0 = stand still).
+        public float channelMove;
+        // Quickdraw: channels, aims and charges take this much less time.
+        public float channelSpeed;
+        // Focused: crowd control doesn't cancel the channel, and the caster takes focusedReduction less damage meanwhile.
+        public bool focused;
+        public float focusedReduction;
+        // The slot the spell was cast from (Relentless refunds its cooldown).
+        public int slot;
 
         public static SpellModifiers None => new() { damageMultiplier = 1f, radiusMultiplier = 1f };
 
@@ -172,8 +205,12 @@ namespace Moba.Abilities
         // Whether a hit does anything besides damage because of mods (the hit helper's fast path).
         public readonly bool HasHitRiders =>
             hitSlow > 0f || hitStun > 0f || hitWeaken > 0f || bleedFraction > 0f || lifesteal > 0f || sweepFraction > 0f
-            || knockback != 0f || followThrough > 0f || markSeconds > 0f || cullBelow > 0f || manaLeech > 0f;
+            || knockback != 0f || followThrough > 0f || markSeconds > 0f || cullBelow > 0f || manaLeech > 0f
+            || relentlessHero > 0f || relentlessOther > 0f || witherSeconds > 0f || contagionRange > 0f;
 
-        public readonly bool NeedsLedger => manaLeech > 0f || followThrough > 0f;
+        public readonly bool NeedsLedger => manaLeech > 0f || followThrough > 0f || relentlessHero > 0f || relentlessOther > 0f;
+
+        // A channel's, aim's or charge's length with Quickdraw.
+        public readonly float ChannelTime(float seconds) => seconds * UnityEngine.Mathf.Max(0.3f, 1f - channelSpeed);
     }
 }

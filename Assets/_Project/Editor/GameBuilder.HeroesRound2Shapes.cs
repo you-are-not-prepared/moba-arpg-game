@@ -49,7 +49,7 @@ namespace Moba.EditorTools
             var s = Signature<LongDrawSpell>("LongDraw", "Long Draw", "LD", Rgb(0.62f, 0.68f, 0.78f),
                 "Hold to draw, release to fire at the cursor. The longer the draw, the further and harder the arrow; a full draw passes through creeps and the first hero.",
                 Ranks(9f, 8.5f, 8f, 7.5f, 7f), Ranks(50f, 52f, 54f, 56f, 58f));
-            s.tags = SpellTags.Projectile;
+            s.tags = SpellTags.Projectile | SpellTags.Channel;
             s.targeting = AbilityTargeting.Instant;
             s.range = 0f;
             s.damageByRank = Ranks(120f, 165f, 210f, 255f, 300f);
@@ -68,7 +68,7 @@ namespace Moba.EditorTools
             var s = Ultimate<HorizonShotSpell>("HorizonShot", "Horizon Shot", "HS", Rgb(0.62f, 0.68f, 0.78f),
                 "Aim for a moment (both teams see the line), then a very long shot hits the first enemy hero hard, more the more it's hurt.",
                 DamageType.Air, true, Ranks(90f, 75f, 60f), 100f);
-            s.tags = SpellTags.Projectile;
+            s.tags = SpellTags.Projectile | SpellTags.Channel;
             s.targeting = AbilityTargeting.Point;
             s.range = 0f;
             s.damageByRank = Ranks(200f, 300f, 400f);

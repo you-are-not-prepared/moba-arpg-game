@@ -77,9 +77,9 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    C["Cast toward a point"] --> CH["The caster channels 1.2 s: it can't move,<br/>attack or cast (Busy), but it turns"]
+    C["Cast toward a point"] --> CH["The caster channels 1.2 s: it can't move,<br/>attack or cast (Busy), but it turns<br/>(Nimble: walks at 60%; Quickdraw: 0.84 s)"]
     CH --> AIM["Meanwhile the aim follows the cursor<br/>(sent to the game server 10 times a second;<br/>bots aim at the hero they fight)"]
-    CH --> B["Every 0.2 s, 6 times: unless stunned, hexed or dead,<br/>a bolt toward the aim, hitting the first enemy"]
+    CH --> B["Every 0.2 s, 6 times: unless stunned, hexed<br/>(not with Focused) or dead, a bolt toward<br/>the aim, hitting the first enemy"]
 ```
 
 ### Charged: Surge (and Sable's Long Draw)
@@ -88,10 +88,10 @@ Hold the key to charge, let go to cast; the shared base is `ChargedSpell`.
 
 ```mermaid
 flowchart TD
-    K["Key down: the charge starts<br/>(the mana and cooldown are paid now),<br/>a bar over the hero fills"] --> SL["The caster moves 30% slower while charging"]
+    K["Key down: the charge starts<br/>(the mana and cooldown are paid now),<br/>a bar over the hero fills"] --> SL["The caster moves 30% slower while charging<br/>(Nimble: half that)"]
     K --> UP{"What comes first?"}
-    UP -->|"key up (a recast at the cursor)"| R["Released: charge = held time / 1.2 s (up to 1)"]
-    UP -->|"stunned, or 4 s held"| X["The charge is lost"]
+    UP -->|"key up (a recast at the cursor)"| R["Released: charge = held time / 1.2 s (up to 1;<br/>Quickdraw: / 0.84 s)"]
+    UP -->|"stunned (not with Focused), or 4 s held"| X["The charge is lost"]
     R --> W["A wave in a 40° cone toward the cursor:<br/>5 to 9 m long and 60% to 100% damage<br/>with the charge, to every enemy in it"]
     W --> F{"Fully charged?"}
     F -->|yes| P["Each one hit is pushed 1.5 m away"]
@@ -112,7 +112,7 @@ flowchart TD
     HIT --> WI["Wither: withered 5 s<br/>Null Field: silenced 1 to 1.5 s<br/>Blinding Flash: blinded 2 to 3 s"]
 ```
 
-- **Withered** (a status, not crowd control): heals and shields on the unit are worth half (`Unit.Heal`, `Shield.Apply`), but not a neutral's reset to full health when it walks home. The cleanse removes it.
+- **Withered** (a status, not crowd control): heals and shields on the unit are worth half (`Unit.Heal`, `Shield.Apply`); the Withering mod's lighter wither leaves 70%, and the stronger one running counts. A neutral's reset to full health when it walks home isn't affected. The cleanse removes it.
 - **Silenced** (crowd control): no spells, but attacks and moving still work.
 - **Blinded** (crowd control): the unit's attacks miss: it still swings or shoots and its attack timer runs, but they deal no damage and land nothing (no on-hit effects, no thorns); "miss" shows instead of a number. Spells still hit. Creeps, towers and monsters can be blinded too.
 
