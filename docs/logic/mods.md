@@ -55,7 +55,7 @@ flowchart TD
 ```
 
 - **Only direct hits get the riders.** Zone ticks, curses, bleeds, chain jumps, sweeps and splashes deal damage only, so no mod triggers another (see [damage.md](damage.md#from-a-hit-to-lost-health)).
-- **Fork:** the two new projectiles hit like the first (same damage, mods and riders) but don't fork again.
+- **Fork:** the two new projectiles hit like the first (same damage, mods and riders) but don't fork again. Each one's own first hit counts as a first hit too, so with Chain every fork also chains, and Fork on Hook pulls each enemy a fork hits.
 - **Chain:** each jump deals 50% of the projectile's damage to the nearest enemy not yet struck within 5 m of the previous one, with no type effect or riders.
 - **Echo:** 0.8 s after the cast, the spell runs again at the same point for 50% of its damage, unless the caster is stunned or dead by then. The echo doesn't echo again or repeat Momentum and Evasive.
 - **Prolonged on damage over time** (Blight, Rend, Miasma): the damage per second stays the same and it lasts 40% longer, so it deals 40% more in total.
