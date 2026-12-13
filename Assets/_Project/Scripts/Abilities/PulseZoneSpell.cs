@@ -14,6 +14,9 @@ namespace Moba.Abilities
         public float[] burstDamageByRank = { };
         public float burstStun;
         public float burstRoot;
+        [Tooltip("Enemies hit are pushed this far from the centre; the stun lands where they land (Whirling Kick).")]
+        public float burstPush;
+        [Tooltip("Talent hook that adds metres to the push (\"kick_push\").")] public string pushHook;
         [Header("Then, every interval")]
         public float[] durationByRank = { 3f };
         public float interval = 0.5f;
@@ -49,6 +52,18 @@ namespace Moba.Abilities
                 {
                     if (burst > 0f) SpellHit.Deal(caster, u, burst, m, center);
                     if (!u.IsAlive) continue;
+                    float push = burstPush + (string.IsNullOrEmpty(pushHook) || burstPush <= 0f ? 0f : HeroAscension.Hook(caster, pushHook));
+                    if (push > 0f && !Unstoppable.IsUnstoppable(u))
+                    {
+                        Vector3 away = u.transform.position - center;
+                        away.y = 0f;
+                        if (away.sqrMagnitude < 0.01f) away = caster.transform.forward;
+                        Leap.Push(u, u.transform.position + away.normalized * push, 0.25f, replacePush: true);
+                        Unit pushed = u;
+                        if (stun > 0f) Delayed.Run(0.25f, () => { if (pushed != null && pushed.IsAlive) Stun.Apply(pushed, stun); });
+                        if (root > 0f) Root.Apply(u, root);
+                        continue;
+                    }
                     if (stun > 0f) Stun.Apply(u, stun);
                     if (root > 0f) Root.Apply(u, root);
                 }
@@ -101,7 +116,8 @@ namespace Moba.Abilities
             float burst = ByRank(burstDamageByRank, rank) * m.damageMultiplier;
             string where = targeting == AbilityTargeting.Instant ? $"within {radius:0.#}m of you" : $"in {radius:0.#}m";
             if (burst > 0f) parts.Add($"{burst:0} {DamageWord(m)} {where}");
-            if (burstStun > 0f) parts.Add($"stuns {burstStun:0.##}s");
+            if (burstPush > 0f) parts.Add($"pushes enemies {burstPush:0.#}m away");
+            if (burstStun > 0f) parts.Add(burstPush > 0f ? $"stuns {burstStun:0.##}s where they land" : $"stuns {burstStun:0.##}s");
             if (burstRoot > 0f) parts.Add($"roots {burstRoot:0.##}s");
             float pulse = ByRank(pulseDamageByRank, rank) * m.damageMultiplier;
             if (pulse > 0f) parts.Add(arcs

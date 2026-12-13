@@ -58,6 +58,8 @@ MonoBehaviour:
   - 240
   burstStun: 0.75
   burstRoot: 0
+  burstPush: 0
+  pushHook: 
   durationByRank:
   - 3
   interval: 0.5

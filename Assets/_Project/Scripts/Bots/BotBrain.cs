@@ -431,9 +431,65 @@ namespace Moba.Bots
                         if (ally != null && _hero.OrderCast(slot, ally.transform.position, ally)) return true;
                         break;
                     }
+                    case ShieldAllySpell gust when gust.missingHealByRank is { Length: > 0 }:
+                        // Second Wind: when an ally near it is badly hurt in a fight.
+                        if (enemyHero != null && HurtAlly(gust.radius, 0.45f) != null && _hero.OrderCast(slot, default, null)) return true;
+                        break;
                     case ShieldAllySpell:
                         if (enemyHero != null && _unit.EdgeDistanceTo(enemyHero) <= 8f && _hero.OrderCast(slot, default, null)) return true;
                         break;
+                    case IceWallSpell ice:
+                    {
+                        if (enemyHero == null) break;
+                        float d = _unit.EdgeDistanceTo(enemyHero);
+                        Vector3 me = Flat(transform.position), them = Flat(enemyHero.transform.position);
+                        Vector3 dir = (them - me).sqrMagnitude > 0.01f ? (them - me).normalized : transform.forward;
+                        if (ice.shape == IceWallShape.Ring)
+                        {
+                            if (d <= ice.range && (WantsToFight(enemyHero) || EnemyHeroesNear(enemyHero.transform.position, ice.length) >= 2)
+                                && _hero.OrderCast(slot, enemyHero.transform.position, null)) return true;
+                        }
+                        else if (ice.shape == IceWallShape.Glacier)
+                        {
+                            if (d <= 6f && _hero.OrderCast(slot, enemyHero.transform.position, null)) return true;
+                        }
+                        else if (d <= ice.range + 2f)
+                        {
+                            // Behind a hurt enemy hero (cut its retreat), or between the bot and one coming for it.
+                            bool fleeing = enemyHero.Health / enemyHero.maxHealth < 0.4f && WantsToFight(enemyHero);
+                            Vector3 point = fleeing ? them + dir * 2f : me + dir * Mathf.Min(d * 0.5f, ice.range);
+                            if ((fleeing || d <= 5f) && (point - me).magnitude <= ice.range && _hero.OrderCast(slot, point, null)) return true;
+                        }
+                        break;
+                    }
+                    case TrapSpell trap:
+                    {
+                        // On an enemy hero in reach; otherwise (basic traps, mana to spare) guard the ground near the bot.
+                        if (enemyHero != null && _unit.EdgeDistanceTo(enemyHero) <= trap.range
+                            && (trap.layout == TrapLayout.Field || Trap.CountOf(_unit, trap.kind, cappedOnly: true) < Mathf.Max(1, trap.cap))
+                            && _hero.OrderCast(slot, enemyHero.transform.position, null)) return true;
+                        if (enemyHero == null && trap.layout == TrapLayout.One && ManaFraction > 0.7f
+                            && Trap.CountOf(_unit, trap.kind, cappedOnly: true) < Mathf.Max(1, trap.cap))
+                        {
+                            Vector2 r = Random.insideUnitCircle * trap.range * 0.8f;
+                            if (_hero.OrderCast(slot, transform.position + new Vector3(r.x, 0f, r.y), null)) return true;
+                        }
+                        break;
+                    }
+                    case SwapSpell swap:
+                    {
+                        float reach = swap.RangeFor(_unit);
+                        // Pull a badly hurt ally out of a fight, or drag a lone, hurt enemy hero in.
+                        Unit ally = enemyHero != null ? HurtAlly(reach, 0.3f) : null;
+                        if (ally == _unit) ally = null;
+                        if (ally != null && EnemyHeroesNear(ally.transform.position, 5f) >= 1
+                            && _hero.OrderCast(slot, ally.transform.position, ally)) return true;
+                        if (enemyHero != null && _unit.EdgeDistanceTo(enemyHero) <= reach && swap.IsValidTarget(_unit, enemyHero)
+                            && WantsToFight(enemyHero) && EnemyHeroesNear(enemyHero.transform.position, 6f) == 1
+                            && enemyHero.Health / enemyHero.maxHealth < 0.5f
+                            && _hero.OrderCast(slot, enemyHero.transform.position, enemyHero)) return true;
+                        break;
+                    }
                     case ProjectileSpell wave when wave.allyHealByRank is { Length: > 0 } && wave.allyHealByRank[0] > 0f:
                     {
                         // Mending Wave: toward a hurt ally, else at an enemy hero.

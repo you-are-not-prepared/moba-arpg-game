@@ -33,7 +33,7 @@ namespace Moba.Abilities
         public static float Deal(Unit caster, Unit target, float damage, in SpellModifiers m, Vector3 from)
         {
             if (caster == null || target == null || !target.IsTargetable) return 0f;
-            damage *= Multiplier(target, m);
+            damage *= Multiplier(target, m) * ColdFrontPassive.SpellMultiplier(caster, target);
             target.TakeDamage(damage, caster, m.damageType);
             SpellEvents.RaiseHit(caster, target, damage, m.damageType);
             After(caster, target, damage, m, from);

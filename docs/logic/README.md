@@ -31,6 +31,9 @@ One page per hero: stats, resistances and base type, the signature spell and the
 | [Halvard](heroes/halvard.md) | Stormhammer · Live Wire |
 | [Eira](heroes/eira.md) | Frostblade · Cold Steel |
 | [Calla](heroes/calla.md) | Bloomcaller · Renewal |
+| [Mirela](heroes/mirela.md) | Rimeshaper · Cold Front |
+| [Ottar](heroes/ottar.md) | Snarewright · Snare Mastery |
+| [Wren](heroes/wren.md) | Wind Sage · Still Mind |
 
 ## Keeping them up to date
 

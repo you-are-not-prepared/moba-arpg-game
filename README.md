@@ -150,16 +150,19 @@ Every hero has a **passive**, a **signature spell** in **Q** from the start, and
 | **Halvard**, Stormhammer (melee) | **Live Wire:** spell hits tether him to the hero; if it stays within 6m for 2.5s, damage and a stun | **Storm Hammer:** a thrown hammer; recast to dash to what it hit | **High Voltage** (faster tethers, attacks arc) · **Storm Anchor** (tethers heroes to a spot, then pulls and stuns) · **Stormbreak** |
 | **Eira**, Frostblade (melee) | **Cold Steel:** +15% attack damage on slowed enemies, slows last longer | **Frostcut:** a slowing dash; recast to snap back to her afterimage | **Shatterpoint** (lunge, 3 cuts, snap back) · **Deep Winter** (faster attacks that slow and cleave) · **Frost Nova** |
 | **Calla**, Bloomcaller | **Renewal:** heals and shields on others 15% stronger; her cleanses heal 4% per effect removed | **Purifying Bloom:** cleanses an ally, then shields them | **Garden of Dawn** (healing, cleansing garden) · **Petal Storm** (shield and speed for allies around her) · **Overgrowth** |
+| **Mirela**, Rimeshaper | **Cold Front:** enemies within 1.5m of her ice are slowed 20% and take 10% more from her spells | **Ice Wall:** a wall of ice that blocks walking for both teams | **Frozen Ring** (a ring of ice traps whoever is inside) · **Glacier** (a wall that slides forward, pushing) · **Blizzard** |
+| **Ottar**, Snarewright | **Snare Mastery:** enemies caught in his traps are revealed for 4s and take 15% more from him | **Briar Trap:** a hidden trap that roots and hurts; up to 3 | **Killing Field** (6 armed traps round a spot) · **Deadfall** (a big hidden trap: area damage and stun) · **Overgrowth** |
+| **Wren**, Wind Sage (melee) | **Still Mind:** crowd control on her and allies within 6m is 20% shorter | **Changing Winds:** swap places with a hero; an enemy is hurt and slowed, an ally shielded | **Second Wind** (allies heal part of their missing health, move faster) · **Whirling Kick** (pushes enemies away, stuns where they land) · **Tempest** |
 
 **Shared ultimates** (by base damage type and range; they take the hero's look):
 
-| Physical, ranged | Physical, melee | Lightning, ranged | Lightning, melee | Fire, ranged | Fire, melee | Air, melee | Frost, melee | Nature, ranged |
-|---|---|---|---|---|---|---|---|---|
-| Arrow Storm: a wide area, slows | Whirlwind: hits all around twice a second, +15% speed | Thunderstrike: an area stun | Stormbreak: an area stun, then static that arcs for 3s | Meteor: a big area, burns | Inferno: a burning aura | Tempest: winds all around for 4s, 30% slow | Frost Nova: a burst all around, 3 Chill (a 35% slow without Permafrost) | Overgrowth: roots an area |
+| Physical, ranged | Physical, melee | Lightning, ranged | Lightning, melee | Fire, ranged | Fire, melee | Air, melee | Frost, melee | Frost, ranged | Nature, ranged |
+|---|---|---|---|---|---|---|---|---|---|
+| Arrow Storm: a wide area, slows | Whirlwind: hits all around twice a second, +15% speed | Thunderstrike: an area stun | Stormbreak: an area stun, then static that arcs for 3s | Meteor: a big area, burns | Inferno: a burning aura | Tempest: winds all around for 4s, 30% slow | Frost Nova: a burst all around, 3 Chill (a 35% slow without Permafrost) | Blizzard: a wide area for 4-5s, 40% slow | Overgrowth: roots an area |
 
-Cyclone (Air, ranged) and Blizzard (Frost, ranged) stay in the game for a future ranged hero of those types.
+Cyclone (Air, ranged) stays in the game for a future ranged Air hero.
 
-The kits are built in `Assets/_Project/Editor/GameBuilder.Kits.cs` (signatures, new and shared ultimates) and `GameBuilder.cs` (the original ultimates); the second ten heroes, their spells and trees in `GameBuilder.HeroesRound2.cs`.
+The kits are built in `Assets/_Project/Editor/GameBuilder.Kits.cs` (signatures, new and shared ultimates) and `GameBuilder.cs` (the original ultimates); the second ten heroes, their spells and trees in `GameBuilder.HeroesRound2.cs` and `GameBuilder.HeroesRound2Walls.cs`.
 
 Building blocks the heroes added (the shop spells added more, below): **slows** (a status like stun and burn, shown as an icy border on health bars), **ground zones** (`ZoneSpell`: warning ring, freeze, slow, damage, ally healing and speed), a **leap** (`LeapSpell`), **chain lightning** on spell hits, timed buffs (`SpellStorm`, `StormCloud`, `BurningBlades`, and the generic `BuffSpell`/`Buff`: attack speed, range, movement speed, damage reduction, Heat), self-centred auras (`AuraSpell`), heals (`HealSpell`: one ally or everyone around), incoming damage reduction (`Unit.incomingDamageMultiplier`), and `SpellEvents.Hit` for passives that react to spell hits. Projectile spells can also slow, chain and refund cooldowns; Burst can stun, slow, burn and fire several blasts in a line; melee spells can stun, execute, slow, add Heat and add Chill.
 - **Chill** (`Chill`, from Ilsa's `PermafrostPassive`): stacks that slow a little more each, shown as frost pips under the health bar; enough of them freeze the target (a stun), then it can't be chilled for 4s.
@@ -178,6 +181,10 @@ Building blocks the heroes added (the shop spells added more, below): **slows** 
 - **Recast** (`AbilityCaster.OpenRecast`): after the first part, the slot casts a second part for a few seconds (instant, free) and the cooldown waits until it closes: Storm Hammer's dash, Frostcut's and Shatterpoint's snap back to the afterimage (`DashSpell.SnapTo`).
 - **Synced looks** (`WorldLook`, `NetworkMatch.BroadcastWorldLook`): tethers, afterimages, aim lines, walls, traps and rings that last a while, shown on every client. Hero-specific state (forms, Fervor) goes in `NetworkHero`'s hero bits (`IHeroState`).
 - **Talent hooks** (`TalentHook`, `HeroAscension.Hook`): a talent can carry named numbers (`"ironwill_seconds"`) that a passive or spell reads, for talents the standard upgrades don't cover.
+- **Ice walls** (`IceWall`, Mirela's `IceWallSpell`): carving NavMesh obstacles that block walking for both teams for a few seconds; units where one rises move to the nearer side. Glacier's slides. Clients see a `WorldLook` Wall or SlidingWall.
+- **Hidden traps** (`Trap`, Ottar's `TrapSpell`): arm after a moment, then wait for an enemy hero (Briar: or monster); his team sees them, enemies only within 1.5m (`WorldLook` Trap). Bots never see them.
+- **Swaps** (Wren's `SwapSpell`): two heroes trade places at once (`DashSpell.SnapTo` on both).
+- **Crowd-control reduction** (Wren's `StillMindPassive`, read by `CrowdControl.Duration`).
 
 Melee heroes and creeps show each attack as a swing: the model lunges at the target while a slash arc sweeps across in front (`MeleeSwing`, shader `Moba/MeleeSlash`). On the game server, every player sees it.
 
@@ -199,6 +206,8 @@ Spells and ultimates deal one of six damage types: **Fire, Frost, Nature, Lightn
 | Nyx | Physical | Corvin | Lightning |
 | Dagna | Physical | Eira | Frost |
 | Halvard | Lightning | Calla | Nature |
+| Mirela | Frost | Ottar | Nature |
+| Wren | Air | | |
 
 The numbers are in `GameBuilder.Heroes()` (`Res(...)`, `Colors(...)`); the cycle and type colours in `Scripts/DamageTypes.cs`.
 

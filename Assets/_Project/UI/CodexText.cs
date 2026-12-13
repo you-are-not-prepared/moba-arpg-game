@@ -178,6 +178,23 @@ namespace Moba.UI
             },
             new()
             {
+                Id = "walls", Name = "Ice walls", Glyph = "IW", Summary = "Nobody walks through",
+                Text = "Mirela's ice blocks walking for both teams while it stands; attacks, spells, sight, dashes and leaps " +
+                       "go over it. Anyone standing where it rises is moved to the nearer side.",
+            },
+            new()
+            {
+                Id = "traps", Name = "Traps", Glyph = "TR", Summary = "Watch your step",
+                Text = "Ottar's traps hide once they arm. His team sees them; you only see one with a hero of yours within " +
+                       "1.5m. The first enemy hero (or monster) to step on one sets it off.",
+            },
+            new()
+            {
+                Id = "swap", Name = "Swapping places", Glyph = "SP", Summary = "Trade spots",
+                Text = "Wren trades places with a hero, ally or enemy, both at once. An Unstoppable enemy can't be swapped.",
+            },
+            new()
+            {
                 Id = "recast", Name = "Recast", Glyph = "RC", Summary = "The second part",
                 Text = "Some spells can be cast a second time for a few seconds after the first, to do their second part " +
                        "(dash to what the hammer hit, snap back to your afterimage). The cooldown starts when that time is over.",

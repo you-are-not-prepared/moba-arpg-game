@@ -6,8 +6,9 @@ namespace Moba.Abilities
     // Link: a crackling line from `owner` (or point a) to `target` (or point b). Afterimage: a pale copy of the owner's
     // body at a. Wall: a block of ice from a to b, `size` thick. Trap: a small marker at a, `size` wide, seen by the
     // owner's team, and by enemies only within TrapRevealRange. AimLine: a thin red line from a to b that both teams see.
-    // Ring: a circle of `size` radius at a.
-    public enum WorldLookKind : byte { Link, Afterimage, Wall, Trap, AimLine, Ring }
+    // Ring: a circle of `size` radius at a. SlidingWall: an ice wall from a to b that slides `size` metres to its right
+    // over `seconds` (Glacier).
+    public enum WorldLookKind : byte { Link, Afterimage, Wall, Trap, AimLine, Ring, SlidingWall }
 
     // Things in the world that last a while and can be ended early (tethers, afterimages, walls, traps), unlike
     // SpellLook's fire-and-forget effects. Visual only: the server (or offline game) runs what they do. Show returns an
@@ -26,6 +27,7 @@ namespace Moba.Abilities
         Team _team;
         LineRenderer _line;
         Renderer[] _renderers;
+        Vector3 _velocity;
 
         // Shows it here and on a game server's clients. `seconds` <= 0: until End.
         public static int Show(WorldLookKind kind, DamageType type, Unit owner, Unit target, Vector3 a, Vector3 b,
@@ -90,13 +92,16 @@ namespace Moba.Abilities
                     break;
                 }
                 case WorldLookKind.Wall:
+                case WorldLookKind.SlidingWall:
                 {
                     Vector3 along = b - a;
                     along.y = 0f;
                     go.transform.SetPositionAndRotation((a + b) * 0.5f, along.sqrMagnitude > 0.001f ? Quaternion.LookRotation(along) : Quaternion.identity);
                     Color ice = Color.Lerp(colors[0], Color.white, 0.5f);
-                    SpellLook.Part(go.transform, PrimitiveType.Cube, new Vector3(0f, 0.9f, 0f), new Vector3(size, 1.8f, along.magnitude),
+                    float thick = kind == WorldLookKind.Wall ? size : IceWall.Thickness;
+                    SpellLook.Part(go.transform, PrimitiveType.Cube, new Vector3(0f, 0.9f, 0f), new Vector3(thick, 1.8f, along.magnitude),
                         SpellLook.Glow(ice, 0.4f));
+                    if (kind == WorldLookKind.SlidingWall && seconds > 0f) look._velocity = go.transform.right * (size / seconds);
                     break;
                 }
                 case WorldLookKind.Trap:
@@ -124,6 +129,7 @@ namespace Moba.Abilities
                 Destroy(gameObject);
                 return;
             }
+            if (_velocity != Vector3.zero) transform.position += _velocity * Time.deltaTime;
             Refresh();
         }
 
@@ -158,7 +164,7 @@ namespace Moba.Abilities
                     SetShown(TrapSeen());
                     break;
                 default:
-                    SetShown(FogOfWar.ShouldShow(_team, transform.position) || _kind == WorldLookKind.Wall);
+                    SetShown(FogOfWar.ShouldShow(_team, transform.position) || _kind is WorldLookKind.Wall or WorldLookKind.SlidingWall);
                     break;
             }
         }
