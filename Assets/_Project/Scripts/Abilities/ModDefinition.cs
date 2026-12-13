@@ -24,6 +24,8 @@ namespace Moba.Abilities
         public bool requiresDirectHits;
         [Tooltip("The spell must do all of these (AbilityDefinition.Traits): cones, delayed areas, heals.")]
         public SpellTraits requiredTraits;
+        [Tooltip("The spell must do none of these (Rebound: not on Seeker or Glaive).")]
+        public SpellTraits excludedTraits;
         [Tooltip("Shown in the tooltip: which spells it works with.")]
         public string worksWith;
 
@@ -149,13 +151,33 @@ namespace Moba.Abilities
         public float overflow;
         public float overflowSeconds = 3f;
 
+        [Tooltip("Rebound: at its range a projectile flies back, hitting for this fraction.")]
+        public float reboundFraction;
+        [Tooltip("Guided: projectiles turn toward the nearest enemy ahead, up to this many degrees a second.")]
+        public float guideDegrees;
+        [Tooltip("Relentless: a kill by the spell gives back this share of its cooldown (enemy hero / anything else).")]
+        public float relentlessHero;
+        public float relentlessOther;
+        [Tooltip("Withering: hits wither for this long, leaving witherTaken of heals and shields.")]
+        public float witherSeconds;
+        public float witherTaken = 0.7f;
+        [Tooltip("Contagion: an enemy hit that dies with your damage over time passes it on within this range.")]
+        public float contagionRange;
+        [Tooltip("Nimble: the share of movement speed kept while channelling or holding.")]
+        public float channelMove;
+        [Tooltip("Quickdraw: channels, aims and charges take this much less time.")]
+        public float channelSpeed;
+        [Tooltip("Focused: crowd control can't cancel the channel or hold; focusedReduction less damage taken meanwhile.")]
+        public bool focused;
+        public float focusedReduction;
+
         public override string KindLabel => "Mod";
 
         public bool Supports(AbilityDefinition spell)
         {
             if (spell == null) return false;
             if ((spell.tags & requiredTags) != requiredTags || (spell.tags & excludedTags) != 0) return false;
-            if ((spell.Traits & requiredTraits) != requiredTraits) return false;
+            if ((spell.Traits & requiredTraits) != requiredTraits || (spell.Traits & excludedTraits) != 0) return false;
             if (requiresDamage && !spell.DealsDamage) return false;
             if (requiresPointTarget && spell.targeting != AbilityTargeting.Point) return false;
             if (NeedsDirectHits && !spell.DealsDirectHits) return false;
@@ -168,7 +190,8 @@ namespace Moba.Abilities
             typeEffectBonus != 0f || noTypeEffect || knockback != 0f || hitSlow > 0f || hitStun > 0f || hitWeaken > 0f ||
             bleedFraction > 0f || lifesteal > 0f || sweepFraction > 0f || detonateFraction > 0f || farshotBonus > 0f ||
             epicentreBonus > 0f || aftermathSlow > 0f || followThrough > 0f || markSeconds > 0f || cullBelow > 0f ||
-            manaLeech > 0f || shieldBonus > 0f;
+            manaLeech > 0f || shieldBonus > 0f || relentlessHero > 0f || relentlessOther > 0f || witherSeconds > 0f ||
+            contagionRange > 0f;
 
         public void Apply(ref SpellModifiers m)
         {
@@ -301,6 +324,20 @@ namespace Moba.Abilities
                 m.overflow += overflow;
                 m.overflowSeconds = Mathf.Max(m.overflowSeconds, overflowSeconds);
             }
+            m.reboundFraction = Mathf.Max(m.reboundFraction, reboundFraction);
+            m.guideDegrees = Mathf.Max(m.guideDegrees, guideDegrees);
+            m.relentlessHero = Mathf.Max(m.relentlessHero, relentlessHero);
+            m.relentlessOther = Mathf.Max(m.relentlessOther, relentlessOther);
+            if (witherSeconds > 0f)
+            {
+                m.witherSeconds = Mathf.Max(m.witherSeconds, witherSeconds);
+                m.witherTaken = m.witherTaken > 0f ? Mathf.Min(m.witherTaken, witherTaken) : witherTaken;
+            }
+            m.contagionRange = Mathf.Max(m.contagionRange, contagionRange);
+            m.channelMove = Mathf.Max(m.channelMove, channelMove);
+            m.channelSpeed += channelSpeed;
+            m.focused |= focused;
+            m.focusedReduction = Mathf.Max(m.focusedReduction, focusedReduction);
         }
 
         // Every effect field back to "does nothing" (GameBuilder sets only what a mod uses).
@@ -312,6 +349,7 @@ namespace Moba.Abilities
             requiresPointTarget = false;
             requiresDirectHits = false;
             requiredTraits = SpellTraits.None;
+            excludedTraits = SpellTraits.None;
             worksWith = "";
             extraProjectiles = 0;
             forkCount = 0;
@@ -369,6 +407,11 @@ namespace Moba.Abilities
             allyHasteSeconds = 2f;
             overflow = 0f;
             overflowSeconds = 3f;
+            reboundFraction = guideDegrees = relentlessHero = relentlessOther = 0f;
+            witherSeconds = 0f;
+            witherTaken = 0.7f;
+            contagionRange = channelMove = channelSpeed = focusedReduction = 0f;
+            focused = false;
         }
 
         static string Pct(float fraction) => $"{fraction * 100f:0}%";
@@ -427,6 +470,14 @@ namespace Moba.Abilities
                 if (shieldBonus > 0f) parts.Add(Mathf.Approximately(shieldBonus, 1f) ? "Hits deal double damage to shields" : $"Hits deal {Pct(shieldBonus)} more damage to shields");
                 if (allyHaste > 0f) parts.Add($"Allies you heal, shield or buff move {Pct(allyHaste)} faster for {allyHasteSeconds:0.#}s");
                 if (overflow > 0f) parts.Add($"Healing past full health becomes a shield (up to {Pct(overflow)} of the heal) for {overflowSeconds:0.#}s");
+                if (reboundFraction > 0f) parts.Add($"At the end of its range a projectile flies back to you, hitting for {Pct(reboundFraction)} on the way");
+                if (guideDegrees > 0f) parts.Add($"Projectiles curve toward the nearest enemy in front of them (up to {guideDegrees:0}° a second)");
+                if (relentlessHero > 0f) parts.Add($"If the spell kills an enemy hero, {Pct(relentlessHero)} of its cooldown comes back ({Pct(relentlessOther)} for anything else)");
+                if (witherSeconds > 0f) parts.Add($"Hits wither for {witherSeconds:0.#}s: {Pct(1f - witherTaken)} less from heals and shields");
+                if (contagionRange > 0f) parts.Add($"An enemy that dies with your damage over time on it passes the rest to the nearest enemy within {contagionRange:0.#}m");
+                if (channelMove > 0f) parts.Add($"You can move at {Pct(channelMove)} speed while channelling or holding");
+                if (channelSpeed > 0f) parts.Add($"Channels, aims and charges {Pct(channelSpeed)} faster");
+                if (focused) parts.Add($"Crowd control can't cancel the channel or hold, and you take {Pct(focusedReduction)} less damage meanwhile");
                 string text = string.Join(" · ", parts);
                 return string.IsNullOrEmpty(worksWith) ? text : $"{text} · Works with {worksWith}";
             }

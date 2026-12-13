@@ -40,7 +40,7 @@ namespace Moba.EditorTools
         {
             var spell = Shop<BarrageSpell>("Barrage", "Barrage",
                 "Sustained damage: stand and fire 6 bolts, aiming each one as you go.",
-                500, SpellTags.Projectile | SpellTags.Duration, true,
+                500, SpellTags.Projectile | SpellTags.Duration | SpellTags.Channel, true,
                 PerType("Ember Barrage", "Hail Barrage", "Thorn Spray", "Spark Barrage", "Rapid Fire", "Gust Barrage"),
                 Spread(10f, 8f), Spread(60f, 80f));
             ShopShot(spell, m, 25f, 7f, false, 26f, 11f, 0.4f);
@@ -53,7 +53,7 @@ namespace Moba.EditorTools
         {
             var spell = Shop<SurgeSpell>("Surge", "Surge",
                 "Hold to charge, release a wave: the longer you hold, the further and harder it hits; a full charge pushes.",
-                500, SpellTags.AreaOfEffect, true,
+                500, SpellTags.AreaOfEffect | SpellTags.Channel, true,
                 PerType("Flame Surge", "Frost Surge", "Spore Surge", "Static Surge", "Force Wave", "Gale Surge"),
                 Spread(9f, 7f), Spread(50f, 70f));
             spell.targeting = AbilityTargeting.Instant;

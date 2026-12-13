@@ -20,7 +20,7 @@ MonoBehaviour:
   icon: {fileID: 0}
   color: {r: 0.62, g: 0.68, b: 0.78, a: 1}
   glyph: HS
-  tags: 1
+  tags: 129
   damageType: 0
   adaptive: 1
   typeNames:

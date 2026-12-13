@@ -155,7 +155,7 @@ namespace Moba.Net
             int id = ++_nextProjectileId;
             SpellProjectileClientRpc(id, position, direction, p.Speed, p.MaxDistance, p.Size, (byte)p.Team,
                 NetItems.MaterialId(p.ProjectileMaterial), (byte)p.Look, Reference(p.Caster), Reference(p.Homing), p.Returns,
-                p.HomingLoseRange);
+                p.HomingLoseRange, p.GuideDegrees);
             return id;
         }
 
@@ -298,7 +298,7 @@ namespace Moba.Net
         [ClientRpc]
         void SpellProjectileClientRpc(int id, Vector3 position, Vector3 direction, float speed, float maxDistance, float size,
             byte team, short material, byte look, NetworkObjectReference caster, NetworkObjectReference homing, bool returns,
-            float homingLoseRange)
+            float homingLoseRange, float guideDegrees)
         {
             if (IsServer) return;
             var payload = new SpellProjectile.Payload
@@ -315,6 +315,8 @@ namespace Moba.Net
                 Homing = Resolve(homing),
                 HomingLoseRange = homingLoseRange,
                 Returns = returns,
+                // Guided (mod): the visual turns toward the same enemies the server's does.
+                GuideDegrees = guideDegrees,
             };
             SpellProjectile.LaunchVisual(id, position, direction, payload);
         }

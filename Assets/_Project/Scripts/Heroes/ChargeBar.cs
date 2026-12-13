@@ -22,9 +22,14 @@ namespace Moba
         void Update()
         {
             ChargedSpell charging = null;
+            int slot = -1;
             if (_caster != null)
                 for (int i = 0; i < AbilityCaster.SlotCount && charging == null; i++)
-                    if (_caster.GetSlot(i).ability is ChargedSpell spell && _caster.HasRecast(i)) charging = spell;
+                    if (_caster.GetSlot(i).ability is ChargedSpell spell && _caster.HasRecast(i))
+                    {
+                        charging = spell;
+                        slot = i;
+                    }
             if (charging == null)
             {
                 _since = -1f;
@@ -32,7 +37,9 @@ namespace Moba
                 return;
             }
             if (_since < 0f) _since = Time.time;
-            float fraction = Mathf.Clamp01((Time.time - _since) / charging.chargeSeconds);
+            // Quickdraw: mods are synced, so every client knows the faster charge.
+            float seconds = charging.chargeSeconds * Mathf.Max(0.3f, 1f - _caster.ChannelSpeedOf(slot));
+            float fraction = Mathf.Clamp01((Time.time - _since) / seconds);
             if (_bar == null)
             {
                 var go = new GameObject("ChargeBar");

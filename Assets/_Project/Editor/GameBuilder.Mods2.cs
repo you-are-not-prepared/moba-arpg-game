@@ -26,6 +26,20 @@ namespace Moba.EditorTools
                     mod.worksWith = "projectile spells that deal damage";
                     mod.farshotBonus = 0.3f;
                 }),
+            Mod("Rebound", "Rebound", 550, ProjectileModColor, "A projectile that reaches its range flies back to you.",
+                ProjectileRules, mod =>
+                {
+                    mod.worksWith = "projectile spells, not Seeker or Glaive (they already follow or return)";
+                    mod.excludedTraits = SpellTraits.Homes | SpellTraits.Returns;
+                    mod.reboundFraction = 0.5f;
+                }),
+            Mod("Guided", "Guided", 450, ProjectileModColor, "Projectiles curve toward the nearest enemy in front of them.",
+                ProjectileRules, mod =>
+                {
+                    mod.worksWith = "projectile spells, not Seeker (it already follows its target)";
+                    mod.excludedTraits = SpellTraits.Homes;
+                    mod.guideDegrees = 60f;
+                }),
 
             // ---------- Area ----------
             Mod("Epicentre", "Epicentre", 350, AreaModColor, "Enemies in the middle of the area take more damage.",
@@ -69,6 +83,35 @@ namespace Moba.EditorTools
                     mod.followThrough = 0.25f;
                     mod.followThroughSeconds = 3f;
                 }),
+            Mod("Relentless", "Relentless", 450, MeleeModColor, "Killing with the spell gives back part of its cooldown.",
+                mod =>
+                {
+                    Melee(mod, "melee spells that deal damage, not Reap (it already resets)");
+                    mod.excludedTraits = SpellTraits.KillReset;
+                    mod.relentlessHero = 0.5f;
+                    mod.relentlessOther = 0.1f;
+                }),
+
+            // ---------- Channel ----------
+            Mod("Nimble", "Nimble", 350, UtilityModColor, "Move while channelling.",
+                mod =>
+                {
+                    Channelled(mod);
+                    mod.channelMove = 0.6f;
+                }),
+            Mod("Quickdraw", "Quickdraw", 350, UtilityModColor, "Faster channels and charges.",
+                mod =>
+                {
+                    Channelled(mod);
+                    mod.channelSpeed = 0.3f;
+                }),
+            Mod("Focused", "Focused", 650, UtilityModColor, "Nothing stops your channel.",
+                mod =>
+                {
+                    Channelled(mod);
+                    mod.focused = true;
+                    mod.focusedReduction = 0.15f;
+                }),
 
             // ---------- Any damaging spell ----------
             Mod("Marking", "Marking", 450, DamageModColor, "Heroes you hit are revealed to your team.",
@@ -82,6 +125,21 @@ namespace Moba.EditorTools
                 {
                     Damaging(mod);
                     mod.cullBelow = 0.06f;
+                }),
+            Mod("Withering", "Withering", 450, DamageModColor, "Enemies you hit get less from heals and shields.",
+                mod =>
+                {
+                    Damaging(mod);
+                    mod.witherSeconds = 3f;
+                    mod.witherTaken = 0.7f;
+                }),
+            Mod("Contagion", "Contagion", 450, DamageModColor, "Your damage over time jumps on when its target dies.",
+                mod =>
+                {
+                    mod.requiresDamage = true;
+                    mod.requiredTraits = SpellTraits.DamageOverTime;
+                    mod.worksWith = "spells with damage over time of their own (Blight, Rend)";
+                    mod.contagionRange = 4f;
                 }),
             Mod("ManaLeech", "Mana Leech", 350, DamageModColor, "Hitting a hero gives mana back.",
                 mod =>
@@ -114,5 +172,11 @@ namespace Moba.EditorTools
                     mod.overflowSeconds = 3f;
                 }),
         };
+
+        static void Channelled(ModDefinition mod)
+        {
+            mod.requiredTags = SpellTags.Channel;
+            mod.worksWith = "spells you channel or hold (Barrage, Surge, Long Draw, Horizon Shot)";
+        }
     }
 }

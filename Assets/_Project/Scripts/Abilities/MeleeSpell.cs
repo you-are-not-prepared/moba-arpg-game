@@ -62,7 +62,9 @@ namespace Moba.Abilities
         }
 
         public override SpellTraits Traits =>
-            SpellTraits.AreaHits | (!lunge && lineLength <= 0f && coneAngle < 360f ? SpellTraits.Cone : SpellTraits.None);
+            SpellTraits.AreaHits | (!lunge && lineLength <= 0f && coneAngle < 360f ? SpellTraits.Cone : SpellTraits.None)
+            | (resetOnHeroKill ? SpellTraits.KillReset : SpellTraits.None)
+            | (ValueAt(afflictByRank, 1) > 0f ? SpellTraits.DamageOverTime : SpellTraits.None);
 
         public override float IndicatorRange => lunge ? range : lineLength > 0f ? lineLength : reach;
 

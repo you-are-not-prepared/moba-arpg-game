@@ -25,6 +25,7 @@ MonoBehaviour:
   requiresPointTarget: 1
   requiresDirectHits: 0
   requiredTraits: 2
+  excludedTraits: 0
   worksWith: area spells that land after a warning (the Burst spells)
   extraProjectiles: 0
   forkCount: 0
@@ -91,3 +92,14 @@ MonoBehaviour:
   allyHasteSeconds: 2
   overflow: 0
   overflowSeconds: 3
+  reboundFraction: 0
+  guideDegrees: 0
+  relentlessHero: 0
+  relentlessOther: 0
+  witherSeconds: 0
+  witherTaken: 0.7
+  contagionRange: 0
+  channelMove: 0
+  channelSpeed: 0
+  focused: 0
+  focusedReduction: 0

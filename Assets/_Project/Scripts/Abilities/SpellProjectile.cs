@@ -67,6 +67,10 @@ namespace Moba.Abilities
             public bool HeroesOnly;
             // Hex: seconds of hex on the hero hit.
             public float Hex;
+            // Rebound (mod): the damage on the way back, as a fraction (0 = full, Glaive).
+            public float ReturnDamage;
+            // Guided (mod): turns toward the nearest enemy ahead, up to this many degrees a second.
+            public float GuideDegrees;
         }
 
         static readonly List<Unit> s_Targets = new();
@@ -89,10 +93,18 @@ namespace Moba.Abilities
         // `ignore` can't be hit by this projectile (forks never hit the target they split from).
         public static void Launch(Vector3 groundOrigin, Vector3 direction, in Payload payload, Unit ignore)
         {
-            SpellProjectile p = Create(groundOrigin + Vector3.up * payload.Height, direction, payload);
+            Payload data = payload;
+            // Rebound: a projectile that doesn't already follow or return comes back from its range.
+            if (data.Mods.reboundFraction > 0f && !data.Returns && data.Homing == null)
+            {
+                data.Returns = true;
+                data.ReturnDamage = data.Mods.reboundFraction;
+            }
+            if (data.Mods.guideDegrees > 0f && data.Homing == null) data.GuideDegrees = data.Mods.guideDegrees;
+            SpellProjectile p = Create(groundOrigin + Vector3.up * data.Height, direction, data);
             p._ignore = ignore;
             p._netId = Net.NetworkMatch.Instance != null
-                ? Net.NetworkMatch.Instance.BroadcastSpellProjectile(p.transform.position, p._dir, payload)
+                ? Net.NetworkMatch.Instance.BroadcastSpellProjectile(p.transform.position, p._dir, data)
                 : 0;
         }
 
@@ -225,14 +237,42 @@ namespace Moba.Abilities
                     return false;
                 }
             }
+            bool guided = false;
+            if (toward == null && _p.GuideDegrees > 0f && !_returning)
+            {
+                toward = GuideTarget();
+                guided = toward != null;
+            }
             if (toward == null) return true;
             Vector3 d = Flat(toward.transform.position - transform.position);
             if (d.sqrMagnitude > 0.0001f)
             {
-                _dir = d.normalized;
+                // Guided turns gently; homing and returning turn at once.
+                _dir = guided ? Vector3.RotateTowards(_dir, d.normalized, _p.GuideDegrees * Mathf.Deg2Rad * Time.deltaTime, 0f).normalized
+                    : d.normalized;
                 transform.rotation = Quaternion.LookRotation(_dir);
             }
             return true;
+        }
+
+        // Guided (mod): the nearest enemy the team sees within 60° ahead and the distance left to fly.
+        Unit GuideTarget()
+        {
+            Unit best = null;
+            float bestDistance = Mathf.Max(3f, _p.MaxDistance - _travelled + 2f);
+            foreach (Unit u in Unit.All)
+            {
+                if (u.team == _p.Team || u == _ignore || !u.IsTargetable) continue;
+                if (_p.HeroesOnly && u.kind != UnitKind.Hero) continue;
+                if (_pierced != null && _pierced.Contains(u)) continue;
+                if (!Vision.CanSee(_p.Team, u)) continue;
+                Vector3 to = Flat(u.transform.position - transform.position);
+                float d = to.magnitude;
+                if (d > bestDistance || d < 0.01f || Vector3.Angle(_dir, to) > 60f) continue;
+                best = u;
+                bestDistance = d;
+            }
+            return best;
         }
 
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
@@ -300,11 +340,14 @@ namespace Moba.Abilities
         {
             Vector3 hitGround = hit.transform.position;
             bool firstHit = !_hitOnce;
+            // Rebound: the hit on the way back is a weaker one (ReturnDamage, in Explode) and doesn't split, chain or
+            // detonate; the spell's own effects (stun, pull, riders) still happen.
+            bool splits = firstHit && !(_returning && _p.ReturnDamage > 0f);
             float distance = DistanceMultiplier;
             Explode(new Vector3(transform.position.x, hitGround.y, transform.position.z), hit);
             _hitOnce = true;
-            if (firstHit && _p.Mods.detonateFraction > 0f && !_p.Pierce) Detonate(hit, distance);
-            if (_p.ForksRemaining > 0 && firstHit)
+            if (splits && _p.Mods.detonateFraction > 0f && !_p.Pierce) Detonate(hit, distance);
+            if (_p.ForksRemaining > 0 && splits)
             {
                 Payload child = _p;
                 child.ForksRemaining--;
@@ -316,7 +359,7 @@ namespace Moba.Abilities
                 }
             }
 
-            if (_p.ChainJumps > 0 && firstHit) Chain(hit);
+            if (_p.ChainJumps > 0 && splits) Chain(hit);
             if (_p.CooldownRefund > 0f && firstHit && _p.Caster != null && _p.Caster.TryGetComponent(out AbilityCaster abilities))
                 abilities.ReduceBasicCooldowns(_p.CooldownRefund);
             if (_p.PullToCaster && firstHit) Pull(hit);
@@ -414,7 +457,8 @@ namespace Moba.Abilities
 
             var targets = new List<Unit>(s_Targets);
             s_Targets.Clear();
-            float distance = DistanceMultiplier;
+            // Rebound: weaker on the way back (Glaive's return is full).
+            float distance = DistanceMultiplier * (_returning && _p.ReturnDamage > 0f ? _p.ReturnDamage : 1f);
             Vector3 from = _p.Caster != null ? _p.Caster.transform.position : center - _dir;
             foreach (Unit u in targets)
             {

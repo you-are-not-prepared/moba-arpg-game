@@ -25,15 +25,17 @@ namespace Moba.Abilities
             dir.y = 0f;
             dir = dir.sqrMagnitude > 0.01f ? dir.normalized : caster.transform.forward;
             caster.transform.rotation = Quaternion.LookRotation(dir);
-            float aim = Mathf.Max(0.3f, aimSeconds - HeroAscension.Hook(caster, "horizon_faster"));
+            float aim = Mathf.Max(0.3f, m.ChannelTime(aimSeconds) - HeroAscension.Hook(caster, "horizon_faster"));
+            bool focused = m.focused;
             float damage = DamageAt(context.Rank) * m.damageMultiplier;
-            Channel.Begin(caster, aim);
+            Channel.Begin(caster, aim, m);
             int line = WorldLook.Show(WorldLookKind.AimLine, m.damageType, caster, null, from, from + dir * length, 0f, aim);
             Delayed.Run(aim, () =>
             {
                 WorldLook.End(line);
-                if (caster == null || !caster.IsAlive || Stun.IsStunned(caster)) return;
-                Vector3 start = caster.transform.position;
+                if (caster == null || !caster.IsAlive || (!focused && Stun.IsStunned(caster))) return;
+                // From where the line was shown, even if she walked meanwhile (Nimble).
+                Vector3 start = from;
                 Unit hit = null;
                 float best = float.MaxValue;
                 foreach (Unit u in Unit.All)
@@ -56,7 +58,7 @@ namespace Moba.Abilities
         public override string StatsText => Describe(1, SpellModifiers.None);
 
         public override string Describe(int rank, in SpellModifiers m) =>
-            $"aim for {aimSeconds:0.#}s (both teams see the line), then a {length:0}m shot hits the first enemy hero for " +
+            $"aim for {m.ChannelTime(aimSeconds):0.##}s (both teams see the line), then a {length:0}m shot hits the first enemy hero for " +
             $"{DamageAt(rank) * m.damageMultiplier:0} {DamageWord(m)} plus {missingHealth * 100f:0}% of its missing health";
     }
 }

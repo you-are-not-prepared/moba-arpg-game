@@ -1,8 +1,8 @@
 # Mods
 
-The 43 support mods bought in the shop (the first 30, and 13 of content round 2's 30, game#106) and socketed into a spell slot. A mod changes the spell in its slot: its cost, its shape, its hits, or what happens after the cast. This page covers sockets, how mods add up, where each one acts, their numbers, and which spells each one fits. The spells are on [spells.md](spells.md).
+The 51 support mods bought in the shop (the first 30, and 21 of content round 2's 30, game#106) and socketed into a spell slot. A mod changes the spell in its slot: its cost, its shape, its hits, or what happens after the cast. This page covers sockets, how mods add up, where each one acts, their numbers, and which spells each one fits. The spells are on [spells.md](spells.md).
 
-**Source files:** `Assets/_Project/Editor/GameBuilder.Mods.cs` (the first 30 and their numbers), `GameBuilder.Mods2.cs` (round 2's); in `Assets/_Project/Scripts/`: `Abilities/ModDefinition.cs` (`Supports`, `Apply`), `Abilities/SpellModifiers.cs` (also `SpellTraits`, `CastLedger`), `Abilities/AbilityCaster.cs` (sockets, `BuildModifiers`, `TryCast`, `AfterCast`), `Abilities/SpellHit.cs`, `Abilities/SpellArea.cs`, `Abilities/SpellProjectile.cs`, `Abilities/AllyMods.cs`, `Unit.cs` (`Cull`, shields under Shieldbreaker)
+**Source files:** `Assets/_Project/Editor/GameBuilder.Mods.cs` (the first 30 and their numbers), `GameBuilder.Mods2.cs` (round 2's); in `Assets/_Project/Scripts/`: `Abilities/ModDefinition.cs` (`Supports`, `Apply`), `Abilities/SpellModifiers.cs` (also `SpellTraits`, `CastLedger`), `Abilities/AbilityCaster.cs` (sockets, `BuildModifiers`, `TryCast`, `AfterCast`), `Abilities/SpellHit.cs`, `Abilities/SpellArea.cs`, `Abilities/SpellProjectile.cs`, `Abilities/AllyMods.cs`, `Abilities/ChargedSpell.cs`, `Abilities/BarrageSpell.cs`, `Abilities/HorizonShotSpell.cs`, `Statuses/Channel.cs` (Nimble, Focused), `Statuses/Wither.cs`, `Statuses/Contagion.cs`, `Statuses/Affliction.cs`, `Burning.cs`, `Unit.cs` (`Cull`, shields under Shieldbreaker)
 
 ## Sockets
 
@@ -19,20 +19,22 @@ flowchart TD
     T -->|no| OFF
     T -->|yes| X{"And none it excludes?<br/>(Sweep excludes Area)"}
     X -->|no| OFF
-    X -->|yes| D{"Does the mod need a spell that deals damage,<br/>and the spell deals none?<br/>(buffs, shields, stealth, taunts)"}
+    X -->|yes| XT{"And has the spell none of the traits it excludes?<br/>(Rebound: not Seeker or Glaive; Relentless: not Reap)"}
+    XT -->|no| OFF
+    XT -->|yes| D{"Does the mod need a spell that deals damage,<br/>and the spell deals none?<br/>(buffs, shields, stealth, taunts)"}
     D -->|yes| OFF
     D -->|no| P{"Does it need a spell cast at a point,<br/>and the spell isn't? (Echo)"}
     P -->|yes| OFF
-    P -->|no| TR{"Does it need a cone, an area that lands<br/>after a warning, or a heal, and the spell<br/>doesn't do that? (Wide Arc, Primed, Overflow)"}
+    P -->|no| TR{"Does it need a cone, an area that lands<br/>after a warning, a heal or damage over time,<br/>and the spell doesn't do that?<br/>(Wide Arc, Primed, Overflow, Contagion)"}
     TR -->|yes| OFF
     TR -->|no| H{"Does it act on direct hits,<br/>and the spell has none?<br/>(zones, auras, storm clouds)"}
     H -->|yes| OFF
     H -->|no| ON["Active"]
 ```
 
-A mod acts on direct hits when it has a hit rider or a target bonus: Echo, Shockwave, Implosion, Brutal, Rupture, Sweep, Bloodthirst, Infused, Finisher, Opener, Duelist, Crippling, Concussive, Weakening, Detonate, Farshot, Epicentre, Aftermath, Follow-through, Marking, Culling, Mana Leech and Shieldbreaker.
+A mod acts on direct hits when it has a hit rider or a target bonus: Echo, Shockwave, Implosion, Brutal, Rupture, Sweep, Bloodthirst, Infused, Finisher, Opener, Duelist, Crippling, Concussive, Weakening, Detonate, Farshot, Epicentre, Aftermath, Follow-through, Marking, Culling, Mana Leech, Shieldbreaker, Relentless, Withering and Contagion.
 
-**Traits** are what a spell does beyond its tags (`AbilityDefinition.Traits`): **Area hits** (its area hits go through `SpellArea` or do the same: Eruption, Vortex, Wither, Null Field, Blinding Flash, Surge, Dread, Riposte and the melee spells; Epicentre and Aftermath need it), **Cone** (Rend, Reap, Surge and the heroes' melee cones), **Delayed area** (the Burst spells: Eruption, Vortex, Wither, Null Field, Blinding Flash, and heroes' bursts), **Heals** (Mending Wave, Lifeline, Soul Link, and heroes' heals). A spell that deals no damage (Hex) takes no damage mods.
+**Traits** are what a spell does beyond its tags (`AbilityDefinition.Traits`): **Area hits** (its area hits go through `SpellArea` or do the same: Eruption, Vortex, Wither, Null Field, Blinding Flash, Surge, Dread, Riposte and the melee spells; Epicentre and Aftermath need it), **Cone** (Rend, Reap, Surge and the heroes' melee cones), **Delayed area** (the Burst spells: Eruption, Vortex, Wither, Null Field, Blinding Flash, and heroes' bursts), **Heals** (Mending Wave, Lifeline, Soul Link, and heroes' heals), **Homes** (Seeker), **Returns** (Glaive), **Kill reset** (Reap), **Damage over time** (its own: Blight's curse, Rend's bleeds). The **Channel** tag marks spells you channel or hold: Barrage, Surge, and Sable's Long Draw and Horizon Shot. A spell that deals no damage (Hex) takes no damage mods.
 
 ## How mods add up
 
@@ -50,14 +52,15 @@ On every cast, `BuildModifiers` starts from the hero's own numbers, then applies
 ```mermaid
 flowchart TD
     B["The cast: BuildModifiers adds up the active mods"] --> COST["Its cost: Efficient (mana),<br/>Quickened and Concussive (cooldown)"]
-    COST --> BUILD["The spell: damage × every multiplier<br/>(Volley, Pierce, Heavy Shot, Expanse, Concentrate,<br/>Brutal, Infused, Quickened, Primed), its shape<br/>(Volley, Pierce, Velocity, Heavy Shot, Expanse,<br/>Concentrate, Reach, Wide Arc), when it lands (Primed),<br/>how long it lasts (Prolonged), its heals and shields<br/>(Bolstering, Sanctuary, Hastening, Overflow)"]
+    COST --> BUILD["The spell: damage × every multiplier<br/>(Volley, Pierce, Heavy Shot, Expanse, Concentrate,<br/>Brutal, Infused, Quickened, Primed), its shape<br/>(Volley, Pierce, Velocity, Heavy Shot, Expanse,<br/>Concentrate, Reach, Wide Arc), when it lands (Primed),<br/>how long it lasts (Prolonged), its heals and shields<br/>(Bolstering, Sanctuary, Hastening, Overflow),<br/>its channel or charge (Nimble, Quickdraw, Focused)"]
     BUILD --> AREA["An area hit (SpellArea): Epicentre on the inner 40%,<br/>then Aftermath leaves slowing ground"]
     AREA --> HIT
     BUILD --> HIT["Each direct hit (SpellHit)"]
     HIT --> PRE["Before the damage: Finisher, Opener, Duelist,<br/>Farshot (projectiles), and Physical's bonus (twice with Infused)"]
     PRE --> DMG["The damage (Shieldbreaker: shields take double)"]
-    DMG --> POST["After it: the type effect (twice as strong with Infused,<br/>none with Brutal), then Bloodthirst, Sweep, Mana Leech,<br/>Follow-through, and if the target lives: Culling,<br/>Marking, Shockwave or Implosion, Crippling,<br/>Concussive, Weakening, Rupture"]
+    DMG --> POST["After it: the type effect (twice as strong with Infused,<br/>none with Brutal), then Bloodthirst, Sweep, Mana Leech,<br/>Follow-through, and if the target lives: Culling,<br/>Marking, Withering, Contagion, Shockwave or Implosion,<br/>Crippling, Concussive, Weakening, Rupture;<br/>if it died: Relentless"]
     HIT --> PROJ["A projectile's first hit: Fork, Chain, Detonate"]
+    BUILD --> FLY["A projectile in flight: Guided turns it,<br/>Rebound brings it back from its range"]
     B --> AFTER["After the cast: Momentum, Evasive,<br/>then Echo 0.8 s later"]
 ```
 
@@ -77,6 +80,12 @@ flowchart TD
 - **Shieldbreaker:** while the spell's hit is dealt, shields (`Shield`: Ward, Purifying Bloom, Petal Storm, Overflow…) take twice the damage; parries and other absorbers don't.
 - **Hastening and Sanctuary** act on every ally the spell heals, shields or buffs, the caster included (`AllyMods.Touched`): Mending Wave, Ward, Rally, Lifeline, Soul Link, and heroes' ally spells.
 - **Overflow:** a heal past full health (Mending Wave, each Lifeline heal, Soul Link's end heal) gives the rest as a shield for 3 s, up to 30% of that heal, unless the ally already has a bigger shield.
+- **Rebound:** a projectile that reaches its range without being stopped (it missed, or Pierce) turns back to where the caster is now and hits on the way for 50%. That hit keeps the spell's own effects (stun, pull, riders) but doesn't fork, chain or detonate. Not on Seeker or Glaive, which already follow or return.
+- **Guided:** each frame a projectile turns up to 60° a second toward the nearest visible enemy within 60° ahead and the distance it has left. The game server sends the turn rate, so clients' projectiles curve the same way.
+- **Relentless:** when a hit of the spell kills an enemy hero, 50% of the spell's cooldown comes back (10% for anything else), at most 50% per cast. Not on Reap, which already resets.
+- **Nimble, Quickdraw, Focused** (Channel spells): Nimble lets the caster walk at 60% speed through Barrage and Horizon Shot (the shot still fires down the line shown, from where the aim began), and halves Surge's and Long Draw's slow while holding. Quickdraw makes Barrage's bolts, Horizon Shot's aim and the charges 30% faster (Barrage fires its 6 bolts in 0.84 s; Surge charges in 0.84 s; the charge bar follows it on every client). Focused keeps the channel or hold going through stuns and hexes, and the caster takes 15% less damage meanwhile.
+- **Withering:** hits wither for 3 s: 30% less from heals, shields and lifesteal. With the Wither spell's 50% the stronger one counts while both run.
+- **Contagion:** a hit tags the enemy for 10 s; if it dies meanwhile, the caster's damage over time on it (curses, bleeds, burns) jumps with its remaining time and stack limit to the nearest enemy of the caster within 4 m (creeps included). Blight, which already spreads within 5 m, reaches 8 m.
 - **Prolonged on damage over time** (Blight, Rend, Miasma): the damage per second stays the same and it lasts 40% longer, so it deals 40% more in total.
 
 ## Catalog
@@ -137,6 +146,15 @@ flowchart TD
 | **Round 2: ally** | | | |
 | Hastening | 350 | heals, shields and buffs on allies | Allies you heal, shield or buff move 25% faster for 2 s |
 | Overflow | 450 | heals | Healing past full health becomes a shield (up to 30% of the heal) for 3 s |
+| Rebound | 550 | projectile spells, not Seeker or Glaive | At its range a projectile flies back to you, hitting for 50% |
+| Guided | 450 | projectile spells, not Seeker | Projectiles curve toward the nearest enemy ahead (60° a second) |
+| Relentless | 450 | melee spells that deal damage, not Reap | A kill gives back 50% of the cooldown (10% for a creep) |
+| Withering | 450 | spells that hit | Hits wither for 3 s: 30% less from heals and shields |
+| Contagion | 450 | spells with damage over time | When the target dies, your damage over time on it jumps 4 m on |
+| **Round 2: channel** | | | |
+| Nimble | 350 | channel spells | Move at 60% speed while channelling or holding |
+| Quickdraw | 350 | channel spells | Channels, aims and charges 30% faster |
+| Focused | 650 | channel spells | Crowd control can't stop the channel; 15% less damage taken meanwhile |
 
 The target bonuses (Finisher, Opener, Duelist) add up with each other before multiplying the hit. While `GameBuilder.TestPrices` is on, every item in the shop costs 1.
 
@@ -162,7 +180,13 @@ Worked out from the mods' rules and the spells' tags, damage and targeting, as `
 | Evasive | 7 | Charge, Shadowstep, Leap Slam, Latch, Vanish, Blink, Purify |
 | Bolstering, Sanctuary, Hastening | 5 | Mending Wave, Ward, Rally, Lifeline, Soul Link |
 | Overflow | 3 | Mending Wave, Lifeline, Soul Link |
+| Rebound | 10 | the projectile spells but Seeker and Glaive |
+| Guided | 11 | the projectile spells but Seeker |
+| Relentless | 9 | Rend, Sunder, Charge, Shadowstep, Riposte, Drain Strike, Leap Slam, Latch, Dread |
+| Withering | 26 | every spell that hits (as Infused) |
+| Contagion | 2 | Blight, Rend |
+| Nimble, Quickdraw, Focused | 2 | Barrage, Surge (and Sable's Long Draw and Horizon Shot, not sold) |
 
-- **Most mods:** Rend and Latch (28 of 43), Leap Slam and Reap (27), Mending Wave and Sunder (26).
+- **Most mods:** Latch (32 of 51), Rend (31), Barrage, Mending Wave and Leap Slam (29).
 - **Fewest:** Spiked Guard, Empower, Blink, Purify and Sentry (4 each), then Vanish (5).
 - **Fits but does nothing:** Bolstering and Sanctuary fit Rally through its Ally tag, but Rally neither heals nor shields, so they have no effect on it (Hastening does: Rally is a buff on allies).

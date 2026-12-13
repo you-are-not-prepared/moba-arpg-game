@@ -51,7 +51,11 @@ namespace Moba.Abilities
         // Hex deals none: it takes no damage mods.
         public override bool DealsDamage => baseDamage > 0f || damagePerRank > 0f || ValueAt(afflictByRank, 1) > 0f;
 
-        public override SpellTraits Traits => ValueAt(allyHealByRank, 1) > 0f ? SpellTraits.Heals : SpellTraits.None;
+        public override SpellTraits Traits =>
+            (ValueAt(allyHealByRank, 1) > 0f ? SpellTraits.Heals : SpellTraits.None)
+            | (homingLoseRange > 0f ? SpellTraits.Homes : SpellTraits.None)
+            | (returns ? SpellTraits.Returns : SpellTraits.None)
+            | (ValueAt(afflictByRank, 1) > 0f ? SpellTraits.DamageOverTime : SpellTraits.None);
         [Tooltip("Seeker (Unit targeting): follows the target, hitting only it; lost past this distance from it (0 = off).")]
         public float homingLoseRange;
         [Tooltip("Glaive: flies back to the caster from its full distance, hitting everything again.")]
