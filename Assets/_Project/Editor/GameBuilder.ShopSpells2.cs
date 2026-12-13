@@ -123,5 +123,106 @@ namespace Moba.EditorTools
             spell.stun = 1f;
             return Saved(spell);
         }
+
+        // ---------- Melee ----------
+
+        static MeleeSpell LeapSlam()
+        {
+            var spell = Shop<MeleeSpell>("LeapSlam", "Leap Slam",
+                "Bruiser engage from above: leap to a spot and slam down, hitting and slowing everything around you.",
+                500, SpellTags.Melee | SpellTags.AreaOfEffect | SpellTags.Movement, true,
+                PerType("Flame Drop", "Ice Drop", "Root Drop", "Thunder Drop", "Leap Slam", "Sky Drop"),
+                Spread(12f, 9f), Spread(60f, 70f));
+            ShopMelee(spell, new[] { 80f, 115f, 150f, 185f, 220f });
+            spell.range = 6f;
+            spell.lunge = true;
+            spell.lungeSeconds = 0.4f;
+            spell.lungeHeight = 1.5f;
+            spell.landingRadius = 2.5f;
+            spell.slow = 0.3f;
+            spell.slowSeconds = 1.5f;
+            return Saved(spell);
+        }
+
+        static AuraSpell Whirl()
+        {
+            var spell = Shop<AuraSpell>("Whirl", "Whirl",
+                "Spin through a crowd: for a moment you hit everything around you 3 times while you keep moving.",
+                450, SpellTags.Melee | SpellTags.AreaOfEffect | SpellTags.Duration, false,
+                PerType("Blaze Spin", "Frost Spin", "Thorn Spin", "Static Spin", "Whirl", "Gale Spin"),
+                Spread(9f, 7f), Spread(45f, 60f));
+            spell.targeting = AbilityTargeting.Instant;
+            spell.range = 0f;
+            spell.durationByRank = new[] { 1.5f };
+            spell.radius = 2.5f;
+            spell.interval = 0.5f;
+            spell.damageByRank = new[] { 35f, 48f, 61f, 74f, 87f };
+            spell.moveSpeed = 0f;
+            spell.burnFraction = 0f;
+            spell.slow = 0f;
+            return Saved(spell);
+        }
+
+        static LatchSpell Latch(Mats m)
+        {
+            var spell = Shop<LatchSpell>("Latch", "Latch",
+                "Pull yourself in: a line that drags you to the first enemy hit; a hero is stunned when you arrive.",
+                500, SpellTags.Projectile | SpellTags.Melee | SpellTags.Movement, true,
+                PerType("Flare Latch", "Ice Latch", "Vine Latch", "Arc Latch", "Latch", "Wind Latch"),
+                Spread(14f, 11f), new[] { 60f });
+            ShopShot(spell, m, 60f, 25f, false, 26f, 8f, 0.5f);
+            spell.pullSpeed = 22f;
+            spell.heroStun = 0.5f;
+            return Saved(spell);
+        }
+
+        static MeleeSpell Reap()
+        {
+            var spell = Shop<MeleeSpell>("Reap", "Reap",
+                "A finisher that keeps going: a wide strike whose cooldown resets when it kills an enemy hero.",
+                550, SpellTags.Melee | SpellTags.AreaOfEffect, true,
+                PerType("Ember Reap", "Frost Reap", "Harvest", "Storm Reap", "Reap", "Wind Reap"),
+                Spread(10f, 7f), Spread(50f, 65f));
+            ShopMelee(spell, new[] { 90f, 125f, 160f, 195f, 230f });
+            spell.reach = 3f;
+            spell.coneAngle = 90f;
+            spell.resetOnHeroKill = true;
+            spell.killRefund = 0.3f;
+            return Saved(spell);
+        }
+
+        static BuffSpell SpikedGuard()
+        {
+            var spell = Shop<BuffSpell>("SpikedGuard", "Spiked Guard",
+                "Make attacking you hurt: take less damage for a while, and every enemy attack on you deals damage back.",
+                450, SpellTags.Duration, false,
+                PerType("Ember Armor", "Rime Armor", "Thorn Armor", "Static Armor", "Spiked Guard", "Gale Guard"),
+                Spread(16f, 12f), new[] { 60f });
+            spell.targeting = AbilityTargeting.Instant;
+            spell.range = 0f;
+            spell.durationByRank = new[] { 4f };
+            spell.attackSpeed = 0f;
+            spell.attackRange = 0f;
+            spell.moveSpeed = 0f;
+            spell.damageReductionByRank = new[] { 0.15f };
+            spell.thornsByRank = new[] { 20f, 28f, 36f, 44f, 52f };
+            spell.thornsHeal = false;
+            return Saved(spell);
+        }
+
+        static DreadSpell Dread()
+        {
+            var spell = Shop<DreadSpell>("Dread", "Dread",
+                "Make them run: a roar that hurts nearby enemies a little and makes them flee from you.",
+                600, SpellTags.Melee | SpellTags.AreaOfEffect, true,
+                PerType("Dread Flame", "Chilling Dread", "Panic Spores", "Shock Dread", "Dread", "Terror Gale"),
+                Spread(18f, 14f), new[] { 80f });
+            spell.targeting = AbilityTargeting.Instant;
+            spell.range = 0f;
+            spell.radius = 3.5f;
+            spell.damageByRank = new[] { 40f, 60f, 80f, 100f, 120f };
+            spell.fearByRank = new[] { 1f, 1.1f, 1.2f, 1.3f, 1.5f };
+            return Saved(spell);
+        }
     }
 }

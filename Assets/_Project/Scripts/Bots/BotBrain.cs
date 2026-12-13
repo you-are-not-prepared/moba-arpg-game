@@ -110,7 +110,7 @@ namespace Moba.Bots
                 _furthest = 0;
                 return;
             }
-            if (Stun.IsStunned(_unit)) return;
+            if (Stun.IsStunned(_unit) || Fear.Has(_unit)) return;
             Think();
         }
 
@@ -408,6 +408,15 @@ namespace Moba.Bots
                         // Long Draw, Surge: start charging at a hero in full-charge reach; the release is WantsRecast.
                         if (enemyHero != null && _unit.EdgeDistanceTo(enemyHero) <= charged.ReachAt(1f) * 0.9f
                             && _hero.OrderCast(slot, enemyHero.transform.position, null)) return true;
+                        break;
+                    case LatchSpell latch:
+                        // Latch: only to jump on a hero it wants to fight.
+                        if (enemyHero != null && WantsToFight(enemyHero) && _unit.EdgeDistanceTo(enemyHero) <= latch.maxDistance * 0.85f
+                            && _hero.OrderCast(slot, enemyHero.transform.position, null)) return true;
+                        break;
+                    case DreadSpell dread:
+                        if (enemyHero != null && _unit.EdgeDistanceTo(enemyHero) <= dread.radius - 0.5f
+                            && _hero.OrderCast(slot, default, null)) return true;
                         break;
                     case ProjectileSpell seeker when seeker.homingLoseRange > 0f:
                         // Seeker: on a hero in range.

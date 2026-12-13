@@ -44,6 +44,7 @@ namespace Moba.Net
         const uint StatusUnstoppable = 262144;
         const uint StatusWithered = 524288;
         const uint StatusHexed = 1048576;
+        const uint StatusFeared = 2097152;
 
         Unit _unit;
         // Units that turn: whatever moves, and summons (Brann's turret turns to face what it shoots).
@@ -114,7 +115,7 @@ namespace Moba.Net
                                      | (Blessing.IsBlessed(_unit) ? StatusBlessed : 0)
                                      | (AmbushPassive.IsReady(_unit) ? StatusAmbush : 0)
                                      | (Unstoppable.IsUnstoppable(_unit) ? StatusUnstoppable : 0)
-                                     | (Wither.Has(_unit) ? StatusWithered : 0) | (Hex.Has(_unit) ? StatusHexed : 0));
+                                     | (Wither.Has(_unit) ? StatusWithered : 0) | (Hex.Has(_unit) ? StatusHexed : 0) | (Fear.Has(_unit) ? StatusFeared : 0));
             // Whole points: small changes don't need sending.
             _shield.Value = Mathf.Ceil(Shield.AmountOf(_unit));
             if (_turns) _yaw.Value = (ushort)(Mathf.RoundToInt(Mathf.Repeat(transform.eulerAngles.y, 360f) * 100f) % 36000);
@@ -149,6 +150,7 @@ namespace Moba.Net
             Unstoppable.SetFromServer(_unit, (_status.Value & StatusUnstoppable) != 0);
             Wither.SetFromServer(_unit, (_status.Value & StatusWithered) != 0);
             Hex.SetFromServer(_unit, (_status.Value & StatusHexed) != 0);
+            Fear.SetFromServer(_unit, (_status.Value & StatusFeared) != 0);
         }
 
         void DisableSimulation()

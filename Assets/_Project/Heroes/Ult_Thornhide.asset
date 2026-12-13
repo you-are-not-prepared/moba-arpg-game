@@ -69,8 +69,11 @@ MonoBehaviour:
     chainRadius: 0
     chainFraction: 0
     thorns: 0
+    thornsType: 0
+    thornsNoHeal: 0
   thornsByRank:
   - 25
   - 35
   - 45
+  thornsHeal: 1
   marker: 

@@ -21,6 +21,7 @@ namespace Moba.Abilities
         public AttackRiders.Spec riders;
         [Tooltip("Per rank: damage dealt back to every enemy attack that lands (Thornhide). Empty = none.")]
         public float[] thornsByRank = { };
+        [Tooltip("The thorns heal the hero for what they deal (Thornhide; not Spiked Guard).")] public bool thornsHeal = true;
         [Tooltip("A TimedBuff key the hero's passive looks for while it lasts (High Voltage). Empty = none.")]
         public string marker;
 
@@ -50,6 +51,8 @@ namespace Moba.Abilities
             if (unstoppable) Unstoppable.Apply(context.Caster, seconds);
             AttackRiders.Spec spec = riders;
             spec.thorns = ByRank(thornsByRank, context.Rank) * context.Modifiers.damageMultiplier;
+            spec.thornsType = context.Modifiers.damageType != DamageType.None ? context.Modifiers.damageType : damageType;
+            spec.thornsNoHeal = !thornsHeal;
             AttackRiders.Apply(context.Caster, seconds, spec);
             if (!string.IsNullOrEmpty(marker))
                 TimedBuff.Apply(context.Caster, marker, seconds, default, showRing: false);
@@ -72,7 +75,7 @@ namespace Moba.Abilities
             if (riders.slow > 0f) parts.Add($"attacks slow {riders.slow * 100f:0}%");
             if (riders.cleaveEvery > 0) parts.Add($"every {(riders.cleaveEvery == 1 ? "" : Ordinal(riders.cleaveEvery) + " ")}attack also hits everything within {riders.cleaveRadius:0.#}m");
             if (riders.chain > 0) parts.Add($"attacks arc to {riders.chain} more enemies for {riders.chainFraction * 100f:0}%");
-            if (ByRank(thornsByRank, rank) > 0f) parts.Add($"enemy attacks on you take {ByRank(thornsByRank, rank) * modifiers.damageMultiplier:0} nature damage back, healing you");
+            if (ByRank(thornsByRank, rank) > 0f) parts.Add($"enemy attacks on you take {ByRank(thornsByRank, rank) * modifiers.damageMultiplier:0} {DamageWord(modifiers)} back" + (thornsHeal ? ", healing you" : ""));
             return $"For {Duration(rank):0.#}s: " + string.Join(" · ", parts);
         }
     }

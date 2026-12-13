@@ -28,6 +28,7 @@ namespace Moba.EditorTools
                 Seeker(m), Glaive(m), Barrage(m), Surge(), Wither(), NullField(), Hex(m), Leash(m),
                 // Melee
                 Rend(), Sunder(), Charge(), Challenge(), Shadowstep(), Riposte(), DrainStrike(),
+                LeapSlam(), Whirl(), Latch(m), Reap(), SpikedGuard(), Dread(),
                 // Any range
                 MendingWave(m), Ward(), Rally(), Empower(), Vanish(),
             };
@@ -131,6 +132,11 @@ namespace Moba.EditorTools
             spell.afflictByRank = new[] { 0f };
             spell.afflictSeconds = 4f;
             spell.afflictStacks = 1;
+            spell.slow = 0f;
+            spell.slowSeconds = 1.5f;
+            spell.rootSeconds = 0f;
+            spell.resetOnHeroKill = false;
+            spell.killRefund = 0f;
             return spell;
         }
 
