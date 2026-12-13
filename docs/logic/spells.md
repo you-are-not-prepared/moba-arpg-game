@@ -1,13 +1,13 @@
 # Shop spells
 
-The 28 spells bought in the shop and cast from W and E (Q holds the hero's signature spell, see the [hero pages](README.md#heroes)). This page covers what every shop spell has, what each spell type does from cast to hit, and the numbers of each spell. Signature spells and ultimates are on the hero pages, and mods on [mods.md](mods.md).
+The 34 spells bought in the shop and cast from W and E (Q holds the hero's signature spell, see the [hero pages](README.md#heroes)). This page covers what every shop spell has, what each spell type does from cast to hit, and the numbers of each spell. Signature spells and ultimates are on the hero pages, and mods on [mods.md](mods.md).
 
-**Source files:** `Assets/_Project/Editor/GameBuilder.ShopSpells.cs` (the first 20 spells and their numbers) and `GameBuilder.ShopSpells2.cs` (the spells added in content round 2); in `Assets/_Project/Scripts/`: `Abilities/AbilityDefinition.cs`, `Abilities/AbilityCaster.cs` (ranks, sockets, casting), the spell types `Abilities/ProjectileSpell.cs`, `BurstSpell.cs`, `MeleeSpell.cs`, `ZoneSpell.cs`, `ChargeSpell.cs`, `ChargedSpell.cs`, `SurgeSpell.cs`, `BarrageSpell.cs`, `LeashSpell.cs`, `TauntSpell.cs`, `BlinkStrikeSpell.cs`, `ParrySpell.cs`, `StrikeSpell.cs`, `ShieldSpell.cs`, `RallySpell.cs`, `EmpowerSpell.cs`, `StealthSpell.cs`, and what they use: `Abilities/SpellProjectile.cs`, `SpellArea.cs`, `SpellHit.cs`, `GroundZone.cs`, `Statuses/Affliction.cs`, `AttackBonus.cs`, `Parry.cs`, `Shield.cs`, `Stealth.cs`, `Taunt.cs`, `Root.cs`, `Silence.cs`, `Tether.cs`, `TimedStatus.cs`, `Wither.cs`, `Hex.cs`
+**Source files:** `Assets/_Project/Editor/GameBuilder.ShopSpells.cs` (the first 20 spells and their numbers) and `GameBuilder.ShopSpells2.cs` (the spells added in content round 2); in `Assets/_Project/Scripts/`: `Abilities/AbilityDefinition.cs`, `Abilities/AbilityCaster.cs` (ranks, sockets, casting), the spell types `Abilities/ProjectileSpell.cs`, `BurstSpell.cs`, `MeleeSpell.cs`, `ZoneSpell.cs`, `ChargeSpell.cs`, `ChargedSpell.cs`, `SurgeSpell.cs`, `BarrageSpell.cs`, `LeashSpell.cs`, `LatchSpell.cs`, `DreadSpell.cs`, `AuraSpell.cs`, `BuffSpell.cs`, `TauntSpell.cs`, `BlinkStrikeSpell.cs`, `ParrySpell.cs`, `StrikeSpell.cs`, `ShieldSpell.cs`, `RallySpell.cs`, `EmpowerSpell.cs`, `StealthSpell.cs`, and what they use: `Abilities/SpellProjectile.cs`, `SpellArea.cs`, `SpellHit.cs`, `GroundZone.cs`, `Statuses/Affliction.cs`, `AttackBonus.cs`, `Parry.cs`, `Shield.cs`, `Stealth.cs`, `Taunt.cs`, `Root.cs`, `Silence.cs`, `Tether.cs`, `TimedStatus.cs`, `Wither.cs`, `Hex.cs`, `Fear.cs`, `Heroes/AttackRiders.cs` (thorns)
 
 ## What every shop spell has
 
 - **Adaptive:** it deals the caster's base damage type and takes a name per type ("Bolt" is a Firebolt for a Fire hero, an Arrow for a Physical one; see [Names per damage type](#names-per-damage-type)) and the hero's colours.
-- **Type effect:** most spells' direct hits also get the damage type's effect (Fire burns, Frost slows...; see [damage.md](damage.md#type-effects-spells-with-typeeffects-on)). Miasma, Challenge, Ward, Rally, Empower, Vanish and Hex don't.
+- **Type effect:** most spells' direct hits also get the damage type's effect (Fire burns, Frost slows...; see [damage.md](damage.md#type-effects-spells-with-typeeffects-on)). Miasma, Challenge, Ward, Rally, Empower, Vanish, Hex, Whirl and Spiked Guard don't.
 - **Ranks 1 to 5,** learned with skill points at hero levels 1, 3, 5, 7 and 9. Damage, cooldown and mana change per rank; the tables below give rank 1 → rank 5.
 - **Targeting:** at a point on the ground, on a unit (an enemy or an ally), or instant (on key press).
 - **Tags:** Projectile, Area, Melee, Duration, Movement, Ally. They decide which mods work with the spell ([mods.md](mods.md)), and a root blocks spells with Movement.
@@ -29,11 +29,11 @@ flowchart TD
     EX --> AC["After the cast: Momentum, Evasive, Echo<br/>(see mods.md)"]
 ```
 
-Stuns from spells (Eruption's bullseye, Sunder, Charge, Riposte, Leash) and Challenge's taunt get the hero's ascension stun bonus on top.
+Stuns from spells (Eruption's bullseye, Sunder, Charge, Riposte, Leash, Latch), Challenge's taunt and Dread's fear get the hero's ascension stun bonus on top.
 
 ## Spell types
 
-### Projectile: Bolt, Lance, Blight, Snare, Hook, Mending Wave, Seeker, Glaive, Hex, Leash
+### Projectile: Bolt, Lance, Blight, Snare, Hook, Mending Wave, Seeker, Glaive, Hex, Leash, Latch
 
 ```mermaid
 flowchart TD
@@ -50,7 +50,7 @@ flowchart TD
     HIT -->|yes| DEAL["SpellHit.Deal on it, if it has damage<br/>(Lance: up to +40% damage,<br/>growing with the distance flown)"]
     DEAL --> RID["Then a root (Snare), a curse (Blight),<br/>a hex (Hex), a burn (mods)"]
     RID --> FIRST{"Its first hit?"}
-    FIRST -->|yes| FX["Fork: 2 new projectiles at ±30°<br/>Chain: jumps on for 50% (see mods.md)<br/>Hook: pulls the enemy to the caster<br/>Leash: tethers the hero (below)"]
+    FIRST -->|yes| FX["Fork: 2 new projectiles at ±30°<br/>Chain: jumps on for 50% (see mods.md)<br/>Hook: pulls the enemy to the caster<br/>Latch: pulls the caster to the enemy<br/>Leash: tethers the hero (below)"]
     FIRST -->|no| PI
     FX --> PI{"Pierces?<br/>(Lance, Mending Wave, Glaive, Pierce mod)"}
     PI -->|yes| FLY
@@ -63,6 +63,7 @@ flowchart TD
 - **Glaive** turns back when its 10 m are used up and flies to the caster, hitting every enemy again on the way back (each enemy once per direction; forks, chains and other first-hit effects only once). It is gone when it reaches the caster, or if the caster dies.
 - **Seeker** is done once it hits its target, even with Pierce; Fork's two new projectiles fly straight, they don't home.
 - **Hex** (a status, crowd control): for 1 to 1.5 s the hero can't attack or cast (`CastBlock.Hexed`, checked right after Stunned), moves 30% slower and shrinks to a small critter. The cleanse and Unstoppable remove it.
+- **Latch** pulls the caster to just in front of the enemy hit (hero or creep) at 22 m/s, unless the caster is stunned or rooted by then; a hero is stunned 0.5 s when the caster arrives.
 - **Leash** tethers the hero hit to the caster for 2 s:
 
 ```mermaid
@@ -114,12 +115,13 @@ flowchart TD
 - **Withered** (a status, not crowd control): heals and shields on the unit are worth half (`Unit.Heal`, `Shield.Apply`), but not a neutral's reset to full health when it walks home. The cleanse removes it.
 - **Silenced** (crowd control): no spells, but attacks and moving still work.
 
-### Melee: Rend, Sunder
+### Melee: Rend, Sunder, Reap, Leap Slam
 
 ```mermaid
 flowchart TD
     C["Cast toward a point"] --> K{"Shape"}
-    K -->|"Rend: a cone"| CO["60° cone, 3 m long"]
+    K -->|"Rend, Reap: a cone"| CO["Rend: 60° cone, 3 m long<br/>Reap: 90°, 3 m"]
+    K -->|"Leap Slam: a leap"| LP["Leap to the point (up to 6 m)<br/>in 0.4 s, over anything"] --> LA["Lands: a 2.5 m circle"] --> H
     K -->|"Sunder: a line"| WU["0.4 s wind-up, the caster channels"] --> SC{"Stunned or dead<br/>at the end of it?"}
     SC -->|yes| X["No slam"]
     SC -->|no| LI["A line 5 m long and 1.5 m wide<br/>from the caster's edge"]
@@ -127,9 +129,35 @@ flowchart TD
     LI --> H
     H --> E1["Rend: a bleed. Up to 3 bleeds from Rend run<br/>on the same target, a 4th replaces the oldest"]
     H --> E2["Sunder: stunned 0.75 s, and takes<br/>15% more damage for 4 s"]
+    H --> E3["Leap Slam: slowed 30% for 1.5 s"]
+    H --> RK{"Reap: did the hit kill?"}
+    RK -->|"an enemy hero"| RS["Reap's cooldown resets"]
+    RK -->|"only creeps or monsters"| RF["30% of its cooldown back"]
 ```
 
+Only what the hit itself kills counts for Reap (not a burn or bleed that finishes the target later).
+
 Area mods scale the cone and the line, and Reach adds 1 m to them.
+
+### Whirl
+
+Built like the Whirlwind ultimate (`AuraSpell`): for 1.5 s the caster keeps moving and every 0.5 s (3 times) every enemy within 2.5 m takes the damage. Aura ticks aren't direct hits: no type effect.
+
+### Spiked Guard
+
+A `BuffSpell`: for 4 s the caster takes 15% less damage, and every enemy attack that lands on it (attacks only, not spells) deals the thorns damage of the caster's type back to the attacker (`AttackRiders` thorns, as Fen's Thornhide, but without Thornhide's healing). Structures aren't hit back.
+
+### Dread
+
+```mermaid
+flowchart TD
+    C["Instant: a roar"] --> E["Every enemy within 3.5 m<br/>(structures aside)"]
+    E --> D["SpellHit.Deal"] --> F["Feared 1 to 1.5 s (crowd control):<br/>runs straight away from where the caster stood"]
+    F --> F1["No attacks (Attacker), no spells (CastBlock.Feared)"]
+    F --> F2["Orders are ignored: HeroController, BotBrain,<br/>CreepAI and NeutralAI walk it away each frame"]
+```
+
+The cleanse and Unstoppable remove a fear, and Unstoppable units can't be feared.
 
 ### Zone: Miasma
 
@@ -245,6 +273,12 @@ Numbers per rank are rank 1 → rank 5 (in even steps). Cooldowns in seconds.
 | Shadowstep | Blink strike, enemy (7 m) | Melee, Movement | 550 | 14 → 10 | 60 | Teleport behind an enemy. The next attack within 3 s deals 60 → 180 more, plus 10% of the target's missing health. |
 | Riposte | Parry, instant | Melee, Area | 500 | 14 → 10 | 50 | 1 s stance that blocks all damage, 50% slower. If an enemy hero hit it: 80 → 240 damage + 25% of what it blocked within 3 m, and a 1 s stun. If not: half the remaining cooldown back. |
 | Drain Strike | Strike, enemy (2.5 m) | Melee | 450 | 8 → 6 | 40 → 60 | 80 → 240 damage, and heals the caster for 50% of it against heroes, 25% against anything else. |
+| Leap Slam | Melee leap, point (6 m) | Melee, Area, Movement | 500 | 12 → 9 | 60 → 70 | Leap in 0.4 s, then 80 → 220 damage in 2.5 m and a 30% slow for 1.5 s. |
+| Whirl | Aura, instant | Melee, Area, Duration | 450 | 9 → 7 | 45 → 60 | 1.5 s of spinning while moving: 3 hits of 35 → 87 to everything within 2.5 m. No type effect. |
+| Latch | Projectile, point | Projectile, Melee, Movement | 500 | 14 → 11 | 60 | 60 → 160 damage to the first enemy hit, and pulls the caster to it; a hero is stunned 0.5 s on arrival. 26 m/s, 8 m. |
+| Reap | Melee cone, point | Melee, Area | 550 | 10 → 7 | 50 → 65 | 90 → 230 damage in a 90° cone, 3 m. Killing an enemy hero resets its cooldown; killing anything else gives 30% of it back. |
+| Spiked Guard | Buff, instant | Duration | 450 | 16 → 12 | 60 | For 4 s: 15% less damage taken, and each enemy attack on the caster takes 20 → 52 damage back. No type effect. |
+| Dread | Fear, instant | Melee, Area | 600 | 18 → 14 | 80 | Enemies within 3.5 m take 40 → 120 damage and flee for 1 / 1.1 / 1.2 / 1.3 / 1.5 s (no attacks or spells). |
 
 ### Any range
 
@@ -285,6 +319,12 @@ Each spell takes the name of the caster's base damage type.
 | Shadowstep | Flame Step | Frost Step | Thicket Step | Blink Strike | Shadowstep | Wind Step |
 | Riposte | Ember Parry | Ice Parry | Bark Parry | Static Parry | Riposte | Wind Parry |
 | Drain Strike | Cinder Drain | Frost Siphon | Life Drain | Siphon Strike | Bloodletting | Breath Thief |
+| Leap Slam | Flame Drop | Ice Drop | Root Drop | Thunder Drop | Leap Slam | Sky Drop |
+| Whirl | Blaze Spin | Frost Spin | Thorn Spin | Static Spin | Whirl | Gale Spin |
+| Latch | Flare Latch | Ice Latch | Vine Latch | Arc Latch | Latch | Wind Latch |
+| Reap | Ember Reap | Frost Reap | Harvest | Storm Reap | Reap | Wind Reap |
+| Spiked Guard | Ember Armor | Rime Armor | Thorn Armor | Static Armor | Spiked Guard | Gale Guard |
+| Dread | Dread Flame | Chilling Dread | Panic Spores | Shock Dread | Dread | Terror Gale |
 | Mending Wave | Phoenix Wave | Tidal Mend | Verdant Wave | Galvanic Wave | Mending Wave | Zephyr |
 | Ward | Flame Ward | Ice Barrier | Barkskin | Static Shield | Iron Ward | Wind Ward |
 | Rally | Battle Fervor | Cold Resolve | Wild Call | Overcharge | Rally | Fair Winds |

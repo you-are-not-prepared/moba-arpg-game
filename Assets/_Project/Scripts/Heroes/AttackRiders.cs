@@ -27,6 +27,8 @@ namespace Moba
             public float chainFraction;
             [Tooltip("Damage dealt back to every enemy whose attack lands on the hero; the hero heals for it.")]
             public float thorns;
+            [Tooltip("The thorns' damage type (None = Nature).")] public DamageType thornsType;
+            [Tooltip("Spiked Guard: the thorns don't heal the hero.")] public bool thornsNoHeal;
 
             public bool IsEmpty => push <= 0f && slow <= 0f && cleaveEvery <= 0 && chain <= 0 && thorns <= 0f;
         }
@@ -134,8 +136,8 @@ namespace Moba
             if (target != _unit || _spec.thorns <= 0f || attacker == null || !attacker.IsEnemyOf(_unit)) return;
             if (Net.NetSession.IsRemoteClient || !attacker.IsTargetable || attacker.IsStructure) return;
             float before = attacker.Health;
-            attacker.TakeDamage(_spec.thorns, _unit, DamageType.Nature);
-            _unit.Heal(before - attacker.Health);
+            attacker.TakeDamage(_spec.thorns, _unit, _spec.thornsType != DamageType.None ? _spec.thornsType : DamageType.Nature);
+            if (!_spec.thornsNoHeal) _unit.Heal(before - attacker.Health);
         }
     }
 }

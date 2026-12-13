@@ -46,10 +46,10 @@ Bots use the same path through `HeroController.OrderCast`: instant spells cast a
 
 ```mermaid
 flowchart LR
-    A[Dead] --> B[Stunned] --> HX["Hexed"] --> C["Channeling<br/>(Busy)"] --> D[Taunted] --> E[Silenced] --> F["Empty slot"] --> G["Rooted<br/>(movement spells only)"] --> R(["Recast open:<br/>nothing else blocks"]) --> H["Not learned<br/>(rank 0)"] --> I[Passive] --> J["On cooldown"] --> K["Not enough mana<br/>(Fervor heroes: burned out,<br/>read as Silenced, instead)"]
+    A[Dead] --> B[Stunned] --> HX["Hexed"] --> FE["Feared"] --> C["Channeling<br/>(Busy)"] --> D[Taunted] --> E[Silenced] --> F["Empty slot"] --> G["Rooted<br/>(movement spells only)"] --> R(["Recast open:<br/>nothing else blocks"]) --> H["Not learned<br/>(rank 0)"] --> I[Passive] --> J["On cooldown"] --> K["Not enough mana<br/>(Fervor heroes: burned out,<br/>read as Silenced, instead)"]
 ```
 
-Stun, root, slow, taunt, silence and hex (and Chill) all go through `CrowdControl.Duration` when applied: an **Unstoppable** unit gets none of them (0 s), and Wren's Still Mind shortens them for allies near him.
+Stun, root, slow, taunt, silence, hex and fear (and Chill) all go through `CrowdControl.Duration` when applied: an **Unstoppable** unit gets none of them (0 s), and Wren's Still Mind shortens them for allies near him.
 
 ## TryCast
 

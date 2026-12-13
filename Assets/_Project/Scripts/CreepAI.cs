@@ -54,6 +54,13 @@ namespace Moba
             if (_agent.isOnNavMesh) _agent.isStopped = stunned || Root.IsRooted(_unit);
             if (stunned) return;
 
+            // Feared: run away, nothing else.
+            if (Fear.Has(_unit))
+            {
+                if (_agent.isOnNavMesh) _agent.SetDestination(Fear.FleePoint(_unit));
+                return;
+            }
+
             // Taunted: attack the taunter, nothing else.
             Unit taunter = Taunt.SourceOf(_unit);
             if (taunter != null) _target = taunter;

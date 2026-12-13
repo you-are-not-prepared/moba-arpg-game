@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67a428930c0892941b55bd8049912483, type: 3}
+  m_Name: Spell_Dread
+  m_EditorClassIdentifier: Assembly-CSharp::Moba.Abilities.DreadSpell
+  displayName: Dread
+  description: 'Make them run: a roar that hurts nearby enemies a little and makes
+    them flee from you.'
+  cost: 1
+  sellsAtFullPrice: 0
+  icon: {fileID: 0}
+  color: {r: 0.2, g: 0.45, b: 0.95, a: 1}
+  glyph: DR
+  tags: 10
+  damageType: 0
+  adaptive: 1
+  typeNames:
+  - Dread Flame
+  - Chilling Dread
+  - Panic Spores
+  - Shock Dread
+  - Dread
+  - Terror Gale
+  typeGlyphs:
+  - DF
+  - CD
+  - PS
+  - SD
+  - DR
+  - TG
+  typeEffects: 1
+  targeting: 0
+  unitFilter: 0
+  range: 0
+  areaRadius: 0
+  cooldownByRank:
+  - 18
+  - 17
+  - 16
+  - 15
+  - 14
+  manaCostByRank:
+  - 80
+  charges: 0
+  cooldownHook: 
+  radius: 3.5
+  damageByRank:
+  - 40
+  - 60
+  - 80
+  - 100
+  - 120
+  fearByRank:
+  - 1
+  - 1.1
+  - 1.2
+  - 1.3
+  - 1.5

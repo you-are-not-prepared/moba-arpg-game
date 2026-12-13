@@ -29,6 +29,7 @@ namespace Moba
             if (Chill.Clear(unit)) removed++;
             if (Tether.ClearOn(unit)) removed++;
             if (Hex.Clear(unit)) removed++;
+            if (Fear.Clear(unit)) removed++;
             return removed;
         }
 
@@ -47,6 +48,6 @@ namespace Moba
 
         // Whether anything a cleanse removes is on the unit (bots).
         public static bool HasCrowdControl(Unit unit) =>
-            Stun.IsStunned(unit) || Root.IsRooted(unit) || Taunt.IsTaunted(unit) || Silence.IsSilenced(unit) || Hex.Has(unit);
+            Stun.IsStunned(unit) || Root.IsRooted(unit) || Taunt.IsTaunted(unit) || Silence.IsSilenced(unit) || Hex.Has(unit) || Fear.Has(unit);
     }
 }

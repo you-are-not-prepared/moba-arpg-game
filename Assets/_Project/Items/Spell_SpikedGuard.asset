@@ -1,0 +1,83 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9c1ec7659f45c0c42a3f747e4190cfba, type: 3}
+  m_Name: Spell_SpikedGuard
+  m_EditorClassIdentifier: Assembly-CSharp::Moba.Abilities.BuffSpell
+  displayName: Spiked Guard
+  description: 'Make attacking you hurt: take less damage for a while, and every
+    enemy attack on you deals damage back.'
+  cost: 1
+  sellsAtFullPrice: 0
+  icon: {fileID: 0}
+  color: {r: 0.2, g: 0.45, b: 0.95, a: 1}
+  glyph: SG
+  tags: 16
+  damageType: 0
+  adaptive: 1
+  typeNames:
+  - Ember Armor
+  - Rime Armor
+  - Thorn Armor
+  - Static Armor
+  - Spiked Guard
+  - Gale Guard
+  typeGlyphs:
+  - EA
+  - RA
+  - TA
+  - SA
+  - SG
+  - GG
+  typeEffects: 0
+  targeting: 0
+  unitFilter: 0
+  range: 0
+  areaRadius: 0
+  cooldownByRank:
+  - 16
+  - 15
+  - 14
+  - 13
+  - 12
+  manaCostByRank:
+  - 60
+  charges: 0
+  cooldownHook: 
+  durationByRank:
+  - 4
+  attackSpeed: 0
+  attackRange: 0
+  moveSpeed: 0
+  damageReductionByRank:
+  - 0.15
+  heatPerAttack: 0
+  unstoppable: 0
+  riders:
+    push: 0
+    slow: 0
+    slowSeconds: 0
+    cleaveEvery: 0
+    cleaveRadius: 0
+    chain: 0
+    chainRadius: 0
+    chainFraction: 0
+    thorns: 0
+    thornsType: 0
+    thornsNoHeal: 0
+  thornsByRank:
+  - 20
+  - 28
+  - 36
+  - 44
+  - 52
+  thornsHeal: 0
+  marker: 

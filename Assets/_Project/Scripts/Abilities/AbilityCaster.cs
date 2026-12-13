@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Moba.Abilities
 {
-    public enum CastBlock { None, Dead, Stunned, Empty, NotLearned, Passive, OnCooldown, NotEnoughMana, Busy, Taunted, Rooted, Silenced, Hexed }
+    public enum CastBlock { None, Dead, Stunned, Empty, NotLearned, Passive, OnCooldown, NotEnoughMana, Busy, Taunted, Rooted, Silenced, Hexed, Feared }
 
     // Four spell slots (Q/W/E/R), mana and cooldowns for one unit. Each slot holds an equipped spell and
     // three mod sockets. Ranks belong to the slot (learned with skill points from HeroProgression), so
@@ -268,6 +268,13 @@ namespace Moba.Abilities
             if (s.recastCooldown > seconds) s.recastCooldown = seconds;
         }
 
+        // Gives back `fraction` of the slot's full cooldown (Reap killing a creep).
+        public void RefundCooldown(int index, float fraction)
+        {
+            Slot s = slots[index];
+            s.cooldownRemaining = Mathf.Max(0f, s.cooldownRemaining - s.cooldownTotal * fraction);
+        }
+
         // Closes the window without the second part (it timed out, or the spell gave up on it) and starts the cooldown.
         public void CloseRecast(int index)
         {
@@ -446,6 +453,7 @@ namespace Moba.Abilities
             if (!_unit.IsAlive) return CastBlock.Dead;
             if (Stun.IsStunned(_unit)) return CastBlock.Stunned;
             if (Hex.Has(_unit)) return CastBlock.Hexed;
+            if (Fear.Has(_unit)) return CastBlock.Feared;
             if (Channel.IsChanneling(_unit)) return CastBlock.Busy;
             if (Taunt.IsTaunted(_unit)) return CastBlock.Taunted;
             if (Silence.IsSilenced(_unit)) return CastBlock.Silenced;

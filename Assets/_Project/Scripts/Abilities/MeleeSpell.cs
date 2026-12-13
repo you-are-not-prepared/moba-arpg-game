@@ -35,6 +35,8 @@ namespace Moba.Abilities
         [Header("On hit")]
         public float stunSeconds;
         [Tooltip("Seconds the targets can't move (Lunge Bite).")] public float rootSeconds;
+        [Tooltip("Killing an enemy hero with it resets its cooldown (Reap).")] public bool resetOnHeroKill;
+        [Tooltip("Killing anything else gives back this much of its cooldown (Reap: 0.3).")] public float killRefund;
         [Tooltip("Bonus damage: this fraction of the target's missing health.")]
         public float executeFraction;
         [Tooltip("Heat the caster gains when the spell hits anything (Kindled Blade).")]
@@ -88,6 +90,32 @@ namespace Moba.Abilities
                 SlowSeconds = slowSeconds,
             };
             int heat = heatStacks;
+            AbilityCaster abilities = context.Abilities;
+            int slot = context.Slot;
+            bool watchKills = resetOnHeroKill || killRefund > 0f;
+            int heroKills = 0, otherKills = 0;
+            void OnDied(Unit dead, Unit killer)
+            {
+                if (killer != caster || dead == null || !dead.IsEnemyOf(caster)) return;
+                if (dead.kind == UnitKind.Hero) heroKills++;
+                else otherKills++;
+            }
+            // Counts what the hit itself kills (not burns or bleeds later), then resets or refunds the cooldown.
+            int Watched(System.Func<int> hit)
+            {
+                if (!watchKills) return hit();
+                heroKills = otherKills = 0;
+                Unit.AnyDied += OnDied;
+                int count;
+                try { count = hit(); }
+                finally { Unit.AnyDied -= OnDied; }
+                if (abilities != null && slot >= 0)
+                {
+                    if (resetOnHeroKill && heroKills > 0) abilities.LimitCooldown(slot, 0f);
+                    else if (killRefund > 0f && otherKills > 0) abilities.RefundCooldown(slot, killRefund);
+                }
+                return count;
+            }
 
             if (lineLength > 0f)
             {
@@ -98,7 +126,7 @@ namespace Moba.Abilities
                     if (caster == null || !caster.IsAlive || Stun.IsStunned(caster)) return;
                     Vector3 origin = caster.transform.position;
                     SpellLook.Play(SpellLookKind.Line, m.damageType, caster, origin, forward * (caster.radius + length), lineWidth, 0f);
-                    if (SpellArea.Line(caster, origin, forward, caster.radius + length, lineWidth, damage, m, effects) > 0)
+                    if (Watched(() => SpellArea.Line(caster, origin, forward, caster.radius + length, lineWidth, damage, m, effects)) > 0)
                         AddHeat(caster, heat);
                 }
                 if (windup <= 0f)
@@ -122,7 +150,7 @@ namespace Moba.Abilities
                         SpellLook.Play(SpellLookKind.Explosion, m.damageType, caster, caster.transform.position, dir, caster.radius + r, 0f);
                     else
                         SpellLook.Play(SpellLookKind.Slash, m.damageType, caster, caster.transform.position, dir, caster.radius + r, 0f);
-                    if (SpellArea.Cone(caster, dir, r, coneAngle, damage, m, effects) > 0) AddHeat(caster, heat);
+                    if (Watched(() => SpellArea.Cone(caster, dir, r, coneAngle, damage, m, effects)) > 0) AddHeat(caster, heat);
                 }
                 if (windup <= 0f)
                 {
@@ -145,7 +173,7 @@ namespace Moba.Abilities
                 if (caster == null || !caster.IsAlive) return;
                 Vector3 center = caster.transform.position;
                 SpellLook.Play(SpellLookKind.Explosion, m.damageType, caster, center, dir, radius, 0f);
-                if (SpellArea.Circle(caster, center, radius, damage, m, effects) > 0) AddHeat(caster, heat);
+                if (Watched(() => SpellArea.Circle(caster, center, radius, damage, m, effects)) > 0) AddHeat(caster, heat);
             });
         }
 

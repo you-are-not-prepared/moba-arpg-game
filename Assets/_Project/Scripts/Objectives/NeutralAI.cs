@@ -96,6 +96,11 @@ namespace Moba.Objectives
             bool stunned = Stun.IsStunned(_unit) || Leap.IsLeaping(_unit) || Channel.IsChanneling(_unit);
             if (_agent.isOnNavMesh) _agent.isStopped = stunned || Root.IsRooted(_unit);
             if (stunned) return;
+            if (Fear.Has(_unit))
+            {
+                MoveTo(Fear.FleePoint(_unit));
+                return;
+            }
 
             if (!_enraged && enrageBelow > 0f && _unit.Health < _unit.maxHealth * enrageBelow && !_resetting)
             {

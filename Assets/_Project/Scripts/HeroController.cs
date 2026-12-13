@@ -140,6 +140,18 @@ namespace Moba
                 return;
             }
 
+            // Feared: input and orders are ignored; the hero runs away (the server moves it on a game server).
+            if (Fear.Has(_unit))
+            {
+                CancelTargeting();
+                _pendingCastSlot = NoSlot;
+                _attackMoving = false;
+                _attackTarget = null;
+                if (!Net.NetSession.IsRemoteClient && _agent.isOnNavMesh) _agent.SetDestination(Fear.FleePoint(_unit));
+                UpdateIndicators();
+                return;
+            }
+
             // Taunted: input and orders are ignored; the hero attacks its taunter.
             Unit taunter = Taunt.SourceOf(_unit);
             if (taunter != null)

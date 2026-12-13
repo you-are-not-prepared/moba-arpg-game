@@ -34,11 +34,11 @@ A ranged support who keeps allies in the fight: she washes off crowd control and
 
 ## Passive: Renewal
 
-Her heals and shields on others are 15% stronger. An ally she cleanses also heals 4% of their max health for each effect removed. The **cleanse** (`CrowdControl.Cleanse`) removes stuns, roots, slows, taunts, silence, Chill, tethers, burns, afflictions (bleeds, curses) and weaken; damage already dealt stays dealt.
+Her heals and shields on others are 15% stronger. An ally she cleanses also heals 4% of their max health for each effect removed. The **cleanse** (`CrowdControl.Cleanse`) removes stuns, roots, slows, taunts, silence, hex, fear, Chill, tethers, burns, afflictions (bleeds, curses), weaken and wither; damage already dealt stays dealt.
 
 ```mermaid
 flowchart TD
-    A["Calla cleanses an ally"] --> B["Remove each of: stun, root, slow, taunt, silence,<br/>Chill, tethers, burn, afflictions, weaken"]
+    A["Calla cleanses an ally"] --> B["Remove each of: stun, root, slow, taunt, silence,<br/>hex, fear, Chill, tethers, burn, afflictions,<br/>weaken, wither"]
     B --> C(["Ally heals 4% max health<br/>per effect removed"])
     D["Calla heals or shields another hero"] --> E(["15% more"])
 ```

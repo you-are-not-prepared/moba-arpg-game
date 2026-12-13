@@ -155,14 +155,14 @@ namespace Moba.UI
             new()
             {
                 Id = "statuses", Name = "Statuses", Glyph = "ST", Summary = "Stuns, slows and more",
-                Text = "Stun, freeze, root, slow, taunt, silence, hex, wither, weaken, burns and bleeds, shields and stealth: " +
+                Text = "Stun, freeze, root, slow, taunt, silence, hex, fear, wither, weaken, burns and bleeds, shields and stealth: " +
                        "each shows on the health bar while it lasts. A hexed hero is a small critter that can't attack or " +
-                       "cast; a withered one gets half as much from heals and shields.",
+                       "cast; a feared one runs away; a withered one gets half as much from heals and shields.",
             },
             new()
             {
                 Id = "unstoppable", Name = "Unstoppable", Glyph = "UN", Summary = "Nothing holds you",
-                Text = "An Unstoppable hero can't be stunned, rooted, slowed, taunted, silenced, hexed, chilled, tethered, pushed or " +
+                Text = "An Unstoppable hero can't be stunned, rooted, slowed, taunted, silenced, hexed, feared, chilled, tethered, pushed or " +
                        "pulled, and any of those already on it end. Damage, burns and weaken still land. A bronze ring shows it.",
             },
             new()
