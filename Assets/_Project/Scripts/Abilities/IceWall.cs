@@ -127,7 +127,8 @@ namespace Moba.Abilities
                 float side = Vector3.Dot(p - transform.position, normal) >= 0f ? 1f : -1f;
                 Vector3 to = p + normal * side * (Thickness * 0.5f + u.radius + 0.3f - Mathf.Abs(Vector3.Dot(p - transform.position, normal)));
                 Move(u, to);
-                if (damage > 0f && Owner != null && u.IsEnemyOf(Owner))
+                // A sliding wall's enemies are hit once: here or while it pushes them.
+                if (damage > 0f && Owner != null && u.IsEnemyOf(Owner) && (_struck == null || _struck.Add(u)))
                     SpellHit.Deal(Owner, u, damage, _mods, transform.position);
             }
         }
