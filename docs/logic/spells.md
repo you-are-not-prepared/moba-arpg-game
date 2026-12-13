@@ -60,7 +60,8 @@ flowchart TD
 - **Blight's curse** deals its damage over 5 s, in ticks every 0.5 s. A new curse on the same target replaces the old one, keeping the stronger damage and the longer time. If the target dies cursed, the curse jumps with its remaining time to the caster's nearest enemy within 5 m.
 - **Snare's root** stops the target moving, dashing and leaping, but it can still attack and cast.
 - **Hook** pulls the target to just in front of the caster, in 0.1 to 0.5 s depending on the distance.
-- **Glaive** turns back when its 10 m are used up and flies to the caster, hitting every enemy again on the way back (each enemy once per direction). It is gone when it reaches the caster, or if the caster dies.
+- **Glaive** turns back when its 10 m are used up and flies to the caster, hitting every enemy again on the way back (each enemy once per direction; forks, chains and other first-hit effects only once). It is gone when it reaches the caster, or if the caster dies.
+- **Seeker** is done once it hits its target, even with Pierce; Fork's two new projectiles fly straight, they don't home.
 - **Hex** (a status, crowd control): for 1 to 1.5 s the hero can't attack or cast (`CastBlock.Hexed`, checked right after Stunned), moves 30% slower and shrinks to a small critter. The cleanse and Unstoppable remove it.
 - **Leash** tethers the hero hit to the caster for 2 s:
 
@@ -110,7 +111,7 @@ flowchart TD
     HIT --> WI["Wither: withered 5 s<br/>Null Field: silenced 1 to 1.5 s"]
 ```
 
-- **Withered** (a status, not crowd control): heals and shields on the unit are worth half (`Unit.Heal`, `Shield.Apply`). The cleanse removes it.
+- **Withered** (a status, not crowd control): heals and shields on the unit are worth half (`Unit.Heal`, `Shield.Apply`), but not a neutral's reset to full health when it walks home. The cleanse removes it.
 - **Silenced** (crowd control): no spells, but attacks and moving still work.
 
 ### Melee: Rend, Sunder

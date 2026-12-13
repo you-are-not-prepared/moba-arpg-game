@@ -38,7 +38,7 @@ flowchart TD
 
 Bots use the same path through `HeroController.OrderCast`: instant spells cast at once (an open recast gets the aim point), the rest become a pending cast.
 
-**Aimed channels** (Barrage: `AbilityDefinition.AimSeconds` above 0) keep reading the cursor after the cast: `HeroController.UpdateAim` puts it in `AbilityCaster.Aim` every frame offline, or sends it to the game server 10 times a second (`NetworkHero.SendAim`, unreliable), until the channel is over. Bots set the aim to the hero they fight.
+**Aimed channels** (Barrage: `AbilityDefinition.AimSeconds` above 0) keep reading the cursor after the cast: `HeroController.UpdateAim` puts it in `AbilityCaster.Aim` every frame offline, or sends it to the game server 10 times a second (`NetworkHero.SendAim`, unreliable; the server drops points that aren't finite and pulls them within 60 m of the hero), until the channel is over. Bots set the aim to the hero they fight.
 
 ## What can block a cast
 

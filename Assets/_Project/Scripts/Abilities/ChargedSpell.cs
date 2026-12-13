@@ -13,13 +13,14 @@ namespace Moba.Abilities
         [Tooltip("Released this long after pressing (or stunned), the charge is lost.")] public float holdLimit = 4f;
         [Tooltip("0.4 = 40% slower while charging.")] public float chargeSlow = 0.4f;
 
-        static readonly Dictionary<Unit, float> s_Start = new();
+        // Each caster's charge start, per spell (a hero can hold Long Draw and Surge).
+        static readonly Dictionary<(Unit, ChargedSpell), float> s_Start = new();
 
         public override bool HoldToCharge => true;
 
-        // How far `caster`'s charge is (0-1), or -1 when it isn't charging this spell's kind.
+        // How far `caster`'s charge of this spell is (0-1), or -1 when it isn't charging it.
         public float ChargeOf(Unit caster) =>
-            caster != null && s_Start.TryGetValue(caster, out float start) ? Mathf.Clamp01((Time.time - start) / chargeSeconds) : -1f;
+            caster != null && s_Start.TryGetValue((caster, this), out float start) ? Mathf.Clamp01((Time.time - start) / chargeSeconds) : -1f;
 
         // How far the release reaches at this charge (bots release when a hero is inside).
         public abstract float ReachAt(float charge);
@@ -41,7 +42,7 @@ namespace Moba.Abilities
             Unit caster = context.Caster;
             float start = Time.time;
             if (StartsFull(caster, out float bonus)) start -= chargeSeconds;
-            s_Start[caster] = start;
+            s_Start[(caster, this)] = start;
             TimedBuff.Apply(caster, SlowKey, holdLimit, new TimedBuff.Stats { MoveSpeed = -chargeSlow }, showRing: false);
             AbilityCaster abilities = context.Abilities;
             int slot = context.Slot;
@@ -55,13 +56,13 @@ namespace Moba.Abilities
                 if (caster != null && caster.IsAlive && !Stun.IsStunned(caster)) return;
                 Stop(caster);
                 if (abilities != null && abilities.HasRecast(slot)) abilities.CloseRecast(slot);
-            }, keep: () => caster != null && s_Start.ContainsKey(caster));
+            }, keep: () => caster != null && s_Start.TryGetValue((caster, this), out float now) && now == start);
         }
 
         void Stop(Unit caster)
         {
             if (caster == null) return;
-            s_Start.Remove(caster);
+            s_Start.Remove((caster, this));
             TimedBuff.Remove(caster, SlowKey);
         }
     }

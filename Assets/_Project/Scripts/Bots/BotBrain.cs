@@ -730,7 +730,6 @@ namespace Moba.Bots
         bool WantsRecast(AbilityDefinition ability, Unit enemyHero) => ability switch
         {
             StormHammerSpell => enemyHero != null && (WantsToFight(enemyHero) || enemyHero.Health / enemyHero.maxHealth < 0.3f),
-            // Long Draw: release after a near-full draw, at a hero still in reach (else let it go after the limit).
             // Hold to charge (Long Draw, Surge): release after a near-full charge, at a hero still in reach (else let it go after the limit).
             ChargedSpell charged => enemyHero != null && charged.ChargeOf(_unit) >= 0.8f
                                     && _unit.EdgeDistanceTo(enemyHero) <= charged.ReachAt(charged.ChargeOf(_unit)),

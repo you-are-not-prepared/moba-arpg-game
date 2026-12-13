@@ -79,6 +79,8 @@ namespace Moba.Abilities
         Unit _ignore;
         Renderer[] _renderers;
         HashSet<Unit> _pierced;
+        // Whether it hit anything yet: forks, chains, pulls and callbacks happen on the first hit only (Glaive's way back too).
+        bool _hitOnce;
         HashSet<Unit> _healed;
         int _netId;
         bool _visualOnly;
@@ -295,11 +297,13 @@ namespace Moba.Abilities
             Vector3 hitGround = hit.transform.position;
             Explode(new Vector3(transform.position.x, hitGround.y, transform.position.z), hit);
 
-            bool firstHit = _pierced == null || _pierced.Count == 0;
+            bool firstHit = !_hitOnce;
+            _hitOnce = true;
             if (_p.ForksRemaining > 0 && firstHit)
             {
                 Payload child = _p;
                 child.ForksRemaining--;
+                child.Homing = null;
                 for (int side = -1; side <= 1; side += 2)
                 {
                     Vector3 dir = Quaternion.Euler(0f, side * _p.ForkAngle, 0f) * _dir;
@@ -313,7 +317,8 @@ namespace Moba.Abilities
             if (_p.PullToCaster && firstHit) Pull(hit);
             if (firstHit) _p.OnDirectHit?.Invoke(hit);
 
-            if (_p.Pierce)
+            // A homing projectile is done once it reaches its target, even with Pierce.
+            if (_p.Pierce && _p.Homing == null)
             {
                 (_pierced ??= new HashSet<Unit>()).Add(hit);
                 return;

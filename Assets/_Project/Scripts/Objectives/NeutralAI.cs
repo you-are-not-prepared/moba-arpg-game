@@ -105,13 +105,13 @@ namespace Moba.Objectives
 
             if (_resetting)
             {
-                _unit.Heal(_unit.maxHealth * resetHealPerSecond * Time.deltaTime);
+                _unit.Heal(_unit.maxHealth * resetHealPerSecond * Time.deltaTime, ignoreWither: true);
                 if (FlatDistance(transform.position, _home) > 1f)
                 {
                     MoveTo(_home);
                     return;
                 }
-                _unit.Heal(_unit.maxHealth);
+                _unit.Heal(_unit.maxHealth, ignoreWither: true);
                 _resetting = false;
                 if (_enraged)
                 {
