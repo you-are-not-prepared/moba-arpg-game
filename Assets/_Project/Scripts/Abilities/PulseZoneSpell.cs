@@ -23,6 +23,8 @@ namespace Moba.Abilities
         public float[] pulseDamageByRank = { };
         [Tooltip("Pulse damage arcs to each enemy as lightning (else a plain hit).")] public bool arcs;
         public float[] allyHealByRank = { };
+
+        public override SpellTraits Traits => allyHealByRank is { Length: > 0 } && allyHealByRank[0] > 0f ? SpellTraits.Heals : SpellTraits.None;
         public bool cleanseAllies;
 
         static readonly List<Unit> s_Units = new();
@@ -76,6 +78,7 @@ namespace Moba.Abilities
             DamageType type = m.damageType;
             bool arc = arcs;
             bool cleanse = cleanseAllies;
+            SpellModifiers mods = m;
             GroundPulse.Run(seconds, interval, () =>
             {
                 if (caster == null) return;
@@ -89,7 +92,9 @@ namespace Moba.Abilities
                     foreach (Unit u in Inside(caster, center, r, enemies: false))
                     {
                         if (cleanse) RenewalPassive.Cleansed(caster, u, CrowdControl.Cleanse(u));
-                        if (heal > 0f) u.Heal(heal * RenewalPassive.Multiplier(caster, u));
+                        if (heal <= 0f) continue;
+                        AllyMods.Heal(caster, u, heal * RenewalPassive.Multiplier(caster, u), mods);
+                        AllyMods.Touched(u, mods);
                     }
             }, pulseAtOnce: cleanseAllies);
         }

@@ -34,7 +34,10 @@ namespace Moba.Abilities
         {
             if (caster == null || target == null || !target.IsTargetable) return 0f;
             damage *= Multiplier(target, m) * ColdFrontPassive.SpellMultiplier(caster, target) * BurnoutPassive.SpellMultiplier(caster);
-            target.TakeDamage(damage, caster, m.damageType);
+            // Shieldbreaker: shields take more from this hit.
+            Unit.ShieldDamageMultiplier = 1f + m.shieldBonus;
+            try { target.TakeDamage(damage, caster, m.damageType); }
+            finally { Unit.ShieldDamageMultiplier = 1f; }
             SpellEvents.RaiseHit(caster, target, damage, m.damageType);
             After(caster, target, damage, m, from);
             return damage;
@@ -49,13 +52,35 @@ namespace Moba.Abilities
 
             if (m.lifesteal > 0f && caster.IsAlive) caster.Heal(damage * m.lifesteal);
             if (m.sweepFraction > 0f && m.sweepRadius > 0f) Sweep(caster, target, damage * m.sweepFraction, m);
+            if (m.manaLeech > 0f && target.kind == UnitKind.Hero && (m.ledger == null || !m.ledger.ManaLeeched)
+                && caster.TryGetComponent(out AbilityCaster abilities))
+            {
+                if (m.ledger != null) m.ledger.ManaLeeched = true;
+                abilities.GainMana(abilities.maxMana * m.manaLeech);
+            }
+            if (m.followThrough > 0f) FollowThrough(caster, damage, m);
             if (!target.IsAlive) return;
+            // Culling: after the damage and the type effect (Physical's bonus, Finisher), an enemy hero left low dies.
+            if (m.cullBelow > 0f && target.kind == UnitKind.Hero && target.Health < target.maxHealth * m.cullBelow)
+            {
+                target.Cull(caster);
+                if (!target.IsAlive) return;
+            }
+            if (m.markSeconds > 0f && target.kind == UnitKind.Hero) Mark.Apply(target, caster.team, m.markSeconds, hunt: false);
             if (m.knockback != 0f) Knock(target, from, m.knockback);
             if (m.hitSlow > 0f && m.hitSlowSeconds > 0f) Slow.Apply(target, m.hitSlow, m.hitSlowSeconds);
             if (m.hitStun > 0f) Stun.Apply(target, m.hitStun);
             if (m.hitWeaken > 0f && m.hitWeakenSeconds > 0f) Weaken.Apply(target, m.hitWeaken, m.hitWeakenSeconds);
             if (m.bleedFraction > 0f && m.bleedSeconds > 0f)
                 Affliction.Apply(target, caster, DamageType.Physical, damage * m.bleedFraction, m.bleedSeconds, BleedKey, BleedStacks);
+        }
+
+        // Follow-through: the caster's next attack deals part of the cast's biggest hit, as a hit of its type.
+        static void FollowThrough(Unit caster, float damage, in SpellModifiers m)
+        {
+            if (!caster.IsAlive) return;
+            float best = m.ledger != null ? m.ledger.BestHit = Mathf.Max(m.ledger.BestHit, damage) : damage;
+            AttackBonus.Apply(caster, "mod_follow_through", m.followThroughSeconds, best * m.followThrough, m.damageType, attacks: 1);
         }
 
         // Sweep: the other enemies close to the target take part of the hit (damage only).

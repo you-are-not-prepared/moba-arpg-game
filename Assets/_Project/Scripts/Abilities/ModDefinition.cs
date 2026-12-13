@@ -5,8 +5,8 @@ using UnityEngine;
 namespace Moba.Abilities
 {
     // A support mod, socketed into a spell slot (3 sockets per slot). Purely data: each field adds to the
-    // SpellModifiers of the spell it's socketed with, if the spell suits it (Supports). The 30 shop mods are built in
-    // GameBuilder.Mods.cs (game#49).
+    // SpellModifiers of the spell it's socketed with, if the spell suits it (Supports). The shop mods are built in
+    // GameBuilder.Mods.cs (the first 30, game#49) and GameBuilder.Mods2.cs (content round 2, game#106).
     [CreateAssetMenu(menuName = "MOBA/Mod", fileName = "Mod")]
     public class ModDefinition : InventoryItem
     {
@@ -22,6 +22,8 @@ namespace Moba.Abilities
         [Tooltip("Only spells that deal direct hits (not zones, auras or storm clouds). Mods with on-hit effects or " +
                  "target bonuses need this anyway (NeedsDirectHits).")]
         public bool requiresDirectHits;
+        [Tooltip("The spell must do all of these (AbilityDefinition.Traits): cones, delayed areas, heals.")]
+        public SpellTraits requiredTraits;
         [Tooltip("Shown in the tooltip: which spells it works with.")]
         public string worksWith;
 
@@ -113,12 +115,47 @@ namespace Moba.Abilities
         public float allyDamageReduction;
         public float allyDamageReductionSeconds = 3f;
 
+        [Header("Mods 31-60 (game#106)")]
+        [Tooltip("Detonate: a projectile's first hit also blasts everything else within detonateRadius for this fraction.")]
+        public float detonateFraction;
+        public float detonateRadius = 2f;
+        [Tooltip("Farshot: up to this much more damage the further the projectile has flown.")]
+        public float farshotBonus;
+        [Tooltip("Epicentre: enemies in the inner epicentreInner of the area take this much more.")]
+        public float epicentreBonus;
+        public float epicentreInner = 0.4f;
+        [Tooltip("Primed: seconds added to a delayed area's warning.")]
+        public float primedDelay;
+        [Tooltip("Aftermath: the ground the area hit slows this much for aftermathSeconds.")]
+        public float aftermathSlow;
+        public float aftermathSeconds = 2f;
+        [Tooltip("Wide Arc: degrees added to cones.")]
+        public float coneAngleBonus;
+        [Tooltip("Follow-through: the next attack within followThroughSeconds deals this fraction of the spell's hit.")]
+        public float followThrough;
+        public float followThroughSeconds = 3f;
+        [Tooltip("Marking: hits on heroes reveal them to your team for this many seconds.")]
+        public float markSeconds;
+        [Tooltip("Culling: a hit leaving an enemy hero below this fraction of its max health kills it.")]
+        public float cullBelow;
+        [Tooltip("Mana Leech: hitting a hero gives back this fraction of your max mana, once per cast.")]
+        public float manaLeech;
+        [Tooltip("Shieldbreaker: 1 = hits deal double damage to shields.")]
+        public float shieldBonus;
+        [Tooltip("Hastening: allies healed, shielded or buffed move this much faster for allyHasteSeconds.")]
+        public float allyHaste;
+        public float allyHasteSeconds = 2f;
+        [Tooltip("Overflow: healing past full becomes a shield, up to this fraction of the heal, for overflowSeconds.")]
+        public float overflow;
+        public float overflowSeconds = 3f;
+
         public override string KindLabel => "Mod";
 
         public bool Supports(AbilityDefinition spell)
         {
             if (spell == null) return false;
             if ((spell.tags & requiredTags) != requiredTags || (spell.tags & excludedTags) != 0) return false;
+            if ((spell.Traits & requiredTraits) != requiredTraits) return false;
             if (requiresDamage && !spell.DealsDamage) return false;
             if (requiresPointTarget && spell.targeting != AbilityTargeting.Point) return false;
             if (NeedsDirectHits && !spell.DealsDirectHits) return false;
@@ -129,7 +166,9 @@ namespace Moba.Abilities
         public bool NeedsDirectHits =>
             requiresDirectHits || lowHealthBonus != 0f || highHealthBonus != 0f || heroBonus != 0f || nonHeroBonus != 0f ||
             typeEffectBonus != 0f || noTypeEffect || knockback != 0f || hitSlow > 0f || hitStun > 0f || hitWeaken > 0f ||
-            bleedFraction > 0f || lifesteal > 0f || sweepFraction > 0f;
+            bleedFraction > 0f || lifesteal > 0f || sweepFraction > 0f || detonateFraction > 0f || farshotBonus > 0f ||
+            epicentreBonus > 0f || aftermathSlow > 0f || followThrough > 0f || markSeconds > 0f || cullBelow > 0f ||
+            manaLeech > 0f || shieldBonus > 0f;
 
         public void Apply(ref SpellModifiers m)
         {
@@ -224,6 +263,44 @@ namespace Moba.Abilities
                 m.allyDamageReduction += allyDamageReduction;
                 m.allyDamageReductionSeconds = Mathf.Max(m.allyDamageReductionSeconds, allyDamageReductionSeconds);
             }
+
+            if (detonateFraction > 0f)
+            {
+                m.detonateFraction += detonateFraction;
+                m.detonateRadius = Mathf.Max(m.detonateRadius, detonateRadius);
+            }
+            m.farshotBonus += farshotBonus;
+            if (epicentreBonus > 0f)
+            {
+                m.epicentreBonus += epicentreBonus;
+                m.epicentreInner = Mathf.Max(m.epicentreInner, epicentreInner);
+            }
+            m.primedDelay += primedDelay;
+            if (aftermathSlow > 0f)
+            {
+                m.aftermathSlow = Mathf.Max(m.aftermathSlow, aftermathSlow);
+                m.aftermathSeconds = Mathf.Max(m.aftermathSeconds, aftermathSeconds);
+            }
+            m.coneAngleBonus += coneAngleBonus;
+            if (followThrough > 0f)
+            {
+                m.followThrough += followThrough;
+                m.followThroughSeconds = Mathf.Max(m.followThroughSeconds, followThroughSeconds);
+            }
+            m.markSeconds = Mathf.Max(m.markSeconds, markSeconds);
+            m.cullBelow = Mathf.Max(m.cullBelow, cullBelow);
+            m.manaLeech += manaLeech;
+            m.shieldBonus += shieldBonus;
+            if (allyHaste > 0f)
+            {
+                m.allyHaste += allyHaste;
+                m.allyHasteSeconds = Mathf.Max(m.allyHasteSeconds, allyHasteSeconds);
+            }
+            if (overflow > 0f)
+            {
+                m.overflow += overflow;
+                m.overflowSeconds = Mathf.Max(m.overflowSeconds, overflowSeconds);
+            }
         }
 
         // Every effect field back to "does nothing" (GameBuilder sets only what a mod uses).
@@ -234,6 +311,7 @@ namespace Moba.Abilities
             requiresDamage = false;
             requiresPointTarget = false;
             requiresDirectHits = false;
+            requiredTraits = SpellTraits.None;
             worksWith = "";
             extraProjectiles = 0;
             forkCount = 0;
@@ -275,6 +353,22 @@ namespace Moba.Abilities
             durationBonus = healBonus = 0f;
             allyDamageReduction = 0f;
             allyDamageReductionSeconds = 3f;
+            detonateFraction = 0f;
+            detonateRadius = 2f;
+            farshotBonus = 0f;
+            epicentreBonus = 0f;
+            epicentreInner = 0.4f;
+            primedDelay = 0f;
+            aftermathSlow = 0f;
+            aftermathSeconds = 2f;
+            coneAngleBonus = 0f;
+            followThrough = 0f;
+            followThroughSeconds = 3f;
+            markSeconds = cullBelow = manaLeech = shieldBonus = 0f;
+            allyHaste = 0f;
+            allyHasteSeconds = 2f;
+            overflow = 0f;
+            overflowSeconds = 3f;
         }
 
         static string Pct(float fraction) => $"{fraction * 100f:0}%";
@@ -320,6 +414,19 @@ namespace Moba.Abilities
                 if (durationBonus > 0f) parts.Add($"Lasts {Pct(durationBonus)} longer");
                 if (healBonus > 0f) parts.Add($"Heals and shields {Pct(healBonus)} stronger");
                 if (allyDamageReduction > 0f) parts.Add($"Allies you heal or shield take {Pct(allyDamageReduction)} less damage for {allyDamageReductionSeconds:0.#}s");
+                if (detonateFraction > 0f) parts.Add($"A projectile's first hit also blasts everything else within {detonateRadius:0.#}m for {Pct(detonateFraction)} (not with Pierce)");
+                if (farshotBonus > 0f) parts.Add($"Up to {More(farshotBonus)} the further the projectile has flown (full at its range)");
+                if (epicentreBonus > 0f) parts.Add($"{More(epicentreBonus)} to enemies in the inner {Pct(epicentreInner)} of the area");
+                if (primedDelay > 0f) parts.Add($"Lands {primedDelay:0.#}s later");
+                if (aftermathSlow > 0f) parts.Add($"The ground it hit slows enemies {Pct(aftermathSlow)} for {aftermathSeconds:0.#}s");
+                if (coneAngleBonus > 0f) parts.Add($"Cones {coneAngleBonus:0}° wider");
+                if (followThrough > 0f) parts.Add($"Your next attack within {followThroughSeconds:0.#}s deals {Pct(followThrough)} of the spell's hit as bonus damage of its type");
+                if (markSeconds > 0f) parts.Add($"Hits on heroes reveal them to your team for {markSeconds:0.#}s");
+                if (cullBelow > 0f) parts.Add($"A hit that leaves an enemy hero below {Pct(cullBelow)} health kills it");
+                if (manaLeech > 0f) parts.Add($"Hitting a hero gives back {Pct(manaLeech)} of your max mana (once per cast)");
+                if (shieldBonus > 0f) parts.Add(Mathf.Approximately(shieldBonus, 1f) ? "Hits deal double damage to shields" : $"Hits deal {Pct(shieldBonus)} more damage to shields");
+                if (allyHaste > 0f) parts.Add($"Allies you heal, shield or buff move {Pct(allyHaste)} faster for {allyHasteSeconds:0.#}s");
+                if (overflow > 0f) parts.Add($"Healing past full health becomes a shield (up to {Pct(overflow)} of the heal) for {overflowSeconds:0.#}s");
                 string text = string.Join(" · ", parts);
                 return string.IsNullOrEmpty(worksWith) ? text : $"{text} · Works with {worksWith}";
             }

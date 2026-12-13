@@ -9,7 +9,9 @@ namespace Moba
     public class HealOverTime : MonoBehaviour
     {
         string _key;
-        float _perTick, _lowHealth, _nextTick;
+        float _perTick, _lowHealth, _nextTick, _overflow, _overflowSeconds;
+        Unit _source;
+        DamageType _type;
         int _ticksLeft;
         Unit _unit;
         StatusRing _ring;
@@ -36,7 +38,9 @@ namespace Moba
             hot.enabled = true;
         }
 
-        public static void Apply(Unit target, Unit source, float perTick, int ticks, float lowHealth, string key)
+        // `overflow`: the Overflow mod's share of each heal that becomes a shield past full health.
+        public static void Apply(Unit target, Unit source, float perTick, int ticks, float lowHealth, string key,
+            float overflow = 0f, float overflowSeconds = 0f, DamageType type = DamageType.None)
         {
             if (target == null || !target.IsAlive || perTick <= 0f || ticks <= 0) return;
             HealOverTime hot = null;
@@ -48,6 +52,10 @@ namespace Moba
             hot._ticksLeft = ticks;
             hot._lowHealth = lowHealth;
             hot._nextTick = Time.time + 1f;
+            hot._source = source;
+            hot._overflow = overflow;
+            hot._overflowSeconds = overflowSeconds;
+            hot._type = type;
             hot.enabled = true;
         }
 
@@ -84,7 +92,7 @@ namespace Moba
             _nextTick += 1f;
             _ticksLeft--;
             bool low = _unit.Health < _unit.maxHealth * _lowHealth;
-            _unit.Heal(low ? _perTick * 2f : _perTick);
+            Abilities.AllyMods.Heal(_source, _unit, low ? _perTick * 2f : _perTick, _overflow, _overflowSeconds, _type);
         }
     }
 }

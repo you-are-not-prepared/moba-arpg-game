@@ -57,6 +57,7 @@ namespace Moba.Abilities
                 if (missing > 0f) u.Heal(m.Heal((u.maxHealth - u.Health) * missing) * RenewalPassive.Multiplier(caster, u));
                 if (moveSpeed > 0f)
                     TimedBuff.Apply(u, "shield_ally_speed", moveFor, new TimedBuff.Stats { MoveSpeed = moveSpeed });
+                AllyMods.Touched(u, m);
             }
         }
 

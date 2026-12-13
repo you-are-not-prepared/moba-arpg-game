@@ -104,6 +104,9 @@ namespace Moba
         void OnEnable() => s_All.Add(this);
         void OnDisable() => s_All.Remove(this);
 
+        // Shieldbreaker (mod): while a spell hit is dealt, shields take this many times the damage (SpellHit sets it).
+        public static float ShieldDamageMultiplier = 1f;
+
         // `type`: the hit's damage type (None for auto attacks and untyped damage).
         public void TakeDamage(float amount, Unit source, DamageType type = DamageType.None) =>
             ApplyDamage(amount, source, type, false);
@@ -126,8 +129,13 @@ namespace Moba
             Unit credited = Turret.Credit(source);
             if (kind == UnitKind.Hero && credited != null && credited.kind == UnitKind.Hero && credited.team != team)
                 _lastHitByHero[credited] = Time.time;
+            float shieldX = shared ? 1f : Mathf.Max(0.01f, ShieldDamageMultiplier);
             for (int i = _absorbers.Count - 1; i >= 0 && amount > 0f; i--)
-                if (i < _absorbers.Count) amount = _absorbers[i].Absorb(amount, source);
+            {
+                if (i >= _absorbers.Count) continue;
+                IDamageAbsorber a = _absorbers[i];
+                amount = shieldX != 1f && a is Shield ? a.Absorb(amount * shieldX, source) / shieldX : a.Absorb(amount, source);
+            }
             if (amount <= 0f) return;
             // Second Bloom: a blessed unit survives a killing hit.
             if (amount >= Health) amount = Blessing.Save(this, amount);
@@ -147,6 +155,19 @@ namespace Moba
         {
             int i = DamageTypes.Index(type);
             return i >= 0 && resistances != null && i < resistances.Length ? resistances[i] : 0f;
+        }
+
+        // Culling (mod): the unit dies outright, credited to `source` (Second Bloom can still save it).
+        public void Cull(Unit source)
+        {
+            if (!IsTargetable || !IsAlive || Net.NetSession.IsRemoteClient) return;
+            if (Blessing.Save(this, Health) <= 0f) return;
+            Unit credited = Turret.Credit(source);
+            float dealt = Health;
+            Health = 0f;
+            AnyDamaged?.Invoke(this, source, dealt);
+            AnyDamageNumber?.Invoke(this, source, dealt, DamageType.None, AimPoint);
+            Die(credited);
         }
 
         // A blinded attack that missed (Blind): shown as "miss" (an amount of 0), also on game-server clients.

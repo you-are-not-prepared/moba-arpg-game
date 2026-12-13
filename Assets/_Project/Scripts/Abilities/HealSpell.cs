@@ -29,6 +29,8 @@ namespace Moba.Abilities
         public float HealAt(int rank) =>
             healByRank is { Length: > 0 } ? healByRank[Mathf.Clamp(rank - 1, 0, healByRank.Length - 1)] : 0f;
 
+        public override SpellTraits Traits => SpellTraits.Heals;
+
         public override bool IsValidTarget(Unit caster, Unit target) =>
             base.IsValidTarget(caster, target) && target.kind == UnitKind.Hero;
 
@@ -64,9 +66,8 @@ namespace Moba.Abilities
         static void Heal(Unit caster, Unit target, float amount, in SpellModifiers m)
         {
             if (target == null || !target.IsAlive) return;
-            target.Heal(amount * RenewalPassive.Multiplier(caster, target));
-            if (m.allyDamageReduction > 0f)
-                TimedBuff.Apply(target, "sanctuary", m.allyDamageReductionSeconds, new TimedBuff.Stats { DamageReduction = m.allyDamageReduction });
+            AllyMods.Heal(caster, target, amount * RenewalPassive.Multiplier(caster, target), m);
+            AllyMods.Touched(target, m);
             SpellLook.Play(SpellLookKind.Explosion, m.damageType, caster, target.transform.position, Vector3.zero, 1.2f, 0f);
         }
 

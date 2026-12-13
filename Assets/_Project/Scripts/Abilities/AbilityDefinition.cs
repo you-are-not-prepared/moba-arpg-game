@@ -100,6 +100,9 @@ namespace Moba.Abilities
         // Castable while stunned, hexed, feared, taunted, silenced or rooted (Purify): GetCastBlock skips those.
         public virtual bool CastWhileDisabled => false;
 
+        // What the spell does beyond its tags, for mods with requiredTraits (Wide Arc, Primed, Overflow).
+        public virtual SpellTraits Traits => SpellTraits.None;
+
         // An aimed channel (Barrage): for this long after the cast, the player's cursor keeps updating AbilityCaster.Aim.
         public virtual float AimSeconds => 0f;
 

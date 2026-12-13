@@ -61,6 +61,8 @@ namespace Moba.Abilities
             range = 0f;
         }
 
+        public override SpellTraits Traits => !lunge && lineLength <= 0f && coneAngle < 360f ? SpellTraits.Cone : SpellTraits.None;
+
         public override float IndicatorRange => lunge ? range : lineLength > 0f ? lineLength : reach;
 
         public float DamageAt(int rank) =>
@@ -192,7 +194,7 @@ namespace Moba.Abilities
                 lunge ? $"dash up to {range:0.#}m, then {hit} within {m.Radius(landingRadius):0.#}m"
                 : lineLength > 0f ? $"{hit} in a {m.Reach(lineLength):0.#}m line"
                 : coneAngle >= 360f ? $"{hit} to everything within {m.Reach(reach):0.#}m"
-                : $"{hit} in a {coneAngle:0}° cone, {m.Reach(reach):0.#}m",
+                : $"{hit} in a {SpellArea.WithArc(coneAngle, m):0}° cone, {m.Reach(reach):0.#}m",
             };
             if (windup > 0f) parts.Add($"{windup:0.##}s wind-up");
             if (stunSeconds > 0f) parts.Add($"stuns for {stunSeconds:0.##}s");

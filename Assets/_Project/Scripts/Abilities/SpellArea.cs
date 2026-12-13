@@ -43,39 +43,77 @@ namespace Moba.Abilities
         static readonly List<Unit> s_Targets = new();
 
         public static int Circle(Unit caster, Vector3 center, float radius, float damage, in SpellModifiers m,
-            SpellHitEffects effects = default) =>
-            Hit(caster, center, damage, m, effects, u => Flat(u.transform.position - center).magnitude - u.radius <= radius);
+            SpellHitEffects effects = default)
+        {
+            float inner = radius * m.epicentreInner;
+            int n = Hit(caster, center, damage, m, effects, u => Flat(u.transform.position - center).magnitude - u.radius <= radius,
+                u => Flat(u.transform.position - center).magnitude <= inner);
+            Aftermath(caster, center, radius, m);
+            return n;
+        }
 
-        // Enemies within `reach` of the caster's edge and `angle` degrees around `direction`.
+        // Enemies within `reach` of the caster's edge and `angle` degrees around `direction` (wider with Wide Arc).
         public static int Cone(Unit caster, Vector3 direction, float reach, float angle, float damage, in SpellModifiers m,
             SpellHitEffects effects = default)
         {
+            if (caster == null) return 0;
             Vector3 origin = caster.transform.position;
             Vector3 forward = Flat(direction).normalized;
-            return Hit(caster, origin, damage, m, effects, u =>
+            angle = WithArc(angle, m);
+            float inner = reach * m.epicentreInner;
+            int n = Hit(caster, origin, damage, m, effects, u =>
             {
                 Vector3 to = Flat(u.transform.position - origin);
                 if (to.magnitude - u.radius - caster.radius > reach) return false;
                 // Units overlapping the caster always count.
                 return to.magnitude <= caster.radius + u.radius || Vector3.Angle(forward, to) <= angle * 0.5f;
-            });
+            }, u => Flat(u.transform.position - origin).magnitude - caster.radius <= inner);
+            if (angle >= 360f) Aftermath(caster, origin, caster.radius + reach, m);
+            else Aftermath(caster, origin + forward * (caster.radius + reach * 0.5f), reach * 0.5f, m);
+            return n;
         }
+
+        // A cone's angle with Wide Arc (a full circle stays one).
+        public static float WithArc(float angle, in SpellModifiers m) => angle >= 360f ? angle : Mathf.Min(360f, angle + m.coneAngleBonus);
 
         // Enemies in a `length` x `width` strip starting at `origin` along `direction`.
         public static int Line(Unit caster, Vector3 origin, Vector3 direction, float length, float width, float damage,
             in SpellModifiers m, SpellHitEffects effects = default)
         {
             Vector3 forward = Flat(direction).normalized;
-            return Hit(caster, origin, damage, m, effects, u =>
+            float inner = width * 0.5f * m.epicentreInner;
+            int n = Hit(caster, origin, damage, m, effects, u =>
             {
                 Vector3 to = Flat(u.transform.position - origin);
                 float along = Vector3.Dot(to, forward);
                 if (along < -u.radius || along > length + u.radius) return false;
                 return (to - forward * along).magnitude - u.radius <= width * 0.5f;
+            }, u =>
+            {
+                Vector3 to = Flat(u.transform.position - origin);
+                return (to - forward * Vector3.Dot(to, forward)).magnitude <= inner;
             });
+            // A row of slowing circles along the line.
+            if (m.aftermathSlow > 0f && length > 0f)
+            {
+                float r = Mathf.Max(0.5f, width * 0.5f), step = r * 1.5f;
+                for (float d = r; d < length + step * 0.5f; d += step) Aftermath(caster, origin + forward * Mathf.Min(d, length), r, m);
+            }
+            return n;
         }
 
-        static int Hit(Unit caster, Vector3 from, float damage, SpellModifiers m, SpellHitEffects fx, System.Func<Unit, bool> inside)
+        // Aftermath (mod): the ground the spell hit slows enemies for a while.
+        public static void Aftermath(Unit caster, Vector3 center, float radius, in SpellModifiers m)
+        {
+            if (m.aftermathSlow <= 0f || m.aftermathSeconds <= 0f || caster == null || radius <= 0f) return;
+            SpellLook.Play(SpellLookKind.Zone, m.damageType, caster, center, Vector3.zero, radius, m.aftermathSeconds);
+            GroundZone.Create(caster, center, radius, 0f, m.aftermathSeconds, 0f, m.aftermathSlow, 0f, 0f, 0f, null, null,
+                m.damageType, shown: false);
+        }
+
+        // `core`: enemies in the area's inner part, for Epicentre.
+        static int Hit(Unit caster, Vector3 from, float damage, SpellModifiers m, SpellHitEffects fx, System.Func<Unit, bool> inside,
+            System.Func<Unit, bool> core)
         {
             if (caster == null) return 0;
             s_Targets.Clear();
@@ -89,6 +127,7 @@ namespace Moba.Abilities
             {
                 if (u == null || !u.IsTargetable) continue;
                 float hit = damage + (fx.Execute > 0f ? (u.maxHealth - u.Health) * fx.Execute : 0f);
+                if (m.epicentreBonus > 0f && core(u)) hit *= 1f + m.epicentreBonus;
                 SpellHit.Deal(caster, u, hit, m, from);
                 if (!u.IsAlive) continue;
                 ApplyEffects(caster, u, m, fx, burnDps);

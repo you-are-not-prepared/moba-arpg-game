@@ -12,6 +12,7 @@ namespace Moba.Abilities
         public float lowHealth = 0.4f;
 
         public override bool DealsDamage => false;
+        public override SpellTraits Traits => SpellTraits.Heals;
 
         public float HealAt(int rank) => ValueAt(healByRank, rank);
 
@@ -24,7 +25,9 @@ namespace Moba.Abilities
             float total = context.Modifiers.Heal(HealAt(context.Rank) * context.Modifiers.damageMultiplier);
             float duration = context.Modifiers.Duration(seconds);
             int ticks = Mathf.Max(1, Mathf.RoundToInt(duration));
-            HealOverTime.Apply(target, context.Caster, total / ticks, ticks, lowHealth, name);
+            SpellModifiers m = context.Modifiers;
+            HealOverTime.Apply(target, context.Caster, total / ticks, ticks, lowHealth, name, m.overflow, m.overflowSeconds, m.damageType);
+            AllyMods.Touched(target, m);
             SpellLook.Play(SpellLookKind.Pulse, context.Modifiers.damageType, context.Caster, target.transform.position, Vector3.zero, 1.2f, 0f);
         }
 

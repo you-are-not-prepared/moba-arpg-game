@@ -19,6 +19,28 @@ namespace Moba.Abilities
         Ally = 1 << 6,
     }
 
+    // What a spell does, for mods that need more than tags (ModDefinition.requiredTraits; AbilityDefinition.Traits).
+    [Flags]
+    public enum SpellTraits
+    {
+        None = 0,
+        // Hits a cone in front of the caster (Rend, Reap, Surge; Wide Arc).
+        Cone = 1 << 0,
+        // A circle that lands after a warning (the Burst spells; Primed).
+        DelayedArea = 1 << 1,
+        // Heals someone (Mending Wave, Lifeline, Soul Link; Overflow).
+        Heals = 1 << 2,
+    }
+
+    // Once-per-cast bookkeeping the cast's hits share (a class, so every copy of the modifiers points at the same one).
+    public sealed class CastLedger
+    {
+        // Mana Leech already gave mana back.
+        public bool ManaLeeched;
+        // Follow-through: the biggest hit so far.
+        public float BestHit;
+    }
+
     // The combined effect of the mods socketed with a spell, computed once per cast.
     public struct SpellModifiers
     {
@@ -96,6 +118,43 @@ namespace Moba.Abilities
         public float allyDamageReduction;
         public float allyDamageReductionSeconds;
 
+        // ---------- Mods 31-60 (game#106) ----------
+
+        // Detonate: a projectile's first hit also blasts everything else within detonateRadius for detonateFraction.
+        public float detonateFraction;
+        public float detonateRadius;
+        // Farshot: up to this much more damage the further a projectile has flown (full at its range).
+        public float farshotBonus;
+        // Epicentre: enemies in the inner epicentreInner of an area take epicentreBonus more.
+        public float epicentreBonus;
+        public float epicentreInner;
+        // Primed: a delayed area lands this many seconds later.
+        public float primedDelay;
+        // Aftermath: the ground an area hit slows enemies (aftermathSlow) for aftermathSeconds.
+        public float aftermathSlow;
+        public float aftermathSeconds;
+        // Wide Arc: degrees added to cones.
+        public float coneAngleBonus;
+        // Follow-through: the next attack within followThroughSeconds deals this fraction of the spell's biggest hit.
+        public float followThrough;
+        public float followThroughSeconds;
+        // Marking: hits on heroes reveal them to the caster's team for this many seconds.
+        public float markSeconds;
+        // Culling: a hit leaving an enemy hero below this fraction of its max health kills it.
+        public float cullBelow;
+        // Mana Leech: the first hit on a hero gives back this fraction of the caster's max mana.
+        public float manaLeech;
+        // Shieldbreaker: shields take this much more from the spell's hits (1 = double).
+        public float shieldBonus;
+        // Hastening: allies healed, shielded or buffed move this much faster for allyHasteSeconds.
+        public float allyHaste;
+        public float allyHasteSeconds;
+        // Overflow: healing past full becomes a shield, up to this fraction of the heal, for overflowSeconds.
+        public float overflow;
+        public float overflowSeconds;
+        // Shared by this cast's hits (Mana Leech, Follow-through); null when no mod needs it.
+        public CastLedger ledger;
+
         public static SpellModifiers None => new() { damageMultiplier = 1f, radiusMultiplier = 1f };
 
         // `radius` with the area bonus applied.
@@ -111,6 +170,8 @@ namespace Moba.Abilities
         // Whether a hit does anything besides damage because of mods (the hit helper's fast path).
         public readonly bool HasHitRiders =>
             hitSlow > 0f || hitStun > 0f || hitWeaken > 0f || bleedFraction > 0f || lifesteal > 0f || sweepFraction > 0f
-            || knockback != 0f;
+            || knockback != 0f || followThrough > 0f || markSeconds > 0f || cullBelow > 0f || manaLeech > 0f;
+
+        public readonly bool NeedsLedger => manaLeech > 0f || followThrough > 0f;
     }
 }

@@ -30,6 +30,7 @@ namespace Moba.Abilities
             float length = m.Radius(ReachAt(charge));
             float damage = DamageAt(second.Rank) * m.damageMultiplier * Mathf.Lerp(minFraction, 1f, charge);
             bool full = charge >= 0.999f;
+            float angle = SpellArea.WithArc(coneAngle, m);
             SpellLook.Play(SpellLookKind.Slash, m.damageType, caster, from, dir, length, 0f);
             foreach (Unit u in new System.Collections.Generic.List<Unit>(Unit.All))
             {
@@ -37,12 +38,16 @@ namespace Moba.Abilities
                 Vector3 d = u.transform.position - from;
                 d.y = 0f;
                 if (d.magnitude - u.radius - caster.radius > length) continue;
-                if (d.sqrMagnitude > 0.01f && Vector3.Angle(dir, d) > coneAngle * 0.5f + Mathf.Rad2Deg * Mathf.Atan2(u.radius, d.magnitude)) continue;
-                SpellHit.Deal(caster, u, damage, m, from);
+                if (d.sqrMagnitude > 0.01f && Vector3.Angle(dir, d) > angle * 0.5f + Mathf.Rad2Deg * Mathf.Atan2(u.radius, d.magnitude)) continue;
+                bool core = m.epicentreBonus > 0f && d.magnitude - caster.radius <= length * m.epicentreInner;
+                SpellHit.Deal(caster, u, core ? damage * (1f + m.epicentreBonus) : damage, m, from);
                 if (full && u.IsAlive && !u.IsStructure)
                     Leap.Push(u, u.transform.position + (d.sqrMagnitude > 0.01f ? d.normalized : dir) * push, 0.2f, replacePush: true);
             }
+            SpellArea.Aftermath(caster, from + dir * (caster.radius + length * 0.5f), length * 0.5f, m);
         }
+
+        public override SpellTraits Traits => SpellTraits.Cone;
 
         public override string StatsText => Describe(1, SpellModifiers.None);
 
@@ -50,7 +55,7 @@ namespace Moba.Abilities
         {
             var parts = new System.Collections.Generic.List<string>
             {
-                $"hold to charge (up to {chargeSeconds:0.#}s), release for a wave in a {coneAngle:0}° cone toward the cursor: " +
+                $"hold to charge (up to {chargeSeconds:0.#}s), release for a wave in a {SpellArea.WithArc(coneAngle, m):0}° cone toward the cursor: " +
                 $"{minLength:0}-{maxLength:0}m and {DamageAt(rank) * m.damageMultiplier * minFraction:0}-{DamageAt(rank) * m.damageMultiplier:0} {DamageWord(m)} with the charge",
                 $"a full charge pushes {push:0.#}m",
                 $"{chargeSlow * 100f:0}% slower while charging",

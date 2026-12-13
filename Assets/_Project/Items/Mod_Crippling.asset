@@ -24,6 +24,7 @@ MonoBehaviour:
   requiresDamage: 1
   requiresPointTarget: 0
   requiresDirectHits: 0
+  requiredTraits: 0
   worksWith: spells that hit (not zones, auras or storm clouds)
   extraProjectiles: 0
   forkCount: 0
@@ -71,3 +72,22 @@ MonoBehaviour:
   healBonus: 0
   allyDamageReduction: 0
   allyDamageReductionSeconds: 3
+  detonateFraction: 0
+  detonateRadius: 2
+  farshotBonus: 0
+  epicentreBonus: 0
+  epicentreInner: 0.4
+  primedDelay: 0
+  aftermathSlow: 0
+  aftermathSeconds: 2
+  coneAngleBonus: 0
+  followThrough: 0
+  followThroughSeconds: 3
+  markSeconds: 0
+  cullBelow: 0
+  manaLeech: 0
+  shieldBonus: 0
+  allyHaste: 0
+  allyHasteSeconds: 2
+  overflow: 0
+  overflowSeconds: 3
