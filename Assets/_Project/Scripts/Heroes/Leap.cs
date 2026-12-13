@@ -36,6 +36,7 @@ namespace Moba
         {
             if (unit == null || !unit.IsAlive || unit.IsStructure) return;
             if (IsLeaping(unit) && !(replacePush && unit.GetComponent<Leap>()._forced)) return;
+            if (Unstoppable.IsUnstoppable(unit)) return;
             if (Root.IsRooted(unit) || !unit.TryGetComponent(out NavMeshAgent agent) || !agent.enabled) return;
             Vector3 from = unit.transform.position;
             if (NavMesh.Raycast(from, to, out NavMeshHit hit, NavMesh.AllAreas)) to = hit.position;
@@ -85,6 +86,8 @@ namespace Moba
         void Land()
         {
             enabled = false;
+            // Land on walkable ground (a dash to a unit standing at a wall's edge, a leap onto an obstacle).
+            if (NavMesh.SamplePosition(_to, out NavMeshHit ground, 2.5f, NavMesh.AllAreas)) _to = ground.position;
             if (_agent != null && _agent.enabled)
             {
                 _agent.updatePosition = true;

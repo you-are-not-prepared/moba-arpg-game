@@ -64,6 +64,9 @@ namespace Moba.Net
         readonly NetworkVariable<byte> _cheatToggles = new();
         // Charges ready per slot, 2 bits each (spells with charges: Gale Step).
         readonly NetworkVariable<byte> _charges = new();
+        // Hero-specific state, a bit each: bits 0-3 a recast window open per slot (Storm Hammer, Frostcut), then
+        // whatever HeroStateBits adds (forms, burn out, drawing).
+        readonly NetworkVariable<ushort> _heroBits = new();
         NetworkList<short> _kit;
         // Per slot: the server time the cooldown ends (0 = ready), then its full length.
         NetworkList<float> _cooldowns;
@@ -261,6 +264,10 @@ namespace Moba.Net
                 if (_cooldowns[s * 2 + 1] != slot.cooldownTotal) _cooldowns[s * 2 + 1] = slot.cooldownTotal;
             }
             if (_charges.Value != charges) _charges.Value = (byte)charges;
+            int bits = HeroStateBits.Read(_hero);
+            for (int s = 0; s < AbilityCaster.SlotCount; s++)
+                if (_caster.HasRecast(s)) bits |= 1 << s;
+            if (_heroBits.Value != bits) _heroBits.Value = (ushort)bits;
             WriteKit(KitSkillPoints, (short)_caster.SkillPoints);
             Objectives.RelicPicks picks = Objectives.RelicPicks.Find(this, ref _relicPicks, ref _relicPicksSeen);
             Abilities.ModDefinition[] offer = picks != null ? picks.Current : null;
@@ -314,7 +321,9 @@ namespace Moba.Net
                     float end = _cooldowns[s * 2];
                     _caster.SetCooldownFromServer(s, end > 0f ? Mathf.Max(0f, end - now) : 0f, _cooldowns[s * 2 + 1]);
                     _caster.SetChargesFromServer(s, (_charges.Value >> (s * 2)) & 3);
+                    _caster.SetRecastFromServer(s, (_heroBits.Value & (1 << s)) != 0);
                 }
+            HeroStateBits.Write(_hero, _heroBits.Value);
 
             if (_kit.Count == KitSize && Time.unscaledTime >= _predictUntil) ApplyKit();
 

@@ -67,6 +67,7 @@ MonoBehaviour:
   markDamageBonus: 0.12
   echoFraction: 0
   echoDelay: 1.5
+  passiveKind: 0
   ascension:
     paths:
     - ultimate: {fileID: 11400000, guid: 8ad6fec8cad2c3645bd89f169f497816, type: 2}
@@ -118,6 +119,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       second:
       - id: oren_a1
         name: Empowered Blazing Leap
@@ -165,6 +167,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       - id: oren_a2
         name: Lasting Blazing Leap
         flavor: 'Stoked: 10% more attack speed.'
@@ -211,6 +214,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       third:
       - id: oren_a3
         name: Mighty Blazing Leap
@@ -258,6 +262,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       - id: oren_a4
         name: Ever-Ready Blazing Leap
         flavor: 'Cauterize: your burns heal you for 25% more of their damage.'
@@ -304,6 +309,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
     - ultimate: {fileID: 11400000, guid: e0c514f21d59cc742bd6d65de1c06670, type: 2}
       root:
         id: oren_b
@@ -353,6 +359,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       second:
       - id: oren_b1
         name: Lasting Phoenix Form
@@ -400,6 +407,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       - id: oren_b2
         name: Swift Phoenix Form
         flavor: 'Stoked: 10% more attack speed.'
@@ -446,6 +454,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       third:
       - id: oren_b3
         name: Endless Phoenix Form
@@ -493,6 +502,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       - id: oren_b4
         name: Ever-Ready Phoenix Form
         flavor: 'Cauterize: your burns heal you for 25% more of their damage.'
@@ -539,6 +549,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
     - ultimate: {fileID: 11400000, guid: a8694e91bebf6d54da604b550435b275, type: 2}
       root:
         id: oren_c
@@ -588,6 +599,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       second:
       - id: oren_c1
         name: Lasting Inferno
@@ -635,6 +647,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       - id: oren_c2
         name: Empowered Inferno
         flavor: 'Stoked: 10% more attack speed.'
@@ -681,6 +694,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       third:
       - id: oren_c3
         name: Sweeping Inferno
@@ -728,6 +742,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       - id: oren_c4
         name: Mighty Inferno
         flavor: 'Cauterize: your burns heal you for 25% more of their damage.'
@@ -774,4 +789,5 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
   signature: {fileID: 11400000, guid: 077c3c29aca9bc44885fd62afb21c840, type: 2}

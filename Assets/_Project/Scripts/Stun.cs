@@ -12,6 +12,8 @@ namespace Moba
         {
             if (target == null || !target.IsAlive || duration <= 0f) return;
             if (target.IsStructure) return;
+            duration = CrowdControl.Duration(target, duration);
+            if (duration <= 0f) return;
             if (!target.TryGetComponent(out Stun stun)) stun = target.gameObject.AddComponent<Stun>();
             stun._remaining = Mathf.Max(stun._remaining, duration);
             stun.enabled = true;
@@ -27,6 +29,16 @@ namespace Moba
             }
             stun._remaining = stunned ? float.PositiveInfinity : 0f;
             stun.enabled = stunned;
+        }
+
+        // Cleanse and Unstoppable: ends it. True if it was on.
+        public static bool Clear(Unit unit)
+        {
+            if (!IsStunned(unit)) return false;
+            Stun stun = unit.GetComponent<Stun>();
+            stun._remaining = 0f;
+            stun.enabled = false;
+            return true;
         }
 
         public static bool IsStunned(Unit unit) =>

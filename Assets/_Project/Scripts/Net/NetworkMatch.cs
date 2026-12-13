@@ -204,6 +204,33 @@ namespace Moba.Net
                 broadcast: false);
         }
 
+        // Server: something in the world that lasts (a tether, an afterimage, a wall, a trap), until it's ended.
+        public void BroadcastWorldLook(int id, WorldLookKind kind, DamageType type, Unit owner, Unit target, Vector3 a,
+            Vector3 b, float size, float seconds)
+        {
+            if (IsSpawned && IsServer)
+                WorldLookClientRpc(id, (byte)kind, (byte)type, Reference(owner), Reference(target), a, b, size, seconds);
+        }
+
+        [ClientRpc]
+        void WorldLookClientRpc(int id, byte kind, byte type, NetworkObjectReference owner, NetworkObjectReference target,
+            Vector3 a, Vector3 b, float size, float seconds)
+        {
+            if (IsServer) return;
+            WorldLook.ShowLocal(id, (WorldLookKind)kind, (DamageType)type, Resolve(owner), Resolve(target), a, b, size, seconds);
+        }
+
+        public void BroadcastWorldLookEnd(int id)
+        {
+            if (IsSpawned && IsServer) WorldLookEndClientRpc(id);
+        }
+
+        [ClientRpc]
+        void WorldLookEndClientRpc(int id)
+        {
+            if (!IsServer) WorldLook.EndLocal(id);
+        }
+
         // Server: damage numbers. Only hits from or on a hero are sent, since clients only show their own hero's.
         void OnDamageNumber(Unit victim, Unit source, float amount, DamageType type, Vector3 at)
         {

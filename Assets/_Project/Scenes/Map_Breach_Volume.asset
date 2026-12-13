@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!114 &-8212746575531893777
+--- !u!114 &-8137797151114903453
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
@@ -28,7 +28,7 @@ MonoBehaviour:
   saturation:
     m_OverrideState: 1
     m_Value: 4
---- !u!114 &-6793551066122852400
+--- !u!114 &-6825726806920241219
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
@@ -68,7 +68,7 @@ MonoBehaviour:
   maxNits:
     m_OverrideState: 1
     m_Value: 1000
---- !u!114 &-1142621589203418666
+--- !u!114 &-5900290753442384037
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
@@ -109,11 +109,11 @@ MonoBehaviour:
   m_Name: Map_Breach_Volume
   m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.VolumeProfile
   components:
-  - {fileID: -6793551066122852400}
-  - {fileID: -8212746575531893777}
-  - {fileID: 1807755820509583621}
-  - {fileID: -1142621589203418666}
---- !u!114 &1807755820509583621
+  - {fileID: -6825726806920241219}
+  - {fileID: -8137797151114903453}
+  - {fileID: 1266547044881237187}
+  - {fileID: -5900290753442384037}
+--- !u!114 &1266547044881237187
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}

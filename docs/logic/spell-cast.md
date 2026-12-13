@@ -37,8 +37,10 @@ Bots use the same path through `HeroController.OrderCast`: instant spells cast a
 
 ```mermaid
 flowchart LR
-    A[Dead] --> B[Stunned] --> C["Channeling<br/>(Busy)"] --> D[Taunted] --> E[Silenced] --> F["Empty slot"] --> G["Rooted<br/>(movement spells only)"] --> H["Not learned<br/>(rank 0)"] --> I[Passive] --> J["On cooldown"] --> K["Not enough mana"]
+    A[Dead] --> B[Stunned] --> C["Channeling<br/>(Busy)"] --> D[Taunted] --> E[Silenced] --> F["Empty slot"] --> G["Rooted<br/>(movement spells only)"] --> R(["Recast open:<br/>nothing else blocks"]) --> H["Not learned<br/>(rank 0)"] --> I[Passive] --> J["On cooldown"] --> K["Not enough mana"]
 ```
+
+Stun, root, slow, taunt and silence (and Chill) all go through `CrowdControl.Duration` when applied: an **Unstoppable** unit gets none of them (0 s), and Wren's Still Mind shortens them for allies near him.
 
 ## TryCast
 
@@ -46,7 +48,9 @@ flowchart LR
 flowchart TD
     A["TryCast(slot, point, target)"] --> B{"GetCastBlock = None?"}
     B -- no --> X(["false"])
-    B -- yes --> C["Normalise the order:<br/>Instant → own position, no target<br/>Unit → target must be valid; aim at it<br/>Point → no target"]
+    B -- yes --> RC{"Recast window open?"}
+    RC -- yes --> RC1(["Run the second part (no mana);<br/>close the window, start the cooldown"])
+    RC -- no --> C["Normalise the order:<br/>Instant → own position, no target<br/>Unit → target must be valid; aim at it<br/>Point → no target"]
     C --> D{"In cast range?"}
     D -- no --> X
     D -- yes --> E["BuildModifiers: hero-wide bonuses,<br/>ultimate multipliers (R),<br/>damage type, then each active mod"]
@@ -65,6 +69,10 @@ flowchart TD
     N -- yes --> N1(["After the delay, cast again at the same spot,<br/>weaker, if the caster is alive and not stunned"])
     N -- no --> Z(["true"])
 ```
+
+**Recasts** (Storm Hammer, Frostcut, Shatterpoint): a spell's first part can call `AbilityCaster.OpenRecast(slot, seconds, second part)`. While the window is open the slot's targeting is Instant, the cooldown that just started is held back, and the next cast runs the second part. When the window closes (used or timed out) the held cooldown starts. On the game server the open window is a bit in `NetworkHero`'s hero bits, so the client's HUD and input see it.
+
+Cooldowns also subtract a talent hook named by `AbilityDefinition.cooldownHook` (Calla's Purifying Bloom: 2 s shorter), down to 0.5 s.
 
 Ranks: basic spells go up to rank 5 (rank r needs level 2r − 1); the ultimate up to rank 3 (rank r needs level 6 + 5(r − 1)).
 

@@ -30,6 +30,12 @@ namespace Moba.Abilities
             [NonSerialized] public int charges;
             [NonSerialized] public float[] recharge = new float[MaxCharges];
             [NonSerialized] public float rechargeTotal;
+            // A recast window (Storm Hammer, Frostcut): while it's open, casting the slot again runs `recast` instead
+            // (no mana, no cooldown check); the slot's cooldown waits until the window closes.
+            [NonSerialized] public float recastRemaining;
+            [NonSerialized] public Action<AbilityCastContext> recast;
+            [NonSerialized] public AbilityCastContext recastContext;
+            [NonSerialized] public float recastCooldown;
         }
 
         // The most charges a spell can hold (a talent can add one to the spell's own).
@@ -144,6 +150,11 @@ namespace Moba.Abilities
             for (int i = 0; i < SlotCount; i++)
             {
                 Slot s = slots[i];
+                if (s.recastRemaining > 0f && !float.IsPositiveInfinity(s.recastRemaining))
+                {
+                    s.recastRemaining -= Time.deltaTime;
+                    if (s.recastRemaining <= 0f) CloseRecast(i);
+                }
                 if (s.cooldownRemaining > 0f) s.cooldownRemaining = Mathf.Max(0f, s.cooldownRemaining - Time.deltaTime);
                 if (!_chargesFromServer) TickCharges(s, MaxChargesOf(i));
             }
@@ -214,6 +225,49 @@ namespace Moba.Abilities
         {
             _chargesFromServer = true;
             slots[index].charges = charges;
+        }
+
+        // ---------- Recast ----------
+
+        // Called by a spell while it executes: casting the slot again within `seconds` runs `second`.
+        public void OpenRecast(int index, float seconds, Action<AbilityCastContext> second, in AbilityCastContext context)
+        {
+            Slot s = slots[index];
+            s.recast = second;
+            s.recastContext = context;
+            // The cooldown already started by the cast waits until the window closes.
+            if (s.recastRemaining <= 0f) s.recastCooldown = s.cooldownRemaining;
+            s.cooldownRemaining = 0f;
+            s.recastRemaining = seconds;
+        }
+
+        public bool HasRecast(int index) => slots[index].recastRemaining > 0f;
+
+        // Closes the window without the second part (it timed out, or the spell gave up on it) and starts the cooldown.
+        public void CloseRecast(int index)
+        {
+            Slot s = slots[index];
+            if (s.recastRemaining <= 0f && s.recast == null) return;
+            s.recastRemaining = 0f;
+            s.recast = null;
+            if (Net.NetSession.IsRemoteClient) return;
+            s.cooldownTotal = s.recastCooldown;
+            s.cooldownRemaining = s.recastCooldown;
+        }
+
+        // How the slot is cast right now: a recast is instant.
+        public AbilityTargeting TargetingOf(int index)
+        {
+            AbilityDefinition a = slots[index].ability;
+            if (a == null) return AbilityTargeting.Instant;
+            return HasRecast(index) ? AbilityTargeting.Instant : a.targeting;
+        }
+
+        // Game-server clients: whether the server has the slot's recast open.
+        public void SetRecastFromServer(int index, bool open)
+        {
+            slots[index].recastRemaining = open ? float.PositiveInfinity : 0f;
+            if (!open) slots[index].recast = null;
         }
 
         // ---------- Ranks (per slot) ----------
@@ -371,6 +425,7 @@ namespace Moba.Abilities
             if (Silence.IsSilenced(_unit)) return CastBlock.Silenced;
             if (s.ability == null) return CastBlock.Empty;
             if (Root.IsRooted(_unit) && (s.ability.tags & SpellTags.Movement) != 0) return CastBlock.Rooted;
+            if (s.recastRemaining > 0f) return CastBlock.None;
             if (s.rank <= 0) return CastBlock.NotLearned;
             if (s.ability.IsPassive) return CastBlock.Passive;
             if (s.cooldownRemaining > 0f) return CastBlock.OnCooldown;
@@ -382,11 +437,12 @@ namespace Moba.Abilities
         public bool InCastRange(int index, Vector3 point, Unit target)
         {
             AbilityDefinition a = slots[index].ability;
-            if (a == null || a.range <= 0f || a.targeting == AbilityTargeting.Instant) return true;
-            if (a.targeting == AbilityTargeting.Unit) return target != null && _unit.EdgeDistanceTo(target) <= a.range;
+            if (a == null || a.range <= 0f || TargetingOf(index) == AbilityTargeting.Instant) return true;
+            float range = a.RangeFor(_unit);
+            if (a.targeting == AbilityTargeting.Unit) return target != null && _unit.EdgeDistanceTo(target) <= range;
             Vector3 d = point - transform.position;
             d.y = 0f;
-            return d.magnitude <= a.range;
+            return d.magnitude <= range;
         }
 
         // Validates, pays mana, starts the cooldown and executes. Range must already be satisfied.
@@ -395,6 +451,17 @@ namespace Moba.Abilities
             if (GetCastBlock(index) != CastBlock.None) return false;
             Slot s = slots[index];
             AbilityDefinition a = s.ability;
+            if (s.recastRemaining > 0f)
+            {
+                if (s.recast == null) return false; // game-server client: the server runs it
+                Action<AbilityCastContext> second = s.recast;
+                AbilityCastContext first = s.recastContext;
+                s.recast = null;
+                Vision.Expose(_unit);
+                second(new AbilityCastContext(_unit, this, index, first.Rank, point, target, first.Modifiers));
+                CloseRecast(index);
+                return true;
+            }
 
             switch (a.targeting)
             {
@@ -415,7 +482,8 @@ namespace Moba.Abilities
             SpellModifiers m = BuildModifiers(index);
             if (!NoManaCost) Mana -= ManaCostOf(index);
             float ultimate = index == UltimateSlot ? ultimateCooldownMultiplier : 1f;
-            float cooldown = NoCooldowns ? 0f : a.Cooldown(s.rank) * cooldownMultiplier * ultimate * Mathf.Max(0.1f, 1f + m.cooldownBonus);
+            float baseCooldown = a.Cooldown(s.rank) - (string.IsNullOrEmpty(a.cooldownHook) ? 0f : HeroAscension.Hook(_unit, a.cooldownHook));
+            float cooldown = NoCooldowns ? 0f : Mathf.Max(0.5f, baseCooldown) * cooldownMultiplier * ultimate * Mathf.Max(0.1f, 1f + m.cooldownBonus);
             int maxCharges = MaxChargesOf(index);
             if (maxCharges > 0)
                 SpendCharge(s, maxCharges, cooldown);   // timed buffs speed up the recharge instead (TickCharges)

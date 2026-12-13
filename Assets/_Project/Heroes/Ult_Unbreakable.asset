@@ -48,6 +48,7 @@ MonoBehaviour:
   manaCostByRank:
   - 80
   charges: 0
+  cooldownHook: 
   durationByRank:
   - 5
   attackSpeed: 0
@@ -58,3 +59,16 @@ MonoBehaviour:
   - 0.5
   - 0.6
   heatPerAttack: 0
+  unstoppable: 0
+  riders:
+    push: 0
+    slow: 0
+    slowSeconds: 0
+    cleaveEvery: 0
+    cleaveRadius: 0
+    chain: 0
+    chainRadius: 0
+    chainFraction: 0
+    thorns: 0
+  thornsByRank: []
+  marker: 

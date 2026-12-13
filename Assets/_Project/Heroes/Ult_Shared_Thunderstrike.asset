@@ -49,6 +49,7 @@ MonoBehaviour:
   manaCostByRank:
   - 100
   charges: 0
+  cooldownHook: 
   radius: 3
   delay: 0.8
   damageByRank:

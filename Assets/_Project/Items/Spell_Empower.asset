@@ -51,6 +51,7 @@ MonoBehaviour:
   manaCostByRank:
   - 50
   charges: 0
+  cooldownHook: 
   seconds: 5
   attackSpeed: 0.2
   bonusByRank:

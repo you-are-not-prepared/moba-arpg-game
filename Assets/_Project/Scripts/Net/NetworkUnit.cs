@@ -41,6 +41,7 @@ namespace Moba.Net
         const uint StatusBlessed = 65536;
         // Nyx's Ambush is ready (her body dims).
         const uint StatusAmbush = 131072;
+        const uint StatusUnstoppable = 262144;
 
         Unit _unit;
         // Units that turn: whatever moves, and summons (Brann's turret turns to face what it shoots).
@@ -109,7 +110,8 @@ namespace Moba.Net
                                      | (Silence.IsSilenced(_unit) ? StatusSilenced : 0)
                                      | (Mark.IsMarked(_unit) ? StatusMarked : 0)
                                      | (Blessing.IsBlessed(_unit) ? StatusBlessed : 0)
-                                     | (AmbushPassive.IsReady(_unit) ? StatusAmbush : 0));
+                                     | (AmbushPassive.IsReady(_unit) ? StatusAmbush : 0)
+                                     | (Unstoppable.IsUnstoppable(_unit) ? StatusUnstoppable : 0));
             // Whole points: small changes don't need sending.
             _shield.Value = Mathf.Ceil(Shield.AmountOf(_unit));
             if (_turns) _yaw.Value = (ushort)(Mathf.RoundToInt(Mathf.Repeat(transform.eulerAngles.y, 360f) * 100f) % 36000);
@@ -141,6 +143,7 @@ namespace Moba.Net
             Mark.SetFromServer(_unit, (_status.Value & StatusMarked) != 0);
             Blessing.SetFromServer(_unit, (_status.Value & StatusBlessed) != 0);
             AmbushDim.SetFromServer(_unit, (_status.Value & StatusAmbush) != 0);
+            Unstoppable.SetFromServer(_unit, (_status.Value & StatusUnstoppable) != 0);
         }
 
         void DisableSimulation()

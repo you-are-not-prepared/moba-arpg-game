@@ -65,6 +65,13 @@ namespace Moba
             if (buff != null) buff.enabled = false;
         }
 
+        // Whether a buff with this key is running (a marker a passive looks for, e.g. High Voltage).
+        public static bool Has(Unit unit, string key)
+        {
+            TimedBuff buff = Find(unit, key);
+            return buff != null && buff.enabled;
+        }
+
         // Whether any buff with a ring is running (synced to clients as one flag).
         public static bool AnyShown(Unit unit)
         {

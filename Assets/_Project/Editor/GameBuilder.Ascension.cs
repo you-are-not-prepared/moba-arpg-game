@@ -9,7 +9,25 @@ namespace Moba.EditorTools
     public static partial class GameBuilder
     {
         // How a talent improves the ultimate.
-        enum Up { Damage, Cooldown, Duration, Radius, Stun, Items }
+        // Special: a hero-specific upgrade read through a talent hook (HeroAscension.Hook), e.g. "+2m leap".
+        enum Up { Damage, Cooldown, Duration, Radius, Stun, Items, Special }
+
+        // One ultimate upgrade: its kind, amount, and for Special the hook key.
+        readonly struct UpSpec
+        {
+            public readonly Up Up;
+            public readonly float Value;
+            public readonly string Hook;
+            public readonly string Label;
+
+            public UpSpec(Up up, float value, string hook = null, string label = null)
+            {
+                Up = up;
+                Value = value;
+                Hook = hook;
+                Label = label;
+            }
+        }
 
         static Talent T(string id, string name, string flavor, Action<Talent> stats)
         {
@@ -18,7 +36,13 @@ namespace Moba.EditorTools
             return talent;
         }
 
-        static (Up, float) U(Up up, float value) => (up, value);
+        static UpSpec U(Up up, float value) => new(up, value);
+
+        // A hero-specific ultimate upgrade (read by the ultimate through HeroAscension.Hook).
+        static UpSpec S(string hook, float value, string label) => new(Up.Special, value, hook, label);
+
+        // A passive part that sets a hook (see Talent.hooks).
+        static (string, Action<Talent>) H(string flavor, string hook, float value) => (flavor, t => t.AddHook(hook, value));
 
         // A passive part of a talent: its flavour line and its stats.
         static (string, Action<Talent>) P(string flavor, Action<Talent> stats) => (flavor, stats);
@@ -26,21 +50,22 @@ namespace Moba.EditorTools
         // Three paths for `hero`. Each path: its ultimate and four ultimate upgrades (level 11 options, then level 16
         // options). `passives`: the four passive upgrades, paired with the ultimate upgrades in the same order.
         static AscensionTree Tree(string hero, (string, Action<Talent>)[] passives,
-            params (AbilityDefinition ultimate, (Up, float)[] ups)[] paths)
+            params (AbilityDefinition ultimate, UpSpec[] ups)[] paths)
         {
             var tree = new AscensionTree();
             for (int p = 0; p < paths.Length; p++)
             {
-                (AbilityDefinition ultimate, (Up, float)[] ups) = paths[p];
+                (AbilityDefinition ultimate, UpSpec[] ups) = paths[p];
                 string letter = AscensionTree.Letter(p).ToLowerInvariant();
                 var talents = new Talent[4];
                 for (int i = 0; i < 4; i++)
                 {
-                    (Up up, float value) = ups[i];
+                    UpSpec u = ups[i];
                     (string flavor, Action<Talent> passive) = passives[i];
-                    talents[i] = T($"{hero}_{letter}{i + 1}", $"{UpName(up, i >= 2)} {ultimate.displayName}", flavor, t =>
+                    talents[i] = T($"{hero}_{letter}{i + 1}", $"{UpName(u.Up, i >= 2)} {ultimate.displayName}", flavor, t =>
                     {
-                        Apply(t, up, value);
+                        if (u.Up == Up.Special) t.AddHook(u.Hook, u.Value, u.Label);
+                        else Apply(t, u.Up, u.Value);
                         passive(t);
                     });
                 }
@@ -62,6 +87,7 @@ namespace Moba.EditorTools
             Up.Duration => strong ? "Endless" : "Lasting",
             Up.Radius => strong ? "Sweeping" : "Wide",
             Up.Items => strong ? "Masterwork" : "Tuned",
+            Up.Special => strong ? "Perfected" : "Honed",
             _ => strong ? "Paralyzing" : "Crushing",
         };
 
@@ -80,7 +106,7 @@ namespace Moba.EditorTools
         }
 
         // Ultimate upgrade sets: level 11 (two options), then level 16 (two options).
-        static (Up, float)[] Ups(params (Up, float)[] ups) => ups;
+        static UpSpec[] Ups(params UpSpec[] ups) => ups;
 
         // ---------- Heroes ----------
 

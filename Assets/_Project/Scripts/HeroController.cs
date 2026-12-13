@@ -211,7 +211,7 @@ namespace Moba
             if (_abilities.GetCastBlock(slot) != CastBlock.None) return;
             AbilityDefinition ability = _abilities.GetSlot(slot).ability;
             CancelTargeting();
-            if (ability.targeting == AbilityTargeting.Instant)
+            if (_abilities.TargetingOf(slot) == AbilityTargeting.Instant)
             {
                 if (Remote != null) Remote.SendCast(slot, transform.position, null);
                 else _abilities.TryCast(slot, transform.position, null);
@@ -271,7 +271,7 @@ namespace Moba
         public bool OrderCast(int slot, Vector3 point, Unit target)
         {
             if (!_unit.IsAlive || _abilities.GetCastBlock(slot) != CastBlock.None) return false;
-            if (_abilities.GetSlot(slot).ability.targeting == AbilityTargeting.Instant)
+            if (_abilities.TargetingOf(slot) == AbilityTargeting.Instant)
                 return _abilities.TryCast(slot, transform.position, null);
             QueueCast(slot, point, target);
             return true;

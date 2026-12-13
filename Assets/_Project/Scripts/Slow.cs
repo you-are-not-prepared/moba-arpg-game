@@ -18,6 +18,8 @@ namespace Moba
         {
             if (target == null || !target.IsAlive || duration <= 0f || strength <= 0f) return;
             if (target.IsStructure) return;
+            duration = CrowdControl.Duration(target, duration);
+            if (duration <= 0f) return;
             if (!target.TryGetComponent(out Slow slow)) slow = target.gameObject.AddComponent<Slow>();
             slow.Refresh(Mathf.Clamp01(strength), duration);
         }
@@ -27,6 +29,21 @@ namespace Moba
         {
             if (unit != null && unit.TryGetComponent(out Slow slow) && slow.enabled && !slow._fromServer)
                 slow._remaining = Mathf.Min(slow._remaining, seconds);
+        }
+
+        public static bool Clear(Unit unit)
+        {
+            if (!IsSlowed(unit) || unit.GetComponent<Slow>()._fromServer) return false;
+            Slow slow = unit.GetComponent<Slow>();
+            slow._remaining = 0f;
+            slow.enabled = false;
+            return true;
+        }
+
+        // Makes a running slow last `seconds` longer (Cold Steel).
+        public static void Extend(Unit unit, float seconds)
+        {
+            if (IsSlowed(unit) && !unit.GetComponent<Slow>()._fromServer) unit.GetComponent<Slow>()._remaining += seconds;
         }
 
         public static bool IsSlowed(Unit unit) =>

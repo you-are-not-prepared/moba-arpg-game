@@ -64,7 +64,7 @@ namespace Moba.Abilities
         static void Heal(Unit caster, Unit target, float amount, in SpellModifiers m)
         {
             if (target == null || !target.IsAlive) return;
-            target.Heal(amount);
+            target.Heal(amount * RenewalPassive.Multiplier(caster, target));
             if (m.allyDamageReduction > 0f)
                 TimedBuff.Apply(target, "sanctuary", m.allyDamageReductionSeconds, new TimedBuff.Stats { DamageReduction = m.allyDamageReduction });
             SpellLook.Play(SpellLookKind.Explosion, m.damageType, caster, target.transform.position, Vector3.zero, 1.2f, 0f);

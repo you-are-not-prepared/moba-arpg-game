@@ -63,6 +63,9 @@ namespace Moba
         public static bool IsPointVisible(Vector3 world) =>
             Instance == null || !Instance.isActiveAndEnabled || Instance.IsVisible(world);
 
+        // The local player's team (Blue when there's no fog of war, e.g. on a game server).
+        public static Team LocalTeam => Instance != null && Instance.isActiveAndEnabled ? Instance._team : Team.Blue;
+
         // Whether something belonging to `team` at `world` should be drawn for the local player.
         public static bool ShouldShow(Team team, Vector3 world) =>
             Instance == null || !Instance.isActiveAndEnabled || team == Instance._team || Instance.IsVisible(world);

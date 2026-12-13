@@ -55,6 +55,7 @@ MonoBehaviour:
   - 41
   - 43
   charges: 0
+  cooldownHook: 
   baseDamage: 55
   damagePerRank: 21
   explosionRadius: 1.5

@@ -27,6 +27,10 @@ One page per hero: stats, resistances and base type, the signature spell and the
 | [Ilsa](heroes/ilsa.md) | Frostwarden · Permafrost |
 | [Maela](heroes/maela.md) | Grovekeeper · Verdant Bond |
 | [Corvin](heroes/corvin.md) | Stormcaller · Static Charge |
+| [Dagna](heroes/dagna.md) | Ironclad · Iron Will |
+| [Halvard](heroes/halvard.md) | Stormhammer · Live Wire |
+| [Eira](heroes/eira.md) | Frostblade · Cold Steel |
+| [Calla](heroes/calla.md) | Bloomcaller · Renewal |
 
 ## Keeping them up to date
 

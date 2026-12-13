@@ -50,6 +50,7 @@ MonoBehaviour:
   manaCostByRank:
   - 100
   charges: 0
+  cooldownHook: 
   duration: 5
   radius: 2.4
   arcDegrees: 150

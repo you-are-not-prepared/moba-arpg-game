@@ -388,8 +388,52 @@ namespace Moba.Bots
             {
                 if (_abilities.GetCastBlock(slot) != CastBlock.None) continue;
                 AbilityDefinition ability = _abilities.GetSlot(slot).ability;
+                if (_abilities.HasRecast(slot))
+                {
+                    if (WantsRecast(ability, enemyHero) && _hero.OrderCast(slot, default, null)) return true;
+                    continue;
+                }
                 switch (ability)
                 {
+                    case DashSpell dash when dash.stopAtHero:
+                        // Rampage: onto a hero it wants to fight.
+                        if (enemyHero != null && WantsToFight(enemyHero) && _unit.EdgeDistanceTo(enemyHero) <= dash.distance - 1f
+                            && _hero.OrderCast(slot, enemyHero.transform.position, null)) return true;
+                        break;
+                    case DashSpell dash:
+                    {
+                        // Frostcut: through a hero in reach, or through creeps while mana is plentiful.
+                        Unit target = enemyHero != null && _unit.EdgeDistanceTo(enemyHero) <= dash.distance ? enemyHero : null;
+                        if (target == null && slot != AbilityCaster.UltimateSlot && ManaFraction > 0.6f)
+                            target = _unit.FindClosestEnemy(dash.distance * 0.7f, u => u.kind == UnitKind.Creep && !IsUnsafe(u.transform.position));
+                        if (target != null && _hero.OrderCast(slot, target.transform.position, null)) return true;
+                        break;
+                    }
+                    case StormAnchorSpell anchor:
+                        if (EnemyHeroesNear(transform.position, anchor.radius) >= 1 && _hero.OrderCast(slot, default, null)) return true;
+                        break;
+                    case PulseZoneSpell zone when zone.targeting == AbilityTargeting.Instant:
+                        if (enemyHero != null && _unit.EdgeDistanceTo(enemyHero) <= zone.radius - 0.5f && _hero.OrderCast(slot, default, null)) return true;
+                        break;
+                    case PulseZoneSpell zone:
+                    {
+                        // Garden of Dawn: on a hurt or held ally in a fight.
+                        if (enemyHero == null) break;
+                        Unit ally = HeldAlly(zone.range) ?? HurtAlly(zone.range, 0.6f);
+                        if (ally != null && _hero.OrderCast(slot, ally.transform.position, null)) return true;
+                        break;
+                    }
+                    case ShieldAllySpell shield when shield.targeting == AbilityTargeting.Unit:
+                    {
+                        // Purifying Bloom: cleanse an ally under crowd control, else shield a hurt one in a fight.
+                        float reach = shield.RangeFor(_unit);
+                        Unit ally = HeldAlly(reach) ?? (enemyHero != null ? HurtAlly(reach, 0.5f) : null);
+                        if (ally != null && _hero.OrderCast(slot, ally.transform.position, ally)) return true;
+                        break;
+                    }
+                    case ShieldAllySpell:
+                        if (enemyHero != null && _unit.EdgeDistanceTo(enemyHero) <= 8f && _hero.OrderCast(slot, default, null)) return true;
+                        break;
                     case ProjectileSpell wave when wave.allyHealByRank is { Length: > 0 } && wave.allyHealByRank[0] > 0f:
                     {
                         // Mending Wave: toward a hurt ally, else at an enemy hero.
@@ -564,6 +608,35 @@ namespace Moba.Bots
                     _hero.OrderCast(slot, transform.position + away.normalized * dash.distance, null);
                 }
             }
+        }
+
+        // The second part of a spell with a recast: Storm Hammer dashes in when the bot wants the fight; afterimages
+        // (Frostcut, Shatterpoint) snap back when the bot is hurt.
+        bool WantsRecast(AbilityDefinition ability, Unit enemyHero) => ability switch
+        {
+            StormHammerSpell => enemyHero != null && (WantsToFight(enemyHero) || enemyHero.Health / enemyHero.maxHealth < 0.3f),
+            _ => _unit.Health / _unit.maxHealth < 0.5f || EnemyHeroesNear(transform.position, 4f) >= 2,
+        };
+
+        int EnemyHeroesNear(Vector3 point, float radius)
+        {
+            int count = 0;
+            foreach (Unit u in Unit.All)
+                if (u.kind == UnitKind.Hero && u.IsTargetable && u.IsEnemyOf(_unit)
+                    && (Flat(u.transform.position) - Flat(point)).magnitude - u.radius <= radius) count++;
+            return count;
+        }
+
+        // An allied hero (this bot included) within `range` under a stun, root, taunt or silence, or null.
+        Unit HeldAlly(float range)
+        {
+            foreach (Unit u in Unit.All)
+            {
+                if (u.kind != UnitKind.Hero || u.IsEnemyOf(_unit) || !u.IsAlive) continue;
+                if (u != _unit && _unit.EdgeDistanceTo(u) > range) continue;
+                if (CrowdControl.HasCrowdControl(u)) return u;
+            }
+            return null;
         }
 
         // The most hurt allied hero (this bot included) within `range` below `healthFraction`, or null.
