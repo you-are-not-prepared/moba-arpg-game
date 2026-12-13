@@ -34,7 +34,8 @@ namespace Moba.Abilities
             {
                 WorldLook.End(line);
                 if (caster == null || !caster.IsAlive || (!focused && Stun.IsStunned(caster))) return;
-                Vector3 start = caster.transform.position;
+                // From where the line was shown, even if she walked meanwhile (Nimble).
+                Vector3 start = from;
                 Unit hit = null;
                 float best = float.MaxValue;
                 foreach (Unit u in Unit.All)

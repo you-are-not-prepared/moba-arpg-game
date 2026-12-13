@@ -340,11 +340,14 @@ namespace Moba.Abilities
         {
             Vector3 hitGround = hit.transform.position;
             bool firstHit = !_hitOnce;
+            // Rebound: the hit on the way back is a weaker one (ReturnDamage, in Explode) and doesn't split, chain or
+            // detonate; the spell's own effects (stun, pull, riders) still happen.
+            bool splits = firstHit && !(_returning && _p.ReturnDamage > 0f);
             float distance = DistanceMultiplier;
             Explode(new Vector3(transform.position.x, hitGround.y, transform.position.z), hit);
             _hitOnce = true;
-            if (firstHit && _p.Mods.detonateFraction > 0f && !_p.Pierce) Detonate(hit, distance);
-            if (_p.ForksRemaining > 0 && firstHit)
+            if (splits && _p.Mods.detonateFraction > 0f && !_p.Pierce) Detonate(hit, distance);
+            if (_p.ForksRemaining > 0 && splits)
             {
                 Payload child = _p;
                 child.ForksRemaining--;
@@ -356,7 +359,7 @@ namespace Moba.Abilities
                 }
             }
 
-            if (_p.ChainJumps > 0 && firstHit) Chain(hit);
+            if (_p.ChainJumps > 0 && splits) Chain(hit);
             if (_p.CooldownRefund > 0f && firstHit && _p.Caster != null && _p.Caster.TryGetComponent(out AbilityCaster abilities))
                 abilities.ReduceBasicCooldowns(_p.CooldownRefund);
             if (_p.PullToCaster && firstHit) Pull(hit);

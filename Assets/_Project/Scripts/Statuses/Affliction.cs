@@ -24,6 +24,7 @@ namespace Moba
             public float Dps;
             public float Remaining;
             public bool Spreads;
+            public int MaxStacks = 1;
             public float Pending;
         }
 
@@ -57,10 +58,11 @@ namespace Moba
                 oldest.Dps = dps;
                 oldest.Remaining = Mathf.Max(duration, maxStacks <= 1 ? oldest.Remaining : 0f);
                 oldest.Spreads = spreads;
+                oldest.MaxStacks = maxStacks;
             }
             else
             {
-                a._entries.Add(new Entry { Key = key, Source = source, Type = type, Dps = dps, Remaining = duration, Spreads = spreads });
+                a._entries.Add(new Entry { Key = key, Source = source, Type = type, Dps = dps, Remaining = duration, Spreads = spreads, MaxStacks = maxStacks });
             }
             a.enabled = true;
         }
@@ -165,7 +167,7 @@ namespace Moba
             {
                 Unit next = Contagion.Nearest(_unit, e.Source, range);
                 if (next == null) continue;
-                Apply(next, e.Source, e.Type, e.Dps * e.Remaining, e.Remaining, e.Key, 1, e.Spreads);
+                Apply(next, e.Source, e.Type, e.Dps * e.Remaining, e.Remaining, e.Key, e.MaxStacks, e.Spreads);
                 SpellLook.Play(SpellLookKind.Arc, e.Type, e.Source, _unit.AimPoint, next.AimPoint - _unit.AimPoint, 0f, 0f);
             }
         }

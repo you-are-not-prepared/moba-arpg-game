@@ -87,7 +87,7 @@ namespace Moba.Abilities
         public override string Describe(int rank, in SpellModifiers m) =>
             $"hold to draw (up to {m.ChannelTime(chargeSeconds):0.##}s), release to fire at the cursor: {minRange:0}-{maxRange:0}m and " +
             $"{DamageAt(rank) * m.damageMultiplier * minFraction:0}-{DamageAt(rank) * m.damageMultiplier:0} {DamageWord(m)} with the draw · " +
-            $"{chargeSlow * 100f:0}% slower while drawing · a full draw passes through creeps and the first hero " +
+            $"{(m.channelMove > 0f ? chargeSlow * 0.5f : chargeSlow) * 100f:0}% slower while drawing · a full draw passes through creeps and the first hero " +
             $"({secondHero * 100f:0}% to a second)";
     }
 }

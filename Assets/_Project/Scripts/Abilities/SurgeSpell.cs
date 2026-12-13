@@ -58,7 +58,7 @@ namespace Moba.Abilities
                 $"hold to charge (up to {m.ChannelTime(chargeSeconds):0.##}s), release for a wave in a {SpellArea.WithArc(coneAngle, m):0}° cone toward the cursor: " +
                 $"{minLength:0}-{maxLength:0}m and {DamageAt(rank) * m.damageMultiplier * minFraction:0}-{DamageAt(rank) * m.damageMultiplier:0} {DamageWord(m)} with the charge",
                 $"a full charge pushes {push:0.#}m",
-                $"{chargeSlow * 100f:0}% slower while charging",
+                $"{(m.channelMove > 0f ? chargeSlow * 0.5f : chargeSlow) * 100f:0}% slower while charging",
             };
             AddTypeEffect(parts, m);
             return string.Join(" · ", parts);
