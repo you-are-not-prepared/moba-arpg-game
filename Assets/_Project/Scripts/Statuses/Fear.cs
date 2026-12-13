@@ -23,6 +23,13 @@ namespace Moba
             fear._away = away.sqrMagnitude > 0.01f ? away.normalized : -target.transform.forward;
         }
 
+        // Its last flee point is dropped, so the unit doesn't keep walking away once the fear is over (the server or
+        // offline game moves units; clients only mirror).
+        protected override void Ended()
+        {
+            if (!Net.NetSession.IsRemoteClient && TryGetComponent(out NavMeshAgent agent) && agent.isOnNavMesh) agent.ResetPath();
+        }
+
         // Where a feared unit walks this frame: a few metres further away (the agent slides along walls).
         public static Vector3 FleePoint(Unit unit)
         {
