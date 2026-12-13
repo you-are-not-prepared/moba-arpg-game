@@ -1,0 +1,76 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d54205e6d8d11042adf63d4fe7e04db, type: 3}
+  m_Name: Sig_IceWall
+  m_EditorClassIdentifier: Assembly-CSharp::Moba.Abilities.IceWallSpell
+  displayName: Ice Wall
+  description: Raise a wall of ice across your aim. It blocks walking for both teams
+    for a few seconds; enemies where it rises take damage and are moved to the nearer
+    side.
+  cost: 300
+  sellsAtFullPrice: 1
+  icon: {fileID: 0}
+  color: {r: 0.2, g: 0.45, b: 0.95, a: 1}
+  glyph: IW
+  tags: 18
+  damageType: 0
+  adaptive: 1
+  typeNames:
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  typeGlyphs:
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  typeEffects: 0
+  targeting: 1
+  unitFilter: 0
+  range: 8
+  areaRadius: 0
+  cooldownByRank:
+  - 14
+  - 13
+  - 12
+  - 11
+  - 10
+  manaCostByRank:
+  - 60
+  - 62
+  - 64
+  - 66
+  - 68
+  charges: 0
+  cooldownHook: icewall_cooldown
+  shape: 0
+  damageByRank:
+  - 50
+  - 70
+  - 90
+  - 110
+  - 130
+  secondsByRank:
+  - 2.5
+  - 2.75
+  - 3
+  - 3.25
+  - 3.5
+  length: 6
+  pieces: 12
+  slide: 8
+  lengthHook: icewall_length

@@ -68,3 +68,6 @@ MonoBehaviour:
   moveSpeed: 0
   moveSeconds: 4
   rangeHook: bloom_range
+  missingHealByRank: []
+  missingHealHook: 
+  speedHook: petal_speed_seconds

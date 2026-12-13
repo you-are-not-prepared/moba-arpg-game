@@ -17,6 +17,9 @@ namespace Moba.Abilities
         [Tooltip("0.2 = 20% faster for moveSeconds.")] public float moveSpeed;
         public float moveSeconds = 4f;
         [Tooltip("Talent hook that adds metres to the cast range (e.g. \"bloom_range\").")] public string rangeHook;
+        [Tooltip("Heals each a part of their missing health (0.15 = 15%), Second Wind.")] public float[] missingHealByRank = { };
+        [Tooltip("Talent hook added to the missing-health part (\"secondwind_more\").")] public string missingHealHook;
+        [Tooltip("Talent hook that adds seconds to the speed (\"petal_speed_seconds\").")] public string speedHook = "petal_speed_seconds";
 
         public float ShieldAt(int rank) => ValueAt(shieldByRank, rank);
 
@@ -38,7 +41,9 @@ namespace Moba.Abilities
                     if (u.kind == UnitKind.Hero && u.IsAlive && !u.IsEnemyOf(caster) && caster.EdgeDistanceTo(u) <= m.Radius(radius)) targets.Add(u);
             if (targeting != AbilityTargeting.Unit)
                 SpellLook.Play(SpellLookKind.Pulse, m.damageType, caster, caster.transform.position, Vector3.zero, m.Radius(radius), 0f);
-            float moveFor = moveSeconds + HeroAscension.Hook(caster, "petal_speed_seconds");
+            float moveFor = moveSeconds + (string.IsNullOrEmpty(speedHook) ? 0f : HeroAscension.Hook(caster, speedHook));
+            float missing = ValueAt(missingHealByRank, context.Rank);
+            if (missing > 0f && !string.IsNullOrEmpty(missingHealHook)) missing += HeroAscension.Hook(caster, missingHealHook);
             foreach (Unit u in targets)
             {
                 if (u == null || !u.IsAlive) continue;
@@ -48,7 +53,8 @@ namespace Moba.Abilities
                     RenewalPassive.Cleansed(caster, u, removed);
                     SpellLook.Play(SpellLookKind.Burst, m.damageType, caster, u.transform.position, Vector3.zero, u.radius + 0.8f, 0f);
                 }
-                Shield.Apply(u, caster, shield, shieldSeconds, m.damageType);
+                if (shield > 0f) Shield.Apply(u, caster, shield, shieldSeconds, m.damageType);
+                if (missing > 0f) u.Heal(m.Heal((u.maxHealth - u.Health) * missing) * RenewalPassive.Multiplier(caster, u));
                 if (moveSpeed > 0f)
                     TimedBuff.Apply(u, "shield_ally_speed", moveFor, new TimedBuff.Stats { MoveSpeed = moveSpeed });
             }
@@ -61,7 +67,10 @@ namespace Moba.Abilities
             var parts = new List<string>();
             string who = targeting == AbilityTargeting.Unit ? $"an allied hero within {range:0.#}m (or yourself)" : $"every allied hero within {radius:0.#}m";
             if (cleanse) parts.Add($"cleanses {who} (removes stuns, roots, slows, silences, taunts, Chill, burns and bleeds)");
-            parts.Add($"{(cleanse ? "then shields them" : "shields " + who)} for {m.Heal(ShieldAt(rank) * m.damageMultiplier):0} for {shieldSeconds:0.#}s");
+            if (ShieldAt(rank) > 0f)
+                parts.Add($"{(cleanse ? "then shields them" : "shields " + who)} for {m.Heal(ShieldAt(rank) * m.damageMultiplier):0} for {shieldSeconds:0.#}s");
+            float missing = ValueAt(missingHealByRank, rank);
+            if (missing > 0f) parts.Add($"heals {who} for {missing * 100f:0}% of their missing health");
             if (moveSpeed > 0f) parts.Add($"+{moveSpeed * 100f:0}% movement speed for {moveSeconds:0.#}s");
             return string.Join(" · ", parts);
         }

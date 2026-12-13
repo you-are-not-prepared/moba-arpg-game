@@ -1,0 +1,76 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb76cee3e062d8468a475df4ecf4e53, type: 3}
+  m_Name: Sig_BriarTrap
+  m_EditorClassIdentifier: Assembly-CSharp::Moba.Abilities.TrapSpell
+  displayName: Briar Trap
+  description: Place a hidden trap. The first enemy hero or monster to step on it
+    is rooted and takes damage over time. Up to 3 at once.
+  cost: 300
+  sellsAtFullPrice: 1
+  icon: {fileID: 0}
+  color: {r: 0.2, g: 0.45, b: 0.95, a: 1}
+  glyph: BT
+  tags: 16
+  damageType: 0
+  adaptive: 1
+  typeNames:
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  typeGlyphs:
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  typeEffects: 0
+  targeting: 1
+  unitFilter: 0
+  range: 7
+  areaRadius: 0
+  cooldownByRank:
+  - 10
+  - 9.5
+  - 9
+  - 8.5
+  - 8
+  manaCostByRank:
+  - 45
+  - 47
+  - 49
+  - 51
+  - 53
+  charges: 0
+  cooldownHook: 
+  kind: 0
+  layout: 0
+  damageByRank:
+  - 70
+  - 100
+  - 130
+  - 160
+  - 190
+  damageSeconds: 2
+  hold: 1.25
+  armSeconds: 1
+  lifetimeByRank:
+  - 60
+  cap: 3
+  blastRadius: 2.5
+  monsters: 1
+  count: 6
+  spread: 5

@@ -54,6 +54,8 @@ MonoBehaviour:
   burstDamageByRank: []
   burstStun: 0
   burstRoot: 0
+  burstPush: 0
+  pushHook: 
   durationByRank:
   - 5
   interval: 1

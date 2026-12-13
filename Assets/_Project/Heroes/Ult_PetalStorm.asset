@@ -60,3 +60,6 @@ MonoBehaviour:
   moveSpeed: 0.2
   moveSeconds: 4
   rangeHook: 
+  missingHealByRank: []
+  missingHealHook: 
+  speedHook: petal_speed_seconds
