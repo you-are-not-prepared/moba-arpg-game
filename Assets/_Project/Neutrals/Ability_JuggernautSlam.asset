@@ -63,3 +63,5 @@ MonoBehaviour:
   silenceByRank:
   - 0
   witherSeconds: 0
+  blindByRank:
+  - 0

@@ -181,7 +181,8 @@ namespace Moba.Abilities
                 d.y = 0f;
                 if (d.magnitude <= TrapRevealRange + u.radius) return true;
             }
-            return false;
+            // A Sentry ward of the local team nearby.
+            return SentryWard.Reveals(local, transform.position, 0f);
         }
 
         void SetShown(bool shown)

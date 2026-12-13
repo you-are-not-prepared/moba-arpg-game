@@ -34,7 +34,7 @@ A melee tank who starts the fight: she charges in Unstoppable, and the stun that
 
 ## Passive: Iron Will
 
-When a stun, root or taunt on Dagna ends, she is Unstoppable for 2 s, at most once every 12 s. While Unstoppable she takes 10% less damage. Unstoppable itself (any source) blocks stuns, roots, slows, taunts, silences, hexes, fears, Chill, tethers, pushes and pulls, and ends the ones already on her.
+When a stun, root or taunt on Dagna ends, she is Unstoppable for 2 s, at most once every 12 s. While Unstoppable she takes 10% less damage. Unstoppable itself (any source) blocks stuns, roots, slows, taunts, silences, hexes, fears, blinds, Chill, tethers, pushes and pulls, and ends the ones already on her.
 
 ```mermaid
 flowchart TD

@@ -6,7 +6,7 @@ Diagrams of how the game's systems work, drawn from the code as it is on `dev`. 
 |---|---|
 | [Damage](damage.md) | Damage types and matchups, every step from a hit to lost health, type effects, deaths and bounties |
 | [Casting a spell](spell-cast.md) | Input and targeting, what blocks a cast, mana and cooldowns, casting on the game server |
-| [Shop spells](spells.md) | The 34 shop spells: what each spell type does from cast to hit, and every spell's numbers and names per damage type |
+| [Shop spells](spells.md) | The 40 shop spells: what each spell type does from cast to hit, and every spell's numbers and names per damage type |
 | [Mods](mods.md) | Sockets, when a mod is active, how mods add up, where each acts in a cast, the 30 mods' numbers, and which spells each fits |
 | [Map objectives](objectives.md) | Spawn timers, Essence Shards, Shrines, Juggernaut, Reliquary, Guardian and their rewards |
 | [Match flow](match-flow.md) | Queue, champion select, the match and its recording on the backend, leaving and rejoining |

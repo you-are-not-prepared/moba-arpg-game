@@ -97,6 +97,9 @@ namespace Moba.Abilities
         // Hold to charge (Long Draw): the key press starts it, the key release casts the slot again (its recast) at the cursor.
         public virtual bool HoldToCharge => false;
 
+        // Castable while stunned, hexed, feared, taunted, silenced or rooted (Purify): GetCastBlock skips those.
+        public virtual bool CastWhileDisabled => false;
+
         // An aimed channel (Barrage): for this long after the cast, the player's cursor keeps updating AbilityCaster.Aim.
         public virtual float AimSeconds => 0f;
 

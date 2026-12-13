@@ -421,10 +421,11 @@ namespace Moba.UI
             Unit self = _hero.Unit;
             bool taken = victim != null && victim == self;
             if (!taken && (source == null || source != self)) return;
-            string text = Mathf.Max(1f, Mathf.Round(amount)).ToString("0");
+            bool miss = amount <= 0f;
+            string text = miss ? "miss" : Mathf.Max(1f, Mathf.Round(amount)).ToString("0");
             Color color = type != DamageType.None ? DamageTypes.ColorOf(type)
                 : taken ? new Color(1f, 0.42f, 0.38f) : new Color(0.96f, 0.96f, 0.96f);
-            Label label = SpawnFloatingText(taken ? $"-{text}" : text, at + Vector3.up * 0.4f,
+            Label label = SpawnFloatingText(taken && !miss ? $"-{text}" : text, at + Vector3.up * 0.4f,
                 taken ? "floating-text--taken" : "floating-text--damage", UnityEngine.Random.Range(-18f, 18f));
             label.style.color = color; // the type colour is data, so it's set here rather than in USS
         }

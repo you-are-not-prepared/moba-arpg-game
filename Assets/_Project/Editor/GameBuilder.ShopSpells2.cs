@@ -224,5 +224,95 @@ namespace Moba.EditorTools
             spell.fearByRank = new[] { 1f, 1.1f, 1.2f, 1.3f, 1.5f };
             return Saved(spell);
         }
+
+        // ---------- Any range ----------
+
+        static BlinkSpell Blink()
+        {
+            var spell = Shop<BlinkSpell>("Blink", "Blink",
+                "Pure mobility: teleport a short way toward where you aim, over walls too.",
+                500, SpellTags.Movement, false,
+                PerType("Flame Blink", "Ice Blink", "Leaf Blink", "Arc Blink", "Blink", "Wind Blink"),
+                Spread(16f, 12f), new[] { 50f });
+            spell.targeting = AbilityTargeting.Point;
+            spell.range = 0f;
+            spell.distance = 6f;
+            return Saved(spell);
+        }
+
+        static PurifySpell Purify()
+        {
+            var spell = Shop<PurifySpell>("Purify", "Purify",
+                "Break free: even while stunned, remove every hold and damage over time from yourself, then you're Unstoppable for a moment.",
+                500, SpellTags.Movement, false,
+                PerType("Cleansing Fire", "Clear Ice", "Purify", "Discharge", "Shake Off", "Clear Wind"),
+                Spread(24f, 16f), new[] { 50f });
+            spell.targeting = AbilityTargeting.Instant;
+            spell.range = 0f;
+            spell.unstoppableSeconds = 1f;
+            spell.speed = 0.2f;
+            spell.speedSeconds = 1.5f;
+            return Saved(spell);
+        }
+
+        static LifelineSpell Lifeline()
+        {
+            var spell = Shop<LifelineSpell>("Lifeline", "Lifeline",
+                "Heal over time that's strongest when it's needed: an ally (or you) heals each second, twice as much while low.",
+                450, SpellTags.Ally | SpellTags.Duration, false,
+                PerType("Kindle", "Soothing Frost", "Regrowth", "Vital Spark", "Field Dressing", "Breath of Life"),
+                Spread(12f, 9f), Spread(60f, 80f));
+            spell.targeting = AbilityTargeting.Unit;
+            spell.unitFilter = UnitTargetFilter.Ally;
+            spell.range = 8f;
+            spell.healByRank = new[] { 100f, 140f, 180f, 220f, 260f };
+            spell.seconds = 4f;
+            spell.lowHealth = 0.4f;
+            return Saved(spell);
+        }
+
+        static SoulLinkSpell SoulLink()
+        {
+            var spell = Shop<SoulLinkSpell>("SoulLink", "Soul Link",
+                "Take hits for an ally: link to an allied hero and take part of the damage they're dealt; held to the end, you both heal.",
+                500, SpellTags.Ally | SpellTags.Duration, false,
+                PerType("Flame Pact", "Frost Pact", "Root Pact", "Arc Link", "Iron Pact", "Wind Pact"),
+                Spread(18f, 14f), new[] { 70f });
+            spell.targeting = AbilityTargeting.Unit;
+            spell.unitFilter = UnitTargetFilter.Ally;
+            spell.range = 8f;
+            spell.seconds = 4f;
+            spell.breakRange = 10f;
+            spell.share = 0.3f;
+            spell.healByRank = new[] { 40f, 60f, 80f, 100f, 120f };
+            return Saved(spell);
+        }
+
+        static SentrySpell Sentry()
+        {
+            var spell = Shop<SentrySpell>("Sentry", "Sentry",
+                "See what's coming: place a ward that gives sight and reveals stealth and traps nearby.",
+                300, SpellTags.Duration, false,
+                PerType("Watchfire", "Ice Eye", "Watchful Sapling", "Static Sensor", "Sentry", "Wind Chime"),
+                Spread(30f, 20f), new[] { 25f });
+            spell.targeting = AbilityTargeting.Point;
+            spell.range = 6f;
+            spell.wardPrefab = s_WardPrefab;
+            spell.secondsByRank = new[] { 60f, 70f, 80f, 90f, 100f };
+            spell.maxWards = 2;
+            return Saved(spell);
+        }
+
+        static BurstSpell BlindingFlash()
+        {
+            var spell = Shop<BurstSpell>("BlindingFlash", "Blinding Flash",
+                "Stop the auto-attackers: a flash that hurts enemies in a circle and makes their attacks miss for a while.",
+                500, SpellTags.AreaOfEffect | SpellTags.Duration, true,
+                PerType("Blinding Flare", "Snow Blind", "Pollen Cloud", "Arc Flash", "Sand Toss", "Dust Devil"),
+                Spread(14f, 10f), new[] { 60f });
+            ShopBurst(spell, 7f, 3f, 0.25f, new[] { 40f, 60f, 80f, 100f, 120f });
+            spell.blindByRank = new[] { 2f, 2.25f, 2.5f, 2.75f, 3f };
+            return Saved(spell);
+        }
     }
 }

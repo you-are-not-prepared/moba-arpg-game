@@ -110,6 +110,8 @@ namespace Moba.Bots
                 _furthest = 0;
                 return;
             }
+            // Purify: break free of a hold in a fight.
+            if (CrowdControl.HasCrowdControl(_unit) && TryBreakFree()) return;
             if (Stun.IsStunned(_unit) || Fear.Has(_unit)) return;
             Think();
         }
@@ -408,6 +410,40 @@ namespace Moba.Bots
                         // Long Draw, Surge: start charging at a hero in full-charge reach; the release is WantsRecast.
                         if (enemyHero != null && _unit.EdgeDistanceTo(enemyHero) <= charged.ReachAt(1f) * 0.9f
                             && _hero.OrderCast(slot, enemyHero.transform.position, null)) return true;
+                        break;
+                    case BlinkSpell blink:
+                        // Blink: away from the hero it's fighting when low.
+                        if (enemyHero != null && _unit.Health < _unit.maxHealth * 0.35f && _unit.EdgeDistanceTo(enemyHero) <= 6f)
+                        {
+                            Vector3 away = transform.position - enemyHero.transform.position;
+                            away.y = 0f;
+                            if (away.sqrMagnitude > 0.01f
+                                && _hero.OrderCast(slot, transform.position + away.normalized * blink.distance, null)) return true;
+                        }
+                        break;
+                    case PurifySpell:
+                        break; // TryBreakFree
+                    case LifelineSpell lifeline:
+                    {
+                        Unit ally = HurtAlly(lifeline.range, 0.6f);
+                        if (ally != null && _hero.OrderCast(slot, ally.transform.position, ally)) return true;
+                        break;
+                    }
+                    case SoulLinkSpell link:
+                    {
+                        // Soul Link: an allied hero in a fight, below 70% health.
+                        if (enemyHero == null) break;
+                        Unit ally = HurtAlly(link.range, 0.7f);
+                        if (ally != null && ally != _unit && _hero.OrderCast(slot, ally.transform.position, ally)) return true;
+                        break;
+                    }
+                    case SentrySpell sentry:
+                        // Sentry: a ward ahead of it when no enemy hero is around and it has none out.
+                        if (enemyHero == null && SentryWard.CountOf(_unit) == 0)
+                        {
+                            Vector3 ahead = transform.position + transform.forward * sentry.range * 0.8f;
+                            if (_hero.OrderCast(slot, ahead, null)) return true;
+                        }
                         break;
                     case LatchSpell latch:
                         // Latch: only to jump on a hero it wants to fight.
@@ -767,6 +803,15 @@ namespace Moba.Bots
         }
 
         // The most hurt allied hero (this bot included) within `range` below `healthFraction`, or null.
+        bool TryBreakFree()
+        {
+            if (EnemyHeroesNear(transform.position, 10f) == 0) return false;
+            for (int slot = 0; slot < AbilityCaster.SlotCount; slot++)
+                if (_abilities.GetSlot(slot).ability is { CastWhileDisabled: true } && _abilities.GetCastBlock(slot) == CastBlock.None
+                    && _hero.OrderCast(slot, transform.position, null)) return true;
+            return false;
+        }
+
         Unit HurtAlly(float range, float healthFraction)
         {
             Unit best = null;
