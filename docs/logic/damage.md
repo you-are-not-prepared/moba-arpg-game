@@ -2,7 +2,7 @@
 
 How a hit becomes lost health: the damage types, the bonuses and reductions in between, and what a death pays out.
 
-**Source files:** `Assets/_Project/Scripts/Unit.cs` (`ApplyDamage`), `DamageTypes.cs`, `Abilities/SpellHit.cs`, `Abilities/TypeEffects.cs`, `Abilities/SpellModifiers.cs`, `Heroes/BulwarkPassive.cs`, `Heroes/ColdFrontPassive.cs`, `Statuses/Shield.cs`, `Statuses/Parry.cs`, `Statuses/Blessing.cs`, `HeroProgression.cs`, `GameManager.cs`
+**Source files:** `Assets/_Project/Scripts/Unit.cs` (`ApplyDamage`), `DamageTypes.cs`, `Abilities/SpellHit.cs`, `Abilities/TypeEffects.cs`, `Abilities/SpellModifiers.cs`, `Heroes/BulwarkPassive.cs`, `Heroes/ColdFrontPassive.cs`, `Heroes/BurnoutPassive.cs`, `Statuses/Shield.cs`, `Statuses/Parry.cs`, `Statuses/Blessing.cs`, `HeroProgression.cs`, `GameManager.cs`
 
 ## Damage types
 
@@ -35,7 +35,7 @@ Every source of damage ends in `Unit.TakeDamage` → `ApplyDamage`. Direct spell
 ```mermaid
 flowchart TD
     A["Auto attack, tower, creep<br/>(untyped)"] --> TD
-    S["Direct spell hit<br/>SpellHit.Deal"] --> SM["× SpellHit.Multiplier<br/>Physical type effect: +15% below 40% health<br/>mods: vs heroes / vs non-heroes,<br/>low-health / high-health bonus<br/>× Cold Front (Mirela: +10% next to her ice)"]
+    S["Direct spell hit<br/>SpellHit.Deal"] --> SM["× SpellHit.Multiplier<br/>Physical type effect: +15% below 40% health<br/>mods: vs heroes / vs non-heroes,<br/>low-health / high-health bonus<br/>× Cold Front (Mirela: +10% next to her ice)<br/>× Burnout (Varga: +0.3% per Fervor)"]
     SM --> TD
     O["Burn and bleed ticks, zones,<br/>Lightning arcs, sweeps"] --> TD
 

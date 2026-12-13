@@ -266,13 +266,45 @@ namespace Moba
             else if (_abilities.CanLevelUp(slot)) Remote.SendLevelUp(slot);
         }
 
+        // A hold-to-charge spell's key came up: fire it (its recast) at the ground under the cursor.
+        // On a game server a quick tap can come up before the server's "drawing" reaches us: the release waits for it.
+        int _pendingRelease = NoSlot;
+        float _pendingReleaseUntil;
+        Vector3 _pendingReleasePoint;
+
+        void ReleaseCast(int slot)
+        {
+            AbilityDefinition ability = _abilities.GetSlot(slot).ability;
+            if (ability == null || !ability.HoldToCharge || _camera == null || Mouse.current == null) return;
+            if (!TryGetGroundPoint(Raycast(Mouse.current.position.ReadValue()), out Vector3 point)) point = transform.position + transform.forward;
+            if (!_abilities.HasRecast(slot))
+            {
+                if (Remote == null) return;
+                _pendingRelease = slot;
+                _pendingReleaseUntil = Time.time + 1f;
+                _pendingReleasePoint = point;
+                return;
+            }
+            if (Remote != null) Remote.SendCast(slot, point, null);
+            else _abilities.TryCast(slot, point, null);
+        }
+
+        void UpdatePendingRelease()
+        {
+            if (_pendingRelease == NoSlot) return;
+            if (_abilities.HasRecast(_pendingRelease)) Remote?.SendCast(_pendingRelease, _pendingReleasePoint, null);
+            else if (Time.time < _pendingReleaseUntil) return;
+            _pendingRelease = NoSlot;
+        }
+
         // Cast a slot at a point or unit, walking into range first (bots, and players' casts on the game server;
         // the local player uses BeginCast).
         public bool OrderCast(int slot, Vector3 point, Unit target)
         {
             if (!_unit.IsAlive || _abilities.GetCastBlock(slot) != CastBlock.None) return false;
             if (_abilities.TargetingOf(slot) == AbilityTargeting.Instant)
-                return _abilities.TryCast(slot, transform.position, null);
+                // An open recast gets the aim (a hold-to-charge release); other instants are cast where the hero is.
+                return _abilities.TryCast(slot, _abilities.HasRecast(slot) ? point : transform.position, null);
             QueueCast(slot, point, target);
             return true;
         }
@@ -294,10 +326,12 @@ namespace Moba
             GameInput input = GameInput.Instance;
 
             if (input.Stop.WasPressedThisFrame()) Stop();
+            UpdatePendingRelease();
 
             bool levelUp = input.LevelUpModifier.IsPressed();
             for (int i = 0; i < AbilityCaster.SlotCount; i++)
             {
+                if (input.Abilities[i].WasReleasedThisFrame()) ReleaseCast(i);
                 if (!input.Abilities[i].WasPressedThisFrame()) continue;
                 if (levelUp) LevelUp(i);
                 else BeginCast(i);

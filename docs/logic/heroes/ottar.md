@@ -2,7 +2,7 @@
 
 A ranged trapper who guards brush, chokepoints and retreat paths with hidden traps.
 
-**Source files:** `Assets/_Project/Editor/GameBuilder.HeroesRound2.cs` (hero spec, spells, ascension tree); in `Assets/_Project/Scripts/`: `Heroes/SnareMasteryPassive.cs`, `Abilities/Trap.cs`, `Abilities/TrapSpell.cs`, `Abilities/WorldLook.cs` (Trap), `Statuses/Mark.cs`, `Statuses/Affliction.cs`, `Match/HeroDefinition.cs` (`ApplyTo`), `Heroes/HeroAscension.cs`
+**Source files:** `Assets/_Project/Editor/GameBuilder.HeroesRound2Walls.cs` (hero spec, spells, ascension tree); in `Assets/_Project/Scripts/`: `Heroes/SnareMasteryPassive.cs`, `Abilities/Trap.cs`, `Abilities/TrapSpell.cs`, `Abilities/WorldLook.cs` (Trap), `Statuses/Mark.cs`, `Statuses/Affliction.cs`, `Match/HeroDefinition.cs` (`ApplyTo`), `Heroes/HeroAscension.cs`
 
 ## Kit
 

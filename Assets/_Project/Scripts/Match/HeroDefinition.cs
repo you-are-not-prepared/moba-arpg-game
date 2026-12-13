@@ -228,6 +228,9 @@ namespace Moba
                 case HeroPassiveKind.StillMind: hero.AddComponent<StillMindPassive>(); break;
                 case HeroPassiveKind.ColdFront: hero.AddComponent<ColdFrontPassive>(); break;
                 case HeroPassiveKind.SnareMastery: hero.AddComponent<SnareMasteryPassive>(); break;
+                case HeroPassiveKind.Burnout: hero.AddComponent<BurnoutPassive>(); break;
+                case HeroPassiveKind.SteadyAim: hero.AddComponent<SteadyAimPassive>(); break;
+                case HeroPassiveKind.WildShape: hero.AddComponent<WildShapePassive>(); break;
             }
         }
 

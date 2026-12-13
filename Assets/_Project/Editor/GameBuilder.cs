@@ -311,6 +311,7 @@ namespace Moba.EditorTools
             List<HeroSpec> heroes = FirstHeroes();
             heroes.AddRange(RoundTwoHeroes());
             heroes.AddRange(RoundTwoWallHeroes());
+            heroes.AddRange(RoundTwoShapeHeroes());
             return heroes;
         }
 

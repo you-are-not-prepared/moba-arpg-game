@@ -72,6 +72,7 @@ MonoBehaviour:
   lungeHeight: 0.8
   landingRadius: 2.2
   stunSeconds: 0
+  rootSeconds: 0
   executeFraction: 0
   heatStacks: 0
   chillStacks: 2
