@@ -67,6 +67,10 @@ namespace Moba.Net
         // Hero-specific state, a bit each: bits 0-3 a recast window open per slot (Storm Hammer, Frostcut), then
         // whatever HeroStateBits adds (forms, burn out, drawing).
         readonly NetworkVariable<ushort> _heroBits = new();
+        IHeroState _heroState;
+        // The hero's passive with client-visible state (added with the kit, so looked up until found; TryGetComponent
+        // doesn't allocate).
+        IHeroState HeroState => _heroState ?? (_hero != null && _hero.TryGetComponent(out _heroState) ? _heroState : null);
         NetworkList<short> _kit;
         // Per slot: the server time the cooldown ends (0 = ready), then its full length.
         NetworkList<float> _cooldowns;
@@ -264,7 +268,7 @@ namespace Moba.Net
                 if (_cooldowns[s * 2 + 1] != slot.cooldownTotal) _cooldowns[s * 2 + 1] = slot.cooldownTotal;
             }
             if (_charges.Value != charges) _charges.Value = (byte)charges;
-            int bits = HeroStateBits.Read(_hero);
+            int bits = HeroStateBits.Read(HeroState);
             for (int s = 0; s < AbilityCaster.SlotCount; s++)
                 if (_caster.HasRecast(s)) bits |= 1 << s;
             if (_heroBits.Value != bits) _heroBits.Value = (ushort)bits;
@@ -323,7 +327,7 @@ namespace Moba.Net
                     _caster.SetChargesFromServer(s, (_charges.Value >> (s * 2)) & 3);
                     _caster.SetRecastFromServer(s, (_heroBits.Value & (1 << s)) != 0);
                 }
-            HeroStateBits.Write(_hero, _heroBits.Value);
+            HeroStateBits.Write(HeroState, _heroBits.Value);
 
             if (_kit.Count == KitSize && Time.unscaledTime >= _predictUntil) ApplyKit();
 

@@ -11,23 +11,18 @@ namespace Moba.Abilities
         public float recastFraction = 0.5f;
         [Tooltip("The dash gives up if the target got further than this.")] public float recastRange = 14f;
 
-        public override void Execute(in AbilityCastContext context)
+        // The recast opens on the first unit this cast's hammer hits (not other spells' hits, not structures).
+        protected override System.Action<Unit> DirectHitCallback(in AbilityCastContext context)
         {
-            base.Execute(context);
             AbilityCastContext first = context;
-            Unit caster = context.Caster;
-            float flight = maxDistance / Mathf.Max(1f, projectileSpeed) + 0.2f;
-            float until = Time.time + flight;
-            void OnHit(Unit c, Unit target, float dealt)
+            bool opened = false;
+            return target =>
             {
-                if (c != caster || Time.time > until) return;
-                SpellEvents.Hit -= OnHit;
-                if (target == null || !target.IsAlive || target.IsStructure) return;
+                if (opened || target == null || !target.IsAlive || target.IsStructure || first.Abilities == null) return;
+                opened = true;
                 float damage = DamageAt(first.Rank) * first.Modifiers.damageMultiplier * recastFraction;
                 first.Abilities.OpenRecast(first.Slot, recastSeconds, second => DashTo(second, target, damage), first);
-            }
-            SpellEvents.Hit += OnHit;
-            Delayed.Run(flight, () => SpellEvents.Hit -= OnHit);
+            };
         }
 
         void DashTo(in AbilityCastContext context, Unit target, float damage)

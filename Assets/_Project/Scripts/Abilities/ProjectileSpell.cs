@@ -82,9 +82,10 @@ namespace Moba.Abilities
             dir.y = 0f;
             dir = dir.sqrMagnitude > 0.001f ? dir.normalized : caster.transform.forward;
 
+            System.Action<Unit> onHit = DirectHitCallback(context);
             if (windup <= 0f)
             {
-                Fire(caster, m, rank, dir);
+                Fire(caster, m, rank, dir, onHit);
                 return;
             }
             // Wind-up: the path flashes, then it fires unless the caster was stunned or died meanwhile.
@@ -92,16 +93,20 @@ namespace Moba.Abilities
             SpellLook.Play(SpellLookKind.Line, m.damageType, caster, caster.transform.position, dir * MaxDistance(m), 0.25f, 0f);
             Delayed.Run(windup, () =>
             {
-                if (caster != null && caster.IsAlive && !Stun.IsStunned(caster)) Fire(caster, m, rank, dir);
+                if (caster != null && caster.IsAlive && !Stun.IsStunned(caster)) Fire(caster, m, rank, dir, onHit);
             });
         }
 
-        void Fire(Unit caster, SpellModifiers m, int rank, Vector3 dir)
+        // A spell's own reaction to what this cast's projectiles hit (Storm Hammer's recast), or null.
+        protected virtual System.Action<Unit> DirectHitCallback(in AbilityCastContext context) => null;
+
+        void Fire(Unit caster, SpellModifiers m, int rank, Vector3 dir, System.Action<Unit> onHit)
         {
             float damage = DamageAt(rank) * m.damageMultiplier;
             var payload = new SpellProjectile.Payload
             {
                 Caster = caster,
+                OnDirectHit = onHit,
                 Team = caster.team,
                 Damage = damage,
                 DamageType = m.damageType,

@@ -6,19 +6,11 @@ namespace Moba.Net
     {
         public const int FirstFree = 4;
 
-        // Server: the bits to send.
-        public static int Read(HeroController hero)
-        {
-            int bits = 0;
-            foreach (IHeroState state in hero.GetComponents<IHeroState>()) bits |= state.ReadState() << FirstFree;
-            return bits;
-        }
+        // Server: the bits to send. `state` is the hero's IHeroState passive (cached by NetworkHero), or null.
+        public static int Read(IHeroState state) => state != null ? state.ReadState() << FirstFree : 0;
 
         // Client: show them.
-        public static void Write(HeroController hero, int bits)
-        {
-            foreach (IHeroState state in hero.GetComponents<IHeroState>()) state.WriteState((bits >> FirstFree) & 0xFFF);
-        }
+        public static void Write(IHeroState state, int bits) => state?.WriteState((bits >> FirstFree) & 0xFFF);
     }
 
     // A hero passive with state for clients (a form, burned out, drawing): up to 12 bits, one passive per hero.

@@ -13,6 +13,7 @@ namespace Moba.Abilities
     [CreateAssetMenu(menuName = "MOBA/Spells/Dash Spell", fileName = "DashSpell")]
     public class DashSpell : AbilityDefinition
     {
+        static readonly List<Unit> s_Units = new();
         public float[] damageByRank = { 60f, 85f, 110f, 135f, 160f };
         public float distance = 6f;
         [Tooltip("Metres per second.")] public float speed = 20f;
@@ -61,7 +62,9 @@ namespace Moba.Abilities
             bool Stop()
             {
                 if (caster == null || !caster.IsAlive) return true;
-                foreach (Unit u in new List<Unit>(Unit.All))
+                s_Units.Clear();
+                s_Units.AddRange(Unit.All);
+                foreach (Unit u in s_Units)
                 {
                     if (!u.IsEnemyOf(caster) || !u.IsTargetable || struck.Contains(u) || u.IsStructure) continue;
                     if (caster.EdgeDistanceTo(u) > hitRadius) continue;

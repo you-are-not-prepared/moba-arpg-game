@@ -36,6 +36,8 @@ namespace Moba
         void OnSpellHit(Unit caster, Unit target, float dealt)
         {
             if (caster != _unit || target == null || !target.IsAlive || target.kind != UnitKind.Hero || !target.IsEnemyOf(_unit)) return;
+            // Another hit on the hero already on the tether doesn't restart it (Stormbreak's static pulses).
+            if (Tether.TargetOf(_unit, Key) == target) return;
             float time = seconds - HeroAscension.Hook(_unit, "livewire_sooner");
             if (TimedBuff.Has(_unit, HighVoltage)) time = Mathf.Min(time, highVoltageSeconds);
             Tether.Apply(target, _unit, Key, range + HeroAscension.Hook(_unit, "livewire_range"), time, Held);

@@ -40,7 +40,9 @@ His spell hits on an enemy hero tether him to it for 2.5 s (one Live Wire tether
 flowchart TD
     A["Halvard's spell hits an enemy hero"] --> B{"Target Unstoppable?"}
     B -- yes --> X(["No tether"])
-    B -- no --> C["Tether for 2.5 s<br/>(1.25 s during High Voltage);<br/>an older Live Wire tether ends"]
+    B -- no --> B2{"Already on his<br/>Live Wire tether?"}
+    B2 -- yes --> X2(["Nothing: the timer keeps running"])
+    B2 -- no --> C["Tether for 2.5 s<br/>(1.25 s during High Voltage);<br/>an older Live Wire tether ends"]
     C --> D{"Each frame: target within 6 m,<br/>both alive, not cleansed?"}
     D -- no --> S(["Snaps: nothing happens"])
     D -- yes --> E{"Time up?"}

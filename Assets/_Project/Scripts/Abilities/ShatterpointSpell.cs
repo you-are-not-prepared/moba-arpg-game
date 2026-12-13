@@ -39,8 +39,10 @@ namespace Moba.Abilities
 
             float imageSeconds = afterimageSeconds + HeroAscension.Hook(caster, "afterimage_seconds");
             int image = WorldLook.Show(WorldLookKind.Afterimage, m.damageType, caster, null, from, from, 0f, imageSeconds);
+            bool snapped = false;
             context.Abilities.OpenRecast(context.Slot, imageSeconds, second =>
             {
+                snapped = true;
                 WorldLook.End(image);
                 if (second.Caster != null && second.Caster.IsAlive) DashSpell.SnapTo(second.Caster, from);
             }, context);
@@ -54,7 +56,8 @@ namespace Moba.Abilities
                 for (int i = 0; i < count; i++)
                     Delayed.Run(gap * i, () =>
                     {
-                        if (caster == null || !caster.IsAlive || target == null || !target.IsTargetable || Stun.IsStunned(caster)) return;
+                        if (snapped || caster == null || !caster.IsAlive || target == null || !target.IsTargetable || Stun.IsStunned(caster)) return;
+                        if (caster.EdgeDistanceTo(target) > caster.radius + 1.5f) return;   // pushed or pulled away mid-combo
                         SpellLook.Play(SpellLookKind.Slash, m.damageType, caster, caster.transform.position, target.transform.position - caster.transform.position, 1.5f, 0f);
                         SpellHit.Deal(caster, target, damage * (Slow.IsSlowed(target) ? 1f + slowedBonus : 1f), m, caster.transform.position);
                     });
