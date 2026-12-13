@@ -400,6 +400,7 @@ namespace Moba.Net
             AttackMoveServerRpc(point, hasTarget, r);
         }
         public void SendStop() => StopServerRpc();
+        public void SendAim(Vector3 point) => AimServerRpc(point);
 
         public void SendCast(int slot, Vector3 point, Unit target)
         {
@@ -457,6 +458,20 @@ namespace Moba.Net
 
         [ServerRpc]
         void StopServerRpc() => _hero.Stop();
+
+        // An aimed channel's aim (Barrage); frequent, so a lost one doesn't matter.
+        [ServerRpc(Delivery = RpcDelivery.Unreliable)]
+        void AimServerRpc(Vector3 point)
+        {
+            // From the network: only finite points, at most MaxAimDistance from the hero.
+            if (!float.IsFinite(point.x) || !float.IsFinite(point.y) || !float.IsFinite(point.z)) return;
+            Vector3 offset = point - transform.position;
+            offset.y = 0f;
+            if (offset.magnitude > MaxAimDistance) point = transform.position + offset.normalized * MaxAimDistance;
+            _caster.SetAim(point);
+        }
+
+        const float MaxAimDistance = 60f;
 
         // Walks into range first if needed; the spell's own checks (target, mana, cooldown) apply.
         [ServerRpc]

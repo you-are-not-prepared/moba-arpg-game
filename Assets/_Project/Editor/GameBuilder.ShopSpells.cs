@@ -25,6 +25,7 @@ namespace Moba.EditorTools
             {
                 // Ranged
                 Bolt(m), Lance(m), Eruption(), Blight(m), Miasma(m), Snare(m), Vortex(), Hook(m),
+                Seeker(m), Glaive(m), Barrage(m), Surge(), Wither(), NullField(), Hex(m), Leash(m),
                 // Melee
                 Rend(), Sunder(), Charge(), Challenge(), Shadowstep(), Riposte(), DrainStrike(),
                 // Any range
@@ -80,6 +81,10 @@ namespace Moba.EditorTools
             spell.afflictSpreads = false;
             spell.pullToCaster = false;
             spell.allyHealByRank = new[] { 0f };
+            spell.homingLoseRange = 0f;
+            spell.returns = false;
+            spell.heroesOnly = false;
+            spell.hexByRank = new[] { 0f };
             spell.boltMaterial = null;
             spell.projectileMaterial = m.Fire;
             spell.explosionMaterial = m.Explosion;
@@ -102,6 +107,8 @@ namespace Moba.EditorTools
             spell.innerRadius = 0f;
             spell.innerStun = 1f;
             spell.pull = false;
+            spell.silenceByRank = new[] { 0f };
+            spell.witherSeconds = 0f;
             return spell;
         }
 

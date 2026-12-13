@@ -85,6 +85,8 @@ namespace Moba
             _attacker = GetComponent<Attacker>();
             _agent = GetComponent<NavMeshAgent>();
             _abilities = GetComponent<AbilityCaster>();
+            // Shows a hold-to-charge spell's charge (any hero can buy Surge).
+            if (!TryGetComponent(out ChargeBar _)) gameObject.AddComponent<ChargeBar>();
             _unit.destroyOnDeath = false;
             _unit.Died += OnDied;
         }
@@ -267,6 +269,33 @@ namespace Moba
         }
 
         // A hold-to-charge spell's key came up: fire it (its recast) at the ground under the cursor.
+        // An aimed channel (Barrage): after its cast, the cursor keeps steering it for AimSeconds (plus time to walk
+        // into range and for the order to reach a game server).
+        float _aimUntil, _nextAimSend;
+
+        void StartAiming(int slot, Vector3 point)
+        {
+            AbilityDefinition ability = _abilities.GetSlot(slot).ability;
+            if (ability == null || ability.AimSeconds <= 0f) return;
+            _aimUntil = Time.time + ability.AimSeconds + 1f;
+            _abilities.SetAim(point);
+            if (Remote != null) Remote.SendAim(point);
+        }
+
+        void UpdateAim()
+        {
+            if (Time.time >= _aimUntil || _camera == null || Mouse.current == null) return;
+            if (!TryGetGroundPoint(Raycast(Mouse.current.position.ReadValue()), out Vector3 point)) return;
+            if (Remote == null)
+            {
+                _abilities.SetAim(point);
+                return;
+            }
+            if (Time.time < _nextAimSend) return;
+            _nextAimSend = Time.time + 0.1f;
+            Remote.SendAim(point);
+        }
+
         // On a game server a quick tap can come up before the server's "drawing" reaches us: the release waits for it.
         int _pendingRelease = NoSlot;
         float _pendingReleaseUntil;
@@ -327,6 +356,7 @@ namespace Moba
 
             if (input.Stop.WasPressedThisFrame()) Stop();
             UpdatePendingRelease();
+            UpdateAim();
 
             bool levelUp = input.LevelUpModifier.IsPressed();
             for (int i = 0; i < AbilityCaster.SlotCount; i++)
@@ -430,6 +460,7 @@ namespace Moba
         void QueueCast(int slot, Vector3 point, Unit target)
         {
             CancelTargeting();
+            StartAiming(slot, point);
             if (Remote != null)
             {
                 Remote.SendCast(slot, point, target);

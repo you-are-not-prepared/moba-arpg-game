@@ -185,9 +185,10 @@ namespace Moba
         public bool WasDamagedBy(Unit hero, float seconds) =>
             hero != null && _lastHitByHero.TryGetValue(hero, out float time) && Time.time - time <= seconds;
 
-        public void Heal(float amount)
+        // Wither halves heals; `ignoreWither` is for resets, not healing (a neutral leashing home).
+        public void Heal(float amount, bool ignoreWither = false)
         {
-            if (IsAlive) Health = Mathf.Min(maxHealth, Health + amount);
+            if (IsAlive) Health = Mathf.Min(maxHealth, Health + amount * (ignoreWither ? 1f : Wither.HealingMultiplier(this)));
         }
 
         // Raises max health and grants the same amount of current health (e.g. on level-up).

@@ -2,7 +2,7 @@
 
 A ranged sniper who hits from far beyond attack range and is weak up close.
 
-**Source files:** `Assets/_Project/Editor/GameBuilder.HeroesRound2Shapes.cs` (hero spec, spells, ascension tree); in `Assets/_Project/Scripts/`: `Heroes/SteadyAimPassive.cs`, `Abilities/LongDrawSpell.cs`, `Abilities/HorizonShotSpell.cs`, `Abilities/UpdraftSpell.cs`, `HeroController.cs` (`ReleaseCast`), `Abilities/AbilityCaster.cs` (recast), `Match/HeroDefinition.cs` (`ApplyTo`), `Heroes/HeroAscension.cs`
+**Source files:** `Assets/_Project/Editor/GameBuilder.HeroesRound2Shapes.cs` (hero spec, spells, ascension tree); in `Assets/_Project/Scripts/`: `Heroes/SteadyAimPassive.cs`, `Abilities/LongDrawSpell.cs` (on the shared hold-to-charge base `Abilities/ChargedSpell.cs`, bar `Heroes/ChargeBar.cs`), `Abilities/HorizonShotSpell.cs`, `Abilities/UpdraftSpell.cs`, `HeroController.cs` (`ReleaseCast`), `Abilities/AbilityCaster.cs` (recast), `Match/HeroDefinition.cs` (`ApplyTo`), `Heroes/HeroAscension.cs`
 
 ## Kit
 

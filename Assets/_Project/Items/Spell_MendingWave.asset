@@ -83,6 +83,11 @@ MonoBehaviour:
   - 110
   - 135
   - 160
+  homingLoseRange: 0
+  returns: 0
+  heroesOnly: 0
+  hexByRank:
+  - 0
   projectileSpeed: 16
   maxDistance: 12
   projectileSize: 2

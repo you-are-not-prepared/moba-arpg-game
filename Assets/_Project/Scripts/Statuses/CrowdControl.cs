@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Moba
 {
-    // Rules shared by every crowd-control status (stun, root, slow, taunt, silence, Chill, pushes and pulls):
+    // Rules shared by every crowd-control status (stun, root, slow, taunt, silence, Chill, hex, pushes and pulls):
     //  - Unstoppable units (Dagna) take none of them.
     //  - Still Mind (Wren) shortens them on her and allies near her (StillMindPassive.MultiplierFor).
     // And the cleanse (Calla): one call that removes every crowd-control status and damage over time from a unit.
@@ -28,6 +28,7 @@ namespace Moba
             if (Silence.Clear(unit)) removed++;
             if (Chill.Clear(unit)) removed++;
             if (Tether.ClearOn(unit)) removed++;
+            if (Hex.Clear(unit)) removed++;
             return removed;
         }
 
@@ -40,11 +41,12 @@ namespace Moba
             if (Burning.Clear(unit)) removed++;
             if (Affliction.Clear(unit)) removed++;
             if (Weaken.Clear(unit)) removed++;
+            if (Wither.Clear(unit)) removed++;
             return removed;
         }
 
         // Whether anything a cleanse removes is on the unit (bots).
         public static bool HasCrowdControl(Unit unit) =>
-            Stun.IsStunned(unit) || Root.IsRooted(unit) || Taunt.IsTaunted(unit) || Silence.IsSilenced(unit);
+            Stun.IsStunned(unit) || Root.IsRooted(unit) || Taunt.IsTaunted(unit) || Silence.IsSilenced(unit) || Hex.Has(unit);
     }
 }

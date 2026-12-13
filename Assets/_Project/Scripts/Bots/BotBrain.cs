@@ -386,6 +386,8 @@ namespace Moba.Bots
         // Returns true if a cast was ordered this think.
         bool UseAbilities(Unit enemyHero)
         {
+            // An aimed channel (Barrage) follows the hero it's fighting.
+            if (enemyHero != null && Channel.IsChanneling(_unit)) _abilities.SetAim(enemyHero.transform.position);
             for (int slot = 0; slot < AbilityCaster.SlotCount; slot++)
             {
                 if (_abilities.GetCastBlock(slot) != CastBlock.None) continue;
@@ -402,9 +404,24 @@ namespace Moba.Bots
                     continue;
                 switch (ability)
                 {
-                    case LongDrawSpell draw:
-                        // Start drawing at a hero in full-draw reach; the release is WantsRecast.
-                        if (enemyHero != null && _unit.EdgeDistanceTo(enemyHero) <= draw.maxRange * 0.9f
+                    case ChargedSpell charged:
+                        // Long Draw, Surge: start charging at a hero in full-charge reach; the release is WantsRecast.
+                        if (enemyHero != null && _unit.EdgeDistanceTo(enemyHero) <= charged.ReachAt(1f) * 0.9f
+                            && _hero.OrderCast(slot, enemyHero.transform.position, null)) return true;
+                        break;
+                    case ProjectileSpell seeker when seeker.homingLoseRange > 0f:
+                        // Seeker: on a hero in range.
+                        if (enemyHero != null && _unit.EdgeDistanceTo(enemyHero) <= seeker.range
+                            && _hero.OrderCast(slot, enemyHero.transform.position, enemyHero)) return true;
+                        break;
+                    case ProjectileSpell heroShot when heroShot.heroesOnly:
+                        // Hex, Leash: heroes only.
+                        if (enemyHero != null && _unit.EdgeDistanceTo(enemyHero) <= heroShot.maxDistance * 0.85f
+                            && _hero.OrderCast(slot, enemyHero.transform.position, null)) return true;
+                        break;
+                    case BurstSpell silence when silence.silenceByRank is { Length: > 0 } && silence.silenceByRank[0] > 0f:
+                        // Null Field: heroes only.
+                        if (enemyHero != null && _unit.EdgeDistanceTo(enemyHero) <= silence.range
                             && _hero.OrderCast(slot, enemyHero.transform.position, null)) return true;
                         break;
                     case HorizonShotSpell shot:
@@ -713,9 +730,9 @@ namespace Moba.Bots
         bool WantsRecast(AbilityDefinition ability, Unit enemyHero) => ability switch
         {
             StormHammerSpell => enemyHero != null && (WantsToFight(enemyHero) || enemyHero.Health / enemyHero.maxHealth < 0.3f),
-            // Long Draw: release after a near-full draw, at a hero still in reach (else let it go after the limit).
-            LongDrawSpell draw => enemyHero != null && LongDrawSpell.DrawFraction(_unit, draw.drawSeconds) >= 0.8f
-                                  && _unit.EdgeDistanceTo(enemyHero) <= Mathf.Lerp(draw.minRange, draw.maxRange, LongDrawSpell.DrawFraction(_unit, draw.drawSeconds)),
+            // Hold to charge (Long Draw, Surge): release after a near-full charge, at a hero still in reach (else let it go after the limit).
+            ChargedSpell charged => enemyHero != null && charged.ChargeOf(_unit) >= 0.8f
+                                    && _unit.EdgeDistanceTo(enemyHero) <= charged.ReachAt(charged.ChargeOf(_unit)),
             _ => _unit.Health / _unit.maxHealth < 0.5f || EnemyHeroesNear(transform.position, 4f) >= 2,
         };
 

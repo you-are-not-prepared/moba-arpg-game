@@ -57,17 +57,17 @@ MonoBehaviour:
   - 58
   charges: 0
   cooldownHook: 
+  chargeSeconds: 1.5
+  holdLimit: 4
+  chargeSlow: 0.4
   damageByRank:
   - 120
   - 165
   - 210
   - 255
   - 300
-  drawSeconds: 1.5
-  holdLimit: 4
   minRange: 8
   maxRange: 16
   minFraction: 0.4
-  drawSlow: 0.4
   width: 0.6
   secondHero: 0.5

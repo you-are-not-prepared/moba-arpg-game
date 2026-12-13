@@ -25,6 +25,10 @@ namespace Moba.Abilities
         public float innerStun = 1f;
         [Tooltip("Pulls every enemy inside to the centre before the hit (Vortex).")]
         public bool pull;
+        [Tooltip("Null Field: seconds of silence by rank.")]
+        public float[] silenceByRank = { 0f };
+        [Tooltip("Wither: seconds the enemies hit get less from heals and shields.")]
+        public float witherSeconds;
 
         void Reset()
         {
@@ -56,6 +60,8 @@ namespace Moba.Abilities
                 SlowSeconds = slowSeconds + (context.Slot == AbilityCaster.UltimateSlot ? HeroAscension.DurationBonusOf(caster) : 0f),
                 InnerRadius = innerRadius,
                 InnerStun = innerStun > 0f ? innerStun + HeroAscension.StunBonusOf(caster) : 0f,
+                Silence = ValueAt(silenceByRank, context.Rank),
+                Wither = m.Duration(witherSeconds),
             };
             Vector3 dir = context.Point - caster.transform.position;
             dir.y = 0f;
@@ -99,6 +105,8 @@ namespace Moba.Abilities
             var parts = new List<string> { $"after {delay:0.#}s, {DamageAt(rank) * m.damageMultiplier:0} {DamageWord(m)} in {where}" };
             if (pull) parts.Add("pulls enemies inside to the centre first");
             if (stunSeconds > 0f) parts.Add($"stuns for {stunSeconds:0.#}s");
+            if (ValueAt(silenceByRank, rank) > 0f) parts.Add($"silences for {ValueAt(silenceByRank, rank):0.#}s");
+            if (witherSeconds > 0f) parts.Add($"withers for {m.Duration(witherSeconds):0.#}s: {(1f - Wither.HealingTaken) * 100f:0}% less from heals and shields");
             if (innerRadius > 0f) parts.Add($"stuns for {innerStun:0.#}s within {innerRadius:0.#}m of the centre");
             if (slow > 0f) parts.Add(innerRadius > 0f ? $"slows the rest {slow * 100f:0}% for {slowSeconds:0.#}s" : $"slows {slow * 100f:0}% for {slowSeconds:0.#}s");
             if (burnFraction > 0f && m.burnFraction <= 0f) parts.Add("burns");
