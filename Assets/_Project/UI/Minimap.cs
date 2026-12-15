@@ -173,6 +173,15 @@ namespace Moba.UI
                     Team holder = spawner.HolderOf(i);
                     Color c = holder == Team.Neutral ? NeutralColor : holder == game.playerTeam ? AllyColor : EnemyColor;
                     Vector2 at = WorldToLocal(spawner.spots[i].position);
+                    // Frontier: an outpost this hero could travel to from base right now (click it).
+                    if (CanTravelTo(i, self, game))
+                    {
+                        p.strokeColor = Color.white;
+                        p.lineWidth = 1.5f;
+                        p.BeginPath();
+                        p.Arc(at, TravelClickRadius, Angle.Degrees(0f), Angle.Degrees(360f));
+                        p.Stroke();
+                    }
                     DrawDiamond(p, at, 6f, Color.black);
                     DrawDiamond(p, at, 4.5f, c);
                 }
@@ -249,12 +258,40 @@ namespace Moba.UI
             p.Fill();
         }
 
+        const float TravelClickRadius = 9f;
+
+        // An outpost the hero's team holds, while the hero stands in its own base.
+        static bool CanTravelTo(int spot, Unit self, GameManager game) =>
+            self != null && !game.IsOver && Objectives.Outpost.All.Count > 0
+            && Objectives.ObjectiveSpawner.Instance.HolderOf(spot) == self.team
+            && Objectives.Outpost.AtSpot(spot) != null && Objectives.Waygate.InBase(self);
+
+        // A left click on one sets off for it.
+        bool TryTravel(Vector2 local, GameManager game)
+        {
+            Objectives.ObjectiveSpawner spawner = Objectives.ObjectiveSpawner.Instance;
+            if (spawner == null || game.hero == null || Objectives.Outpost.All.Count == 0) return false;
+            for (int i = 0; i < spawner.spots.Length; i++)
+            {
+                if (Vector2.Distance(WorldToLocal(spawner.spots[i].position), local) > TravelClickRadius) continue;
+                if (!CanTravelTo(i, game.hero.Unit, game)) continue;
+                game.hero.OrderTravel(i);
+                return true;
+            }
+            return false;
+        }
+
         void OnPointerDown(PointerDownEvent evt)
         {
             GameManager game = GameManager.Instance;
             if (game == null) return;
             Vector3 world = LocalToWorld(evt.localPosition);
 
+            if (evt.button == 0 && TryTravel(evt.localPosition, game))
+            {
+                evt.StopPropagation();
+                return;
+            }
             if (evt.button == 0 && game.cameraRig != null)
             {
                 game.cameraRig.FocusOn(world);

@@ -57,6 +57,9 @@ namespace Moba.Bots
         int _furthest;
         // Further than this from the lane (its half-width is 5m) counts as off it.
         const float OffLane = 9f;
+        [Tooltip("How far off a bot goes to capture one of Frontier's outposts.")]
+        public float outpostRange = 32f;
+
         bool _retreating;
         float _nextThink;
         Vector3 _lastMove;
@@ -150,6 +153,10 @@ namespace Moba.Bots
                 Hold();
                 return;
             }
+
+            // Frontier: on the way to an outpost, or setting off for one from base.
+            if (Waygate.IsTravelling(_unit) && enemyHero == null) return;
+            if (enemyHero == null && TravelToOutpost()) return;
 
             if (UseAbilities(enemyHero) || _hero.HasPendingCast) return;
             if (enemyHero == null && GoForObjective()) return;
@@ -309,6 +316,14 @@ namespace Moba.Bots
             {
                 bool ours = s.Holder == _unit.team && s.Progress >= 1f;
                 float d = (Flat(s.transform.position) - Flat(pos)).sqrMagnitude;
+                // Frontier's outposts are far off the lanes: worth a longer walk while the lane is quiet (no enemy hero in
+                // sight). One the enemy holds shoots, so only as a group, and in good health.
+                if (s.TryGetComponent(out Outpost _))
+                {
+                    if (shrine == null && best <= range) best = outpostRange * outpostRange;
+                    if (s.Holder != Team.Neutral && !ours && (HealthFraction < 0.7f || AlliesNear(s.transform.position) < objectiveGroup)) continue;
+                    if (!SafeToTake(s.transform.position)) continue;
+                }
                 if (ours || d >= best || IsUnsafe(s.transform.position)) continue;
                 if (ObjectiveSpawner.Instance != null && s.Spot >= 0 && ObjectiveSpawner.Instance.SecondsUntil(s.Spot) > 0f) continue;
                 best = d;
@@ -317,6 +332,24 @@ namespace Moba.Bots
             if (shrine != null)
             {
                 StandAt(shrine.transform.position, shrine.radius * 0.6f);
+                return true;
+            }
+            return false;
+        }
+
+        // In base with nothing to do there: travel to an outpost the team holds next to this bot's lane, if it's quiet there.
+        bool TravelToOutpost()
+        {
+            if (Outpost.All.Count == 0 || !Waygate.InBase(_unit) || Waygate.CooldownLeft(_unit) > 0f) return false;
+            if (_lane == null || HealthFraction < returnHealth || ObjectiveSpawner.Instance == null) return false;
+            foreach (Outpost o in Outpost.All)
+            {
+                if (o.Holder != _unit.team || !SafeToTake(o.transform.position)) continue;
+                int segment = NearestLaneSegment(o.transform.position, out float off);
+                if (off > outpostRange) continue;
+                if (!Waygate.TryTravel(_hero, ObjectiveSpawner.Instance.SpotNear(o.transform.position))) continue;
+                // From there it joins its lane, not the way out of the base (see Advance).
+                _furthest = Mathf.Max(_furthest, segment + 1);
                 return true;
             }
             return false;

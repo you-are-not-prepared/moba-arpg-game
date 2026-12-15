@@ -36,6 +36,14 @@ namespace Moba.UI
             },
             new()
             {
+                Id = "outpost", Name = "Outposts", Glyph = "OP", Summary = "Forts to capture on Frontier, from 2:00",
+                Text = "Capture an outpost like a Shrine: stand in its ring with no enemy hero inside. While your team holds it, " +
+                       "it shoots enemies within 6 metres and reveals the area. Standing in your base, click one your team holds " +
+                       "on the minimap to travel there: 3 seconds without moving, then 20 seconds before the next time.",
+                SeeAlso = new[] { "shrine" },
+            },
+            new()
+            {
                 Id = "juggernaut", Name = "Juggernaut", Glyph = "JG", Summary = "Siege monster from 4:00",
                 Text = "A tough neutral whose Slam stuns. The team that kills it gets gold and XP, and the Juggernaut " +
                        "rises on their side to push the nearest lane, dealing triple damage to towers and cores.",

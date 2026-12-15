@@ -14,7 +14,7 @@ namespace Moba
     [Serializable]
     public class MapObjectiveSpot
     {
-        [Tooltip("GameBuilder's objective kind: shard, shrine, shrine_ember (and the other zone shrines), juggernaut, " +
+        [Tooltip("GameBuilder's objective kind: shard, shrine, shrine_ember (and the other zone shrines), outpost, juggernaut, " +
                  "reliquary, guardian.")]
         public string kind;
         public Vector3 position;

@@ -31,12 +31,14 @@ namespace Moba.UI
             _objectiveBanner = _root.Q<Label>("objectiveBanner");
             ObjectiveEvents.Raised += OnObjectiveEvent;
             CrackedWall.AnyBroken += OnWallBroken;
+            Waygate.Noticed += OnWaygate;
         }
 
         void TearDownObjectives()
         {
             ObjectiveEvents.Raised -= OnObjectiveEvent;
             CrackedWall.AnyBroken -= OnWallBroken;
+            Waygate.Noticed -= OnWaygate;
         }
 
         // Breach: a cracked wall broke (the gap stays open for the rest of the match).
@@ -44,6 +46,30 @@ namespace Moba.UI
         {
             if (wall == null) return;
             ShowBanner(wall.transform.position.z >= 0f ? "The north wall is breached" : "The south wall is breached", null);
+        }
+
+        // Frontier: this player's travel to an outpost.
+        void OnWaygate(Unit unit, WaygateNotice notice, float value)
+        {
+            if (_game == null || _game.hero == null || unit != _game.hero.Unit) return;
+            switch (notice)
+            {
+                case WaygateNotice.Started:
+                    ShowBanner($"Travelling to the Outpost in {value:0}s: stand still", null);
+                    break;
+                case WaygateNotice.Interrupted:
+                    ShowBanner("Travel interrupted", false);
+                    break;
+                case WaygateNotice.NotReady:
+                    ShowBanner($"You can travel again in {Mathf.CeilToInt(value)}s", null);
+                    break;
+                case WaygateNotice.Arrived:
+                    ObjectiveSpawner spawner = ObjectiveSpawner.Instance;
+                    int spot = Mathf.RoundToInt(value);
+                    if (_game.cameraRig != null && spawner != null && spot >= 0 && spot < spawner.spots.Length)
+                        _game.cameraRig.FocusOn(spawner.spots[spot].position);
+                    break;
+            }
         }
 
         void UpdateObjectives()

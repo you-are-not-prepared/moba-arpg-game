@@ -260,6 +260,7 @@ namespace Moba.EditorTools
             BreachLayout(),
             TidewaterLayout(),
             SkyreachLayout(),
+            FrontierLayout(),
         };
 
         // ---------- Heroes ----------
