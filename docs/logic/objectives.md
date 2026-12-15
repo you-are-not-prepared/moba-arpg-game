@@ -2,7 +2,7 @@
 
 When objectives appear, how each one is taken, and what it gives (game#51).
 
-**Source files:** `Assets/_Project/Scripts/Objectives/ObjectiveSpawner.cs`, `ObjectiveRewards.cs`, `EssenceShard.cs`, `Shrine.cs`, `Juggernaut.cs`, `Reliquary.cs`, `RelicPicks.cs`, `Guardian.cs`, `NeutralAI.cs`, `ObjectiveEvents.cs`; the timers are set in `Assets/_Project/Editor/GameBuilder.Objectives.cs` (`ObjectiveKinds`) and `GameBuilder.Tidewater.cs`
+**Source files:** `Assets/_Project/Scripts/Objectives/ObjectiveSpawner.cs`, `ObjectiveRewards.cs`, `EssenceShard.cs`, `Shrine.cs`, `Juggernaut.cs`, `Reliquary.cs`, `RelicPicks.cs`, `Guardian.cs`, `NeutralAI.cs`, `ObjectiveEvents.cs`, `WindCurrents.cs`; the timers are set in `Assets/_Project/Editor/GameBuilder.Objectives.cs` (`ObjectiveKinds`) and `GameBuilder.Tidewater.cs`
 
 Everything here runs on the server (or offline). Game-server clients get the timers, holders and progress from `ObjectiveSpawner` every 0.25 s and only draw them.
 
@@ -110,5 +110,24 @@ flowchart LR
     B -- yes --> C["Every hero on the team:<br/>+150 gold, +200 XP"]
     C --> D(["Heroes alive get the Guardian's Blessing for 120 s:<br/>+15% damage, 15% damage reduction, +5 health/s<br/>(lost on death)"])
 ```
+
+## Wind currents (Skyreach)
+
+The Guardian and the Reliquary stand on islands with no way to walk there. Ten currents join the islands, each one two rings of 2 m, both ways.
+
+```mermaid
+flowchart TD
+    A["Hero in a ring"] --> B{"Alive, not stunned, rooted,<br/>channeling or leaping?"}
+    B -- no --> W["The 0.3 s start over"] --> A
+    B -- yes --> C{"Player: not just landed here?<br/>Bot: does its path cross the sky?"}
+    C -- no --> W
+    C -- yes --> D{"Stood there 0.3 s?"}
+    D -- no --> A
+    D -- yes --> E["Carried to the other ring in 1.2 s:<br/>can't cast or be pushed, can be hit"]
+    E --> F["0.5 s before landing<br/>the landing ring glows"]
+    F --> G(["Landed: has to step out of the ring<br/>before the wind takes it again"])
+```
+
+An order to a place the hero can't walk to leads to the edge of its island on the way there (`WindCurrents.Reachable`). Creeps and monsters never ride.
 
 Team rewards (`ObjectiveRewards.PayTeam`) go to every hero on the team, dead or alive, wherever they are. Every objective taken is recorded for the match history (`ObjectiveEvents`).

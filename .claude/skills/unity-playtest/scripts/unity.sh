@@ -140,7 +140,12 @@ rebuild_scenes() {
   echo "no 'Built N scenes' line after 7.5 min: check the console"; return 1
 }
 
-# Starts an offline PvE match (in play mode). $1 = map id (classic, zones, delve, breach, tidewater), then heroes:
+# Builds one map's scene ($1 = map id), the catalog and the build settings, and leaves the other scenes and the prefabs
+# alone. Takes a few seconds. Not in play mode.
+#   build_map tidewater
+build_map() { clearconsole; ev "Moba.EditorTools.GameBuilder.BuildMap(\"$1\"); return \"built $1\";"; errors | head -5; }
+
+# Starts an offline PvE match (in play mode). $1 = map id (classic, zones, delve, breach, tidewater, skyreach), then heroes:
 # the first half play Blue, the rest Red; the first is yours, the others bots. Default: kael against vesh.
 #   play; pve tidewater kael oren ilsa vesh torvald nyx
 pve() {
@@ -171,7 +176,8 @@ matchtime() { evv "Moba.GameManager.Instance.SetMatchTimeFromServer(${1}f); retu
 # Game speed (Time.timeScale): fast 4 to watch bots play, fast 1 to go back.
 fast() { evv "UnityEngine.Time.timeScale = ${1:-1}f; return \"time scale \" + UnityEngine.Time.timeScale;"; }
 
-# A NavMesh path: status and length from "x,z" to "x,z". $3 = area mask (default all; -9 leaves out Tidewater's sandbars).
+# A NavMesh path: status and length from "x,z" to "x,z". $3 = area mask (default all; -9 leaves out Tidewater's sandbars,
+# -17 Skyreach's wind currents).
 #   navpath "0,-48" "0,4"
 navpath() {
   evv "UnityEngine.Vector3 a = new UnityEngine.Vector3($(echo "$1" | cut -d, -f1)f, 0f, $(echo "$1" | cut -d, -f2)f), b = new UnityEngine.Vector3($(echo "$2" | cut -d, -f1)f, 0f, $(echo "$2" | cut -d, -f2)f);
