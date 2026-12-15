@@ -212,6 +212,13 @@ namespace Moba
             return true;
         }
 
+        // Frontier: travel from base to an outpost the team holds (an ObjectiveSpawner spot).
+        public void OrderTravel(int spot)
+        {
+            if (Remote != null) Remote.SendTravel(spot);
+            else Objectives.Waygate.TryTravel(this, spot);
+        }
+
         public void Stop()
         {
             if (Remote != null)

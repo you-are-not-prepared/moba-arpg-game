@@ -55,7 +55,7 @@ nobots_override() {
   echo "$f"
 }
 
-# A compose override that runs one map (classic, zones, delve, breach, tidewater, skyreach), with $2 bots per team (default 1).
+# A compose override that runs one map (classic, zones, delve, breach, tidewater, skyreach, frontier), with $2 bots per team (default 1).
 # Normal server again: deploy (with no override).
 #   deploy "$(map_override tidewater)"
 map_override() {

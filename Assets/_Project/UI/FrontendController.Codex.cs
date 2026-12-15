@@ -468,6 +468,7 @@ namespace Moba.UI
         {
             ["shard"] = ("Essence Shard spot", "Essence Shard spots"),
             ["shrine"] = ("Shrine", "Shrines"),
+            ["outpost"] = ("Outpost", "Outposts"),
             ["juggernaut"] = ("Juggernaut", "Juggernauts"),
             ["reliquary"] = ("Reliquary", "Reliquaries"),
             ["guardian"] = ("Guardian", "Guardians"),

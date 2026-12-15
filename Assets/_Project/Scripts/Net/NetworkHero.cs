@@ -143,6 +143,7 @@ namespace Moba.Net
                 for (int i = 0; i < AbilityCaster.SlotCount * 2; i++) _cooldowns.Add(0f);
                 _progression.BountyEarned += SendBounty;
                 _hero.Respawned += TeleportOnClients;
+                Objectives.Waygate.Noticed += SendWaygateNotice;
                 PushState();
                 return;
             }
@@ -201,6 +202,7 @@ namespace Moba.Net
             {
                 _progression.BountyEarned -= SendBounty;
                 _hero.Respawned -= TeleportOnClients;
+                Objectives.Waygate.Noticed -= SendWaygateNotice;
             }
             GameManager game = GameManager.Instance;
             if (game != null) game.heroes.Remove(_hero);
@@ -211,6 +213,12 @@ namespace Moba.Net
         void TeleportOnClients()
         {
             if (_netTransform != null) _netTransform.Teleport(transform.position, transform.rotation, transform.localScale);
+        }
+
+        // The same for a Waygate's travel (Frontier).
+        public void JumpOnClients()
+        {
+            if (IsServer) TeleportOnClients();
         }
 
         // Server: the gold and XP pop-ups, for the player who earned them.
@@ -428,7 +436,24 @@ namespace Moba.Net
         public void SendAscend(int tier, int option) => AscendServerRpc((byte)tier, (byte)option);
 
         public void SendCheat(CheatAction cheat) => CheatServerRpc((byte)cheat);
+        public void SendTravel(int spot) => TravelServerRpc((byte)spot);
         public void SendRelicPick(int option) => RelicPickServerRpc((byte)option);
+
+        // Frontier: travel to an outpost from base. The server checks everything (Waygate.TryTravel).
+        [ServerRpc]
+        void TravelServerRpc(byte spot) => Objectives.Waygate.TryTravel(_hero, spot);
+
+        // How it went, for the player whose hero it is.
+        void SendWaygateNotice(Unit unit, Objectives.WaygateNotice notice, float value)
+        {
+            if (unit != _hero.Unit || OwnerClientId == NetworkManager.ServerClientId) return;
+            var target = new ClientRpcParams { Send = new ClientRpcSendParams { TargetClientIds = new[] { OwnerClientId } } };
+            WaygateClientRpc((byte)notice, value, target);
+        }
+
+        [ClientRpc]
+        void WaygateClientRpc(byte notice, float value, ClientRpcParams target = default) =>
+            Objectives.Waygate.Raise(_hero.Unit, (Objectives.WaygateNotice)notice, value);
 
         // The Reliquary's mod pick (game#51).
         [ServerRpc]

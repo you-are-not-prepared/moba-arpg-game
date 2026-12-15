@@ -289,3 +289,53 @@ MonoBehaviour:
     crackedWalls: 0
     hasTide: 0
     windCurrents: 10
+  - id: frontier
+    displayName: Frontier
+    description: 'Two lanes round an open steppe, with the Juggernaut in the middle.
+      Capture the four outposts: one your team holds shoots enemies, watches the
+      ground around it, and takes you there from base when you click it on the minimap.'
+    sceneName: Map_Frontier
+    blueCore: {x: -48, y: 0, z: -48}
+    redCore: {x: 48, y: 0, z: 48}
+    lanes:
+    - name: Top
+      points:
+      - {x: -48, y: 0, z: -48}
+      - {x: -58, y: 0, z: -30}
+      - {x: -58, y: 0, z: 50}
+      - {x: -50, y: 0, z: 58}
+      - {x: 30, y: 0, z: 58}
+      - {x: 48, y: 0, z: 48}
+    - name: Bottom
+      points:
+      - {x: -48, y: 0, z: -48}
+      - {x: -30, y: 0, z: -58}
+      - {x: 50, y: 0, z: -58}
+      - {x: 58, y: 0, z: -50}
+      - {x: 58, y: 0, z: 30}
+      - {x: 48, y: 0, z: 48}
+    minimap: {fileID: 2800000, guid: b5d60e33764d1c8438e8f8ad488f4036, type: 3}
+    objectives:
+    - kind: shard
+      position: {x: -42, y: 0, z: 42}
+    - kind: shard
+      position: {x: 42, y: 0, z: -42}
+    - kind: juggernaut
+      position: {x: 0, y: 0, z: 0}
+    - kind: outpost
+      position: {x: -30, y: 0, z: 30}
+    - kind: outpost
+      position: {x: 30, y: 0, z: -30}
+    - kind: outpost
+      position: {x: -18, y: 0, z: -18}
+    - kind: outpost
+      position: {x: 18, y: 0, z: 18}
+    jungleCamps:
+    - {x: -30, y: 0, z: -40}
+    - {x: -40, y: 0, z: -30}
+    - {x: 30, y: 0, z: 40}
+    - {x: 40, y: 0, z: 30}
+    hasBrush: 1
+    crackedWalls: 0
+    hasTide: 0
+    windCurrents: 0
