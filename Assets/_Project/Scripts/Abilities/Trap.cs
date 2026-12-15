@@ -7,11 +7,15 @@ namespace Moba.Abilities
     // on it. Briar: roots and deals damage over time. Deadfall: damage and a stun to everything around it. Runs where the
     // game runs (offline, or on the game server); clients get the look (WorldLook Trap: his team sees it, enemies only
     // within WorldLook.TrapRevealRange). Bots don't avoid traps: they never "see" them.
+    // Rigged (a mod): a ground spell lying in wait; the spell runs when an enemy hero steps on it.
     public class Trap : MonoBehaviour
     {
         public const float TriggerRange = 0.6f;
 
-        public enum Kind : byte { Briar, Deadfall }
+        public enum Kind : byte { Briar, Deadfall, Rigged }
+
+        // Rigged: how long it takes to arm.
+        const float RigArmSeconds = 0.5f;
 
         static readonly List<Trap> s_All = new();
         static readonly List<Unit> s_Units = new();
@@ -25,6 +29,9 @@ namespace Moba.Abilities
         float _damage, _seconds, _hold, _blastRadius;
         bool _monsters;
         SpellModifiers _mods;
+        // Rigged: the spell that set it (one trap per spell), and what it does.
+        string _spell;
+        System.Action _goOff;
         int _look;
 
         public static int CountOf(Unit owner, Kind kind, bool cappedOnly)
@@ -67,6 +74,24 @@ namespace Moba.Abilities
             t._mods = m;
             t._look = WorldLook.Show(WorldLookKind.Trap, m.damageType, owner, null, at, at, kind == Kind.Deadfall ? 1.6f : 1f, lifetime);
             s_All.Add(t);
+            return t;
+        }
+
+        // Rigged: `spell` waits at `at` until an enemy hero steps on it. Moves the trap the same spell set before.
+        public static Trap Rig(Unit owner, string spell, Vector3 at, float lifetime, DamageType type, System.Action goOff)
+        {
+            foreach (Trap old in s_All)
+                if (old.Owner == owner && old.TrapKind == Kind.Rigged && old._spell == spell)
+                {
+                    Destroy(old.gameObject);
+                    s_All.Remove(old);
+                    break;
+                }
+            SpellModifiers m = SpellModifiers.None;
+            m.damageType = type;
+            Trap t = Place(owner, Kind.Rigged, at, RigArmSeconds, lifetime, 0f, 0f, 0f, 0f, monsters: false, capped: false, m);
+            t._spell = spell;
+            t._goOff = goOff;
             return t;
         }
 
@@ -133,6 +158,9 @@ namespace Moba.Abilities
                         Stun.Apply(u, _hold);
                         if (u.kind == UnitKind.Hero) SnareMasteryPassive.Caught(Owner, u);
                     }
+                    break;
+                case Kind.Rigged:
+                    _goOff?.Invoke();
                     break;
             }
             Destroy(gameObject);

@@ -47,6 +47,7 @@ namespace Moba.Net
         const uint StatusFeared = 2097152;
         const uint StatusBlinded = 4194304;
         const uint StatusHealing = 8388608;
+        const uint StatusShredded = 16777216;
 
         Unit _unit;
         // Units that turn: whatever moves, and summons (Brann's turret turns to face what it shoots).
@@ -117,7 +118,8 @@ namespace Moba.Net
                                      | (Blessing.IsBlessed(_unit) ? StatusBlessed : 0)
                                      | (AmbushPassive.IsReady(_unit) ? StatusAmbush : 0)
                                      | (Unstoppable.IsUnstoppable(_unit) ? StatusUnstoppable : 0)
-                                     | (Wither.Has(_unit) ? StatusWithered : 0) | (Hex.Has(_unit) ? StatusHexed : 0) | (Fear.Has(_unit) ? StatusFeared : 0) | (Blind.Has(_unit) ? StatusBlinded : 0) | (HealOverTime.Has(_unit) ? StatusHealing : 0));
+                                     | (Wither.Has(_unit) ? StatusWithered : 0) | (Hex.Has(_unit) ? StatusHexed : 0) | (Fear.Has(_unit) ? StatusFeared : 0) | (Blind.Has(_unit) ? StatusBlinded : 0) | (HealOverTime.Has(_unit) ? StatusHealing : 0)
+                                     | (Shred.Has(_unit) ? StatusShredded : 0));
             // Whole points: small changes don't need sending.
             _shield.Value = Mathf.Ceil(Shield.AmountOf(_unit));
             if (_turns) _yaw.Value = (ushort)(Mathf.RoundToInt(Mathf.Repeat(transform.eulerAngles.y, 360f) * 100f) % 36000);
@@ -155,6 +157,7 @@ namespace Moba.Net
             Fear.SetFromServer(_unit, (_status.Value & StatusFeared) != 0);
             Blind.SetFromServer(_unit, (_status.Value & StatusBlinded) != 0);
             HealOverTime.SetFromServer(_unit, (_status.Value & StatusHealing) != 0);
+            Shred.SetFromServer(_unit, (_status.Value & StatusShredded) != 0);
         }
 
         void DisableSimulation()

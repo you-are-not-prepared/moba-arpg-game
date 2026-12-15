@@ -8,6 +8,8 @@ namespace Moba.EditorTools
     // numbers, to be tuned. Same shop groups as the first 30.
     public static partial class GameBuilder
     {
+        const string MovingSpells = "dashes, leaps and teleports";
+
         static List<InventoryItem> ShopMods2() => new()
         {
             // ---------- Projectile ----------
@@ -66,6 +68,15 @@ namespace Moba.EditorTools
                     mod.requiredTraits = SpellTraits.AreaHits;
                     mod.aftermathSlow = 0.25f;
                     mod.aftermathSeconds = 2f;
+                }),
+
+            Mod("Rigged", "Rigged", 550, AreaModColor, "The area waits as a hidden trap.",
+                mod =>
+                {
+                    Area(mod, "area spells that land after a warning (the Burst spells)", damage: true);
+                    mod.requiresPointTarget = true;
+                    mod.requiredTraits = SpellTraits.DelayedArea;
+                    mod.rigSeconds = 20f;
                 }),
 
             // ---------- Melee ----------
@@ -147,6 +158,34 @@ namespace Moba.EditorTools
                     Damaging(mod);
                     mod.manaLeech = 0.04f;
                 }),
+            Mod("Pinning", "Pinning", 450, DamageModColor, "Roots enemies that are already slowed.",
+                mod =>
+                {
+                    Damaging(mod);
+                    mod.pinSeconds = 0.75f;
+                    mod.pinEvery = 5f;
+                }),
+            Mod("Exploit", "Exploit", 450, DamageModColor, "More damage to enemies that can't fight back.",
+                mod =>
+                {
+                    Damaging(mod);
+                    mod.exploitBonus = 0.25f;
+                }),
+            Mod("Shred", "Shred", 550, DamageModColor, "Wears down a hero's resistance to your damage type.",
+                mod =>
+                {
+                    Damaging(mod);
+                    mod.shred = 0.1f;
+                    mod.shredSeconds = 4f;
+                }),
+            Mod("Binding", "Binding", 550, UtilityModColor, "Longer crowd control, for a longer cooldown.",
+                mod =>
+                {
+                    mod.requiredTraits = SpellTraits.Controls;
+                    mod.worksWith = "spells with crowd control (stuns, roots, slows, silences, taunts, hexes, fears, blinds)";
+                    mod.controlBonus = 0.25f;
+                    mod.cooldownBonus = 0.1f;
+                }),
             Mod("Shieldbreaker", "Shieldbreaker", 450, DamageModColor, "Double damage to shields.",
                 mod =>
                 {
@@ -154,7 +193,39 @@ namespace Moba.EditorTools
                     mod.shieldBonus = 1f;
                 }),
 
+            // ---------- Movement ----------
+            Mod("Unstoppable", "Unstoppable", 550, UtilityModColor, "Nothing stops you on the way.",
+                mod =>
+                {
+                    mod.requiredTraits = SpellTraits.Moves;
+                    mod.worksWith = MovingSpells;
+                    mod.unstoppableAfter = 0.5f;
+                }),
+            Mod("Return", "Return", 550, UtilityModColor, "Go in, and come back.",
+                mod =>
+                {
+                    mod.requiredTraits = SpellTraits.Moves;
+                    mod.excludedTraits = SpellTraits.Recasts;
+                    mod.worksWith = MovingSpells + " without a recast of their own";
+                    mod.returnSeconds = 2.5f;
+                }),
+            Mod("Twin", "Twin", 550, UtilityModColor, "Two casts ready instead of one.",
+                mod =>
+                {
+                    mod.requiredTags = SpellTags.Movement;
+                    mod.worksWith = "movement spells without charges of their own";
+                    mod.twinCharges = 2;
+                    mod.cooldownBonus = 0.3f;
+                }),
+
             // ---------- Ally ----------
+            Mod("Cleansing", "Cleansing", 450, UtilityModColor, "Your heals and shields wash off slows, roots and burns.",
+                mod =>
+                {
+                    mod.anyTraits = SpellTraits.Heals | SpellTraits.Shields;
+                    mod.worksWith = "heals and shields";
+                    mod.lightCleanse = true;
+                }),
             Mod("Hastening", "Hastening", 350, UtilityModColor, "Allies you heal, shield or buff move faster.",
                 mod =>
                 {

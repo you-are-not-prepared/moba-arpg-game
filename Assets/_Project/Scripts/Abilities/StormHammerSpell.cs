@@ -11,6 +11,8 @@ namespace Moba.Abilities
         public float recastFraction = 0.5f;
         [Tooltip("The dash gives up if the target got further than this.")] public float recastRange = 14f;
 
+        public override SpellTraits Traits => base.Traits | SpellTraits.Recasts;
+
         // The recast opens on the first unit this cast's hammer hits (not other spells' hits, not structures).
         protected override System.Action<Unit> DirectHitCallback(in AbilityCastContext context)
         {

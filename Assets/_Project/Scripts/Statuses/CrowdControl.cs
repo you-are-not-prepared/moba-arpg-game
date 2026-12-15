@@ -44,6 +44,21 @@ namespace Moba
             if (Affliction.Clear(unit)) removed++;
             if (Weaken.Clear(unit)) removed++;
             if (Wither.Clear(unit)) removed++;
+            if (Shred.Clear(unit)) removed++;
+            return removed;
+        }
+
+        // The Cleansing mod's lighter cleanse: slows, roots, Chill and damage over time (not stuns, silences, hexes,
+        // fears or the rest).
+        public static int LightCleanse(Unit unit)
+        {
+            if (unit == null || !unit.IsAlive) return 0;
+            int removed = 0;
+            if (Chill.Clear(unit)) removed++;
+            if (Slow.Clear(unit)) removed++;
+            if (Root.Clear(unit)) removed++;
+            if (Burning.Clear(unit)) removed++;
+            if (Affliction.Clear(unit)) removed++;
             return removed;
         }
 

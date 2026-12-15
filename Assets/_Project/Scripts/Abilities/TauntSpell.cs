@@ -16,6 +16,8 @@ namespace Moba.Abilities
         public float damageReduction = 0.3f;
         public float damageReductionSeconds = 4f;
 
+        public override SpellTraits Traits => SpellTraits.Controls;
+
         void Reset()
         {
             tags = SpellTags.Melee | SpellTags.AreaOfEffect | SpellTags.Duration;
@@ -31,7 +33,7 @@ namespace Moba.Abilities
         {
             Unit caster = context.Caster;
             float r = context.Modifiers.Reach(radius);
-            float taunt = context.Modifiers.Duration(TauntAt(context.Rank)) + HeroAscension.StunBonusOf(caster);
+            float taunt = context.Modifiers.Control(context.Modifiers.Duration(TauntAt(context.Rank)) + HeroAscension.StunBonusOf(caster));
             SpellLook.Play(SpellLookKind.Pulse, context.Modifiers.damageType, caster, caster.transform.position, Vector3.zero, r, 0f);
             foreach (Unit u in new List<Unit>(Unit.All))
             {
@@ -47,7 +49,7 @@ namespace Moba.Abilities
         public override string StatsText => Describe(1, SpellModifiers.None);
 
         public override string Describe(int rank, in SpellModifiers m) =>
-            $"enemies within {m.Reach(radius):0.#}m can only attack you for {m.Duration(TauntAt(rank)):0.##}s · " +
+            $"enemies within {m.Reach(radius):0.#}m can only attack you for {m.Control(m.Duration(TauntAt(rank))):0.##}s · " +
             $"you take {damageReduction * 100f:0}% less damage for {m.Duration(damageReductionSeconds):0.#}s";
     }
 }

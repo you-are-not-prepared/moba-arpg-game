@@ -10,10 +10,12 @@ namespace Moba.Abilities
         public float pullSpeed = 22f;
         public float heroStun = 0.5f;
 
+        public override SpellTraits Traits => base.Traits | SpellTraits.Moves | SpellTraits.Controls;
+
         protected override System.Action<Unit> DirectHitCallback(in AbilityCastContext context)
         {
             Unit caster = context.Caster;
-            float stun = heroStun + HeroAscension.StunBonusOf(caster);
+            float stun = context.Modifiers.Control(heroStun + HeroAscension.StunBonusOf(caster));
             return hit =>
             {
                 if (hit == null || caster == null || !caster.IsAlive || Stun.IsStunned(caster) || Root.IsRooted(caster)) return;
@@ -32,6 +34,6 @@ namespace Moba.Abilities
         }
 
         public override string Describe(int rank, in SpellModifiers m) =>
-            base.Describe(rank, m) + $" · pulls you to the enemy hit; a hero is stunned {heroStun:0.#}s when you arrive";
+            base.Describe(rank, m) + $" · pulls you to the enemy hit; a hero is stunned {m.Control(heroStun):0.##}s when you arrive";
     }
 }

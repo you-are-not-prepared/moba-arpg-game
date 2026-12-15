@@ -12,6 +12,7 @@ namespace Moba.Abilities
         public float distance = 6f;
 
         public override bool DealsDamage => false;
+        public override SpellTraits Traits => SpellTraits.Moves;
         public override float IndicatorRange => distance;
 
         // Where a blink toward `point` lands (the caster's own spot when nothing is walkable).

@@ -15,6 +15,8 @@ namespace Moba.Abilities
         public float pull = 2f;
         public float stunSeconds = 1f;
 
+        public override SpellTraits Traits => SpellTraits.Controls;
+
         public float DamageAt(int rank) => ValueAt(damageByRank, rank);
 
         public override void Execute(in AbilityCastContext context)
@@ -24,7 +26,7 @@ namespace Moba.Abilities
             Vector3 center = caster.transform.position;
             float r = m.Radius(radius);
             float damage = DamageAt(context.Rank) * m.damageMultiplier;
-            float stun = stunSeconds + HeroAscension.StunBonusOf(caster);
+            float stun = m.Control(stunSeconds + HeroAscension.StunBonusOf(caster));
             SpellLook.Play(SpellLookKind.Burst, m.damageType, caster, center, Vector3.zero, r, 0f);
             var hit = new List<Unit>();
             foreach (Unit u in Unit.All)
@@ -48,6 +50,6 @@ namespace Moba.Abilities
 
         public override string Describe(int rank, in SpellModifiers m) =>
             $"{DamageAt(rank) * m.damageMultiplier:0} {DamageWord(m)} within {radius:0.#}m · every enemy hero hit is tethered to the spot for {tetherSeconds:0.#}s: " +
-            $"if still within {holdRange:0.#}m it is pulled {pull:0.#}m in and stunned {stunSeconds:0.##}s";
+            $"if still within {holdRange:0.#}m it is pulled {pull:0.#}m in and stunned {m.Control(stunSeconds):0.##}s";
     }
 }

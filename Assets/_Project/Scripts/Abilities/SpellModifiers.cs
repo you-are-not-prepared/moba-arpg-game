@@ -42,6 +42,14 @@ namespace Moba.Abilities
         KillReset = 1 << 6,
         // Leaves damage over time of its own (Blight's curse, Rend's bleeds): Contagion.
         DamageOverTime = 1 << 7,
+        // Shields allies (Ward).
+        Shields = 1 << 8,
+        // Puts crowd control on enemies: stuns, roots, slows, silences, taunts, hexes, fears, blinds (Binding).
+        Controls = 1 << 9,
+        // Moves the caster: dashes, leaps, teleports (Unstoppable, Return).
+        Moves = 1 << 10,
+        // Opens a recast of its own (Frostcut, Storm Hammer).
+        Recasts = 1 << 11,
     }
 
     // Once-per-cast bookkeeping the cast's hits share (a class, so every copy of the modifiers points at the same one).
@@ -187,6 +195,24 @@ namespace Moba.Abilities
         // Focused: crowd control doesn't cancel the channel, and the caster takes focusedReduction less damage meanwhile.
         public bool focused;
         public float focusedReduction;
+        // Rigged: the area lies hidden as a trap this long, and goes off when an enemy hero steps on it.
+        public float rigSeconds;
+        // Pinning: a hit on an already slowed enemy roots it this long, once per enemy every pinEvery.
+        public float pinSeconds;
+        public float pinEvery;
+        // Exploit: bonus damage to enemies under crowd control (slows don't count).
+        public float exploitBonus;
+        // Binding: the spell's own crowd control lasts this much longer.
+        public float controlBonus;
+        // Shred: hits take this much of a hero's resistance to the hit's type for shredSeconds.
+        public float shred;
+        public float shredSeconds;
+        // Unstoppable while the spell moves the caster, and this long after.
+        public float unstoppableAfter;
+        // Return: casting again within this long snaps the caster back to where the cast started.
+        public float returnSeconds;
+        // Cleansing: allies healed or shielded lose slows, roots, Chill and damage over time.
+        public bool lightCleanse;
         // The slot the spell was cast from (Relentless refunds its cooldown).
         public int slot;
 
@@ -206,9 +232,13 @@ namespace Moba.Abilities
         public readonly bool HasHitRiders =>
             hitSlow > 0f || hitStun > 0f || hitWeaken > 0f || bleedFraction > 0f || lifesteal > 0f || sweepFraction > 0f
             || knockback != 0f || followThrough > 0f || markSeconds > 0f || cullBelow > 0f || manaLeech > 0f
-            || relentlessHero > 0f || relentlessOther > 0f || witherSeconds > 0f || contagionRange > 0f;
+            || relentlessHero > 0f || relentlessOther > 0f || witherSeconds > 0f || contagionRange > 0f
+            || pinSeconds > 0f || shred > 0f;
 
         public readonly bool NeedsLedger => manaLeech > 0f || followThrough > 0f || relentlessHero > 0f || relentlessOther > 0f;
+
+        // How long the spell's crowd control lasts with Binding.
+        public readonly float Control(float seconds) => seconds * (1f + controlBonus);
 
         // A channel's, aim's or charge's length with Quickdraw.
         public readonly float ChannelTime(float seconds) => seconds * UnityEngine.Mathf.Max(0.3f, 1f - channelSpeed);

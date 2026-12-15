@@ -26,6 +26,7 @@ MonoBehaviour:
   requiresDirectHits: 0
   requiredTraits: 0
   excludedTraits: 0
+  anyTraits: 0
   worksWith: area spells that hit (not zones or auras)
   extraProjectiles: 0
   forkCount: 0
@@ -103,3 +104,14 @@ MonoBehaviour:
   channelSpeed: 0
   focused: 0
   focusedReduction: 0
+  rigSeconds: 0
+  pinSeconds: 0
+  pinEvery: 5
+  exploitBonus: 0
+  controlBonus: 0
+  shred: 0
+  shredSeconds: 4
+  unstoppableAfter: 0
+  returnSeconds: 0
+  twinCharges: 0
+  lightCleanse: 0

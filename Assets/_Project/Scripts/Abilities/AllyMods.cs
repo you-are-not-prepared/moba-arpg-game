@@ -3,13 +3,14 @@ using UnityEngine;
 namespace Moba.Abilities
 {
     // The mods that act on the allies a spell heals, shields or buffs: Sanctuary (they take less damage), Hastening
-    // (they move faster), and Overflow (healing past full becomes a shield).
+    // (they move faster), Cleansing (a light cleanse), and Overflow (healing past full becomes a shield).
     public static class AllyMods
     {
         // An ally this cast healed, shielded or buffed.
         public static void Touched(Unit ally, in SpellModifiers m)
         {
             if (ally == null || !ally.IsAlive) return;
+            if (m.lightCleanse) CrowdControl.LightCleanse(ally);
             if (m.allyDamageReduction > 0f)
                 TimedBuff.Apply(ally, "sanctuary", m.allyDamageReductionSeconds, new TimedBuff.Stats { DamageReduction = m.allyDamageReduction });
             if (m.allyHaste > 0f)

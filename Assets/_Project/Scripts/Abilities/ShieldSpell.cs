@@ -8,6 +8,7 @@ namespace Moba.Abilities
     public class ShieldSpell : AbilityDefinition
     {
         public override bool DealsDamage => false;
+        public override SpellTraits Traits => SpellTraits.Shields;
 
         public float[] shieldByRank = { 80f, 120f, 160f, 200f, 240f };
         public float seconds = 3f;

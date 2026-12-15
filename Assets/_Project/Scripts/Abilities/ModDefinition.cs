@@ -26,6 +26,8 @@ namespace Moba.Abilities
         public SpellTraits requiredTraits;
         [Tooltip("The spell must do none of these (Rebound: not on Seeker or Glaive).")]
         public SpellTraits excludedTraits;
+        [Tooltip("The spell must do at least one of these (Cleansing: heals or shields).")]
+        public SpellTraits anyTraits;
         [Tooltip("Shown in the tooltip: which spells it works with.")]
         public string worksWith;
 
@@ -171,6 +173,27 @@ namespace Moba.Abilities
         public bool focused;
         public float focusedReduction;
 
+        [Tooltip("Rigged: the area lies hidden as a trap this long, until an enemy hero steps on it.")]
+        public float rigSeconds;
+        [Tooltip("Pinning: hits on an enemy already slowed root it this long, once per enemy every pinEvery.")]
+        public float pinSeconds;
+        public float pinEvery = 5f;
+        [Tooltip("Exploit: bonus damage to enemies under crowd control (not slows).")]
+        public float exploitBonus;
+        [Tooltip("Binding: the spell's crowd control lasts this much longer.")]
+        public float controlBonus;
+        [Tooltip("Shred: hits take this much of a hero's resistance to the hit's type (0.1 = 10 points), twice at most.")]
+        public float shred;
+        public float shredSeconds = 4f;
+        [Tooltip("Unstoppable while the spell moves the caster, and this long after.")]
+        public float unstoppableAfter;
+        [Tooltip("Return: casting again within this long snaps the caster back.")]
+        public float returnSeconds;
+        [Tooltip("Twin: the spell holds this many charges (cooldownBonus sets how much slower they recharge).")]
+        public int twinCharges;
+        [Tooltip("Cleansing: allies healed or shielded lose slows, roots, Chill and damage over time.")]
+        public bool lightCleanse;
+
         public override string KindLabel => "Mod";
 
         public bool Supports(AbilityDefinition spell)
@@ -178,6 +201,8 @@ namespace Moba.Abilities
             if (spell == null) return false;
             if ((spell.tags & requiredTags) != requiredTags || (spell.tags & excludedTags) != 0) return false;
             if ((spell.Traits & requiredTraits) != requiredTraits || (spell.Traits & excludedTraits) != 0) return false;
+            if (anyTraits != SpellTraits.None && (spell.Traits & anyTraits) == 0) return false;
+            if (twinCharges > 0 && spell.charges > 1) return false;
             if (requiresDamage && !spell.DealsDamage) return false;
             if (requiresPointTarget && spell.targeting != AbilityTargeting.Point) return false;
             if (NeedsDirectHits && !spell.DealsDirectHits) return false;
@@ -191,7 +216,7 @@ namespace Moba.Abilities
             bleedFraction > 0f || lifesteal > 0f || sweepFraction > 0f || detonateFraction > 0f || farshotBonus > 0f ||
             epicentreBonus > 0f || aftermathSlow > 0f || followThrough > 0f || markSeconds > 0f || cullBelow > 0f ||
             manaLeech > 0f || shieldBonus > 0f || relentlessHero > 0f || relentlessOther > 0f || witherSeconds > 0f ||
-            contagionRange > 0f;
+            contagionRange > 0f || pinSeconds > 0f || exploitBonus > 0f || shred > 0f;
 
         public void Apply(ref SpellModifiers m)
         {
@@ -338,6 +363,22 @@ namespace Moba.Abilities
             m.channelSpeed += channelSpeed;
             m.focused |= focused;
             m.focusedReduction = Mathf.Max(m.focusedReduction, focusedReduction);
+            m.rigSeconds = Mathf.Max(m.rigSeconds, rigSeconds);
+            if (pinSeconds > 0f)
+            {
+                m.pinSeconds = Mathf.Max(m.pinSeconds, pinSeconds);
+                m.pinEvery = Mathf.Max(m.pinEvery, pinEvery);
+            }
+            m.exploitBonus += exploitBonus;
+            m.controlBonus += controlBonus;
+            if (shred > 0f)
+            {
+                m.shred = Mathf.Max(m.shred, shred);
+                m.shredSeconds = Mathf.Max(m.shredSeconds, shredSeconds);
+            }
+            m.unstoppableAfter = Mathf.Max(m.unstoppableAfter, unstoppableAfter);
+            m.returnSeconds = Mathf.Max(m.returnSeconds, returnSeconds);
+            m.lightCleanse |= lightCleanse;
         }
 
         // Every effect field back to "does nothing" (GameBuilder sets only what a mod uses).
@@ -350,6 +391,7 @@ namespace Moba.Abilities
             requiresDirectHits = false;
             requiredTraits = SpellTraits.None;
             excludedTraits = SpellTraits.None;
+            anyTraits = SpellTraits.None;
             worksWith = "";
             extraProjectiles = 0;
             forkCount = 0;
@@ -412,6 +454,11 @@ namespace Moba.Abilities
             witherTaken = 0.7f;
             contagionRange = channelMove = channelSpeed = focusedReduction = 0f;
             focused = false;
+            rigSeconds = pinSeconds = exploitBonus = controlBonus = shred = unstoppableAfter = returnSeconds = 0f;
+            pinEvery = 5f;
+            shredSeconds = 4f;
+            twinCharges = 0;
+            lightCleanse = false;
         }
 
         static string Pct(float fraction) => $"{fraction * 100f:0}%";
@@ -478,6 +525,15 @@ namespace Moba.Abilities
                 if (channelMove > 0f) parts.Add($"You can move at {Pct(channelMove)} speed while channelling or holding");
                 if (channelSpeed > 0f) parts.Add($"Channels, aims and charges {Pct(channelSpeed)} faster");
                 if (focused) parts.Add($"Crowd control can't cancel the channel or hold, and you take {Pct(focusedReduction)} less damage meanwhile");
+                if (rigSeconds > 0f) parts.Add($"The area lies hidden as a trap for {rigSeconds:0}s and goes off when an enemy hero steps on it (one per spell)");
+                if (pinSeconds > 0f) parts.Add($"Hits on an enemy that is already slowed root it for {pinSeconds:0.##}s (once per enemy every {pinEvery:0.#}s)");
+                if (exploitBonus > 0f) parts.Add($"{Pct(exploitBonus)} more damage to enemies under crowd control (not just slowed)");
+                if (controlBonus > 0f) parts.Add($"The spell's crowd control lasts {Pct(controlBonus)} longer");
+                if (shred > 0f) parts.Add($"Hits take {shred * 100f:0} off a hero's resistance to their damage type for {shredSeconds:0.#}s (twice at most)");
+                if (unstoppableAfter > 0f) parts.Add($"You are Unstoppable while the spell moves you, and for {unstoppableAfter:0.#}s after");
+                if (returnSeconds > 0f) parts.Add($"Cast again within {returnSeconds:0.#}s to snap back to where you cast it");
+                if (twinCharges > 0) parts.Add($"The spell holds {twinCharges} charges, each recharging on its own");
+                if (lightCleanse) parts.Add("Your heals and shields also remove slows, roots, Chill and damage over time");
                 string text = string.Join(" · ", parts);
                 return string.IsNullOrEmpty(worksWith) ? text : $"{text} · Works with {worksWith}";
             }

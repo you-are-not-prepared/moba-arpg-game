@@ -9,6 +9,7 @@ namespace Moba.Abilities
     public class ShieldAllySpell : AbilityDefinition
     {
         public override bool DealsDamage => false;
+        public override SpellTraits Traits => SpellTraits.Shields;
 
         public float[] shieldByRank = { 60f, 80f, 100f, 120f, 140f };
         public float shieldSeconds = 2.5f;

@@ -15,6 +15,8 @@ namespace Moba.Abilities
         [Tooltip("Seconds the empowered attack waits.")]
         public float window = 3f;
 
+        public override SpellTraits Traits => SpellTraits.Moves;
+
         void Reset()
         {
             tags = SpellTags.Melee | SpellTags.Movement;

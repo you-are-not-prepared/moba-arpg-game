@@ -32,6 +32,8 @@ namespace Moba.Abilities
 
         static readonly List<Unit> s_Targets = new();
 
+        public override SpellTraits Traits => SpellTraits.Moves | (stunSeconds > 0f ? SpellTraits.Controls : SpellTraits.None);
+
         void Reset()
         {
             targeting = AbilityTargeting.Point;
@@ -77,7 +79,7 @@ namespace Moba.Abilities
             {
                 float dealt = SpellHit.Deal(caster, u, damage, m, center);
                 if (u.IsAlive && burnFraction > 0f) Burning.Apply(u, dealt * burnFraction / burnSeconds, burnSeconds, caster, type);
-                if (u.IsAlive && stun > 0f) Stun.Apply(u, stun);
+                if (u.IsAlive && stun > 0f) Stun.Apply(u, m.Control(stun));
             }
             s_Targets.Clear();
             if (landingMaterial != null) SpellExplosion.Spawn(center, radius, landingMaterial);
@@ -91,7 +93,7 @@ namespace Moba.Abilities
         {
             var parts = new List<string> { $"Leap up to {range:0.#}m: {DamageAt(rank) * modifiers.damageMultiplier:0} {DamageWord(modifiers)} in {landingRadius:0.#}m" };
             if (burnFraction > 0f) parts.Add("and a burn");
-            if (stunSeconds > 0f) parts.Add($"stuns {stunSeconds:0.##}s");
+            if (stunSeconds > 0f) parts.Add($"stuns {modifiers.Control(stunSeconds):0.##}s");
             if (unstoppable) parts.Add("Unstoppable in the air");
             if (bladesSeconds > 0f) parts.Add($"attacks burn for {bladesSeconds:0.#}s");
             return string.Join(" · ", parts);

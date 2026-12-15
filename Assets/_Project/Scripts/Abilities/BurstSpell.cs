@@ -39,7 +39,9 @@ namespace Moba.Abilities
             areaRadius = radius;
         }
 
-        public override SpellTraits Traits => SpellTraits.DelayedArea | SpellTraits.AreaHits;
+        public override SpellTraits Traits => SpellTraits.DelayedArea | SpellTraits.AreaHits
+            | (stunSeconds > 0f || slow > 0f || innerRadius > 0f || ValueAt(silenceByRank, 1) > 0f || ValueAt(blindByRank, 1) > 0f
+                ? SpellTraits.Controls : SpellTraits.None);
 
         public float DamageAt(int rank) =>
             damageByRank is { Length: > 0 } ? damageByRank[Mathf.Clamp(rank - 1, 0, damageByRank.Length - 1)] : 0f;
@@ -70,12 +72,37 @@ namespace Moba.Abilities
             Vector3 dir = context.Point - caster.transform.position;
             dir.y = 0f;
             dir = dir.sqrMagnitude > 0.01f ? dir.normalized : caster.transform.forward;
+            Vector3 point = context.Point;
+            if (m.rigSeconds <= 0f)
+            {
+                // Primed: later, and harder (its damage is in the mod's multiplier).
+                Drop(caster, point, dir, r, damage, m, effects, delay + m.primedDelay);
+                return;
+            }
+            // Rigged: nothing happens until an enemy hero steps on it; then it goes off at once (with Primed, after its
+            // extra delay), and Echo repeats it there.
+            Trap.Rig(caster, name, point, m.rigSeconds, m.damageType, () =>
+            {
+                Drop(caster, point, dir, r, damage, m, effects, m.primedDelay);
+                if (m.echoDelay <= 0f) return;
+                SpellModifiers echo = m;
+                echo.damageMultiplier *= m.echoFraction;
+                Delayed.Run(m.echoDelay, () =>
+                {
+                    if (caster != null && caster.IsAlive && !Stun.IsStunned(caster))
+                        Drop(caster, point, dir, r, damage * m.echoFraction, echo, effects, m.primedDelay);
+                });
+            });
+        }
+
+        // The burst (or the line of them) at `point`, the first one landing after `first` seconds.
+        void Drop(Unit caster, Vector3 point, Vector3 dir, float r, float damage, SpellModifiers m, SpellHitEffects effects, float first)
+        {
             for (int i = 0; i < Mathf.Max(1, count); i++)
             {
                 // A line ends at the target point; each burst lands a little after the one before.
-                Vector3 center = count > 1 ? context.Point - dir * spacing * (count - 1 - i) : context.Point;
-                // Primed: later, and harder (its damage is in the mod's multiplier).
-                float wait = delay + m.primedDelay + i * 0.25f;
+                Vector3 center = count > 1 ? point - dir * spacing * (count - 1 - i) : point;
+                float wait = first + i * 0.25f;
                 SpellLook.Play(SpellLookKind.Burst, m.damageType, caster, center, Vector3.zero, r, wait);
                 SpellHitEffects fx = effects;
                 fx.InnerCenter = center;
@@ -107,14 +134,16 @@ namespace Moba.Abilities
         public override string Describe(int rank, in SpellModifiers m)
         {
             string where = count > 1 ? $"{count} {m.Radius(radius):0.#}m circles in a line" : $"a {m.Radius(radius):0.#}m circle";
-            var parts = new List<string> { $"after {delay + m.primedDelay:0.##}s, {DamageAt(rank) * m.damageMultiplier:0} {DamageWord(m)} in {where}" };
+            string when = m.rigSeconds <= 0f ? $"after {delay + m.primedDelay:0.##}s"
+                : $"a hidden trap for {m.rigSeconds:0}s: when an enemy hero steps on it" + (m.primedDelay > 0f ? $", {m.primedDelay:0.##}s later" : "");
+            var parts = new List<string> { $"{when}, {DamageAt(rank) * m.damageMultiplier:0} {DamageWord(m)} in {where}" };
             if (pull) parts.Add("pulls enemies inside to the centre first");
-            if (stunSeconds > 0f) parts.Add($"stuns for {stunSeconds:0.#}s");
-            if (ValueAt(silenceByRank, rank) > 0f) parts.Add($"silences for {ValueAt(silenceByRank, rank):0.#}s");
-            if (ValueAt(blindByRank, rank) > 0f) parts.Add($"blinds for {ValueAt(blindByRank, rank):0.##}s: their attacks miss");
+            if (stunSeconds > 0f) parts.Add($"stuns for {m.Control(stunSeconds):0.##}s");
+            if (ValueAt(silenceByRank, rank) > 0f) parts.Add($"silences for {m.Control(ValueAt(silenceByRank, rank)):0.##}s");
+            if (ValueAt(blindByRank, rank) > 0f) parts.Add($"blinds for {m.Control(ValueAt(blindByRank, rank)):0.##}s: their attacks miss");
             if (witherSeconds > 0f) parts.Add($"withers for {m.Duration(witherSeconds):0.#}s: {(1f - Wither.HealingTaken) * 100f:0}% less from heals and shields");
-            if (innerRadius > 0f) parts.Add($"stuns for {innerStun:0.#}s within {innerRadius:0.#}m of the centre");
-            if (slow > 0f) parts.Add(innerRadius > 0f ? $"slows the rest {slow * 100f:0}% for {slowSeconds:0.#}s" : $"slows {slow * 100f:0}% for {slowSeconds:0.#}s");
+            if (innerRadius > 0f) parts.Add($"stuns for {m.Control(innerStun):0.##}s within {innerRadius:0.#}m of the centre");
+            if (slow > 0f) parts.Add(innerRadius > 0f ? $"slows the rest {slow * 100f:0}% for {m.Control(slowSeconds):0.##}s" : $"slows {slow * 100f:0}% for {m.Control(slowSeconds):0.##}s");
             if (burnFraction > 0f && m.burnFraction <= 0f) parts.Add("burns");
             if (m.burnFraction > 0f) parts.Add($"burns for {DamageAt(rank) * m.damageMultiplier * m.burnFraction:0} over {m.burnDuration:0.#}s");
             AddTypeEffect(parts, m);

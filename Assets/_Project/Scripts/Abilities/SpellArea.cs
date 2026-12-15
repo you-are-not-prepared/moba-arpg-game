@@ -135,20 +135,20 @@ namespace Moba.Abilities
             return count;
         }
 
-        // The non-damage part of a hit, shared with projectiles.
+        // The non-damage part of a hit, shared with projectiles. Crowd control lasts longer with Binding.
         public static void ApplyEffects(Unit caster, Unit u, in SpellModifiers m, in SpellHitEffects fx, float burnDps = 0f)
         {
             if (burnDps > 0f) Burning.Apply(u, burnDps, m.burnDuration, caster, m.damageType);
             bool inner = fx.InnerRadius > 0f && Flat(u.transform.position - fx.InnerCenter).magnitude - u.radius <= fx.InnerRadius;
-            if (inner) Stun.Apply(u, fx.InnerStun);
-            if (fx.Stun > 0f) Stun.Apply(u, fx.Stun);
+            if (inner) Stun.Apply(u, m.Control(fx.InnerStun));
+            if (fx.Stun > 0f) Stun.Apply(u, m.Control(fx.Stun));
             bool chilled = fx.Chill > 0 && PermafrostPassive.TryChill(caster, u, fx.Chill);
-            if (!inner && !chilled && fx.Slow > 0f && fx.SlowSeconds > 0f) Slow.Apply(u, fx.Slow, fx.SlowSeconds);
-            if (fx.Root > 0f) Root.Apply(u, fx.Root);
+            if (!inner && !chilled && fx.Slow > 0f && fx.SlowSeconds > 0f) Slow.Apply(u, fx.Slow, m.Control(fx.SlowSeconds));
+            if (fx.Root > 0f) Root.Apply(u, m.Control(fx.Root));
             if (fx.Weaken > 0f) Weaken.Apply(u, fx.Weaken, fx.WeakenSeconds);
-            if (fx.Silence > 0f) Silence.Apply(u, fx.Silence);
+            if (fx.Silence > 0f) Silence.Apply(u, m.Control(fx.Silence));
             if (fx.Wither > 0f) Wither.Apply(u, fx.Wither);
-            if (fx.Blind > 0f) Blind.Apply(u, fx.Blind);
+            if (fx.Blind > 0f) Blind.Apply(u, m.Control(fx.Blind));
             if (fx.AfflictTotal > 0f && fx.AfflictSeconds > 0f)
                 Affliction.Apply(u, caster, m.damageType, fx.AfflictTotal * m.damageMultiplier, fx.AfflictSeconds,
                     fx.AfflictKey ?? "spell", Mathf.Max(1, fx.AfflictStacks));

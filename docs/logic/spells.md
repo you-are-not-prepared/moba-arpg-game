@@ -238,7 +238,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    K["Key pressed, even while stunned, hexed,<br/>feared, taunted, silenced or rooted<br/>(CastWhileDisabled; a channel, the cooldown<br/>or no mana still block it)"] --> C["Cleanse the caster: stun, root, slow, taunt,<br/>silence, hex, fear, blind, Chill, tethers,<br/>burns, afflictions, weaken, wither"]
+    K["Key pressed, even while stunned, hexed,<br/>feared, taunted, silenced or rooted<br/>(CastWhileDisabled; a channel, the cooldown<br/>or no mana still block it)"] --> C["Cleanse the caster: stun, root, slow, taunt,<br/>silence, hex, fear, blind, Chill, tethers,<br/>burns, afflictions, weaken, wither, shred"]
     C --> U["Unstoppable 1 s"] --> F["20% faster for 1.5 s"]
 ```
 

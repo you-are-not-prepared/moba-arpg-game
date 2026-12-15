@@ -20,6 +20,9 @@ namespace Moba
 
         public static bool IsLeaping(Unit unit) => unit != null && unit.TryGetComponent(out Leap l) && l.enabled;
 
+        // Its own leap or dash, not a push or pull.
+        public static bool IsDashing(Unit unit) => IsLeaping(unit) && !unit.GetComponent<Leap>()._forced;
+
         public static void Perform(Unit unit, Vector3 to, float duration, float height, Action landed, Func<bool> stop = null)
         {
             if (unit == null || !unit.IsAlive) return;

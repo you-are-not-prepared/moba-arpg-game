@@ -469,10 +469,10 @@ namespace Moba.Abilities
                 if (_p.Damage > 0f) SpellHit.Deal(_p.Caster, u, _p.Damage * distance, _p.Mods, _p.ExplosionRadius > 0f ? center : from);
                 if (!u.IsAlive) continue;
                 if (_p.BurnDps > 0f) Burning.Apply(u, _p.BurnDps, _p.BurnDuration, _p.Caster, _p.DamageType);
-                if (_p.StunDuration > 0f) Stun.Apply(u, _p.StunDuration + (wasMarked ? _p.MarkedStunBonus : 0f));
-                if (_p.Slow > 0f) Slow.Apply(u, _p.Slow, _p.SlowSeconds);
-                if (_p.Root > 0f) Root.Apply(u, _p.Root);
-                if (_p.Hex > 0f) Moba.Hex.Apply(u, _p.Hex);
+                if (_p.StunDuration > 0f) Stun.Apply(u, _p.Mods.Control(_p.StunDuration + (wasMarked ? _p.MarkedStunBonus : 0f)));
+                if (_p.Slow > 0f) Slow.Apply(u, _p.Slow, _p.Mods.Control(_p.SlowSeconds));
+                if (_p.Root > 0f) Root.Apply(u, _p.Mods.Control(_p.Root));
+                if (_p.Hex > 0f) Moba.Hex.Apply(u, _p.Mods.Control(_p.Hex));
                 if (_p.AfflictTotal > 0f && _p.AfflictSeconds > 0f)
                     Affliction.Apply(u, _p.Caster, _p.DamageType, _p.AfflictTotal, _p.AfflictSeconds, _p.AfflictKey, 1, _p.AfflictSpreads);
             }

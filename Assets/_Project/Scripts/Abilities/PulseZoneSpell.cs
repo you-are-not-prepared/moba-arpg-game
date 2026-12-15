@@ -24,7 +24,8 @@ namespace Moba.Abilities
         [Tooltip("Pulse damage arcs to each enemy as lightning (else a plain hit).")] public bool arcs;
         public float[] allyHealByRank = { };
 
-        public override SpellTraits Traits => allyHealByRank is { Length: > 0 } && allyHealByRank[0] > 0f ? SpellTraits.Heals : SpellTraits.None;
+        public override SpellTraits Traits => allyHealByRank is { Length: > 0 } && allyHealByRank[0] > 0f ? SpellTraits.Heals | ControlTrait : ControlTrait;
+        SpellTraits ControlTrait => burstStun > 0f || burstRoot > 0f ? SpellTraits.Controls : SpellTraits.None;
         public bool cleanseAllies;
 
         static readonly List<Unit> s_Units = new();
@@ -44,8 +45,8 @@ namespace Moba.Abilities
             float r = m.Radius(radius);
             float seconds = m.Duration(Duration(context.Rank)) + (context.Slot == AbilityCaster.UltimateSlot ? HeroAscension.DurationBonusOf(caster) : 0f);
             float burst = ByRank(burstDamageByRank, context.Rank) * m.damageMultiplier;
-            float stun = burstStun > 0f ? burstStun + HeroAscension.StunBonusOf(caster) : 0f;
-            float root = burstRoot > 0f ? burstRoot + HeroAscension.StunBonusOf(caster) : 0f;
+            float stun = burstStun > 0f ? m.Control(burstStun + HeroAscension.StunBonusOf(caster)) : 0f;
+            float root = burstRoot > 0f ? m.Control(burstRoot + HeroAscension.StunBonusOf(caster)) : 0f;
 
             if (burst > 0f || stun > 0f || root > 0f)
             {
@@ -122,8 +123,8 @@ namespace Moba.Abilities
             string where = targeting == AbilityTargeting.Instant ? $"within {radius:0.#}m of you" : $"in {radius:0.#}m";
             if (burst > 0f) parts.Add($"{burst:0} {DamageWord(m)} {where}");
             if (burstPush > 0f) parts.Add($"pushes enemies {burstPush:0.#}m away");
-            if (burstStun > 0f) parts.Add(burstPush > 0f ? $"stuns {burstStun:0.##}s where they land" : $"stuns {burstStun:0.##}s");
-            if (burstRoot > 0f) parts.Add($"roots {burstRoot:0.##}s");
+            if (burstStun > 0f) parts.Add(burstPush > 0f ? $"stuns {m.Control(burstStun):0.##}s where they land" : $"stuns {m.Control(burstStun):0.##}s");
+            if (burstRoot > 0f) parts.Add($"roots {m.Control(burstRoot):0.##}s");
             float pulse = ByRank(pulseDamageByRank, rank) * m.damageMultiplier;
             if (pulse > 0f) parts.Add(arcs
                 ? $"then for {Duration(rank):0.#}s it arcs to every enemy inside for {pulse:0} every {interval:0.#}s"
