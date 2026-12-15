@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Moba.Objectives
 {
     // A lantern on Gloamwood's lanes (game#107). At night it lights a circle of `radius` metres: whoever stands in it is
-    // seen from as far as by day (DayNight.SightToward). `hits` attacks by heroes put it out for `darkSeconds`; then it
+    // seen from as far as by day (DayNight.InSight). `hits` attacks by heroes put it out for `darkSeconds`; then it
     // lights itself again. Spells, creeps and towers do nothing to it, and nothing attacks it unless a player orders it.
     //
     // Its health is its state, so clients (and players who rejoin) get it like any unit's: one point per attack it still

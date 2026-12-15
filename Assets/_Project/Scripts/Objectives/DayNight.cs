@@ -87,22 +87,16 @@ namespace Moba.Objectives
         // How far a unit sees right now. Towers, cores and Sentry wards see as far at night as by day.
         public static float SightOf(Unit unit)
         {
-            if (unit.sightRadius <= 0f || unit.IsStructure || !IsNight || unit.GetComponent<SentryWard>() != null) return unit.sightRadius;
+            if (unit.sightRadius <= 0f || unit.IsStructure || unit.fullSightAtNight || !IsNight) return unit.sightRadius;
             return unit.sightRadius * Instance.nightSight;
         }
 
-        // Whether `viewer` sees as far as `distance` toward something standing at `at`.
+        // Whether `viewer` sees as far as `distance` toward something standing at `at`: lantern light shows it from full
+        // distance.
         public static bool InSight(Unit viewer, float distance, Vector3 at)
         {
             if (distance > viewer.sightRadius) return false;
-            return Instance == null || distance <= SightToward(viewer, at);
-        }
-
-        // How far `viewer` sees something standing at `at`: lantern light shows it from full distance.
-        public static float SightToward(Unit viewer, Vector3 at)
-        {
-            float sight = SightOf(viewer);
-            return sight < viewer.sightRadius && Lantern.Lights(at) ? viewer.sightRadius : sight;
+            return Instance == null || distance <= SightOf(viewer) || Lantern.Lights(at);
         }
 
         void Update()
