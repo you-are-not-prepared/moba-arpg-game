@@ -145,7 +145,7 @@ rebuild_scenes() {
 #   build_map tidewater
 build_map() { clearconsole; ev "Moba.EditorTools.GameBuilder.BuildMap(\"$1\"); return \"built $1\";"; errors | head -5; }
 
-# Starts an offline PvE match (in play mode). $1 = map id (classic, zones, delve, breach, tidewater, skyreach), then heroes:
+# Starts an offline PvE match (in play mode). $1 = map id (classic, zones, delve, breach, tidewater, skyreach, frontier), then heroes:
 # the first half play Blue, the rest Red; the first is yours, the others bots. Default: kael against vesh.
 #   play; pve tidewater kael oren ilsa vesh torvald nyx
 pve() {

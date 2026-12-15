@@ -2,7 +2,7 @@
 
 When objectives appear, how each one is taken, and what it gives (game#51).
 
-**Source files:** `Assets/_Project/Scripts/Objectives/ObjectiveSpawner.cs`, `ObjectiveRewards.cs`, `EssenceShard.cs`, `Shrine.cs`, `Juggernaut.cs`, `Reliquary.cs`, `RelicPicks.cs`, `Guardian.cs`, `NeutralAI.cs`, `ObjectiveEvents.cs`, `WindCurrents.cs`; the timers are set in `Assets/_Project/Editor/GameBuilder.Objectives.cs` (`ObjectiveKinds`) and `GameBuilder.Tidewater.cs`
+**Source files:** `Assets/_Project/Scripts/Objectives/ObjectiveSpawner.cs`, `ObjectiveRewards.cs`, `EssenceShard.cs`, `Shrine.cs`, `Juggernaut.cs`, `Reliquary.cs`, `RelicPicks.cs`, `Guardian.cs`, `NeutralAI.cs`, `ObjectiveEvents.cs`, `WindCurrents.cs`, `Outpost.cs`, `Waygate.cs`; the timers are set in `Assets/_Project/Editor/GameBuilder.Objectives.cs` (`ObjectiveKinds`) and `GameBuilder.Tidewater.cs`
 
 Everything here runs on the server (or offline). Game-server clients get the timers, holders and progress from `ObjectiveSpawner` every 0.25 s and only draw them.
 
@@ -12,6 +12,7 @@ Everything here runs on the server (or offline). Game-server clients get the tim
 |---|---|---|---|
 | Essence Shards | 1:00 (10 s warning) | every 1:30 | fixed waves |
 | Shrines | 2:00 | never go away, change hands | normal |
+| Outposts (Frontier) | 2:00 | never go away, change hands | normal |
 | Juggernaut | 4:00 | 5:00 after its ally falls | normal |
 | Reliquary | 5:00 | 6:00 after it's opened | normal |
 | Guardian | 8:00 | 6:00 after it dies | normal |
@@ -70,6 +71,29 @@ flowchart TD
 While a team owns a shrine, every hero on it gets **1 gold and 2 XP per second** (on Zones: the zone's buff instead: Ember +8% damage, Grove +4 health/s, Frost 8% damage reduction, Storm +8% move speed). A held shrine also reveals the area around it (12 m) to its team.
 
 Taking a shrine from the other team takes twice as long, because their hold runs down first.
+
+## Outposts (Frontier)
+
+An outpost is captured exactly like a shrine (same ring, same times) and reveals 12 m, but pays nothing. While a team holds it:
+
+```mermaid
+flowchart TD
+    subgraph Shooting
+        S1["Every 1.1 s: enemies within 6 m,<br/>in sight, not hidden in brush or stealthed"] --> S2{"Still in range:<br/>the last target?"}
+        S2 -- yes --> S4(["42 damage"])
+        S2 -- no --> S3["Closest creep or summon,<br/>else the closest hero"] --> S4
+    end
+    subgraph Travelling
+        T1["Hero in its base clicks<br/>the outpost on the minimap"] --> T2{"Held by its team, not stunned,<br/>channeling or leaping?"}
+        T2 -- no --> TX(["Nothing"])
+        T2 -- yes --> T3{"20 s since the last arrival?"}
+        T3 -- no --> TN(["'You can travel again in N s'"])
+        T3 -- yes --> T4["Stands still for 3 s;<br/>rings show at both ends"]
+        T4 --> T5{"Moved, attacked, cast, stunned,<br/>feared, dead or outpost lost?"}
+        T5 -- yes --> TI(["Interrupted, no cooldown"])
+        T5 -- no --> T6(["At the outpost;<br/>20 s cooldown starts"])
+    end
+```
 
 ## Juggernaut
 
