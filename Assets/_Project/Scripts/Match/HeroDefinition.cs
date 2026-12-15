@@ -82,6 +82,8 @@ namespace Moba
         [Tooltip("Echo: spell hits repeat this share of their damage after echoDelay. 0 = none.")]
         public float echoFraction;
         public float echoDelay = 1.5f;
+        [Tooltip("A passive of the heroes added in content round 2: a component with its own numbers (HeroPassiveKind).")]
+        public HeroPassiveKind passiveKind;
 
         [Header("Ascension")]
         [Tooltip("Choices at levels 6, 11 and 18: the first picks a path, whose ultimate goes into R; then two talents " +
@@ -210,8 +212,26 @@ namespace Moba
                 echo.fraction = echoFraction;
                 echo.delay = echoDelay;
             }
+            AddPassive(hero.gameObject, passiveKind);
             if (ascension != null && ascension.IsComplete) hero.gameObject.AddComponent<HeroAscension>().Init(ascension);
             if (signature != null) caster.SetAbility(0, signature);
+        }
+
+        static void AddPassive(GameObject hero, HeroPassiveKind kind)
+        {
+            switch (kind)
+            {
+                case HeroPassiveKind.IronWill: hero.AddComponent<IronWillPassive>(); break;
+                case HeroPassiveKind.LiveWire: hero.AddComponent<LiveWirePassive>(); break;
+                case HeroPassiveKind.ColdSteel: hero.AddComponent<ColdSteelPassive>(); break;
+                case HeroPassiveKind.Renewal: hero.AddComponent<RenewalPassive>(); break;
+                case HeroPassiveKind.StillMind: hero.AddComponent<StillMindPassive>(); break;
+                case HeroPassiveKind.ColdFront: hero.AddComponent<ColdFrontPassive>(); break;
+                case HeroPassiveKind.SnareMastery: hero.AddComponent<SnareMasteryPassive>(); break;
+                case HeroPassiveKind.Burnout: hero.AddComponent<BurnoutPassive>(); break;
+                case HeroPassiveKind.SteadyAim: hero.AddComponent<SteadyAimPassive>(); break;
+                case HeroPassiveKind.WildShape: hero.AddComponent<WildShapePassive>(); break;
+            }
         }
 
         // "600 HP · 30 damage · 5.5 range · 6.5 speed" from the prefab (passives included), for champion select.

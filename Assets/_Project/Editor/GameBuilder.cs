@@ -91,6 +91,10 @@ namespace Moba.EditorTools
             public List<Floor> Floors = new();
             // Tidewater's lagoon: water cut out of the ground, islets, bridges and sandbars (GameBuilder.Tidewater.cs).
             public Lagoon Lagoon;
+            // Skyreach's floating islands and wind currents (GameBuilder.Skyreach.cs): the only ground there is.
+            public SkyIslands Sky;
+            // Gloamwood's night and lanterns (GameBuilder.Gloamwood.cs).
+            public NightSpec Night;
             public Color WallTop = new(0.5f, 0.48f, 0.43f), WallSide = new(0.38f, 0.36f, 0.33f);
             public List<Strip> Strips = new();
             public List<BrushSpot> Brush = new();
@@ -257,6 +261,9 @@ namespace Moba.EditorTools
             },
             BreachLayout(),
             TidewaterLayout(),
+            SkyreachLayout(),
+            FrontierLayout(),
+            GloamwoodLayout(),
         };
 
         // ---------- Heroes ----------
@@ -284,6 +291,8 @@ namespace Moba.EditorTools
             // Cauterize: share of the hero's burn damage healed back (Oren). 0 = none.
             public float CauterizeFraction;
             public int MarkAttacks;
+            // Round-2 heroes' passives (components with their own numbers).
+            public HeroPassiveKind Passive;
             public bool Melee;
             // Fire, Frost, Nature, Lightning, Physical, Air (see Aff); the highest is the base damage type.
             public float[] Resistances = new float[DamageTypes.Count];
@@ -303,7 +312,17 @@ namespace Moba.EditorTools
 
         static Color Rgb(float r, float g, float b) => new(r, g, b);
 
-        static List<HeroSpec> Heroes() => new()
+        // The first ten (game#47), then the heroes of content round 2 (game#104, GameBuilder.HeroesRound2).
+        static List<HeroSpec> Heroes()
+        {
+            List<HeroSpec> heroes = FirstHeroes();
+            heroes.AddRange(RoundTwoHeroes());
+            heroes.AddRange(RoundTwoWallHeroes());
+            heroes.AddRange(RoundTwoShapeHeroes());
+            return heroes;
+        }
+
+        static List<HeroSpec> FirstHeroes() => new()
         {
             new HeroSpec
             {
@@ -662,6 +681,8 @@ namespace Moba.EditorTools
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             Mats m = CreateMaterials();
             CreateSpellLooks(m);
+            // Before the items: Sentry needs its ward.
+            s_WardPrefab = CreateWardPrefab(m);
             CreateItems(m);
             CreateCreepPrefab("Creep_Melee", m, ranged: false);
             CreateCreepPrefab("Creep_Ranged", m, ranged: true);
@@ -700,6 +721,26 @@ namespace Moba.EditorTools
             Debug.Log($"[GameBuilder] Built {scenePaths.Count} scenes: {string.Join(", ", scenePaths.Select(Path.GetFileNameWithoutExtension))}");
         }
 
+        // Builds one map's scene (a new map, or a change to only that one), and refreshes the catalog and the build
+        // settings. The other scenes and the prefabs stay as they are, so a pull request for a map has no other scene in it.
+        public static void BuildMap(string id)
+        {
+            List<LayoutSpec> specs = Layouts();
+            LayoutSpec spec = specs.First(s => s.Id == id);
+            BuildMapScene(spec);
+
+            var catalog = LoadOrCreate<MapLayoutCatalog>(LayoutCatalogPath);
+            catalog.layouts = specs.Select(Info).ToList();
+            foreach (MapLayoutInfo info in catalog.layouts)
+                info.minimap = AssetDatabase.LoadAssetAtPath<Texture2D>($"{ScenesDir}/{info.sceneName}_Minimap.png");
+            EditorUtility.SetDirty(catalog);
+            EditorBuildSettings.scenes = new[] { FrontendScenePath }.Concat(specs.Select(s => $"{ScenesDir}/{s.SceneName}.unity"))
+                .Where(File.Exists).Select(p => new EditorBuildSettingsScene(p, true)).ToArray();
+            AssetDatabase.SaveAssets();
+            EditorSceneManager.OpenScene(FrontendScenePath);
+            Debug.Log($"[GameBuilder] Built {spec.SceneName}");
+        }
+
         static MapLayoutInfo Info(LayoutSpec spec) => new()
         {
             id = spec.Id,
@@ -714,6 +755,8 @@ namespace Moba.EditorTools
             hasBrush = spec.Brush.Count > 0,
             crackedWalls = spec.Cracked.Count,
             hasTide = spec.Lagoon != null,
+            windCurrents = spec.Sky?.Currents.Count ?? 0,
+            lanterns = spec.Night?.Lanterns.Count ?? 0,
         };
 
         // ---------- Map scenes ----------
@@ -734,8 +777,9 @@ namespace Moba.EditorTools
 
             // --- Map geometry (everything under Map is baked into the NavMesh) ---
             var map = new GameObject("Map");
-            // Tidewater's ground is a mesh with the lagoon cut out (BuildLagoon, inside BuildTerrain).
-            if (spec.Lagoon == null)
+            // Tidewater's ground is a mesh with the lagoon cut out, Skyreach's only its islands (BuildLagoon and BuildSky,
+            // inside BuildTerrain).
+            if (spec.Lagoon == null && spec.Sky == null)
                 Primitive(PrimitiveType.Plane, "Ground", map.transform, Vector3.zero, new Vector3(MapHalfSize / 5f, 1f, MapHalfSize / 5f),
                     Mat($"Ground_{spec.Id}", spec.Ground)).isStatic = true;
             BuildFloors(spec, map.transform);
@@ -775,6 +819,7 @@ namespace Moba.EditorTools
             redCore.protectedBy = redInners.ToArray();
             var cracked = new GameObject("CrackedWalls").transform;
             CreateCrackedWalls(spec, cracked);
+            CreateNight(spec);
 
             // --- Creep spawners: one per lane per team ---
             CreepSpawner playerSpawner = null;
@@ -996,6 +1041,7 @@ namespace Moba.EditorTools
                 def.markAttacks = spec.MarkAttacks;
                 def.echoFraction = spec.EchoFraction;
                 def.cauterizeFraction = spec.CauterizeFraction;
+                def.passiveKind = spec.Passive;
                 def.resistances = spec.Resistances;
                 def.spellColors = spec.SpellColors ?? Colors(spec.Color, spec.Color, Color.white);
                 def.signature = spec.Signature?.Invoke(m);
@@ -1072,6 +1118,29 @@ namespace Moba.EditorTools
 
         // Brann's turret (Deploy Turret): a summon the server spawns at runtime, so a network prefab.
         static Turret s_TurretPrefab;
+        static SentryWard s_WardPrefab;
+
+        // Sentry's ward: a small post with an eye, 2 hits of health, sight 7 m, never auto-targeted.
+        static SentryWard CreateWardPrefab(Mats m)
+        {
+            const float radius = 0.3f, height = 0.9f;
+            GameObject go = UnitRoot("Summon_Ward", radius, height);
+            GameObject post = Visual(PrimitiveType.Cylinder, go.transform, new Vector3(0f, height * 0.4f, 0f),
+                new Vector3(0.18f, height * 0.4f, 0.18f), m.Blue);
+            Visual(PrimitiveType.Sphere, go.transform, new Vector3(0f, height * 0.9f, 0f), Vector3.one * 0.32f, m.Lightning);
+            Unit unit = ConfigureUnit(go, Team.Blue, UnitKind.Summon, health: 2f, radius: radius, barHeight: height + 0.3f);
+            unit.sightRadius = 7f;
+            unit.goldBounty = 10;
+            unit.xpBounty = 0f;
+            unit.ignoredByAutoTarget = true;
+            var colors = go.AddComponent<TeamColors>();
+            colors.blue = m.Blue;
+            colors.red = m.Red;
+            colors.only = new[] { post.GetComponent<Renderer>() };
+            go.AddComponent<SentryWard>().hits = 2;
+            MakeNetworked(go, moving: false);
+            return SavePrefab(go, "Summon_Ward").GetComponent<SentryWard>();
+        }
 
         static Turret CreateTurretPrefab(Mats m)
         {

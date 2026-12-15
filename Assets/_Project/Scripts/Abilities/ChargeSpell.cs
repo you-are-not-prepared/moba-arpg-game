@@ -24,6 +24,8 @@ namespace Moba.Abilities
         [Tooltip("How close (edge to edge) a unit has to be to the caster to be hit.")]
         public float hitRadius = 0.6f;
 
+        public override SpellTraits Traits => SpellTraits.Moves | (stunSeconds > 0f ? SpellTraits.Controls : SpellTraits.None);
+
         void Reset()
         {
             tags = SpellTags.Melee | SpellTags.Movement;
@@ -97,7 +99,7 @@ namespace Moba.Abilities
         {
             if (target == null || !target.IsTargetable) return;
             SpellHit.Deal(caster, target, damage, m, caster.transform.position);
-            if (stun > 0f && target.IsAlive) Stun.Apply(target, stun);
+            if (stun > 0f && target.IsAlive) Stun.Apply(target, m.Control(stun));
         }
 
         public override string StatsText => Describe(1, SpellModifiers.None);
@@ -108,11 +110,11 @@ namespace Moba.Abilities
             if (passThrough)
             {
                 parts.Add($"dash {distance:0.#}m through enemies; each one passed takes {DamageAt(rank) * m.damageMultiplier:0} {DamageWord(m)}");
-                if (stunSeconds > 0f) parts.Add($"and is stunned for {stunSeconds:0.#}s");
+                if (stunSeconds > 0f) parts.Add($"and is stunned for {m.Control(stunSeconds):0.##}s");
             }
             else
             {
-                parts.Add($"charge {distance:0.#}m; the first enemy hero reached takes {DamageAt(rank) * m.damageMultiplier:0} {DamageWord(m)} and is stunned for {stunSeconds:0.#}s");
+                parts.Add($"charge {distance:0.#}m; the first enemy hero reached takes {DamageAt(rank) * m.damageMultiplier:0} {DamageWord(m)} and is stunned for {m.Control(stunSeconds):0.##}s");
                 parts.Add("creeps in the way are pushed aside and take the same damage");
             }
             if (damageReduction > 0f) parts.Add($"{damageReduction * 100f:0}% less damage taken while charging");

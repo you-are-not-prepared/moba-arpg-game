@@ -5,8 +5,8 @@ using UnityEngine;
 namespace Moba.Abilities
 {
     // A support mod, socketed into a spell slot (3 sockets per slot). Purely data: each field adds to the
-    // SpellModifiers of the spell it's socketed with, if the spell suits it (Supports). The 30 shop mods are built in
-    // GameBuilder.Mods.cs (game#49).
+    // SpellModifiers of the spell it's socketed with, if the spell suits it (Supports). The shop mods are built in
+    // GameBuilder.Mods.cs (the first 30, game#49) and GameBuilder.Mods2.cs (content round 2, game#106).
     [CreateAssetMenu(menuName = "MOBA/Mod", fileName = "Mod")]
     public class ModDefinition : InventoryItem
     {
@@ -22,6 +22,12 @@ namespace Moba.Abilities
         [Tooltip("Only spells that deal direct hits (not zones, auras or storm clouds). Mods with on-hit effects or " +
                  "target bonuses need this anyway (NeedsDirectHits).")]
         public bool requiresDirectHits;
+        [Tooltip("The spell must do all of these (AbilityDefinition.Traits): cones, delayed areas, heals.")]
+        public SpellTraits requiredTraits;
+        [Tooltip("The spell must do none of these (Rebound: not on Seeker or Glaive).")]
+        public SpellTraits excludedTraits;
+        [Tooltip("The spell must do at least one of these (Cleansing: heals or shields).")]
+        public SpellTraits anyTraits;
         [Tooltip("Shown in the tooltip: which spells it works with.")]
         public string worksWith;
 
@@ -113,12 +119,90 @@ namespace Moba.Abilities
         public float allyDamageReduction;
         public float allyDamageReductionSeconds = 3f;
 
+        [Header("Mods 31-60 (game#106)")]
+        [Tooltip("Detonate: a projectile's first hit also blasts everything else within detonateRadius for this fraction.")]
+        public float detonateFraction;
+        public float detonateRadius = 2f;
+        [Tooltip("Farshot: up to this much more damage the further the projectile has flown.")]
+        public float farshotBonus;
+        [Tooltip("Epicentre: enemies in the inner epicentreInner of the area take this much more.")]
+        public float epicentreBonus;
+        public float epicentreInner = 0.4f;
+        [Tooltip("Primed: seconds added to a delayed area's warning.")]
+        public float primedDelay;
+        [Tooltip("Aftermath: the ground the area hit slows this much for aftermathSeconds.")]
+        public float aftermathSlow;
+        public float aftermathSeconds = 2f;
+        [Tooltip("Wide Arc: degrees added to cones.")]
+        public float coneAngleBonus;
+        [Tooltip("Follow-through: the next attack within followThroughSeconds deals this fraction of the spell's hit.")]
+        public float followThrough;
+        public float followThroughSeconds = 3f;
+        [Tooltip("Marking: hits on heroes reveal them to your team for this many seconds.")]
+        public float markSeconds;
+        [Tooltip("Culling: a hit leaving an enemy hero below this fraction of its max health kills it.")]
+        public float cullBelow;
+        [Tooltip("Mana Leech: hitting a hero gives back this fraction of your max mana, once per cast.")]
+        public float manaLeech;
+        [Tooltip("Shieldbreaker: 1 = hits deal double damage to shields.")]
+        public float shieldBonus;
+        [Tooltip("Hastening: allies healed, shielded or buffed move this much faster for allyHasteSeconds.")]
+        public float allyHaste;
+        public float allyHasteSeconds = 2f;
+        [Tooltip("Overflow: healing past full becomes a shield, up to this fraction of the heal, for overflowSeconds.")]
+        public float overflow;
+        public float overflowSeconds = 3f;
+
+        [Tooltip("Rebound: at its range a projectile flies back, hitting for this fraction.")]
+        public float reboundFraction;
+        [Tooltip("Guided: projectiles turn toward the nearest enemy ahead, up to this many degrees a second.")]
+        public float guideDegrees;
+        [Tooltip("Relentless: a kill by the spell gives back this share of its cooldown (enemy hero / anything else).")]
+        public float relentlessHero;
+        public float relentlessOther;
+        [Tooltip("Withering: hits wither for this long, leaving witherTaken of heals and shields.")]
+        public float witherSeconds;
+        public float witherTaken = 0.7f;
+        [Tooltip("Contagion: an enemy hit that dies with your damage over time passes it on within this range.")]
+        public float contagionRange;
+        [Tooltip("Nimble: the share of movement speed kept while channelling or holding.")]
+        public float channelMove;
+        [Tooltip("Quickdraw: channels, aims and charges take this much less time.")]
+        public float channelSpeed;
+        [Tooltip("Focused: crowd control can't cancel the channel or hold; focusedReduction less damage taken meanwhile.")]
+        public bool focused;
+        public float focusedReduction;
+
+        [Tooltip("Rigged: the area lies hidden as a trap this long, until an enemy hero steps on it.")]
+        public float rigSeconds;
+        [Tooltip("Pinning: hits on an enemy already slowed root it this long, once per enemy every pinEvery.")]
+        public float pinSeconds;
+        public float pinEvery = 5f;
+        [Tooltip("Exploit: bonus damage to enemies under crowd control (not slows).")]
+        public float exploitBonus;
+        [Tooltip("Binding: the spell's crowd control lasts this much longer.")]
+        public float controlBonus;
+        [Tooltip("Shred: hits take this much of a hero's resistance to the hit's type (0.1 = 10 points), twice at most.")]
+        public float shred;
+        public float shredSeconds = 4f;
+        [Tooltip("Unstoppable while the spell moves the caster, and this long after.")]
+        public float unstoppableAfter;
+        [Tooltip("Return: casting again within this long snaps the caster back.")]
+        public float returnSeconds;
+        [Tooltip("Twin: the spell holds this many charges (cooldownBonus sets how much slower they recharge).")]
+        public int twinCharges;
+        [Tooltip("Cleansing: allies healed or shielded lose slows, roots, Chill and damage over time.")]
+        public bool lightCleanse;
+
         public override string KindLabel => "Mod";
 
         public bool Supports(AbilityDefinition spell)
         {
             if (spell == null) return false;
             if ((spell.tags & requiredTags) != requiredTags || (spell.tags & excludedTags) != 0) return false;
+            if ((spell.Traits & requiredTraits) != requiredTraits || (spell.Traits & excludedTraits) != 0) return false;
+            if (anyTraits != SpellTraits.None && (spell.Traits & anyTraits) == 0) return false;
+            if (twinCharges > 0 && spell.charges > 1) return false;
             if (requiresDamage && !spell.DealsDamage) return false;
             if (requiresPointTarget && spell.targeting != AbilityTargeting.Point) return false;
             if (NeedsDirectHits && !spell.DealsDirectHits) return false;
@@ -129,7 +213,10 @@ namespace Moba.Abilities
         public bool NeedsDirectHits =>
             requiresDirectHits || lowHealthBonus != 0f || highHealthBonus != 0f || heroBonus != 0f || nonHeroBonus != 0f ||
             typeEffectBonus != 0f || noTypeEffect || knockback != 0f || hitSlow > 0f || hitStun > 0f || hitWeaken > 0f ||
-            bleedFraction > 0f || lifesteal > 0f || sweepFraction > 0f;
+            bleedFraction > 0f || lifesteal > 0f || sweepFraction > 0f || detonateFraction > 0f || farshotBonus > 0f ||
+            epicentreBonus > 0f || aftermathSlow > 0f || followThrough > 0f || markSeconds > 0f || cullBelow > 0f ||
+            manaLeech > 0f || shieldBonus > 0f || relentlessHero > 0f || relentlessOther > 0f || witherSeconds > 0f ||
+            contagionRange > 0f || pinSeconds > 0f || exploitBonus > 0f || shred > 0f;
 
         public void Apply(ref SpellModifiers m)
         {
@@ -224,6 +311,74 @@ namespace Moba.Abilities
                 m.allyDamageReduction += allyDamageReduction;
                 m.allyDamageReductionSeconds = Mathf.Max(m.allyDamageReductionSeconds, allyDamageReductionSeconds);
             }
+
+            if (detonateFraction > 0f)
+            {
+                m.detonateFraction += detonateFraction;
+                m.detonateRadius = Mathf.Max(m.detonateRadius, detonateRadius);
+            }
+            m.farshotBonus += farshotBonus;
+            if (epicentreBonus > 0f)
+            {
+                m.epicentreBonus += epicentreBonus;
+                m.epicentreInner = Mathf.Max(m.epicentreInner, epicentreInner);
+            }
+            m.primedDelay += primedDelay;
+            if (aftermathSlow > 0f)
+            {
+                m.aftermathSlow = Mathf.Max(m.aftermathSlow, aftermathSlow);
+                m.aftermathSeconds = Mathf.Max(m.aftermathSeconds, aftermathSeconds);
+            }
+            m.coneAngleBonus += coneAngleBonus;
+            if (followThrough > 0f)
+            {
+                m.followThrough += followThrough;
+                m.followThroughSeconds = Mathf.Max(m.followThroughSeconds, followThroughSeconds);
+            }
+            m.markSeconds = Mathf.Max(m.markSeconds, markSeconds);
+            m.cullBelow = Mathf.Max(m.cullBelow, cullBelow);
+            m.manaLeech += manaLeech;
+            m.shieldBonus += shieldBonus;
+            if (allyHaste > 0f)
+            {
+                m.allyHaste += allyHaste;
+                m.allyHasteSeconds = Mathf.Max(m.allyHasteSeconds, allyHasteSeconds);
+            }
+            if (overflow > 0f)
+            {
+                m.overflow += overflow;
+                m.overflowSeconds = Mathf.Max(m.overflowSeconds, overflowSeconds);
+            }
+            m.reboundFraction = Mathf.Max(m.reboundFraction, reboundFraction);
+            m.guideDegrees = Mathf.Max(m.guideDegrees, guideDegrees);
+            m.relentlessHero = Mathf.Max(m.relentlessHero, relentlessHero);
+            m.relentlessOther = Mathf.Max(m.relentlessOther, relentlessOther);
+            if (witherSeconds > 0f)
+            {
+                m.witherSeconds = Mathf.Max(m.witherSeconds, witherSeconds);
+                m.witherTaken = m.witherTaken > 0f ? Mathf.Min(m.witherTaken, witherTaken) : witherTaken;
+            }
+            m.contagionRange = Mathf.Max(m.contagionRange, contagionRange);
+            m.channelMove = Mathf.Max(m.channelMove, channelMove);
+            m.channelSpeed += channelSpeed;
+            m.focused |= focused;
+            m.focusedReduction = Mathf.Max(m.focusedReduction, focusedReduction);
+            m.rigSeconds = Mathf.Max(m.rigSeconds, rigSeconds);
+            if (pinSeconds > 0f)
+            {
+                m.pinSeconds = Mathf.Max(m.pinSeconds, pinSeconds);
+                m.pinEvery = Mathf.Max(m.pinEvery, pinEvery);
+            }
+            m.exploitBonus += exploitBonus;
+            m.controlBonus += controlBonus;
+            if (shred > 0f)
+            {
+                m.shred = Mathf.Max(m.shred, shred);
+                m.shredSeconds = Mathf.Max(m.shredSeconds, shredSeconds);
+            }
+            m.unstoppableAfter = Mathf.Max(m.unstoppableAfter, unstoppableAfter);
+            m.returnSeconds = Mathf.Max(m.returnSeconds, returnSeconds);
+            m.lightCleanse |= lightCleanse;
         }
 
         // Every effect field back to "does nothing" (GameBuilder sets only what a mod uses).
@@ -234,6 +389,9 @@ namespace Moba.Abilities
             requiresDamage = false;
             requiresPointTarget = false;
             requiresDirectHits = false;
+            requiredTraits = SpellTraits.None;
+            excludedTraits = SpellTraits.None;
+            anyTraits = SpellTraits.None;
             worksWith = "";
             extraProjectiles = 0;
             forkCount = 0;
@@ -275,6 +433,32 @@ namespace Moba.Abilities
             durationBonus = healBonus = 0f;
             allyDamageReduction = 0f;
             allyDamageReductionSeconds = 3f;
+            detonateFraction = 0f;
+            detonateRadius = 2f;
+            farshotBonus = 0f;
+            epicentreBonus = 0f;
+            epicentreInner = 0.4f;
+            primedDelay = 0f;
+            aftermathSlow = 0f;
+            aftermathSeconds = 2f;
+            coneAngleBonus = 0f;
+            followThrough = 0f;
+            followThroughSeconds = 3f;
+            markSeconds = cullBelow = manaLeech = shieldBonus = 0f;
+            allyHaste = 0f;
+            allyHasteSeconds = 2f;
+            overflow = 0f;
+            overflowSeconds = 3f;
+            reboundFraction = guideDegrees = relentlessHero = relentlessOther = 0f;
+            witherSeconds = 0f;
+            witherTaken = 0.7f;
+            contagionRange = channelMove = channelSpeed = focusedReduction = 0f;
+            focused = false;
+            rigSeconds = pinSeconds = exploitBonus = controlBonus = shred = unstoppableAfter = returnSeconds = 0f;
+            pinEvery = 5f;
+            shredSeconds = 4f;
+            twinCharges = 0;
+            lightCleanse = false;
         }
 
         static string Pct(float fraction) => $"{fraction * 100f:0}%";
@@ -320,6 +504,36 @@ namespace Moba.Abilities
                 if (durationBonus > 0f) parts.Add($"Lasts {Pct(durationBonus)} longer");
                 if (healBonus > 0f) parts.Add($"Heals and shields {Pct(healBonus)} stronger");
                 if (allyDamageReduction > 0f) parts.Add($"Allies you heal or shield take {Pct(allyDamageReduction)} less damage for {allyDamageReductionSeconds:0.#}s");
+                if (detonateFraction > 0f) parts.Add($"A projectile's first hit also blasts everything else within {detonateRadius:0.#}m for {Pct(detonateFraction)} (not with Pierce)");
+                if (farshotBonus > 0f) parts.Add($"Up to {More(farshotBonus)} the further the projectile has flown (full at its range)");
+                if (epicentreBonus > 0f) parts.Add($"{More(epicentreBonus)} to enemies in the inner {Pct(epicentreInner)} of the area");
+                if (primedDelay > 0f) parts.Add($"Lands {primedDelay:0.#}s later");
+                if (aftermathSlow > 0f) parts.Add($"The ground it hit slows enemies {Pct(aftermathSlow)} for {aftermathSeconds:0.#}s");
+                if (coneAngleBonus > 0f) parts.Add($"Cones {coneAngleBonus:0}° wider");
+                if (followThrough > 0f) parts.Add($"Your next attack within {followThroughSeconds:0.#}s deals {Pct(followThrough)} of the spell's hit as bonus damage of its type");
+                if (markSeconds > 0f) parts.Add($"Hits on heroes reveal them to your team for {markSeconds:0.#}s");
+                if (cullBelow > 0f) parts.Add($"A hit that leaves an enemy hero below {Pct(cullBelow)} health kills it");
+                if (manaLeech > 0f) parts.Add($"Hitting a hero gives back {Pct(manaLeech)} of your max mana (once per cast)");
+                if (shieldBonus > 0f) parts.Add(Mathf.Approximately(shieldBonus, 1f) ? "Hits deal double damage to shields" : $"Hits deal {Pct(shieldBonus)} more damage to shields");
+                if (allyHaste > 0f) parts.Add($"Allies you heal, shield or buff move {Pct(allyHaste)} faster for {allyHasteSeconds:0.#}s");
+                if (overflow > 0f) parts.Add($"Healing past full health becomes a shield (up to {Pct(overflow)} of the heal) for {overflowSeconds:0.#}s");
+                if (reboundFraction > 0f) parts.Add($"At the end of its range a projectile flies back to you, hitting for {Pct(reboundFraction)} on the way");
+                if (guideDegrees > 0f) parts.Add($"Projectiles curve toward the nearest enemy in front of them (up to {guideDegrees:0}° a second)");
+                if (relentlessHero > 0f) parts.Add($"If the spell kills an enemy hero, {Pct(relentlessHero)} of its cooldown comes back ({Pct(relentlessOther)} for anything else)");
+                if (witherSeconds > 0f) parts.Add($"Hits wither for {witherSeconds:0.#}s: {Pct(1f - witherTaken)} less from heals and shields");
+                if (contagionRange > 0f) parts.Add($"An enemy that dies with your damage over time on it passes the rest to the nearest enemy within {contagionRange:0.#}m");
+                if (channelMove > 0f) parts.Add($"You can move at {Pct(channelMove)} speed while channelling or holding");
+                if (channelSpeed > 0f) parts.Add($"Channels, aims and charges {Pct(channelSpeed)} faster");
+                if (focused) parts.Add($"Crowd control can't cancel the channel or hold, and you take {Pct(focusedReduction)} less damage meanwhile");
+                if (rigSeconds > 0f) parts.Add($"The area lies hidden as a trap for {rigSeconds:0}s and goes off when an enemy hero steps on it (one per spell)");
+                if (pinSeconds > 0f) parts.Add($"Hits on an enemy that is already slowed root it for {pinSeconds:0.##}s (once per enemy every {pinEvery:0.#}s)");
+                if (exploitBonus > 0f) parts.Add($"{Pct(exploitBonus)} more damage to enemies under crowd control (not just slowed)");
+                if (controlBonus > 0f) parts.Add($"The spell's crowd control lasts {Pct(controlBonus)} longer");
+                if (shred > 0f) parts.Add($"Hits take {shred * 100f:0} off a hero's resistance to their damage type for {shredSeconds:0.#}s (twice at most)");
+                if (unstoppableAfter > 0f) parts.Add($"You are Unstoppable while the spell moves you, and for {unstoppableAfter:0.#}s after");
+                if (returnSeconds > 0f) parts.Add($"Cast again within {returnSeconds:0.#}s to snap back to where you cast it");
+                if (twinCharges > 0) parts.Add($"The spell holds {twinCharges} charges, each recharging on its own");
+                if (lightCleanse) parts.Add("Your heals and shields also remove slows, roots, Chill and damage over time");
                 string text = string.Join(" · ", parts);
                 return string.IsNullOrEmpty(worksWith) ? text : $"{text} · Works with {worksWith}";
             }

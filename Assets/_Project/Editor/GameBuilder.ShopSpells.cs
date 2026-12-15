@@ -25,10 +25,13 @@ namespace Moba.EditorTools
             {
                 // Ranged
                 Bolt(m), Lance(m), Eruption(), Blight(m), Miasma(m), Snare(m), Vortex(), Hook(m),
+                Seeker(m), Glaive(m), Barrage(m), Surge(), Wither(), NullField(), Hex(m), Leash(m),
                 // Melee
                 Rend(), Sunder(), Charge(), Challenge(), Shadowstep(), Riposte(), DrainStrike(),
+                LeapSlam(), Whirl(), Latch(m), Reap(), SpikedGuard(), Dread(),
                 // Any range
                 MendingWave(m), Ward(), Rally(), Empower(), Vanish(),
+                Blink(), Purify(), Lifeline(), SoulLink(), Sentry(), BlindingFlash(),
             };
         }
 
@@ -80,6 +83,10 @@ namespace Moba.EditorTools
             spell.afflictSpreads = false;
             spell.pullToCaster = false;
             spell.allyHealByRank = new[] { 0f };
+            spell.homingLoseRange = 0f;
+            spell.returns = false;
+            spell.heroesOnly = false;
+            spell.hexByRank = new[] { 0f };
             spell.boltMaterial = null;
             spell.projectileMaterial = m.Fire;
             spell.explosionMaterial = m.Explosion;
@@ -102,6 +109,9 @@ namespace Moba.EditorTools
             spell.innerRadius = 0f;
             spell.innerStun = 1f;
             spell.pull = false;
+            spell.silenceByRank = new[] { 0f };
+            spell.witherSeconds = 0f;
+            spell.blindByRank = new[] { 0f };
             return spell;
         }
 
@@ -124,6 +134,11 @@ namespace Moba.EditorTools
             spell.afflictByRank = new[] { 0f };
             spell.afflictSeconds = 4f;
             spell.afflictStacks = 1;
+            spell.slow = 0f;
+            spell.slowSeconds = 1.5f;
+            spell.rootSeconds = 0f;
+            spell.resetOnHeroKill = false;
+            spell.killRefund = 0f;
             return spell;
         }
 

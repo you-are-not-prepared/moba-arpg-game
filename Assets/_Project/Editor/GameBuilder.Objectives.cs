@@ -45,6 +45,12 @@ namespace Moba.EditorTools
             ["shrine_grove"] = ShrineKind("Grove Shrine", "Neutral_Shrine_Grove"),
             ["shrine_frost"] = ShrineKind("Frost Shrine", "Neutral_Shrine_Frost"),
             ["shrine_storm"] = ShrineKind("Storm Shrine", "Neutral_Shrine_Storm"),
+            // Frontier's forts: like Shrines they open at 2:00 and only change hands.
+            ["outpost"] = new ObjectiveKind
+            {
+                Name = "Outpost", Prefab = "Neutral_Outpost", First = 120f, Respawn = 300f, Group = "Outposts",
+                SpawnBanner = "The Outposts are open", Marker = true,
+            },
             ["juggernaut"] = new ObjectiveKind { Name = "Juggernaut", Prefab = "Neutral_Juggernaut", First = 240f, Respawn = 300f },
             ["reliquary"] = new ObjectiveKind { Name = "Reliquary", Prefab = "Neutral_Reliquary", First = 300f, Respawn = 360f, Marker = true },
             ["guardian"] = new ObjectiveKind { Name = "Guardian", Prefab = "Neutral_Guardian", First = 480f, Respawn = 360f },
@@ -116,6 +122,7 @@ namespace Moba.EditorTools
             CreateShrine(m, stone, "Neutral_Shrine", new Color(0.95f, 0.76f, 0.3f), null);
             foreach ((string id, Color color, TimedBuff.Stats buff) in ZoneShrines)
                 CreateShrine(m, stone, $"Neutral_Shrine_{id}", color, buff);
+            CreateOutpost();
             CreateEssenceShard();
             CreateCampMonster(m);
         }
@@ -339,6 +346,17 @@ namespace Moba.EditorTools
                         position = o.Position,
                         firstSpawn = TideFirstLow, respawn = TidePeriod, lifetime = TideLowSeconds + TideReturnSeconds,
                         group = kind.Group, spawnBanner = "Low tide: Essence Shards have washed up", warnSeconds = 0f,
+                        marker = kind.Marker, fixedWaves = true,
+                    };
+                // Gloamwood: shards at each nightfall (the night has its own warning), there until the next one.
+                if (o.Kind == "shard" && spec.Night != null)
+                    return new ObjectiveSpawner.Spot
+                    {
+                        id = o.Kind, displayName = kind.Name,
+                        prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{PrefabsDir}/{kind.Prefab}.prefab"),
+                        position = o.Position,
+                        firstSpawn = DaySeconds, respawn = DaySeconds + NightSeconds,
+                        group = kind.Group, spawnBanner = "Night falls: Essence Shards have appeared", warnSeconds = 0f,
                         marker = kind.Marker, fixedWaves = true,
                     };
                 return new ObjectiveSpawner.Spot

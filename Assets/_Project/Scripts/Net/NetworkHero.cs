@@ -64,6 +64,13 @@ namespace Moba.Net
         readonly NetworkVariable<byte> _cheatToggles = new();
         // Charges ready per slot, 2 bits each (spells with charges: Gale Step).
         readonly NetworkVariable<byte> _charges = new();
+        // Hero-specific state, a bit each: bits 0-3 a recast window open per slot (Storm Hammer, Frostcut), then
+        // whatever HeroStateBits adds (forms, burn out, drawing).
+        readonly NetworkVariable<ushort> _heroBits = new();
+        IHeroState _heroState;
+        // The hero's passive with client-visible state (added with the kit, so looked up until found; TryGetComponent
+        // doesn't allocate).
+        IHeroState HeroState => _heroState ?? (_hero != null && _hero.TryGetComponent(out _heroState) ? _heroState : null);
         NetworkList<short> _kit;
         // Per slot: the server time the cooldown ends (0 = ready), then its full length.
         NetworkList<float> _cooldowns;
@@ -136,6 +143,7 @@ namespace Moba.Net
                 for (int i = 0; i < AbilityCaster.SlotCount * 2; i++) _cooldowns.Add(0f);
                 _progression.BountyEarned += SendBounty;
                 _hero.Respawned += TeleportOnClients;
+                Objectives.Waygate.Noticed += SendWaygateNotice;
                 PushState();
                 return;
             }
@@ -194,6 +202,7 @@ namespace Moba.Net
             {
                 _progression.BountyEarned -= SendBounty;
                 _hero.Respawned -= TeleportOnClients;
+                Objectives.Waygate.Noticed -= SendWaygateNotice;
             }
             GameManager game = GameManager.Instance;
             if (game != null) game.heroes.Remove(_hero);
@@ -204,6 +213,12 @@ namespace Moba.Net
         void TeleportOnClients()
         {
             if (_netTransform != null) _netTransform.Teleport(transform.position, transform.rotation, transform.localScale);
+        }
+
+        // The same for a Waygate's travel (Frontier).
+        public void JumpOnClients()
+        {
+            if (IsServer) TeleportOnClients();
         }
 
         // Server: the gold and XP pop-ups, for the player who earned them.
@@ -261,6 +276,10 @@ namespace Moba.Net
                 if (_cooldowns[s * 2 + 1] != slot.cooldownTotal) _cooldowns[s * 2 + 1] = slot.cooldownTotal;
             }
             if (_charges.Value != charges) _charges.Value = (byte)charges;
+            int bits = HeroStateBits.Read(HeroState);
+            for (int s = 0; s < AbilityCaster.SlotCount; s++)
+                if (_caster.HasRecast(s)) bits |= 1 << s;
+            if (_heroBits.Value != bits) _heroBits.Value = (ushort)bits;
             WriteKit(KitSkillPoints, (short)_caster.SkillPoints);
             Objectives.RelicPicks picks = Objectives.RelicPicks.Find(this, ref _relicPicks, ref _relicPicksSeen);
             Abilities.ModDefinition[] offer = picks != null ? picks.Current : null;
@@ -314,7 +333,9 @@ namespace Moba.Net
                     float end = _cooldowns[s * 2];
                     _caster.SetCooldownFromServer(s, end > 0f ? Mathf.Max(0f, end - now) : 0f, _cooldowns[s * 2 + 1]);
                     _caster.SetChargesFromServer(s, (_charges.Value >> (s * 2)) & 3);
+                    _caster.SetRecastFromServer(s, (_heroBits.Value & (1 << s)) != 0);
                 }
+            HeroStateBits.Write(HeroState, _heroBits.Value);
 
             if (_kit.Count == KitSize && Time.unscaledTime >= _predictUntil) ApplyKit();
 
@@ -387,6 +408,7 @@ namespace Moba.Net
             AttackMoveServerRpc(point, hasTarget, r);
         }
         public void SendStop() => StopServerRpc();
+        public void SendAim(Vector3 point) => AimServerRpc(point);
 
         public void SendCast(int slot, Vector3 point, Unit target)
         {
@@ -414,7 +436,24 @@ namespace Moba.Net
         public void SendAscend(int tier, int option) => AscendServerRpc((byte)tier, (byte)option);
 
         public void SendCheat(CheatAction cheat) => CheatServerRpc((byte)cheat);
+        public void SendTravel(int spot) => TravelServerRpc((byte)spot);
         public void SendRelicPick(int option) => RelicPickServerRpc((byte)option);
+
+        // Frontier: travel to an outpost from base. The server checks everything (Waygate.TryTravel).
+        [ServerRpc]
+        void TravelServerRpc(byte spot) => Objectives.Waygate.TryTravel(_hero, spot);
+
+        // How it went, for the player whose hero it is.
+        void SendWaygateNotice(Unit unit, Objectives.WaygateNotice notice, float value)
+        {
+            if (unit != _hero.Unit || OwnerClientId == NetworkManager.ServerClientId) return;
+            var target = new ClientRpcParams { Send = new ClientRpcSendParams { TargetClientIds = new[] { OwnerClientId } } };
+            WaygateClientRpc((byte)notice, value, target);
+        }
+
+        [ClientRpc]
+        void WaygateClientRpc(byte notice, float value, ClientRpcParams target = default) =>
+            Objectives.Waygate.Raise(_hero.Unit, (Objectives.WaygateNotice)notice, value);
 
         // The Reliquary's mod pick (game#51).
         [ServerRpc]
@@ -444,6 +483,20 @@ namespace Moba.Net
 
         [ServerRpc]
         void StopServerRpc() => _hero.Stop();
+
+        // An aimed channel's aim (Barrage); frequent, so a lost one doesn't matter.
+        [ServerRpc(Delivery = RpcDelivery.Unreliable)]
+        void AimServerRpc(Vector3 point)
+        {
+            // From the network: only finite points, at most MaxAimDistance from the hero.
+            if (!float.IsFinite(point.x) || !float.IsFinite(point.y) || !float.IsFinite(point.z)) return;
+            Vector3 offset = point - transform.position;
+            offset.y = 0f;
+            if (offset.magnitude > MaxAimDistance) point = transform.position + offset.normalized * MaxAimDistance;
+            _caster.SetAim(point);
+        }
+
+        const float MaxAimDistance = 60f;
 
         // Walks into range first if needed; the spell's own checks (target, mana, cooldown) apply.
         [ServerRpc]

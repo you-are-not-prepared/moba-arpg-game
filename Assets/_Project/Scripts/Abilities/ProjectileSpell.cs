@@ -48,6 +48,24 @@ namespace Moba.Abilities
         [Tooltip("Per rank: allied heroes the projectile passes are healed this much (0 = none).")]
         public float[] allyHealByRank = { 0f };
 
+        // Hex deals none: it takes no damage mods.
+        public override bool DealsDamage => baseDamage > 0f || damagePerRank > 0f || ValueAt(afflictByRank, 1) > 0f;
+
+        public override SpellTraits Traits =>
+            (ValueAt(allyHealByRank, 1) > 0f ? SpellTraits.Heals : SpellTraits.None)
+            | (homingLoseRange > 0f ? SpellTraits.Homes : SpellTraits.None)
+            | (returns ? SpellTraits.Returns : SpellTraits.None)
+            | (ValueAt(afflictByRank, 1) > 0f ? SpellTraits.DamageOverTime : SpellTraits.None)
+            | (stunDuration > 0f || slow > 0f || ValueAt(rootByRank, 1) > 0f || ValueAt(hexByRank, 1) > 0f ? SpellTraits.Controls : SpellTraits.None);
+        [Tooltip("Seeker (Unit targeting): follows the target, hitting only it; lost past this distance from it (0 = off).")]
+        public float homingLoseRange;
+        [Tooltip("Glaive: flies back to the caster from its full distance, hitting everything again.")]
+        public bool returns;
+        [Tooltip("Hex, Leash: only enemy heroes are hit; creeps are passed through.")]
+        public bool heroesOnly;
+        [Tooltip("Hex: seconds the hero hit is hexed, by rank.")]
+        public float[] hexByRank = { 0f };
+
         [Header("Projectile")]
         public float projectileSpeed = 18f;
         public float maxDistance = 14f;
@@ -82,9 +100,11 @@ namespace Moba.Abilities
             dir.y = 0f;
             dir = dir.sqrMagnitude > 0.001f ? dir.normalized : caster.transform.forward;
 
+            System.Action<Unit> onHit = DirectHitCallback(context);
+            Unit target = context.Target;
             if (windup <= 0f)
             {
-                Fire(caster, m, rank, dir);
+                Fire(caster, m, rank, dir, onHit, context.Target);
                 return;
             }
             // Wind-up: the path flashes, then it fires unless the caster was stunned or died meanwhile.
@@ -92,16 +112,20 @@ namespace Moba.Abilities
             SpellLook.Play(SpellLookKind.Line, m.damageType, caster, caster.transform.position, dir * MaxDistance(m), 0.25f, 0f);
             Delayed.Run(windup, () =>
             {
-                if (caster != null && caster.IsAlive && !Stun.IsStunned(caster)) Fire(caster, m, rank, dir);
+                if (caster != null && caster.IsAlive && !Stun.IsStunned(caster)) Fire(caster, m, rank, dir, onHit, target);
             });
         }
 
-        void Fire(Unit caster, SpellModifiers m, int rank, Vector3 dir)
+        // A spell's own reaction to what this cast's projectiles hit (Storm Hammer's recast), or null.
+        protected virtual System.Action<Unit> DirectHitCallback(in AbilityCastContext context) => null;
+
+        protected void Fire(Unit caster, SpellModifiers m, int rank, Vector3 dir, System.Action<Unit> onHit, Unit target = null)
         {
             float damage = DamageAt(rank) * m.damageMultiplier;
             var payload = new SpellProjectile.Payload
             {
                 Caster = caster,
+                OnDirectHit = onHit,
                 Team = caster.team,
                 Damage = damage,
                 DamageType = m.damageType,
@@ -137,6 +161,11 @@ namespace Moba.Abilities
                 AllyHeal = m.Heal(ValueAt(allyHealByRank, rank)),
                 TypeEffects = m.typeEffects,
                 Mods = m,
+                Homing = homingLoseRange > 0f ? target : null,
+                HomingLoseRange = homingLoseRange,
+                Returns = returns,
+                HeroesOnly = heroesOnly,
+                Hex = ValueAt(hexByRank, rank),
             };
 
             if (caster.TryGetComponent(out StaticCharge charge) && charge.NextIsCharged)
@@ -161,27 +190,30 @@ namespace Moba.Abilities
         public override string Describe(int rank, in SpellModifiers m)
         {
             float damage = DamageAt(rank) * m.damageMultiplier;
-            var parts = new List<string>
-            {
-                explosionRadius > 0f
+            var parts = new List<string>();
+            if (damage > 0f)
+                parts.Add(explosionRadius > 0f
                     ? $"{damage:0} {DamageWord(m)} in a {explosionRadius:0.#}m explosion"
-                    : $"{damage:0} {DamageWord(m)}",
-            };
+                    : $"{damage:0} {DamageWord(m)}");
+            if (homingLoseRange > 0f) parts.Add($"follows the target until it hits (lost past {homingLoseRange:0}m or out of sight)");
+            if (returns) parts.Add("comes back to you, hitting everything again");
+            if (heroesOnly) parts.Add("passes through creeps to the first enemy hero");
+            if (ValueAt(hexByRank, rank) > 0f) parts.Add($"hexes for {m.Control(ValueAt(hexByRank, rank)):0.##}s: no attacks or spells, {Moba.Hex.Slow * 100f:0}% slower");
             int count = 1 + Mathf.Max(0, m.extraProjectiles);
             if (count > 1) parts.Add($"{count} projectiles");
             if (pierce || m.pierce) parts.Add("pierces");
             if (m.chainJumps > 0) parts.Add($"the first hit jumps to {m.chainJumps} more {(m.chainJumps == 1 ? "enemy" : "enemies")} for {m.chainFraction * 100f:0}%");
             if (m.projectileSpeedBonus != 0f) parts.Add($"{m.projectileSpeedBonus * 100f:+0;-0}% projectile speed");
             if (m.projectileRangeBonus != 0f) parts.Add($"flies {MaxDistance(m):0.#}m");
-            if (stunDuration > 0f) parts.Add($"stuns for {stunDuration:0.#}s" + (markedStunBonus > 0f ? $" ({stunDuration + markedStunBonus:0.#}s on a marked hero)" : ""));
-            if (slow > 0f) parts.Add($"slows {slow * 100f:0}% for {slowSeconds:0.#}s");
+            if (stunDuration > 0f) parts.Add($"stuns for {m.Control(stunDuration):0.##}s" + (markedStunBonus > 0f ? $" ({m.Control(stunDuration + markedStunBonus):0.##}s on a marked hero)" : ""));
+            if (slow > 0f) parts.Add($"slows {slow * 100f:0}% for {m.Control(slowSeconds):0.##}s");
             if (chainJumps > 0) parts.Add($"jumps to {chainJumps} more {(chainJumps == 1 ? "enemy" : "enemies")} for {chainFraction * 100f:0}%");
             if (cooldownRefund > 0f) parts.Add($"a hit shortens your other cooldowns by {cooldownRefund:0.#}s");
             if (m.forkCount > 0) parts.Add(m.forkCount == 1 ? "forks once" : $"forks {m.forkCount} times");
             if (m.burnFraction > 0f) parts.Add($"burns for {damage * m.burnFraction:0} over {m.burnDuration:0.#}s");
             if (windup > 0f) parts.Add($"{windup:0.##}s wind-up");
             if (distanceBonus > 0f) parts.Add($"up to +{distanceBonus * 100f:0}% damage at full range ({maxDistance:0.#}m)");
-            if (ValueAt(rootByRank, rank) > 0f) parts.Add($"roots for {ValueAt(rootByRank, rank):0.##}s");
+            if (ValueAt(rootByRank, rank) > 0f) parts.Add($"roots for {m.Control(ValueAt(rootByRank, rank)):0.##}s");
             if (ValueAt(afflictByRank, rank) > 0f)
                 parts.Add($"then {m.Duration(ValueAt(afflictByRank, rank) * m.damageMultiplier):0} over {m.Duration(afflictSeconds):0.#}s"
                           + (afflictSpreads ? ", jumping to a nearby enemy if the target dies" : ""));

@@ -48,3 +48,4 @@ MonoBehaviour:
   manaCostByRank:
   - 80
   charges: 0
+  cooldownHook: 

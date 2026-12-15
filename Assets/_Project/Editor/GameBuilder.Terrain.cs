@@ -419,7 +419,7 @@ namespace Moba.EditorTools
             if (spec.Brush.Count == 0) return null;
             var root = new GameObject("Brush").transform;
             Material light = Mat($"Brush_{spec.Id}", spec.BrushColor);
-            Material floor = Mat($"BrushFloor_{spec.Id}", spec.BrushColor * 0.55f);
+            Material floor = Mat($"BrushFloor_{spec.Id}", spec.BrushColor * (spec.Sky != null ? 0.85f : 0.55f));
             var rng = new System.Random(spec.Id.Aggregate(31, (h, c) => unchecked(h * 17 + c)) & 0x7fffffff);
             float Range(float a, float b) => a + (float)rng.NextDouble() * (b - a);
             for (int n = 0; n < spec.Brush.Count; n++)
@@ -427,6 +427,17 @@ namespace Moba.EditorTools
                 BrushSpot spot = spec.Brush[n];
                 var builder = new MeshBuilder();
                 int blades = Mathf.RoundToInt(Mathf.PI * spot.Radius * spot.Radius * 4f);
+                if (spec.Sky != null)
+                {
+                    // Skyreach: a low bank of cloud instead of grass.
+                    for (int i = 0; i < blades / 3; i++)
+                    {
+                        float r = spot.Radius * Mathf.Sqrt((float)rng.NextDouble()) * 0.85f, a = Range(0f, Mathf.PI * 2f);
+                        Blob(builder, new Vector3(Mathf.Cos(a) * r, Range(0.15f, 0.7f), Mathf.Sin(a) * r),
+                            new Vector3(Range(0.4f, 0.7f), Range(0.25f, 0.4f), Range(0.4f, 0.7f)), a, 0.12f, rng);
+                    }
+                    blades = 0;
+                }
                 for (int i = 0; i < blades; i++)
                 {
                     float r = spot.Radius * Mathf.Sqrt((float)rng.NextDouble()) * 0.95f;
@@ -583,6 +594,7 @@ namespace Moba.EditorTools
                 foreach (Decor d in spec.Decor)
                     if (Vector3.Distance(Flat(p), Flat(d.Center)) <= d.Radius) c = d.Color;
                 if (LagoonColor(spec, p, out Color lagoon)) c = lagoon;
+                if (SkyColor(spec, p, out Color sky)) c = sky;
                 foreach (Strip s in spec.Strips)
                     if (DistanceToPolyline(s.Points, p) <= s.Width * 0.5f) c = s.Color;
                 if (spec.Camps.Any(cp => Vector3.Distance(Flat(p), Flat(cp)) <= 3.5f)) c = CampGround;
@@ -590,6 +602,7 @@ namespace Moba.EditorTools
                 if (Vector3.Distance(Flat(p), Flat(spec.BlueCore)) <= BaseRadius) c = Color.Lerp(c, new Color(0.25f, 0.45f, 0.85f), 0.45f);
                 if (Vector3.Distance(Flat(p), Flat(spec.RedCore)) <= BaseRadius) c = Color.Lerp(c, new Color(0.85f, 0.3f, 0.25f), 0.45f);
                 if (spec.Brush.Any(b => Vector3.Distance(Flat(p), Flat(b.Center)) <= b.Radius)) c = brush;
+                if (CurrentColor(spec, p, out Color wind)) c = wind;
                 int sx = Mathf.Clamp(Mathf.FloorToInt((p.x + MapHalfSize) / SolidCell), 0, SolidSize - 1);
                 int sz = Mathf.Clamp(Mathf.FloorToInt((p.z + MapHalfSize) / SolidCell), 0, SolidSize - 1);
                 if (solid[sz * SolidSize + sx]) c = wall;
@@ -629,6 +642,11 @@ namespace Moba.EditorTools
             {
                 BuildLagoonGrids(spec.Lagoon);
                 BuildLagoon(spec, map, meshes);
+            }
+            if (spec.Sky != null)
+            {
+                BuildSkyGrid(spec);
+                BuildSky(spec, map, meshes);
             }
             Transform brush = BuildBrush(spec, meshes);
             Transform props = BuildProps(spec, solid, meshes); // before the lighting: braziers move their lamps

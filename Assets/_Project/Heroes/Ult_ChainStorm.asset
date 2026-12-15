@@ -49,6 +49,7 @@ MonoBehaviour:
   manaCostByRank:
   - 100
   charges: 0
+  cooldownHook: 
   baseDamage: 120
   damagePerRank: 60
   explosionRadius: 1.5
@@ -71,6 +72,11 @@ MonoBehaviour:
   afflictSpreads: 0
   pullToCaster: 0
   allyHealByRank:
+  - 0
+  homingLoseRange: 0
+  returns: 0
+  heroesOnly: 0
+  hexByRank:
   - 0
   projectileSpeed: 22
   maxDistance: 16

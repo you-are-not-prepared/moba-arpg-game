@@ -49,11 +49,15 @@ MonoBehaviour:
   manaCostByRank:
   - 100
   charges: 0
+  cooldownHook: 
   damageByRank:
   - 150
   - 225
   - 300
   landingRadius: 3
+  stunSeconds: 0
+  unstoppable: 0
+  rangeHook: 
   burnFraction: 0.3
   burnSeconds: 3
   landingMaterial: {fileID: 2100000, guid: 83fa0e9ef5907c2428d52873ef3ed591, type: 2}

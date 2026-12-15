@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb31a3387e6b1f94280b512cd42461cf, type: 3}
+  m_Name: Ult_GardenOfDawn
+  m_EditorClassIdentifier: Assembly-CSharp::Moba.Abilities.PulseZoneSpell
+  displayName: Garden of Dawn
+  description: 'A garden blooms for 5s: allied heroes inside heal every second and
+    are cleansed every second.'
+  cost: 0
+  sellsAtFullPrice: 0
+  icon: {fileID: 0}
+  color: {r: 1, g: 0.6, b: 0.75, a: 1}
+  glyph: GD
+  tags: 82
+  damageType: 0
+  adaptive: 1
+  typeNames:
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  typeGlyphs:
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  typeEffects: 0
+  targeting: 1
+  unitFilter: 0
+  range: 8
+  areaRadius: 5
+  cooldownByRank:
+  - 100
+  - 85
+  - 70
+  manaCostByRank:
+  - 100
+  charges: 0
+  cooldownHook: 
+  radius: 5
+  burstDamageByRank: []
+  burstStun: 0
+  burstRoot: 0
+  burstPush: 0
+  pushHook: 
+  durationByRank:
+  - 5
+  interval: 1
+  pulseDamageByRank: []
+  arcs: 0
+  allyHealByRank:
+  - 30
+  - 45
+  - 60
+  cleanseAllies: 1

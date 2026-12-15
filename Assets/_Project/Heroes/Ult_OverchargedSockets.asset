@@ -46,4 +46,5 @@ MonoBehaviour:
   manaCostByRank:
   - 0
   charges: 0
+  cooldownHook: 
   bonusSockets: 1

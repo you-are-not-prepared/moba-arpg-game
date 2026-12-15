@@ -1,0 +1,73 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0976ef26f71c0247b115db5f3cbc4dc, type: 3}
+  m_Name: Sig_PurifyingBloom
+  m_EditorClassIdentifier: Assembly-CSharp::Moba.Abilities.ShieldAllySpell
+  displayName: Purifying Bloom
+  description: 'Cleanse an allied hero (or yourself): stuns, roots, slows, silences,
+    taunts, Chill, burns and bleeds end. Then shield them for a moment.'
+  cost: 300
+  sellsAtFullPrice: 1
+  icon: {fileID: 0}
+  color: {r: 0.2, g: 0.45, b: 0.95, a: 1}
+  glyph: PB
+  tags: 64
+  damageType: 0
+  adaptive: 1
+  typeNames:
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  typeGlyphs:
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  typeEffects: 0
+  targeting: 2
+  unitFilter: 1
+  range: 7
+  areaRadius: 0
+  cooldownByRank:
+  - 14
+  - 13
+  - 12
+  - 11
+  - 10
+  manaCostByRank:
+  - 60
+  - 62
+  - 64
+  - 66
+  - 68
+  charges: 0
+  cooldownHook: bloom_cooldown
+  shieldByRank:
+  - 60
+  - 80
+  - 100
+  - 120
+  - 140
+  shieldSeconds: 2.5
+  cleanse: 1
+  radius: 10
+  moveSpeed: 0
+  moveSeconds: 4
+  rangeHook: bloom_range
+  missingHealByRank: []
+  missingHealHook: 
+  speedHook: petal_speed_seconds

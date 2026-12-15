@@ -48,6 +48,8 @@ MonoBehaviour:
   - 60
   manaCostByRank:
   - 100
+  charges: 0
+  cooldownHook: 
   radius: 4
   delay: 0.6
   damageByRank:
@@ -63,3 +65,8 @@ MonoBehaviour:
   innerRadius: 0
   innerStun: 1
   pull: 0
+  silenceByRank:
+  - 0
+  witherSeconds: 0
+  blindByRank:
+  - 0

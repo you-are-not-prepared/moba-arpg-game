@@ -23,6 +23,15 @@ namespace Moba
             weaken.enabled = true;
         }
 
+        public static bool Clear(Unit unit)
+        {
+            if (!IsWeakened(unit) || unit.GetComponent<Weaken>()._fromServer) return false;
+            Weaken w = unit.GetComponent<Weaken>();
+            w._remaining = 0f;
+            w.enabled = false;
+            return true;
+        }
+
         public static bool IsWeakened(Unit unit) =>
             unit != null && unit.TryGetComponent(out Weaken w) && w.enabled && w._remaining > 0f;
 

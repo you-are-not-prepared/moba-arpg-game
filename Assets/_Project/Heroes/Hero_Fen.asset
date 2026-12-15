@@ -1,0 +1,820 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e55224470eb2f97458b7a9126a49ec1e, type: 3}
+  m_Name: Hero_Fen
+  m_EditorClassIdentifier: Assembly-CSharp::Moba.HeroDefinition
+  id: fen
+  displayName: Fen
+  title: Wildheart
+  description: 'A shapeshifter: a tough Bear that slows, then a quick Wolf that bites,
+    every time he casts.'
+  color: {r: 0.4, g: 0.55, b: 0.25, a: 1}
+  glyph: F
+  prefab: {fileID: 5205975659739233437, guid: 97e31760838eab94cab2af6c1b113cc8, type: 3}
+  resistances:
+  - -0.1
+  - -0.15
+  - 0.25
+  - 0.1
+  - 0.05
+  - 0
+  spellColors:
+  - {r: 0.4, g: 0.55, b: 0.25, a: 1}
+  - {r: 0.45, g: 0.3, b: 0.18, a: 1}
+  - {r: 1, g: 0.7, b: 0.2, a: 1}
+  passiveName: Wild Shape
+  passiveDescription: You are a Bear (15% less damage taken, heal 1% of max health
+    a second, 10% slower) or a Wolf (25% faster attacks, 10% faster, 10% more damage
+    taken). You start as a Bear; Shift changes form.
+  extraProjectiles: 0
+  cooldownMultiplier: 1
+  itemStatMultiplier: 1
+  healthPerLevelBonus: 0
+  moveSpeedMultiplier: 1
+  isolationDamageBonus: 0
+  isolationRadius: 7
+  tailwindSpeed: 0
+  tailwindDuration: 2
+  heatMaxStacks: 0
+  heatAttackSpeed: 0.04
+  heatBurstDamage: 50
+  spellSlow: 0
+  spellSlowSeconds: 1.5
+  slowedDamageBonus: 0
+  allyHealFraction: 0
+  chargeEvery: 0
+  chargeJumps: 1
+  passiveEffectMaterial: {fileID: 0}
+  chillFreezeAt: 0
+  chillSlowPerStack: 0.06
+  cauterizeFraction: 0
+  bulwarkShare: 0
+  bulwarkRange: 5
+  ambushUnseenSeconds: 0
+  ambushBonus: 0.35
+  ambushSilenceSeconds: 1
+  markAttacks: 0
+  markSeconds: 4
+  markDamageBonus: 0.12
+  echoFraction: 0
+  echoDelay: 1.5
+  passiveKind: 3
+  ascension:
+    paths:
+    - ultimate: {fileID: 11400000, guid: fff2727210a17f84095c7df73a8c76f8, type: 2}
+      root:
+        id: fen_a
+        name: Primal Fury
+        flavor: 'For 8s you are both forms at once, and Shift is free, has a 2s cooldown,
+          and does both: Lunge Bite, then Maul where you land.'
+        maxHealth: 0
+        maxMana: 0
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0
+        ultimateDamage: 0
+        ultimateRadius: 0
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0
+        healthPerLevel: 0
+        isolationDamage: 0
+        ultimateDuration: 0
+        stunDuration: 0
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+        hooks: []
+      second:
+      - id: fen_a1
+        name: Lasting Primal Fury
+        flavor: 'Bear: 20% less damage taken.'
+        maxHealth: 0
+        maxMana: 0
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0
+        ultimateDamage: 0
+        ultimateRadius: 0
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0
+        healthPerLevel: 0
+        isolationDamage: 0
+        ultimateDuration: 2
+        stunDuration: 0
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+        hooks:
+        - key: bear_more
+          value: 0.05
+          label: 
+      - id: fen_a2
+        name: Swift Primal Fury
+        flavor: 'Wolf: 35% faster attacks.'
+        maxHealth: 0
+        maxMana: 0
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0.15
+        ultimateDamage: 0
+        ultimateRadius: 0
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0
+        healthPerLevel: 0
+        isolationDamage: 0
+        ultimateDuration: 0
+        stunDuration: 0
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+        hooks:
+        - key: wolf_more
+          value: 0.1
+          label: 
+      third:
+      - id: fen_a3
+        name: Endless Primal Fury
+        flavor: Change form again after 2s.
+        maxHealth: 0
+        maxMana: 0
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0
+        ultimateDamage: 0
+        ultimateRadius: 0
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0
+        healthPerLevel: 0
+        isolationDamage: 0
+        ultimateDuration: 3
+        stunDuration: 0
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+        hooks:
+        - key: form_sooner
+          value: 2
+          label: 
+      - id: fen_a4
+        name: Ever-Ready Primal Fury
+        flavor: 'Thick hide: +150 max health.'
+        maxHealth: 150
+        maxMana: 0
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0.25
+        ultimateDamage: 0
+        ultimateRadius: 0
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0
+        healthPerLevel: 0
+        isolationDamage: 0
+        ultimateDuration: 0
+        stunDuration: 0
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+        hooks: []
+    - ultimate: {fileID: 11400000, guid: a7dd3a45bdffcae41a5be78d1c9c5781, type: 2}
+      root:
+        id: fen_b
+        name: Thornhide
+        flavor: 'Thorns burst from your hide for 5s: every enemy attack on you deals
+          nature damage back to the attacker, and you heal for it.'
+        maxHealth: 0
+        maxMana: 0
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0
+        ultimateDamage: 0
+        ultimateRadius: 0
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0
+        healthPerLevel: 0
+        isolationDamage: 0
+        ultimateDuration: 0
+        stunDuration: 0
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+        hooks: []
+      second:
+      - id: fen_b1
+        name: Lasting Thornhide
+        flavor: 'Bear: 20% less damage taken.'
+        maxHealth: 0
+        maxMana: 0
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0
+        ultimateDamage: 0
+        ultimateRadius: 0
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0
+        healthPerLevel: 0
+        isolationDamage: 0
+        ultimateDuration: 1
+        stunDuration: 0
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+        hooks:
+        - key: bear_more
+          value: 0.05
+          label: 
+      - id: fen_b2
+        name: Empowered Thornhide
+        flavor: 'Wolf: 35% faster attacks.'
+        maxHealth: 0
+        maxMana: 0
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0
+        ultimateDamage: 0.3
+        ultimateRadius: 0
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0
+        healthPerLevel: 0
+        isolationDamage: 0
+        ultimateDuration: 0
+        stunDuration: 0
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+        hooks:
+        - key: wolf_more
+          value: 0.1
+          label: 
+      third:
+      - id: fen_b3
+        name: Endless Thornhide
+        flavor: Change form again after 2s.
+        maxHealth: 0
+        maxMana: 0
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0
+        ultimateDamage: 0
+        ultimateRadius: 0
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0
+        healthPerLevel: 0
+        isolationDamage: 0
+        ultimateDuration: 2
+        stunDuration: 0
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+        hooks:
+        - key: form_sooner
+          value: 2
+          label: 
+      - id: fen_b4
+        name: Mighty Thornhide
+        flavor: 'Thick hide: +150 max health.'
+        maxHealth: 150
+        maxMana: 0
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0
+        ultimateDamage: 0.5
+        ultimateRadius: 0
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0
+        healthPerLevel: 0
+        isolationDamage: 0
+        ultimateDuration: 0
+        stunDuration: 0
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+        hooks: []
+    - ultimate: {fileID: 11400000, guid: 667c59032c1274a4b8948be25b4802f4, type: 2}
+      root:
+        id: fen_c
+        name: Bramble Ring
+        flavor: 'Nature, melee. A ring of thorns round you for a few seconds: enemies
+          who cross it, in or out, take damage and are rooted, once each.'
+        maxHealth: 0
+        maxMana: 0
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0
+        ultimateDamage: 0
+        ultimateRadius: 0
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0
+        healthPerLevel: 0
+        isolationDamage: 0
+        ultimateDuration: 0
+        stunDuration: 0
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+        hooks: []
+      second:
+      - id: fen_c1
+        name: Crushing Bramble Ring
+        flavor: 'Bear: 20% less damage taken.'
+        maxHealth: 0
+        maxMana: 0
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0
+        ultimateDamage: 0
+        ultimateRadius: 0
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0
+        healthPerLevel: 0
+        isolationDamage: 0
+        ultimateDuration: 0
+        stunDuration: 0.25
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+        hooks:
+        - key: bear_more
+          value: 0.05
+          label: 
+      - id: fen_c2
+        name: Empowered Bramble Ring
+        flavor: 'Wolf: 35% faster attacks.'
+        maxHealth: 0
+        maxMana: 0
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0
+        ultimateDamage: 0.2
+        ultimateRadius: 0
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0
+        healthPerLevel: 0
+        isolationDamage: 0
+        ultimateDuration: 0
+        stunDuration: 0
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+        hooks:
+        - key: wolf_more
+          value: 0.1
+          label: 
+      third:
+      - id: fen_c3
+        name: Sweeping Bramble Ring
+        flavor: Change form again after 2s.
+        maxHealth: 0
+        maxMana: 0
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0
+        ultimateDamage: 0
+        ultimateRadius: 0.25
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0
+        healthPerLevel: 0
+        isolationDamage: 0
+        ultimateDuration: 0
+        stunDuration: 0
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+        hooks:
+        - key: form_sooner
+          value: 2
+          label: 
+      - id: fen_c4
+        name: Mighty Bramble Ring
+        flavor: 'Thick hide: +150 max health.'
+        maxHealth: 150
+        maxMana: 0
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0
+        ultimateDamage: 0.3
+        ultimateRadius: 0
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0
+        healthPerLevel: 0
+        isolationDamage: 0
+        ultimateDuration: 0
+        stunDuration: 0
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+        hooks: []
+  signature: {fileID: 11400000, guid: 4484c14630f98ac48a541d53f561e50a, type: 2}

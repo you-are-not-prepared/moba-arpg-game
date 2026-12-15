@@ -66,6 +66,7 @@ MonoBehaviour:
   markDamageBonus: 0.12
   echoFraction: 0
   echoDelay: 1.5
+  passiveKind: 0
   ascension:
     paths:
     - ultimate: {fileID: 11400000, guid: 5830483e9e259b948a8255391d092ca9, type: 2}
@@ -117,6 +118,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       second:
       - id: maela_a1
         name: Lasting Sanctuary
@@ -164,6 +166,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       - id: maela_a2
         name: Wide Sanctuary
         flavor: 'Sap: +150 max mana.'
@@ -210,6 +213,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       third:
       - id: maela_a3
         name: Endless Sanctuary
@@ -257,6 +261,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 2
+        hooks: []
       - id: maela_a4
         name: Ever-Ready Sanctuary
         flavor: 'Wildgrowth: spells deal (and heal) 15% more.'
@@ -303,6 +308,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
     - ultimate: {fileID: 11400000, guid: d50912f63b7c74948bff2b32dd1131f7, type: 2}
       root:
         id: maela_b
@@ -352,6 +358,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       second:
       - id: maela_b1
         name: Lasting Second Bloom
@@ -399,6 +406,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       - id: maela_b2
         name: Swift Second Bloom
         flavor: 'Sap: +150 max mana.'
@@ -445,6 +453,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       third:
       - id: maela_b3
         name: Endless Second Bloom
@@ -492,6 +501,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 2
+        hooks: []
       - id: maela_b4
         name: Ever-Ready Second Bloom
         flavor: 'Wildgrowth: spells deal (and heal) 15% more.'
@@ -538,6 +548,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
     - ultimate: {fileID: 11400000, guid: c15a7eb4d04f8494a9e31e80889e96d1, type: 2}
       root:
         id: maela_c
@@ -587,6 +598,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       second:
       - id: maela_c1
         name: Crushing Overgrowth
@@ -634,6 +646,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       - id: maela_c2
         name: Wide Overgrowth
         flavor: 'Sap: +150 max mana.'
@@ -680,6 +693,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       third:
       - id: maela_c3
         name: Paralyzing Overgrowth
@@ -727,6 +741,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 2
+        hooks: []
       - id: maela_c4
         name: Mighty Overgrowth
         flavor: 'Wildgrowth: spells deal (and heal) 15% more.'
@@ -773,4 +788,5 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
   signature: {fileID: 11400000, guid: 60e450418c0dccd4b974cdf376f8b291, type: 2}

@@ -1,0 +1,822 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e55224470eb2f97458b7a9126a49ec1e, type: 3}
+  m_Name: Hero_Calla
+  m_EditorClassIdentifier: Assembly-CSharp::Moba.HeroDefinition
+  id: calla
+  displayName: Calla
+  title: Bloomcaller
+  description: 'A support who keeps allies in the fight: she washes off stuns, roots
+    and burns, and shields them.'
+  color: {r: 1, g: 0.6, b: 0.75, a: 1}
+  glyph: Ca
+  prefab: {fileID: 6143633076687673581, guid: 1d7e5e062d4431f488595d4a7d391d1e, type: 3}
+  resistances:
+  - -0.1
+  - -0.15
+  - 0.25
+  - 0
+  - 0.05
+  - 0.1
+  spellColors:
+  - {r: 1, g: 0.55, b: 0.72, a: 1}
+  - {r: 0.5, g: 0.85, b: 0.4, a: 1}
+  - {r: 1, g: 0.85, b: 0.4, a: 1}
+  passiveName: Renewal
+  passiveDescription: Your heals and shields on others are 15% stronger. An ally
+    you cleanse also heals 4% of their max health for each effect removed.
+  extraProjectiles: 0
+  cooldownMultiplier: 1
+  itemStatMultiplier: 1
+  healthPerLevelBonus: 0
+  moveSpeedMultiplier: 1
+  isolationDamageBonus: 0
+  isolationRadius: 7
+  tailwindSpeed: 0
+  tailwindDuration: 2
+  heatMaxStacks: 0
+  heatAttackSpeed: 0.04
+  heatBurstDamage: 50
+  spellSlow: 0
+  spellSlowSeconds: 1.5
+  slowedDamageBonus: 0
+  allyHealFraction: 0
+  chargeEvery: 0
+  chargeJumps: 1
+  passiveEffectMaterial: {fileID: 0}
+  chillFreezeAt: 0
+  chillSlowPerStack: 0.06
+  cauterizeFraction: 0
+  bulwarkShare: 0
+  bulwarkRange: 5
+  ambushUnseenSeconds: 0
+  ambushBonus: 0.35
+  ambushSilenceSeconds: 1
+  markAttacks: 0
+  markSeconds: 4
+  markDamageBonus: 0.12
+  echoFraction: 0
+  echoDelay: 1.5
+  passiveKind: 10
+  ascension:
+    paths:
+    - ultimate: {fileID: 11400000, guid: 28d713a70168bda4cba3b6df05dcf876, type: 2}
+      root:
+        id: calla_a
+        name: Garden of Dawn
+        flavor: 'A garden blooms for 5s: allied heroes inside heal every second and
+          are cleansed every second.'
+        maxHealth: 0
+        maxMana: 0
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0
+        ultimateDamage: 0
+        ultimateRadius: 0
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0
+        healthPerLevel: 0
+        isolationDamage: 0
+        ultimateDuration: 0
+        stunDuration: 0
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+        hooks: []
+      second:
+      - id: calla_a1
+        name: Wide Garden of Dawn
+        flavor: 'Renewal: heals and shields 25% stronger.'
+        maxHealth: 0
+        maxMana: 0
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0
+        ultimateDamage: 0
+        ultimateRadius: 0.2
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0
+        healthPerLevel: 0
+        isolationDamage: 0
+        ultimateDuration: 0
+        stunDuration: 0
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+        hooks:
+        - key: renewal_bonus
+          value: 0.1
+          label: 
+      - id: calla_a2
+        name: Swift Garden of Dawn
+        flavor: 'Deep roots: +100 max mana.'
+        maxHealth: 0
+        maxMana: 100
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0.15
+        ultimateDamage: 0
+        ultimateRadius: 0
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0
+        healthPerLevel: 0
+        isolationDamage: 0
+        ultimateDuration: 0
+        stunDuration: 0
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+        hooks: []
+      third:
+      - id: calla_a3
+        name: Endless Garden of Dawn
+        flavor: 'Purifying Bloom: reaches 10m.'
+        maxHealth: 0
+        maxMana: 0
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0
+        ultimateDamage: 0
+        ultimateRadius: 0
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0
+        healthPerLevel: 0
+        isolationDamage: 0
+        ultimateDuration: 2
+        stunDuration: 0
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+        hooks:
+        - key: bloom_range
+          value: 3
+          label: 
+      - id: calla_a4
+        name: Ever-Ready Garden of Dawn
+        flavor: 'Purifying Bloom: 2s shorter cooldown.'
+        maxHealth: 0
+        maxMana: 0
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0.25
+        ultimateDamage: 0
+        ultimateRadius: 0
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0
+        healthPerLevel: 0
+        isolationDamage: 0
+        ultimateDuration: 0
+        stunDuration: 0
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+        hooks:
+        - key: bloom_cooldown
+          value: 2
+          label: 
+    - ultimate: {fileID: 11400000, guid: 3d8a5a5016aa74742a5452b71c4bb44b, type: 2}
+      root:
+        id: calla_b
+        name: Petal Storm
+        flavor: 'Petals sweep out from you: every allied hero within 10m gets a shield
+          for 4s and moves 20% faster.'
+        maxHealth: 0
+        maxMana: 0
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0
+        ultimateDamage: 0
+        ultimateRadius: 0
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0
+        healthPerLevel: 0
+        isolationDamage: 0
+        ultimateDuration: 0
+        stunDuration: 0
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+        hooks: []
+      second:
+      - id: calla_b1
+        name: Empowered Petal Storm
+        flavor: 'Renewal: heals and shields 25% stronger.'
+        maxHealth: 0
+        maxMana: 0
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0
+        ultimateDamage: 0.25
+        ultimateRadius: 0
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0
+        healthPerLevel: 0
+        isolationDamage: 0
+        ultimateDuration: 0
+        stunDuration: 0
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+        hooks:
+        - key: renewal_bonus
+          value: 0.1
+          label: 
+      - id: calla_b2
+        name: Swift Petal Storm
+        flavor: 'Deep roots: +100 max mana.'
+        maxHealth: 0
+        maxMana: 100
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0.15
+        ultimateDamage: 0
+        ultimateRadius: 0
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0
+        healthPerLevel: 0
+        isolationDamage: 0
+        ultimateDuration: 0
+        stunDuration: 0
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+        hooks: []
+      third:
+      - id: calla_b3
+        name: Perfected Petal Storm
+        flavor: 'Purifying Bloom: reaches 10m.'
+        maxHealth: 0
+        maxMana: 0
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0
+        ultimateDamage: 0
+        ultimateRadius: 0
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0
+        healthPerLevel: 0
+        isolationDamage: 0
+        ultimateDuration: 0
+        stunDuration: 0
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+        hooks:
+        - key: petal_speed_seconds
+          value: 1.5
+          label: +1.5s speed
+        - key: bloom_range
+          value: 3
+          label: 
+      - id: calla_b4
+        name: Ever-Ready Petal Storm
+        flavor: 'Purifying Bloom: 2s shorter cooldown.'
+        maxHealth: 0
+        maxMana: 0
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0.25
+        ultimateDamage: 0
+        ultimateRadius: 0
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0
+        healthPerLevel: 0
+        isolationDamage: 0
+        ultimateDuration: 0
+        stunDuration: 0
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+        hooks:
+        - key: bloom_cooldown
+          value: 2
+          label: 
+    - ultimate: {fileID: 11400000, guid: c15a7eb4d04f8494a9e31e80889e96d1, type: 2}
+      root:
+        id: calla_c
+        name: Overgrowth
+        flavor: Nature, ranged. Roots burst out of the ground in a wide area, holding
+          everything in it in place.
+        maxHealth: 0
+        maxMana: 0
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0
+        ultimateDamage: 0
+        ultimateRadius: 0
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0
+        healthPerLevel: 0
+        isolationDamage: 0
+        ultimateDuration: 0
+        stunDuration: 0
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+        hooks: []
+      second:
+      - id: calla_c1
+        name: Crushing Overgrowth
+        flavor: 'Renewal: heals and shields 25% stronger.'
+        maxHealth: 0
+        maxMana: 0
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0
+        ultimateDamage: 0
+        ultimateRadius: 0
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0
+        healthPerLevel: 0
+        isolationDamage: 0
+        ultimateDuration: 0
+        stunDuration: 0.25
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+        hooks:
+        - key: renewal_bonus
+          value: 0.1
+          label: 
+      - id: calla_c2
+        name: Empowered Overgrowth
+        flavor: 'Deep roots: +100 max mana.'
+        maxHealth: 0
+        maxMana: 100
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0
+        ultimateDamage: 0.2
+        ultimateRadius: 0
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0
+        healthPerLevel: 0
+        isolationDamage: 0
+        ultimateDuration: 0
+        stunDuration: 0
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+        hooks: []
+      third:
+      - id: calla_c3
+        name: Sweeping Overgrowth
+        flavor: 'Purifying Bloom: reaches 10m.'
+        maxHealth: 0
+        maxMana: 0
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0
+        ultimateDamage: 0
+        ultimateRadius: 0.25
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0
+        healthPerLevel: 0
+        isolationDamage: 0
+        ultimateDuration: 0
+        stunDuration: 0
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+        hooks:
+        - key: bloom_range
+          value: 3
+          label: 
+      - id: calla_c4
+        name: Mighty Overgrowth
+        flavor: 'Purifying Bloom: 2s shorter cooldown.'
+        maxHealth: 0
+        maxMana: 0
+        attackDamage: 0
+        attackSpeed: 0
+        moveSpeed: 0
+        cooldownReduction: 0
+        ultimateCooldownReduction: 0
+        ultimateDamage: 0.3
+        ultimateRadius: 0
+        spellDamage: 0
+        extraProjectiles: 0
+        itemStats: 0
+        healthPerLevel: 0
+        isolationDamage: 0
+        ultimateDuration: 0
+        stunDuration: 0
+        tailwindSpeed: 0
+        tailwindDuration: 0
+        tailwindAttackSpeed: 0
+        heatBurstDamage: 0
+        spellSlow: 0
+        spellSlowSeconds: 0
+        allyHeal: 0
+        chainJumps: 0
+        chargeSooner: 0
+        freezeSooner: 0
+        extraCharges: 0
+        bulwarkShare: 0
+        bulwarkRange: 0
+        ambushSooner: 0
+        ambushBonus: 0
+        silenceSeconds: 0
+        markSeconds: 0
+        markDamage: 0
+        echoDamage: 0
+        echoSooner: 0
+        cauterize: 0
+        extraOrbs: 0
+        orbSeconds: 0
+        extraTurrets: 0
+        turretSeconds: 0
+        turretDamage: 0
+        blessSeconds: 0
+        hooks:
+        - key: bloom_cooldown
+          value: 2
+          label: 
+  signature: {fileID: 11400000, guid: 039053e05cf7adf4d918b7c6529d12fd, type: 2}

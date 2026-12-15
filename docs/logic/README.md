@@ -6,9 +6,9 @@ Diagrams of how the game's systems work, drawn from the code as it is on `dev`. 
 |---|---|
 | [Damage](damage.md) | Damage types and matchups, every step from a hit to lost health, type effects, deaths and bounties |
 | [Casting a spell](spell-cast.md) | Input and targeting, what blocks a cast, mana and cooldowns, casting on the game server |
-| [Shop spells](spells.md) | The 20 shop spells: what each spell type does from cast to hit, and every spell's numbers and names per damage type |
-| [Mods](mods.md) | Sockets, when a mod is active, how mods add up, where each acts in a cast, the 30 mods' numbers, and which spells each fits |
-| [Map objectives](objectives.md) | Spawn timers, Essence Shards, Shrines, Juggernaut, Reliquary, Guardian and their rewards |
+| [Shop spells](spells.md) | The 40 shop spells: what each spell type does from cast to hit, and every spell's numbers and names per damage type |
+| [Mods](mods.md) | Sockets, when a mod is active, how mods add up, where each acts in a cast, the 60 mods' numbers, and which spells each fits |
+| [Map objectives](objectives.md) | Spawn timers, Essence Shards, Shrines, Juggernaut, Reliquary, Guardian and their rewards, Skyreach's wind currents, Frontier's outposts, Gloamwood's night |
 | [Match flow](match-flow.md) | Queue, champion select, the match and its recording on the backend, leaving and rejoining |
 
 ### Heroes
@@ -27,6 +27,16 @@ One page per hero: stats, resistances and base type, the signature spell and the
 | [Ilsa](heroes/ilsa.md) | Frostwarden · Permafrost |
 | [Maela](heroes/maela.md) | Grovekeeper · Verdant Bond |
 | [Corvin](heroes/corvin.md) | Stormcaller · Static Charge |
+| [Dagna](heroes/dagna.md) | Ironclad · Iron Will |
+| [Halvard](heroes/halvard.md) | Stormhammer · Live Wire |
+| [Eira](heroes/eira.md) | Frostblade · Cold Steel |
+| [Calla](heroes/calla.md) | Bloomcaller · Renewal |
+| [Mirela](heroes/mirela.md) | Rimeshaper · Cold Front |
+| [Ottar](heroes/ottar.md) | Snarewright · Snare Mastery |
+| [Wren](heroes/wren.md) | Wind Sage · Still Mind |
+| [Sable](heroes/sable.md) | Skyhunter · Steady Aim |
+| [Varga](heroes/varga.md) | Pyromancer · Burnout |
+| [Fen](heroes/fen.md) | Wildheart · Wild Shape |
 
 ## Keeping them up to date
 

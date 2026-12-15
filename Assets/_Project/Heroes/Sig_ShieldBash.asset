@@ -55,6 +55,7 @@ MonoBehaviour:
   - 46
   - 48
   charges: 0
+  cooldownHook: 
   damageByRank:
   - 60
   - 85
@@ -71,6 +72,9 @@ MonoBehaviour:
   lungeHeight: 0.8
   landingRadius: 2.2
   stunSeconds: 1
+  rootSeconds: 0
+  resetOnHeroKill: 0
+  killRefund: 0
   executeFraction: 0
   heatStacks: 0
   chillStacks: 0

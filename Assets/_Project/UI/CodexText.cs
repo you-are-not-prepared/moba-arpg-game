@@ -36,6 +36,14 @@ namespace Moba.UI
             },
             new()
             {
+                Id = "outpost", Name = "Outposts", Glyph = "OP", Summary = "Forts to capture on Frontier, from 2:00",
+                Text = "Capture an outpost like a Shrine: stand in its ring with no enemy hero inside. While your team holds it, " +
+                       "it shoots enemies within 6 metres and reveals the area. Standing in your base, click one your team holds " +
+                       "on the minimap to travel there: 3 seconds without moving, then 20 seconds before the next time.",
+                SeeAlso = new[] { "shrine" },
+            },
+            new()
+            {
                 Id = "juggernaut", Name = "Juggernaut", Glyph = "JG", Summary = "Siege monster from 4:00",
                 Text = "A tough neutral whose Slam stuns. The team that kills it gets gold and XP, and the Juggernaut " +
                        "rises on their side to push the nearest lane, dealing triple damage to towers and cores.",
@@ -68,6 +76,23 @@ namespace Moba.UI
                 Text = "The tide goes out every 2:00 for 40 seconds, first at 1:00: sandbars rise across the lagoon and " +
                        "Essence Shards wash up on them. Anyone still on a sandbar when the water returns is washed ashore.",
                 SeeAlso = new[] { "shard" },
+            },
+            new()
+            {
+                Id = "night", Name = "Day and night", Glyph = "DN", Summary = "Shorter sight at night on Gloamwood",
+                Text = "Each day lasts 2:30 and each night 1:30, starting with day. At night everyone sees 60% as far; towers, " +
+                       "cores and Sentry wards keep their full sight, and whoever stands in lantern light is seen from as far as " +
+                       "by day. Three attacks by heroes put a lantern out for 60 seconds. Jungle camps give 50% more gold and XP " +
+                       "at night and hit 25% harder, and Essence Shards appear at nightfall.",
+                SeeAlso = new[] { "shard", "sight", "camps" },
+            },
+            new()
+            {
+                Id = "wind", Name = "Wind currents", Glyph = "WC", Summary = "Rides between islands on Skyreach",
+                Text = "Stand in a current's ring for a moment and the wind carries you to the ring on the other island. You " +
+                       "can't act on the way, but you can be hit, and the landing ring glows half a second before you arrive. " +
+                       "Step out of the ring before riding again. Nobody walks or is pushed into the open sky.",
+                SeeAlso = new[] { "guardian", "reliquary" },
             },
         };
 
@@ -155,8 +180,68 @@ namespace Moba.UI
             new()
             {
                 Id = "statuses", Name = "Statuses", Glyph = "ST", Summary = "Stuns, slows and more",
-                Text = "Stun, freeze, root, slow, taunt, silence, weaken, burns and bleeds, shields and stealth: each shows " +
-                       "on the health bar while it lasts.",
+                Text = "Stun, freeze, root, slow, taunt, silence, hex, fear, blind, wither, weaken, burns and bleeds, shields and stealth: " +
+                       "each shows on the health bar while it lasts. A hexed hero is a small critter that can't attack or " +
+                       "cast; a feared one runs away; a blinded one's attacks miss; a withered one gets half as much from heals and shields.",
+            },
+            new()
+            {
+                Id = "unstoppable", Name = "Unstoppable", Glyph = "UN", Summary = "Nothing holds you",
+                Text = "An Unstoppable hero can't be stunned, rooted, slowed, taunted, silenced, hexed, feared, blinded, chilled, tethered, pushed or " +
+                       "pulled, and any of those already on it end. Damage, burns and weaken still land. A bronze ring shows it.",
+            },
+            new()
+            {
+                Id = "tethers", Name = "Tethers", Glyph = "TE", Summary = "Get away in time",
+                Text = "A tether is a crackling line between a hero and an enemy. If the enemy stays close until it runs out, " +
+                       "something happens (a stun); if the enemy gets far enough away, it snaps. Cleanse and Unstoppable break it.",
+            },
+            new()
+            {
+                Id = "cleanse", Name = "Cleanse", Glyph = "CL", Summary = "Washed clean",
+                Text = "A cleanse removes stuns, roots, slows, taunts, silence, Chill, tethers, burns, bleeds and weaken from " +
+                       "an ally at once. Damage already dealt stays dealt.",
+            },
+            new()
+            {
+                Id = "walls", Name = "Ice walls", Glyph = "IW", Summary = "Nobody walks through",
+                Text = "Mirela's ice blocks walking for both teams while it stands; attacks, spells, sight, dashes and leaps " +
+                       "go over it. Anyone standing where it rises is moved to the nearer side.",
+            },
+            new()
+            {
+                Id = "traps", Name = "Traps", Glyph = "TR", Summary = "Watch your step",
+                Text = "Ottar's traps hide once they arm. His team sees them; you only see one with a hero of yours within " +
+                       "1.5m. The first enemy hero (or monster) to step on one sets it off.",
+            },
+            new()
+            {
+                Id = "swap", Name = "Swapping places", Glyph = "SP", Summary = "Trade spots",
+                Text = "Wren trades places with a hero, ally or enemy, both at once. An Unstoppable enemy can't be swapped.",
+            },
+            new()
+            {
+                Id = "charge", Name = "Hold to charge", Glyph = "HC", Summary = "Hold, aim, let go",
+                Text = "Sable's Long Draw starts when you press its key and fires at the cursor when you let go. The longer " +
+                       "you hold (up to 1.5s), the further and harder the arrow; she moves slower while drawing, and a stun loses the draw.",
+            },
+            new()
+            {
+                Id = "fervor", Name = "Fervor", Glyph = "FV", Summary = "Run hot, not dry",
+                Text = "Varga has Fervor instead of mana: every spell adds half its cost, and it cools after 1.5s without casting. " +
+                       "Each point is more spell damage. At 100 she burns out: no spells for 2.5s, some fire damage, back to 50.",
+            },
+            new()
+            {
+                Id = "forms", Name = "Forms", Glyph = "FM", Summary = "Bear or Wolf",
+                Text = "Fen is a Bear (takes less damage, heals, a bit slower) or a Wolf (attacks and moves faster, takes more). " +
+                       "Shift does something different in each form and changes it afterwards, at most every 4s.",
+            },
+            new()
+            {
+                Id = "recast", Name = "Recast", Glyph = "RC", Summary = "The second part",
+                Text = "Some spells can be cast a second time for a few seconds after the first, to do their second part " +
+                       "(dash to what the hammer hit, snap back to your afterimage). The cooldown starts when that time is over.",
             },
             new()
             {

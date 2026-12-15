@@ -93,9 +93,14 @@ namespace Moba.Objectives
         {
             if (!_unit.IsAlive) return;
             // A wind-up (Cleave) holds it in place too, so the hit lands where the warning was drawn.
-            bool stunned = Stun.IsStunned(_unit) || Leap.IsLeaping(_unit) || Channel.IsChanneling(_unit);
+            bool stunned = Stun.IsStunned(_unit) || Leap.IsLeaping(_unit) || Channel.Roots(_unit);
             if (_agent.isOnNavMesh) _agent.isStopped = stunned || Root.IsRooted(_unit);
             if (stunned) return;
+            if (Fear.Has(_unit))
+            {
+                MoveTo(Fear.FleePoint(_unit));
+                return;
+            }
 
             if (!_enraged && enrageBelow > 0f && _unit.Health < _unit.maxHealth * enrageBelow && !_resetting)
             {
@@ -105,13 +110,13 @@ namespace Moba.Objectives
 
             if (_resetting)
             {
-                _unit.Heal(_unit.maxHealth * resetHealPerSecond * Time.deltaTime);
+                _unit.Heal(_unit.maxHealth * resetHealPerSecond * Time.deltaTime, ignoreWither: true);
                 if (FlatDistance(transform.position, _home) > 1f)
                 {
                     MoveTo(_home);
                     return;
                 }
-                _unit.Heal(_unit.maxHealth);
+                _unit.Heal(_unit.maxHealth, ignoreWither: true);
                 _resetting = false;
                 if (_enraged)
                 {

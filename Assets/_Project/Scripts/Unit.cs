@@ -52,14 +52,20 @@ namespace Moba
                  "tower; every lane's inner tower protects the core, so losing any one exposes it).")]
         public Unit[] protectedBy = System.Array.Empty<Unit>();
         public bool destroyOnDeath = true;
+        [Tooltip("Never picked by FindClosestEnemy (creeps, towers, turrets, attack-move): a ward. Ordered attacks still work.")]
+        public bool ignoredByAutoTarget;
         [Tooltip("Vision radius this unit gives its team (fog of war). 0 = none.")]
         public float sightRadius;
+        // Sees as far at night as by day (Gloamwood), like a tower: a Sentry ward sets it.
+        [System.NonSerialized] public bool fullSightAtNight;
         [Tooltip("Heroes: their base damage type (set from the HeroDefinition). Typed hits on them get the elemental " +
                  "matchup (see DamageTypes); None takes every type normally.")]
         public DamageType baseDamageType;
         // Heroes: resistances per type (DamageTypes.All order, set from the HeroDefinition). They only change the damage
         // this unit takes: +0.25 = 25% less from that type, -0.1 = 10% more.
         [NonSerialized] public float[] resistances;
+        // The Pinning mod can't root this unit again before this time (Time.time).
+        [NonSerialized] public float PinnedUntil;
 
         [Header("Bounty (paid to the hero that lands the last hit)")]
         public int goldBounty;
@@ -102,6 +108,9 @@ namespace Moba
         void OnEnable() => s_All.Add(this);
         void OnDisable() => s_All.Remove(this);
 
+        // Shieldbreaker (mod): while a spell hit is dealt, shields take this many times the damage (SpellHit sets it).
+        public static float ShieldDamageMultiplier = 1f;
+
         // `type`: the hit's damage type (None for auto attacks and untyped damage).
         public void TakeDamage(float amount, Unit source, DamageType type = DamageType.None) =>
             ApplyDamage(amount, source, type, false);
@@ -117,12 +126,20 @@ namespace Moba
             // A hero hit by an enemy near a Bulwark ally takes only part of it.
             if (!shared && kind == UnitKind.Hero && source != null && source.team != team)
                 amount = BulwarkPassive.TakeShare(this, amount, source, type);
+            // Soul Link: the linker takes its share too.
+            if (!shared && kind == UnitKind.Hero && source != null && source.team != team)
+                amount = SoulLink.TakeShare(this, amount, source, type);
             amount *= DamageTypes.Matchup(type, baseDamageType) * Mathf.Max(0f, 1f - Resistance(type)) * incomingDamageMultiplier;
             Unit credited = Turret.Credit(source);
             if (kind == UnitKind.Hero && credited != null && credited.kind == UnitKind.Hero && credited.team != team)
                 _lastHitByHero[credited] = Time.time;
+            float shieldX = shared ? 1f : Mathf.Max(0.01f, ShieldDamageMultiplier);
             for (int i = _absorbers.Count - 1; i >= 0 && amount > 0f; i--)
-                if (i < _absorbers.Count) amount = _absorbers[i].Absorb(amount, source);
+            {
+                if (i >= _absorbers.Count) continue;
+                IDamageAbsorber a = _absorbers[i];
+                amount = shieldX != 1f && a is Shield ? a.Absorb(amount * shieldX, source) / shieldX : a.Absorb(amount, source);
+            }
             if (amount <= 0f) return;
             // Second Bloom: a blessed unit survives a killing hit.
             if (amount >= Health) amount = Blessing.Save(this, amount);
@@ -137,11 +154,30 @@ namespace Moba
             if (Health <= 0f) Die(credited);
         }
 
-        // 0.25 for a +25% resistance; 0 for untyped damage and units without resistances.
+        // 0.25 for a +25% resistance; 0 for untyped damage and units without resistances. Less while shredded (mod).
         public float Resistance(DamageType type)
         {
             int i = DamageTypes.Index(type);
-            return i >= 0 && resistances != null && i < resistances.Length ? resistances[i] : 0f;
+            return (i >= 0 && resistances != null && i < resistances.Length ? resistances[i] : 0f) - Shred.Lost(this, type);
+        }
+
+        // Culling (mod): the unit dies outright, credited to `source` (Second Bloom can still save it).
+        public void Cull(Unit source)
+        {
+            if (!IsTargetable || !IsAlive || Net.NetSession.IsRemoteClient) return;
+            if (Blessing.Save(this, Health) <= 0f) return;
+            Unit credited = Turret.Credit(source);
+            float dealt = Health;
+            Health = 0f;
+            AnyDamaged?.Invoke(this, source, dealt);
+            AnyDamageNumber?.Invoke(this, source, dealt, DamageType.None, AimPoint);
+            Die(credited);
+        }
+
+        // A blinded attack that missed (Blind): shown as "miss" (an amount of 0), also on game-server clients.
+        public static void ShowMiss(Unit victim, Unit source)
+        {
+            if (victim != null) AnyDamageNumber?.Invoke(victim, source, 0f, DamageType.None, victim.AimPoint);
         }
 
         // Game-server clients: a hit the server dealt, for damage numbers.
@@ -185,9 +221,10 @@ namespace Moba
         public bool WasDamagedBy(Unit hero, float seconds) =>
             hero != null && _lastHitByHero.TryGetValue(hero, out float time) && Time.time - time <= seconds;
 
-        public void Heal(float amount)
+        // Wither halves heals; `ignoreWither` is for resets, not healing (a neutral leashing home).
+        public void Heal(float amount, bool ignoreWither = false)
         {
-            if (IsAlive) Health = Mathf.Min(maxHealth, Health + amount);
+            if (IsAlive) Health = Mathf.Min(maxHealth, Health + amount * (ignoreWither ? 1f : Wither.HealingMultiplier(this)));
         }
 
         // Raises max health and grants the same amount of current health (e.g. on level-up).
@@ -221,7 +258,7 @@ namespace Moba
             float bestDist = range;
             foreach (Unit u in s_All)
             {
-                if (u.team == team || !u.IsTargetable || Stealth.IsHiddenFrom(u, team)) continue;
+                if (u.team == team || !u.IsTargetable || u.ignoredByAutoTarget || Stealth.IsHiddenFrom(u, team)) continue;
                 if (u.team == Team.Neutral && !includeNeutrals) continue;
                 if (filter != null && !filter(u)) continue;
                 float d = EdgeDistanceTo(u);

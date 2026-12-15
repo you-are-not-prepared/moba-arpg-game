@@ -1,0 +1,76 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9c1ec7659f45c0c42a3f747e4190cfba, type: 3}
+  m_Name: Ult_PrimalFury
+  m_EditorClassIdentifier: Assembly-CSharp::Moba.Abilities.BuffSpell
+  displayName: Primal Fury
+  description: 'For 8s you are both forms at once, and Shift is free, has a 2s cooldown,
+    and does both: Lunge Bite, then Maul where you land.'
+  cost: 0
+  sellsAtFullPrice: 0
+  icon: {fileID: 0}
+  color: {r: 0.4, g: 0.55, b: 0.25, a: 1}
+  glyph: PF
+  tags: 0
+  damageType: 3
+  adaptive: 0
+  typeNames:
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  typeGlyphs:
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  typeEffects: 0
+  targeting: 0
+  unitFilter: 0
+  range: 0
+  areaRadius: 0
+  cooldownByRank:
+  - 90
+  - 80
+  - 70
+  manaCostByRank:
+  - 80
+  charges: 0
+  cooldownHook: 
+  durationByRank:
+  - 8
+  attackSpeed: 0
+  attackRange: 0
+  moveSpeed: 0
+  damageReductionByRank:
+  - 0
+  heatPerAttack: 0
+  unstoppable: 0
+  riders:
+    push: 0
+    slow: 0
+    slowSeconds: 0
+    cleaveEvery: 0
+    cleaveRadius: 0
+    chain: 0
+    chainRadius: 0
+    chainFraction: 0
+    thorns: 0
+    thornsType: 0
+    thornsNoHeal: 0
+  thornsByRank: []
+  thornsHeal: 1
+  marker: primal_fury

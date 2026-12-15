@@ -188,9 +188,18 @@ namespace Moba
                 tailwind.duration += t.tailwindDuration;
                 tailwind.attackSpeedBonus += t.tailwindAttackSpeed;
             }
+            if (t.hooks != null)
+                foreach (TalentHook h in t.hooks)
+                    _hooks[h.key] = (_hooks.TryGetValue(h.key, out float v) ? v : 0f) + h.value;
             UltimateDurationBonus += t.ultimateDuration;
             StunDurationBonus += t.stunDuration;
         }
+
+        readonly Dictionary<string, float> _hooks = new();
+
+        // The sum of a hero-specific talent value picked so far (0 if none): see Talent.hooks.
+        public static float Hook(Unit unit, string key) =>
+            unit != null && unit.TryGetComponent(out HeroAscension a) && a._hooks.TryGetValue(key, out float v) ? v : 0f;
 
         // Duration bonus for a timed ultimate cast by `unit` (0 without ascension).
         public static float DurationBonusOf(Unit unit) =>

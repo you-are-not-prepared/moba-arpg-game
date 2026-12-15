@@ -55,6 +55,7 @@ MonoBehaviour:
   - 85
   - 90
   charges: 0
+  cooldownHook: 
   radius: 3
   delay: 0
   durationByRank:

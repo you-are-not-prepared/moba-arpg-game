@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3fbc5c3dfb2159c48bbfcbb9d9ac2b0e, type: 3}
+  m_Name: Ult_Shared_BrambleRing
+  m_EditorClassIdentifier: Assembly-CSharp::Moba.Abilities.BrambleRingSpell
+  displayName: Bramble Ring
+  description: 'Nature, melee. A ring of thorns round you for a few seconds: enemies
+    who cross it, in or out, take damage and are rooted, once each.'
+  cost: 0
+  sellsAtFullPrice: 0
+  icon: {fileID: 0}
+  color: {r: 0.85, g: 0.75, b: 0.45, a: 1}
+  glyph: BR
+  tags: 26
+  damageType: 0
+  adaptive: 1
+  typeNames:
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  typeGlyphs:
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  typeEffects: 0
+  targeting: 0
+  unitFilter: 0
+  range: 0
+  areaRadius: 4
+  cooldownByRank:
+  - 70
+  - 60
+  - 50
+  manaCostByRank:
+  - 80
+  charges: 0
+  cooldownHook: 
+  damageByRank:
+  - 80
+  - 120
+  - 160
+  radius: 4
+  secondsByRank:
+  - 4
+  root: 1

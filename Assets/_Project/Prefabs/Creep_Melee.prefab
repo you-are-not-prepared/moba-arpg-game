@@ -173,6 +173,7 @@ MonoBehaviour:
   barHeight: 1.7
   protectedBy: []
   destroyOnDeath: 1
+  ignoredByAutoTarget: 0
   sightRadius: 9
   baseDamageType: 0
   goldBounty: 21

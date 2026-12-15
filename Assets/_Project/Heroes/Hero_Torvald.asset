@@ -66,6 +66,7 @@ MonoBehaviour:
   markDamageBonus: 0.12
   echoFraction: 0
   echoDelay: 1.5
+  passiveKind: 0
   ascension:
     paths:
     - ultimate: {fileID: 11400000, guid: cb951955d797dd4439aefaf6063a5678, type: 2}
@@ -118,6 +119,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       second:
       - id: torvald_a1
         name: Lasting Aegis Wall
@@ -165,6 +167,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       - id: torvald_a2
         name: Swift Aegis Wall
         flavor: 'Thick skin: +200 max health.'
@@ -211,6 +214,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       third:
       - id: torvald_a3
         name: Endless Aegis Wall
@@ -258,6 +262,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       - id: torvald_a4
         name: Ever-Ready Aegis Wall
         flavor: 'Stalwart: +20 max health per level.'
@@ -304,6 +309,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
     - ultimate: {fileID: 11400000, guid: 0e9eedbb68dade74faf7667482141615, type: 2}
       root:
         id: torvald_b
@@ -352,6 +358,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       second:
       - id: torvald_b1
         name: Lasting Unbreakable
@@ -399,6 +406,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       - id: torvald_b2
         name: Swift Unbreakable
         flavor: 'Thick skin: +200 max health.'
@@ -445,6 +453,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       third:
       - id: torvald_b3
         name: Endless Unbreakable
@@ -492,6 +501,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       - id: torvald_b4
         name: Ever-Ready Unbreakable
         flavor: 'Stalwart: +20 max health per level.'
@@ -538,6 +548,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
     - ultimate: {fileID: 11400000, guid: 27f0291f6d610d046a5040ea773a103d, type: 2}
       root:
         id: torvald_c
@@ -587,6 +598,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       second:
       - id: torvald_c1
         name: Lasting Whirlwind
@@ -634,6 +646,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       - id: torvald_c2
         name: Empowered Whirlwind
         flavor: 'Thick skin: +200 max health.'
@@ -680,6 +693,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       third:
       - id: torvald_c3
         name: Sweeping Whirlwind
@@ -727,6 +741,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       - id: torvald_c4
         name: Mighty Whirlwind
         flavor: 'Stalwart: +20 max health per level.'
@@ -773,4 +788,5 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
   signature: {fileID: 11400000, guid: 60b38f90168bdd54b933ab60ed039617, type: 2}

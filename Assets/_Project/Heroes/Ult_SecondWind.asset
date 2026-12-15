@@ -1,0 +1,66 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0976ef26f71c0247b115db5f3cbc4dc, type: 3}
+  m_Name: Ult_SecondWind
+  m_EditorClassIdentifier: Assembly-CSharp::Moba.Abilities.ShieldAllySpell
+  displayName: Second Wind
+  description: 'A gust of fresh air round you: allied heroes heal part of their missing
+    health and move 30% faster for 3s.'
+  cost: 0
+  sellsAtFullPrice: 0
+  icon: {fileID: 0}
+  color: {r: 0.75, g: 0.95, b: 0.9, a: 1}
+  glyph: SW
+  tags: 64
+  damageType: 0
+  adaptive: 1
+  typeNames:
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  typeGlyphs:
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  typeEffects: 0
+  targeting: 0
+  unitFilter: 0
+  range: 0
+  areaRadius: 0
+  cooldownByRank:
+  - 90
+  - 80
+  - 70
+  manaCostByRank:
+  - 100
+  charges: 0
+  cooldownHook: 
+  shieldByRank:
+  - 0
+  shieldSeconds: 2.5
+  cleanse: 0
+  radius: 8
+  moveSpeed: 0.3
+  moveSeconds: 3
+  rangeHook: 
+  missingHealByRank:
+  - 0.15
+  - 0.2
+  - 0.25
+  missingHealHook: secondwind_more
+  speedHook: secondwind_seconds

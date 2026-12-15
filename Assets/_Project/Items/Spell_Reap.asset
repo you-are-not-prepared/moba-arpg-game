@@ -1,0 +1,88 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86eaac281d467364cbe953ef8db44895, type: 3}
+  m_Name: Spell_Reap
+  m_EditorClassIdentifier: Assembly-CSharp::Moba.Abilities.MeleeSpell
+  displayName: Reap
+  description: 'A finisher that keeps going: a wide strike whose cooldown resets
+    when it kills an enemy hero.'
+  cost: 1
+  sellsAtFullPrice: 0
+  icon: {fileID: 0}
+  color: {r: 0.2, g: 0.45, b: 0.95, a: 1}
+  glyph: RE
+  tags: 10
+  damageType: 0
+  adaptive: 1
+  typeNames:
+  - Ember Reap
+  - Frost Reap
+  - Harvest
+  - Storm Reap
+  - Reap
+  - Wind Reap
+  typeGlyphs:
+  - ER
+  - FR
+  - HA
+  - SR
+  - RE
+  - WR
+  typeEffects: 1
+  targeting: 1
+  unitFilter: 0
+  range: 0
+  areaRadius: 0
+  cooldownByRank:
+  - 10
+  - 9.25
+  - 8.5
+  - 7.75
+  - 7
+  manaCostByRank:
+  - 50
+  - 53.75
+  - 57.5
+  - 61.25
+  - 65
+  charges: 0
+  cooldownHook: 
+  damageByRank:
+  - 90
+  - 125
+  - 160
+  - 195
+  - 230
+  reach: 3
+  coneAngle: 90
+  lineLength: 0
+  lineWidth: 1.5
+  windup: 0
+  lunge: 0
+  lungeSeconds: 0.25
+  lungeHeight: 0.8
+  landingRadius: 2.2
+  stunSeconds: 0
+  rootSeconds: 0
+  resetOnHeroKill: 1
+  killRefund: 0.3
+  executeFraction: 0
+  heatStacks: 0
+  chillStacks: 0
+  slow: 0
+  slowSeconds: 1.5
+  weaken: 0
+  weakenSeconds: 4
+  afflictByRank:
+  - 0
+  afflictSeconds: 4
+  afflictStacks: 1

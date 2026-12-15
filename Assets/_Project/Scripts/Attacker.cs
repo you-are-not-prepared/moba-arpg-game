@@ -34,7 +34,14 @@ namespace Moba
         // (target) when an attack lands: a melee hit at once, a ranged shot when it reaches the target (Projectile).
         public event System.Action<Unit> Landed;
 
-        public void RaiseLanded(Unit target) => Landed?.Invoke(target);
+        // (attacker, target) when any unit's attack lands (thorns).
+        public static event System.Action<Unit, Unit> AnyLanded;
+
+        public void RaiseLanded(Unit target)
+        {
+            Landed?.Invoke(target);
+            AnyLanded?.Invoke(_self, target);
+        }
 
         public float TotalDamage => damage + bonusDamage;
 
@@ -44,7 +51,7 @@ namespace Moba
 
         public bool TryAttack(Unit target)
         {
-            if (target == null || !target.IsTargetable || !InRange(target) || Stun.IsStunned(_self)) return false;
+            if (target == null || !target.IsTargetable || !InRange(target) || Stun.IsStunned(_self) || Hex.Has(_self) || Fear.Has(_self)) return false;
             if (Stealth.IsHiddenFrom(target, _self.team) || Channel.IsChanneling(_self)) return false;
 
             if (faceTarget)
@@ -60,11 +67,16 @@ namespace Moba
             Stealth.Break(_self);
             Vision.Expose(_self);
 
+            bool miss = Blind.Has(_self);
             if (projectileSpeed <= 0f)
             {
-                target.TakeDamage(TotalDamage, _self, damageType);
-                BurningBlades.BurnOnHit(_self, target);
-                Landed?.Invoke(target);
+                if (miss) Unit.ShowMiss(target, _self);
+                else
+                {
+                    target.TakeDamage(TotalDamage, _self, damageType);
+                    BurningBlades.BurnOnHit(_self, target);
+                    RaiseLanded(target);
+                }
                 // A headless game server shows nothing itself; its clients see the swing (below).
                 if (!Net.NetSession.IsNetworked) MeleeSwing.Play(_self, target, meleeSwingMaterial);
                 Net.NetworkMatch.Instance?.BroadcastMelee(_self, target);
@@ -72,11 +84,12 @@ namespace Moba
             else
             {
                 Projectile.Launch(transform.TransformPoint(projectileOrigin), _self, target, TotalDamage,
-                    projectileSpeed, projectileSize, projectileMaterial, type: damageType);
+                    projectileSpeed, projectileSize, projectileMaterial, type: damageType, miss: miss);
                 // On the game server, clients see the shot too.
                 Net.NetworkMatch.Instance?.BroadcastProjectile(_self, target);
             }
-            Hit?.Invoke(target);
+            // A miss isn't a hit: no on-hit effects (Kindled Blade, Permafrost, attack bonuses).
+            if (!miss) Hit?.Invoke(target);
             return true;
         }
     }

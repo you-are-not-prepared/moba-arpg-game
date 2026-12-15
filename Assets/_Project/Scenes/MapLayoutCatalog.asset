@@ -68,6 +68,8 @@ MonoBehaviour:
     hasBrush: 1
     crackedWalls: 0
     hasTide: 0
+    windCurrents: 0
+    lanterns: 0
   - id: zones
     displayName: Zones
     description: Two lanes bending through four zones (Ember, Grove, Frost, Storm),
@@ -119,6 +121,8 @@ MonoBehaviour:
     hasBrush: 1
     crackedWalls: 0
     hasTide: 0
+    windCurrents: 0
+    lanterns: 0
   - id: delve
     displayName: Delve
     description: One lane down a mine shaft to the deep core and back up the other
@@ -155,6 +159,8 @@ MonoBehaviour:
     hasBrush: 0
     crackedWalls: 0
     hasTide: 0
+    windCurrents: 0
+    lanterns: 0
   - id: breach
     displayName: Breach
     description: Three lanes; mid runs through a walled ruined city with the Reliquary
@@ -202,6 +208,8 @@ MonoBehaviour:
     hasBrush: 1
     crackedWalls: 6
     hasTide: 0
+    windCurrents: 0
+    lanterns: 0
   - id: tidewater
     displayName: Tidewater
     description: Two shore lanes round a lagoon. Deep water blocks walking but not
@@ -250,3 +258,150 @@ MonoBehaviour:
     hasBrush: 1
     crackedWalls: 0
     hasTide: 1
+    windCurrents: 0
+    lanterns: 0
+  - id: skyreach
+    displayName: Skyreach
+    description: One lane across floating islands. The open sky blocks walking but
+      not sight or spells; step into a wind current and it carries you to the next
+      island, where the jungle, the Guardian and the Reliquary are. Landing rings
+      glow before you arrive.
+    sceneName: Map_Skyreach
+    blueCore: {x: -56, y: 0, z: 0}
+    redCore: {x: 56, y: 0, z: 0}
+    lanes:
+    - name: Bridge
+      points:
+      - {x: -56, y: 0, z: 0}
+      - {x: -38, y: 0, z: 5}
+      - {x: -20, y: 0, z: -5}
+      - {x: 0, y: 0, z: 0}
+      - {x: 20, y: 0, z: -5}
+      - {x: 38, y: 0, z: 5}
+      - {x: 56, y: 0, z: 0}
+    minimap: {fileID: 2800000, guid: a431bd01704344c4aaa159f48d94cd12, type: 3}
+    objectives:
+    - kind: guardian
+      position: {x: 0, y: 0, z: 40}
+    - kind: reliquary
+      position: {x: 0, y: 0, z: -40}
+    jungleCamps:
+    - {x: -38, y: 0, z: 38.5}
+    - {x: 38, y: 0, z: 38.5}
+    - {x: -38, y: 0, z: -38.5}
+    - {x: 38, y: 0, z: -38.5}
+    hasBrush: 1
+    crackedWalls: 0
+    hasTide: 0
+    windCurrents: 10
+    lanterns: 0
+  - id: frontier
+    displayName: Frontier
+    description: 'Two lanes round an open steppe, with the Juggernaut in the middle.
+      Capture the four outposts: one your team holds shoots enemies, watches the
+      ground around it, and takes you there from base when you click it on the minimap.'
+    sceneName: Map_Frontier
+    blueCore: {x: -48, y: 0, z: -48}
+    redCore: {x: 48, y: 0, z: 48}
+    lanes:
+    - name: Top
+      points:
+      - {x: -48, y: 0, z: -48}
+      - {x: -58, y: 0, z: -30}
+      - {x: -58, y: 0, z: 50}
+      - {x: -50, y: 0, z: 58}
+      - {x: 30, y: 0, z: 58}
+      - {x: 48, y: 0, z: 48}
+    - name: Bottom
+      points:
+      - {x: -48, y: 0, z: -48}
+      - {x: -30, y: 0, z: -58}
+      - {x: 50, y: 0, z: -58}
+      - {x: 58, y: 0, z: -50}
+      - {x: 58, y: 0, z: 30}
+      - {x: 48, y: 0, z: 48}
+    minimap: {fileID: 2800000, guid: b5d60e33764d1c8438e8f8ad488f4036, type: 3}
+    objectives:
+    - kind: shard
+      position: {x: -42, y: 0, z: 42}
+    - kind: shard
+      position: {x: 42, y: 0, z: -42}
+    - kind: juggernaut
+      position: {x: 0, y: 0, z: 0}
+    - kind: outpost
+      position: {x: -30, y: 0, z: 30}
+    - kind: outpost
+      position: {x: 30, y: 0, z: -30}
+    - kind: outpost
+      position: {x: -18, y: 0, z: -18}
+    - kind: outpost
+      position: {x: 18, y: 0, z: 18}
+    jungleCamps:
+    - {x: -30, y: 0, z: -40}
+    - {x: -40, y: 0, z: -30}
+    - {x: 30, y: 0, z: 40}
+    - {x: 40, y: 0, z: 30}
+    hasBrush: 1
+    crackedWalls: 0
+    hasTide: 0
+    windCurrents: 0
+    lanterns: 0
+  - id: gloamwood
+    displayName: Gloamwood
+    description: Three lanes through a dark forest, with day and night. At night
+      everyone sees less far, except toward what stands in lantern light along the
+      lanes; three attacks put a lantern out for a minute. Essence Shards appear
+      at nightfall, and the jungle pays more in the dark.
+    sceneName: Map_Gloamwood
+    blueCore: {x: 0, y: 0, z: -56}
+    redCore: {x: 0, y: 0, z: 56}
+    lanes:
+    - name: West
+      points:
+      - {x: 0, y: 0, z: -56}
+      - {x: -30, y: 0, z: -52}
+      - {x: -52, y: 0, z: -34}
+      - {x: -57, y: 0, z: 0}
+      - {x: -52, y: 0, z: 34}
+      - {x: -30, y: 0, z: 52}
+      - {x: 0, y: 0, z: 56}
+    - name: Mid
+      points:
+      - {x: 0, y: 0, z: -56}
+      - {x: 0, y: 0, z: -40}
+      - {x: 9, y: 0, z: -26}
+      - {x: 9, y: 0, z: -10}
+      - {x: 0, y: 0, z: 0}
+      - {x: -9, y: 0, z: 10}
+      - {x: -9, y: 0, z: 26}
+      - {x: 0, y: 0, z: 40}
+      - {x: 0, y: 0, z: 56}
+    - name: East
+      points:
+      - {x: -0, y: 0, z: -56}
+      - {x: 30, y: 0, z: -52}
+      - {x: 52, y: 0, z: -34}
+      - {x: 57, y: 0, z: 0}
+      - {x: 52, y: 0, z: 34}
+      - {x: 30, y: 0, z: 52}
+      - {x: -0, y: 0, z: 56}
+    minimap: {fileID: 2800000, guid: c542fbce67d18da4782fd13b3ae04cc4, type: 3}
+    objectives:
+    - kind: shrine
+      position: {x: -32, y: 0, z: 8}
+    - kind: shrine
+      position: {x: 32, y: 0, z: -8}
+    - kind: shard
+      position: {x: -44, y: 0, z: -12}
+    - kind: shard
+      position: {x: 44, y: 0, z: 12}
+    jungleCamps:
+    - {x: -28, y: 0, z: -34}
+    - {x: 28, y: 0, z: -34}
+    - {x: 28, y: 0, z: 34}
+    - {x: -28, y: 0, z: 34}
+    hasBrush: 1
+    crackedWalls: 0
+    hasTide: 0
+    windCurrents: 0
+    lanterns: 18

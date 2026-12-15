@@ -45,6 +45,15 @@ namespace Moba
             && third is { Length: 2 } && third[0].IsSet && third[1].IsSet;
     }
 
+    [Serializable]
+    public struct TalentHook
+    {
+        public string key;
+        public float value;
+        // Shown with the talent's effects when the flavour text doesn't already say it ("+2m leap").
+        public string label;
+    }
+
     // One talent: a name, optional flavour text, and the stat changes it applies when picked (all stack).
     [Serializable]
     public class Talent
@@ -99,6 +108,12 @@ namespace Moba
         [Tooltip("Deploy Turret: seconds added to turrets.")] public float turretSeconds;
         [Tooltip("Deploy Turret: added to turret damage (0.3 = +30%).")] public float turretDamage;
         [Tooltip("Second Bloom: seconds added to blessings.")] public float blessSeconds;
+        [Tooltip("Hero-specific values (a key and an amount each) that the hero's own passive and spells read through " +
+                 "HeroAscension.Hook, e.g. \"ironwill_seconds\" = 1. The flavour text says what they do.")]
+        public List<TalentHook> hooks = new();
+
+        public void AddHook(string key, float value, string label = null) =>
+            hooks.Add(new TalentHook { key = key, value = value, label = label });
 
         public bool IsSet => !string.IsNullOrEmpty(name);
 
@@ -153,6 +168,9 @@ namespace Moba
             Secs(turretSeconds, "turret duration");
             Pct(turretDamage, "turret damage");
             Secs(blessSeconds, "blessing duration");
+            if (hooks != null)
+                foreach (TalentHook h in hooks)
+                    if (!string.IsNullOrEmpty(h.label)) lines.Add(h.label);
             return lines;
         }
 

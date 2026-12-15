@@ -1,0 +1,88 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86eaac281d467364cbe953ef8db44895, type: 3}
+  m_Name: Spell_LeapSlam
+  m_EditorClassIdentifier: Assembly-CSharp::Moba.Abilities.MeleeSpell
+  displayName: Leap Slam
+  description: 'Bruiser engage from above: leap to a spot and slam down, hitting
+    and slowing everything around you.'
+  cost: 1
+  sellsAtFullPrice: 0
+  icon: {fileID: 0}
+  color: {r: 0.2, g: 0.45, b: 0.95, a: 1}
+  glyph: LS
+  tags: 42
+  damageType: 0
+  adaptive: 1
+  typeNames:
+  - Flame Drop
+  - Ice Drop
+  - Root Drop
+  - Thunder Drop
+  - Leap Slam
+  - Sky Drop
+  typeGlyphs:
+  - FD
+  - ID
+  - RD
+  - TD
+  - LS
+  - SD
+  typeEffects: 1
+  targeting: 1
+  unitFilter: 0
+  range: 6
+  areaRadius: 0
+  cooldownByRank:
+  - 12
+  - 11.25
+  - 10.5
+  - 9.75
+  - 9
+  manaCostByRank:
+  - 60
+  - 62.5
+  - 65
+  - 67.5
+  - 70
+  charges: 0
+  cooldownHook: 
+  damageByRank:
+  - 80
+  - 115
+  - 150
+  - 185
+  - 220
+  reach: 3
+  coneAngle: 120
+  lineLength: 0
+  lineWidth: 1.5
+  windup: 0
+  lunge: 1
+  lungeSeconds: 0.4
+  lungeHeight: 1.5
+  landingRadius: 2.5
+  stunSeconds: 0
+  rootSeconds: 0
+  resetOnHeroKill: 0
+  killRefund: 0
+  executeFraction: 0
+  heatStacks: 0
+  chillStacks: 0
+  slow: 0.3
+  slowSeconds: 1.5
+  weaken: 0
+  weakenSeconds: 4
+  afflictByRank:
+  - 0
+  afflictSeconds: 4
+  afflictStacks: 1

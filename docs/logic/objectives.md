@@ -2,7 +2,7 @@
 
 When objectives appear, how each one is taken, and what it gives (game#51).
 
-**Source files:** `Assets/_Project/Scripts/Objectives/ObjectiveSpawner.cs`, `ObjectiveRewards.cs`, `EssenceShard.cs`, `Shrine.cs`, `Juggernaut.cs`, `Reliquary.cs`, `RelicPicks.cs`, `Guardian.cs`, `NeutralAI.cs`, `ObjectiveEvents.cs`; the timers are set in `Assets/_Project/Editor/GameBuilder.Objectives.cs` (`ObjectiveKinds`) and `GameBuilder.Tidewater.cs`
+**Source files:** `Assets/_Project/Scripts/Objectives/ObjectiveSpawner.cs`, `ObjectiveRewards.cs`, `EssenceShard.cs`, `Shrine.cs`, `Juggernaut.cs`, `Reliquary.cs`, `RelicPicks.cs`, `Guardian.cs`, `NeutralAI.cs`, `ObjectiveEvents.cs`, `WindCurrents.cs`, `Outpost.cs`, `Waygate.cs`, `DayNight.cs`, `Lantern.cs`; the timers are set in `Assets/_Project/Editor/GameBuilder.Objectives.cs` (`ObjectiveKinds`), `GameBuilder.Tidewater.cs` and `GameBuilder.Gloamwood.cs`
 
 Everything here runs on the server (or offline). Game-server clients get the timers, holders and progress from `ObjectiveSpawner` every 0.25 s and only draw them.
 
@@ -12,10 +12,12 @@ Everything here runs on the server (or offline). Game-server clients get the tim
 |---|---|---|---|
 | Essence Shards | 1:00 (10 s warning) | every 1:30 | fixed waves |
 | Shrines | 2:00 | never go away, change hands | normal |
+| Outposts (Frontier) | 2:00 | never go away, change hands | normal |
 | Juggernaut | 4:00 | 5:00 after its ally falls | normal |
 | Reliquary | 5:00 | 6:00 after it's opened | normal |
 | Guardian | 8:00 | 6:00 after it dies | normal |
 | Shards on Tidewater | 1:00 (first low tide) | every 2:00, gone 43 s after they appear | fixed waves |
+| Shards on Gloamwood | 2:30 (first nightfall) | every 4:00 (each nightfall) | fixed waves |
 
 ## The spawner
 
@@ -71,6 +73,29 @@ While a team owns a shrine, every hero on it gets **1 gold and 2 XP per second**
 
 Taking a shrine from the other team takes twice as long, because their hold runs down first.
 
+## Outposts (Frontier)
+
+An outpost is captured exactly like a shrine (same ring, same times) and reveals 12 m, but pays nothing. While a team holds it:
+
+```mermaid
+flowchart TD
+    subgraph Shooting
+        S1["Every 1.1 s: enemies within 6 m,<br/>in sight, not hidden in brush or stealthed"] --> S2{"Still in range:<br/>the last target?"}
+        S2 -- yes --> S4(["42 damage"])
+        S2 -- no --> S3["Closest creep or summon,<br/>else the closest hero"] --> S4
+    end
+    subgraph Travelling
+        T1["Hero in its base clicks<br/>the outpost on the minimap"] --> T2{"Held by its team, not stunned,<br/>channeling or leaping?"}
+        T2 -- no --> TX(["Nothing"])
+        T2 -- yes --> T3{"20 s since the last arrival?"}
+        T3 -- no --> TN(["'You can travel again in N s'"])
+        T3 -- yes --> T4["Stands still for 3 s;<br/>rings show at both ends"]
+        T4 --> T5{"Moved, attacked, cast, stunned,<br/>feared, dead or outpost lost?"}
+        T5 -- yes --> TI(["Interrupted, no cooldown"])
+        T5 -- no --> T6(["At the outpost;<br/>20 s cooldown starts"])
+    end
+```
+
 ## Juggernaut
 
 ```mermaid
@@ -110,5 +135,46 @@ flowchart LR
     B -- yes --> C["Every hero on the team:<br/>+150 gold, +200 XP"]
     C --> D(["Heroes alive get the Guardian's Blessing for 120 s:<br/>+15% damage, 15% damage reduction, +5 health/s<br/>(lost on death)"])
 ```
+
+## Wind currents (Skyreach)
+
+The Guardian and the Reliquary stand on islands with no way to walk there. Ten currents join the islands, each one two rings of 2 m, both ways.
+
+```mermaid
+flowchart TD
+    A["Hero in a ring"] --> B{"Alive, not stunned, rooted,<br/>channeling or leaping?"}
+    B -- no --> W["The 0.3 s start over"] --> A
+    B -- yes --> C{"Player: not just landed here?<br/>Bot: does its path cross the sky?"}
+    C -- no --> W
+    C -- yes --> D{"Stood there 0.3 s?"}
+    D -- no --> A
+    D -- yes --> E["Carried to the other ring in 1.2 s:<br/>can't cast or be pushed, can be hit"]
+    E --> F["0.5 s before landing<br/>the landing ring glows"]
+    F --> G(["Landed: has to step out of the ring<br/>before the wind takes it again"])
+```
+
+An order to a place the hero can't walk to leads to the edge of its island on the way there (`WindCurrents.Reachable`). Creeps and monsters never ride.
+
+## Day and night (Gloamwood)
+
+Match time runs in rounds of 4:00: 2:30 of day, then 1:30 of night. Night changes what a unit sees (`DayNight.InSight`, used by `Vision` and the fog of war):
+
+```mermaid
+flowchart TD
+    A["Does a unit see something<br/>at distance d?"] --> B{"d within its<br/>full sight?"}
+    B -- no --> N(["Not seen"])
+    B -- yes --> C{"Is it night?"}
+    C -- no --> Y(["Seen, if no wall, brush<br/>or stealth hides it"])
+    C -- yes --> D{"Is the viewer a tower,<br/>a core or a Sentry ward?"}
+    D -- yes --> Y
+    D -- no --> E{"d within 60%<br/>of its sight?"}
+    E -- yes --> Y
+    E -- no --> F{"Does the target stand within<br/>6 m of a lit lantern?"}
+    F -- yes --> Y
+    F -- no --> N
+```
+
+- **Lanterns:** the third attack by heroes puts one out; it lights itself again after 60 s. Only attacks that land count, not spells.
+- **Jungle camps** at night: gold and XP × 1.5, damage × 1.25.
 
 Team rewards (`ObjectiveRewards.PayTeam`) go to every hero on the team, dead or alive, wherever they are. Every objective taken is recorded for the match history (`ObjectiveEvents`).

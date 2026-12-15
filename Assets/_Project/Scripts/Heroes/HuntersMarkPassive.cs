@@ -61,6 +61,6 @@ namespace Moba
         }
 
         public float ModifyOutgoingDamage(Unit target, float amount) =>
-            Mark.IsMarkedBy(target, _unit.team) ? amount * (1f + damageBonus) : amount;
+            Mark.IsHuntedBy(target, _unit.team) ? amount * (1f + damageBonus) : amount;
     }
 }

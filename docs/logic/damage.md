@@ -2,7 +2,7 @@
 
 How a hit becomes lost health: the damage types, the bonuses and reductions in between, and what a death pays out.
 
-**Source files:** `Assets/_Project/Scripts/Unit.cs` (`ApplyDamage`), `DamageTypes.cs`, `Abilities/SpellHit.cs`, `Abilities/TypeEffects.cs`, `Abilities/SpellModifiers.cs`, `Heroes/BulwarkPassive.cs`, `Statuses/Shield.cs`, `Statuses/Parry.cs`, `Statuses/Blessing.cs`, `HeroProgression.cs`, `GameManager.cs`
+**Source files:** `Assets/_Project/Scripts/Unit.cs` (`ApplyDamage`), `DamageTypes.cs`, `Abilities/SpellHit.cs`, `Abilities/TypeEffects.cs`, `Abilities/SpellModifiers.cs`, `Heroes/BulwarkPassive.cs`, `Statuses/SoulLink.cs`, `Statuses/Blind.cs`, `Heroes/SentryWard.cs`, `Heroes/ColdFrontPassive.cs`, `Heroes/BurnoutPassive.cs`, `Statuses/Shield.cs`, `Statuses/Parry.cs`, `Statuses/Blessing.cs`, `HeroProgression.cs`, `GameManager.cs`
 
 ## Damage types
 
@@ -34,8 +34,10 @@ Every source of damage ends in `Unit.TakeDamage` → `ApplyDamage`. Direct spell
 
 ```mermaid
 flowchart TD
-    A["Auto attack, tower, creep<br/>(untyped)"] --> TD
-    S["Direct spell hit<br/>SpellHit.Deal"] --> SM["× SpellHit.Multiplier<br/>Physical type effect: +15% below 40% health<br/>mods: vs heroes / vs non-heroes,<br/>low-health / high-health bonus"]
+    A["Auto attack, tower, creep<br/>(untyped)"] --> BL{"Attacker blinded?"}
+    BL -- yes --> MS(["A miss: no damage, nothing lands,<br/>'miss' shows instead of a number"])
+    BL -- no --> TD
+    S["Direct spell hit<br/>SpellHit.Deal"] --> SM["× SpellHit.Multiplier<br/>Physical type effect: +15% below 40% health<br/>mods: vs heroes / vs non-heroes,<br/>low-health / high-health bonus<br/>× Cold Front (Mirela: +10% next to her ice)<br/>× Burnout (Varga: +0.3% per Fervor)"]
     SM --> TD
     O["Burn and bleed ticks, zones,<br/>Lightning arcs, sweeps"] --> TD
 
@@ -44,10 +46,13 @@ flowchart TD
     T1 -- yes --> T2["× the source's outgoing modifiers<br/>(passives, IOutgoingDamageModifier)"]
     T2 --> T3{"Victim is a hero hit by an enemy,<br/>with a Bulwark ally in range?"}
     T3 -- yes --> T3a["Bulwark ally takes part of it<br/>(TakeSharedDamage, no second share)"]
-    T3 -- no --> T4
-    T3a --> T4["× matchup (0.9 / 1.0 / 1.1)<br/>× (1 − resistance to the type)<br/>× incomingDamageMultiplier"]
+    T3 -- no --> T3b
+    T3a --> T3b{"Soul Link on the victim?"}
+    T3b -- yes --> T3c["The linker takes 30% of what's left<br/>(TakeSharedDamage)"]
+    T3b -- no --> T4
+    T3c --> T4["× matchup (0.9 / 1.0 / 1.1)<br/>× (1 − resistance to the type, less what Shred took)<br/>× incomingDamageMultiplier"]
     T4 --> T5["Remember the enemy hero for assists<br/>(a turret counts for its owner)"]
-    T5 --> T6["Absorbers, newest first:<br/>shields, parry"]
+    T5 --> T6["Absorbers, newest first:<br/>shields (twice the damage from a spell<br/>with Shieldbreaker), parry, a Sentry ward<br/>(only its own hit counting gets through)"]
     T6 --> T7{"Anything left?"}
     T7 -- no --> X2(["Fully absorbed"])
     T7 -- yes --> T8{"Would it kill?"}

@@ -1,0 +1,73 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 661e00016365f9a4588f8d4e6481b807, type: 3}
+  m_Name: Sig_LongDraw
+  m_EditorClassIdentifier: Assembly-CSharp::Moba.Abilities.LongDrawSpell
+  displayName: Long Draw
+  description: Hold to draw, release to fire at the cursor. The longer the draw,
+    the further and harder the arrow; a full draw passes through creeps and the first
+    hero.
+  cost: 300
+  sellsAtFullPrice: 1
+  icon: {fileID: 0}
+  color: {r: 0.2, g: 0.45, b: 0.95, a: 1}
+  glyph: LD
+  tags: 129
+  damageType: 0
+  adaptive: 1
+  typeNames:
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  typeGlyphs:
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  typeEffects: 0
+  targeting: 0
+  unitFilter: 0
+  range: 0
+  areaRadius: 0
+  cooldownByRank:
+  - 9
+  - 8.5
+  - 8
+  - 7.5
+  - 7
+  manaCostByRank:
+  - 50
+  - 52
+  - 54
+  - 56
+  - 58
+  charges: 0
+  cooldownHook: 
+  chargeSeconds: 1.5
+  holdLimit: 4
+  chargeSlow: 0.4
+  damageByRank:
+  - 120
+  - 165
+  - 210
+  - 255
+  - 300
+  minRange: 8
+  maxRange: 16
+  minFraction: 0.4
+  width: 0.6
+  secondHero: 0.5

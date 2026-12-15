@@ -55,6 +55,7 @@ MonoBehaviour:
   - 60
   - 65
   charges: 0
+  cooldownHook: 
   baseDamage: 20
   damagePerRank: 0
   explosionRadius: 0
@@ -81,6 +82,11 @@ MonoBehaviour:
   afflictSpreads: 1
   pullToCaster: 0
   allyHealByRank:
+  - 0
+  homingLoseRange: 0
+  returns: 0
+  heroesOnly: 0
+  hexByRank:
   - 0
   projectileSpeed: 20
   maxDistance: 12

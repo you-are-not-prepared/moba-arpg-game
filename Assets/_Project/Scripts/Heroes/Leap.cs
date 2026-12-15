@@ -16,9 +16,22 @@ namespace Moba
         float _time, _duration, _height;
         Action _landed;
         Func<bool> _stop;
-        bool _forced;
+        bool _forced, _carried;
 
         public static bool IsLeaping(Unit unit) => unit != null && unit.TryGetComponent(out Leap l) && l.enabled;
+
+        // Its own leap or dash, not a push or pull.
+        public static bool IsDashing(Unit unit) => IsLeaping(unit) && !unit.GetComponent<Leap>()._forced && !IsCarried(unit);
+
+        // Riding a wind current (Skyreach): it can't act until it lands.
+        public static bool IsCarried(Unit unit) => IsLeaping(unit) && unit.GetComponent<Leap>()._carried;
+
+        // Carries a unit to `to` (a wind current). Nothing takes it off course: a push or pull waits for nobody in the air.
+        public static void Carry(Unit unit, Vector3 to, float duration, float height)
+        {
+            Perform(unit, to, duration, height, null);
+            if (IsLeaping(unit)) unit.GetComponent<Leap>()._carried = true;
+        }
 
         public static void Perform(Unit unit, Vector3 to, float duration, float height, Action landed, Func<bool> stop = null)
         {
@@ -27,6 +40,7 @@ namespace Moba
             leap.Begin(to, duration, height, landed);
             leap._stop = stop;
             leap._forced = false;
+            leap._carried = false;
         }
 
         // Forced movement (pulls, pushes) toward `to`, stopping where walkable ground ends. Skipped for structures,
@@ -36,6 +50,7 @@ namespace Moba
         {
             if (unit == null || !unit.IsAlive || unit.IsStructure) return;
             if (IsLeaping(unit) && !(replacePush && unit.GetComponent<Leap>()._forced)) return;
+            if (Unstoppable.IsUnstoppable(unit)) return;
             if (Root.IsRooted(unit) || !unit.TryGetComponent(out NavMeshAgent agent) || !agent.enabled) return;
             Vector3 from = unit.transform.position;
             if (NavMesh.Raycast(from, to, out NavMeshHit hit, NavMesh.AllAreas)) to = hit.position;
@@ -85,6 +100,16 @@ namespace Moba
         void Land()
         {
             enabled = false;
+            // Land on walkable ground (a dash to a unit standing at a wall's edge, a leap onto an obstacle).
+            if (NavMesh.SamplePosition(_to, out NavMeshHit ground, 2.5f, NavMesh.AllAreas)) _to = ground.position;
+            else
+                // Nothing to stand on there (open sky, deep water): the last ground on the way.
+                for (float t = 0.95f; t >= 0f; t -= 0.05f)
+                    if (NavMesh.SamplePosition(Vector3.Lerp(_from, _to, t), out ground, 1f, NavMesh.AllAreas))
+                    {
+                        _to = ground.position;
+                        break;
+                    }
             if (_agent != null && _agent.enabled)
             {
                 _agent.updatePosition = true;

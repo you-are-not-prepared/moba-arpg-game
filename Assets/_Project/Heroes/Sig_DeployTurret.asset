@@ -55,6 +55,7 @@ MonoBehaviour:
   - 72
   - 76
   charges: 0
+  cooldownHook: 
   turretPrefab: {fileID: 7039881904361634861, guid: 6237fcbf55efe5b47aa64745f9ae5aed, type: 3}
   damageByRank:
   - 20

@@ -6,7 +6,8 @@ namespace Moba.Objectives
     // 6s with two, 5s with three or more). Taking one the enemy holds takes twice as long: their hold runs down
     // first, then the shrine is neutral and the capture starts. Both teams inside: nothing moves. While held, every
     // hero on the team gets `goldPerSecond` and `xpPerSecond` (or, on Zones, the zone's buff), and the shrine reveals
-    // the ground around it. Shrines never go away; they change hands. Decided on the server; clients draw the
+    // the ground around it. Shrines never go away; they change hands. Frontier's Outposts are
+    // captured the same way (Outpost, on the same object). Decided on the server; clients draw the
     // state ObjectiveSpawner sends them.
     public class Shrine : MonoBehaviour, IObjective, IObjectiveHolder, IObjectiveProgress, IVisionArea
     {
@@ -126,6 +127,7 @@ namespace Moba.Objectives
         {
             if (!zoneBuff)
             {
+                if (goldPerSecond <= 0 && xpPerSecond <= 0f) return; // an Outpost: its value is position
                 ObjectiveRewards.PayTeam(team, goldPerSecond, xpPerSecond);
                 return;
             }

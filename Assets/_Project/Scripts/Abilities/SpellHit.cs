@@ -25,6 +25,7 @@ namespace Moba.Abilities
             float bonus = target.kind == UnitKind.Hero ? m.heroBonus : m.nonHeroBonus;
             if (m.lowHealthBonus > 0f && health < m.lowHealthBelow) bonus += m.lowHealthBonus;
             if (m.highHealthBonus > 0f && health > m.highHealthAbove) bonus += m.highHealthBonus;
+            if (m.exploitBonus > 0f && CrowdControl.HasCrowdControl(target)) bonus += m.exploitBonus;
             return x * Mathf.Max(0f, 1f + bonus);
         }
 
@@ -33,15 +34,20 @@ namespace Moba.Abilities
         public static float Deal(Unit caster, Unit target, float damage, in SpellModifiers m, Vector3 from)
         {
             if (caster == null || target == null || !target.IsTargetable) return 0f;
-            damage *= Multiplier(target, m);
-            target.TakeDamage(damage, caster, m.damageType);
+            damage *= Multiplier(target, m) * ColdFrontPassive.SpellMultiplier(caster, target) * BurnoutPassive.SpellMultiplier(caster);
+            // Pinning counts slows from before this hit, not its own (Frost, Crippling).
+            bool wasSlowed = m.pinSeconds > 0f && Slow.IsSlowed(target);
+            // Shieldbreaker: shields take more from this hit.
+            Unit.ShieldDamageMultiplier = 1f + m.shieldBonus;
+            try { target.TakeDamage(damage, caster, m.damageType); }
+            finally { Unit.ShieldDamageMultiplier = 1f; }
             SpellEvents.RaiseHit(caster, target, damage, m.damageType);
-            After(caster, target, damage, m, from);
+            After(caster, target, damage, m, from, wasSlowed);
             return damage;
         }
 
         // After the damage: the type effect and the mods' riders.
-        public static void After(Unit caster, Unit target, float damage, in SpellModifiers m, Vector3 from)
+        public static void After(Unit caster, Unit target, float damage, in SpellModifiers m, Vector3 from, bool wasSlowed = false)
         {
             if (caster == null || target == null || damage <= 0f) return;
             if (m.typeEffects) TypeEffects.AfterHit(caster, target, damage, m.damageType, from, 1f + m.typeEffectBonus);
@@ -49,13 +55,64 @@ namespace Moba.Abilities
 
             if (m.lifesteal > 0f && caster.IsAlive) caster.Heal(damage * m.lifesteal);
             if (m.sweepFraction > 0f && m.sweepRadius > 0f) Sweep(caster, target, damage * m.sweepFraction, m);
-            if (!target.IsAlive) return;
+            if (m.manaLeech > 0f && target.kind == UnitKind.Hero && (m.ledger == null || !m.ledger.ManaLeeched)
+                && caster.TryGetComponent(out AbilityCaster abilities))
+            {
+                if (m.ledger != null) m.ledger.ManaLeeched = true;
+                abilities.GainMana(abilities.maxMana * m.manaLeech);
+            }
+            if (m.followThrough > 0f) FollowThrough(caster, damage, m);
+            if (!target.IsAlive)
+            {
+                if (m.relentlessHero > 0f || m.relentlessOther > 0f) Relentless(caster, target, m);
+                return;
+            }
+            // Culling: after the damage and the type effect (Physical's bonus, Finisher), an enemy hero left low dies.
+            if (m.cullBelow > 0f && target.kind == UnitKind.Hero && target.Health < target.maxHealth * m.cullBelow)
+            {
+                target.Cull(caster);
+                if (!target.IsAlive) return;
+            }
+            if (m.markSeconds > 0f && target.kind == UnitKind.Hero) Mark.Apply(target, caster.team, m.markSeconds, hunt: false);
+            if (m.witherSeconds > 0f) Wither.Apply(target, m.witherSeconds, m.witherTaken);
+            if (m.contagionRange > 0f) Contagion.Tag(target, caster, m.contagionRange);
+            if (m.shred > 0f) Shred.Apply(target, m.damageType, m.shred, m.shredSeconds);
+            if (wasSlowed) Pin(target, m);
             if (m.knockback != 0f) Knock(target, from, m.knockback);
             if (m.hitSlow > 0f && m.hitSlowSeconds > 0f) Slow.Apply(target, m.hitSlow, m.hitSlowSeconds);
             if (m.hitStun > 0f) Stun.Apply(target, m.hitStun);
             if (m.hitWeaken > 0f && m.hitWeakenSeconds > 0f) Weaken.Apply(target, m.hitWeaken, m.hitWeakenSeconds);
             if (m.bleedFraction > 0f && m.bleedSeconds > 0f)
                 Affliction.Apply(target, caster, DamageType.Physical, damage * m.bleedFraction, m.bleedSeconds, BleedKey, BleedStacks);
+        }
+
+        // Pinning: roots, then leaves the enemy alone for a while (whoever pinned it).
+        static void Pin(Unit target, in SpellModifiers m)
+        {
+            if (target.IsStructure || Time.time < target.PinnedUntil || CrowdControl.Duration(target, m.pinSeconds) <= 0f) return;
+            target.PinnedUntil = Time.time + m.pinEvery;
+            Root.Apply(target, m.pinSeconds);
+        }
+
+        // Follow-through: the caster's next attack deals part of the cast's biggest hit, as a hit of its type.
+        static void FollowThrough(Unit caster, float damage, in SpellModifiers m)
+        {
+            if (!caster.IsAlive) return;
+            float best = m.ledger != null ? m.ledger.BestHit = Mathf.Max(m.ledger.BestHit, damage) : damage;
+            AttackBonus.Apply(caster, "mod_follow_through", m.followThroughSeconds, best * m.followThrough, m.damageType, attacks: 1);
+        }
+
+        // Relentless: a kill by the spell gives back part of its cooldown, at most the hero share per cast.
+        static void Relentless(Unit caster, Unit target, in SpellModifiers m)
+        {
+            if (!target.IsEnemyOf(caster) || m.slot < 0 || !caster.TryGetComponent(out AbilityCaster abilities)) return;
+            float fraction = target.kind == UnitKind.Hero ? m.relentlessHero : m.relentlessOther;
+            if (m.ledger != null)
+            {
+                fraction = Mathf.Min(fraction, m.relentlessHero - m.ledger.Refunded);
+                m.ledger.Refunded += Mathf.Max(0f, fraction);
+            }
+            if (fraction > 0f) abilities.RefundCooldown(m.slot, fraction);
         }
 
         // Sweep: the other enemies close to the target take part of the hit (damage only).

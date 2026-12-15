@@ -38,10 +38,41 @@ namespace Moba
             burn.enabled = burning;
         }
 
+        public static bool Clear(Unit unit)
+        {
+            if (!IsBurning(unit)) return false;
+            Burning burn = unit.GetComponent<Burning>();
+            burn._remaining = 0f;
+            burn._pending = 0f;
+            burn.enabled = false;
+            return true;
+        }
+
         public static bool IsBurning(Unit unit) =>
             unit != null && unit.TryGetComponent(out Burning burn) && burn.enabled && burn._remaining > 0f;
 
-        void Awake() => _unit = GetComponent<Unit>();
+        void Awake()
+        {
+            _unit = GetComponent<Unit>();
+            _unit.Died += OnDied;
+        }
+
+        void OnDestroy()
+        {
+            if (_unit != null) _unit.Died -= OnDied;
+        }
+
+        // Contagion (mod): the rest of the burn jumps to the nearest enemy of its source.
+        void OnDied(Unit victim, Unit killer)
+        {
+            if (_remaining <= 0.1f || float.IsPositiveInfinity(_remaining) || _source == null) return;
+            float range = Contagion.RangeFor(_unit, _source);
+            if (range <= 0f) return;
+            Unit next = Contagion.Nearest(_unit, _source, range);
+            if (next == null) return;
+            Apply(next, _dps, _remaining, _source, _type);
+            Abilities.SpellLook.Play(Abilities.SpellLookKind.Arc, _type, _source, _unit.AimPoint, next.AimPoint - _unit.AimPoint, 0f, 0f);
+        }
 
         void Refresh(float dps, float duration, Unit source, DamageType type)
         {

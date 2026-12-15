@@ -8,7 +8,8 @@ namespace Moba
     // with a key (the spell) and a stack limit. With a limit of 1 a new one replaces the old one (keeping the stronger
     // damage and the longer time); otherwise up to that many run side by side, and a new one replaces the oldest.
     // Damage is credited to the source and has its type. A spreading affliction jumps, with its remaining time, to
-    // the nearest enemy of its source within SpreadRange when the unit dies.
+    // the nearest enemy of its source within SpreadRange when the unit dies. With the Contagion mod any affliction of
+    // that source jumps (within its range; a spreading one twice as far).
     [DisallowMultipleComponent]
     public class Affliction : MonoBehaviour
     {
@@ -23,6 +24,7 @@ namespace Moba
             public float Dps;
             public float Remaining;
             public bool Spreads;
+            public int MaxStacks = 1;
             public float Pending;
         }
 
@@ -56,12 +58,22 @@ namespace Moba
                 oldest.Dps = dps;
                 oldest.Remaining = Mathf.Max(duration, maxStacks <= 1 ? oldest.Remaining : 0f);
                 oldest.Spreads = spreads;
+                oldest.MaxStacks = maxStacks;
             }
             else
             {
-                a._entries.Add(new Entry { Key = key, Source = source, Type = type, Dps = dps, Remaining = duration, Spreads = spreads });
+                a._entries.Add(new Entry { Key = key, Source = source, Type = type, Dps = dps, Remaining = duration, Spreads = spreads, MaxStacks = maxStacks });
             }
             a.enabled = true;
+        }
+
+        public static bool Clear(Unit unit)
+        {
+            if (!IsAfflicted(unit) || unit.GetComponent<Affliction>()._fromServer) return false;
+            Affliction a = unit.GetComponent<Affliction>();
+            a._entries.Clear();
+            a.enabled = false;
+            return true;
         }
 
         // How many stacks of `key` the unit has.
@@ -142,26 +154,20 @@ namespace Moba
 
         void OnDied(Unit victim, Unit killer)
         {
-            var spreading = new List<Entry>();
+            var spreading = new List<(Entry e, float range)>();
             foreach (Entry e in _entries)
-                if (e.Spreads && e.Remaining > 0.1f && e.Source != null) spreading.Add(e);
-            _entries.Clear();
-            foreach (Entry e in spreading)
             {
-                Unit next = null;
-                float best = SpreadRange;
-                foreach (Unit u in Unit.All)
-                {
-                    if (u == _unit || !u.IsEnemyOf(e.Source) || !u.IsTargetable) continue;
-                    float d = _unit.EdgeDistanceTo(u);
-                    if (d <= best)
-                    {
-                        best = d;
-                        next = u;
-                    }
-                }
+                if (e.Remaining <= 0.1f || e.Source == null) continue;
+                float contagion = Contagion.RangeFor(_unit, e.Source);
+                float range = contagion > 0f ? (e.Spreads ? contagion * 2f : contagion) : e.Spreads ? SpreadRange : 0f;
+                if (range > 0f) spreading.Add((e, range));
+            }
+            _entries.Clear();
+            foreach ((Entry e, float range) in spreading)
+            {
+                Unit next = Contagion.Nearest(_unit, e.Source, range);
                 if (next == null) continue;
-                Apply(next, e.Source, e.Type, e.Dps * e.Remaining, e.Remaining, e.Key, 1, true);
+                Apply(next, e.Source, e.Type, e.Dps * e.Remaining, e.Remaining, e.Key, e.MaxStacks, e.Spreads);
                 SpellLook.Play(SpellLookKind.Arc, e.Type, e.Source, _unit.AimPoint, next.AimPoint - _unit.AimPoint, 0f, 0f);
             }
         }

@@ -253,7 +253,7 @@ namespace Moba.EditorTools
         {
             Lagoon l = spec.Lagoon;
             if (l == null) return;
-            EnsureSandbarArea();
+            EnsureNavMeshArea(Tide.SandbarArea, "Sandbar");
 
             // The ground: everywhere but the water (the sandbars have their own surface, below).
             var ground = new MeshBuilder();
@@ -388,18 +388,6 @@ namespace Moba.EditorTools
             for (int i = 0; i < cells.Length; i++)
                 if (cells[i]) bits[i >> 3] |= (byte)(1 << (i & 7));
             return bits;
-        }
-
-        // Names the NavMesh area the sandbars are baked as (areas are project-wide; the index is what counts).
-        static void EnsureSandbarArea()
-        {
-            Object[] assets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/NavMeshAreas.asset");
-            if (assets.Length == 0) return;
-            var so = new SerializedObject(assets[0]);
-            SerializedProperty name = so.FindProperty("areas").GetArrayElementAtIndex(Tide.SandbarArea).FindPropertyRelative("name");
-            if (name.stringValue == "Sandbar") return;
-            name.stringValue = "Sandbar";
-            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         // The minimap picture's lagoon: water (darker in the middle), pale shallows where the sandbars rise, sand.

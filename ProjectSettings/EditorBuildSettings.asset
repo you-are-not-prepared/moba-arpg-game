@@ -23,6 +23,15 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/Map_Tidewater.unity
     guid: f1a1aeded54917f4981a7853044e5ebf
+  - enabled: 1
+    path: Assets/_Project/Scenes/Map_Skyreach.unity
+    guid: 493a8be92040b084ead3c54f83cbb9e1
+  - enabled: 1
+    path: Assets/_Project/Scenes/Map_Frontier.unity
+    guid: 459ce4bead060944f89423baaef3c5c1
+  - enabled: 1
+    path: Assets/_Project/Scenes/Map_Gloamwood.unity
+    guid: 1d3d064104f08004bbf9f18897a5dd8f
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

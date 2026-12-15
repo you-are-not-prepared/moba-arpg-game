@@ -261,7 +261,7 @@ namespace Moba.UI
             Unit unit = _hero.Unit;
             _heroPanel.EnableInClassList("hero-panel--dead", !unit.IsAlive);
             _health.Set(unit.Health, unit.maxHealth);
-            if (_abilities != null) _mana.Set(_abilities.Mana, _abilities.maxMana);
+            if (_abilities != null) _mana.Set(_abilities.Mana, _abilities.maxMana, _abilities.UsesFervor);
 
             if (_progression != null)
             {
@@ -421,10 +421,11 @@ namespace Moba.UI
             Unit self = _hero.Unit;
             bool taken = victim != null && victim == self;
             if (!taken && (source == null || source != self)) return;
-            string text = Mathf.Max(1f, Mathf.Round(amount)).ToString("0");
+            bool miss = amount <= 0f;
+            string text = miss ? "miss" : Mathf.Max(1f, Mathf.Round(amount)).ToString("0");
             Color color = type != DamageType.None ? DamageTypes.ColorOf(type)
                 : taken ? new Color(1f, 0.42f, 0.38f) : new Color(0.96f, 0.96f, 0.96f);
-            Label label = SpawnFloatingText(taken ? $"-{text}" : text, at + Vector3.up * 0.4f,
+            Label label = SpawnFloatingText(taken && !miss ? $"-{text}" : text, at + Vector3.up * 0.4f,
                 taken ? "floating-text--taken" : "floating-text--damage", UnityEngine.Random.Range(-18f, 18f));
             label.style.color = color; // the type colour is data, so it's set here rather than in USS
         }
@@ -516,14 +517,23 @@ namespace Moba.UI
                 _text = root.Q<Label>("text");
             }
 
-            public void Set(float current, float max)
+            bool _fervor;
+
+            // `fervor`: Varga's Fervor instead of mana, an orange bar that fills as she casts.
+            public void Set(float current, float max, bool fervor = false)
             {
                 int c = Mathf.CeilToInt(current), m = Mathf.RoundToInt(max);
                 _fill.style.width = Length.Percent(max > 0f ? 100f * current / max : 0f);
+                if (fervor != _fervor)
+                {
+                    _fervor = fervor;
+                    _fill.style.backgroundColor = fervor ? new StyleColor(new Color(1f, 0.45f, 0.1f)) : new StyleColor(StyleKeyword.Null);
+                    _shownCurrent = -1;
+                }
                 if (c == _shownCurrent && m == _shownMax) return;
                 _shownCurrent = c;
                 _shownMax = m;
-                _text.text = $"{c} / {m}";
+                _text.text = fervor ? $"Fervor {c} / {m}" : $"{c} / {m}";
             }
         }
 
@@ -611,7 +621,8 @@ namespace Moba.UI
                 }
 
                 float cost = a != null && slot.rank > 0 ? caster.ManaCostOf(index) : 0f;
-                SetText(_cost, cost > 0f ? cost.ToString("0") : "");
+                // Varga's spells add Fervor (half the cost) instead.
+                SetText(_cost, cost <= 0f ? "" : caster.UsesFervor ? "+" + (cost * BurnoutPassive.FervorPerMana).ToString("0") : cost.ToString("0"));
 
                 int maxCharges = slot.rank > 0 ? caster.MaxChargesOf(index) : 0;
                 if (maxCharges != _shownMaxCharges || slot.charges != _shownCharges) RebuildCharges(maxCharges, slot.charges);

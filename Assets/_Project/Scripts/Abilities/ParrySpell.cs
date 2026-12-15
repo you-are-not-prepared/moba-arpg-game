@@ -10,6 +10,8 @@ namespace Moba.Abilities
     public class ParrySpell : AbilityDefinition
     {
         public float[] damageByRank = { 80f, 120f, 160f, 200f, 240f };
+
+        public override SpellTraits Traits => SpellTraits.AreaHits | SpellTraits.Controls;
         public float stanceSeconds = 1f;
         [Tooltip("0.5 = half speed during the stance.")]
         public float slowDuringStance = 0.5f;
@@ -64,7 +66,7 @@ namespace Moba.Abilities
             var parts = new List<string>
             {
                 $"for {stanceSeconds:0.#}s you block all damage and move at half speed",
-                $"if an enemy hero hit you, then {DamageAt(rank) * m.damageMultiplier:0} {DamageWord(m)} + {blockedFraction * 100f:0}% of what you blocked within {m.Reach(radius):0.#}m, stunning for {stunSeconds:0.#}s",
+                $"if an enemy hero hit you, then {DamageAt(rank) * m.damageMultiplier:0} {DamageWord(m)} + {blockedFraction * 100f:0}% of what you blocked within {m.Reach(radius):0.#}m, stunning for {m.Control(stunSeconds):0.##}s",
                 $"otherwise {refund * 100f:0}% of the cooldown comes back",
             };
             AddTypeEffect(parts, m);

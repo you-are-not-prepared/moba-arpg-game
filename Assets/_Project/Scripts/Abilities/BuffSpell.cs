@@ -16,6 +16,14 @@ namespace Moba.Abilities
         [Tooltip("0.2 = 20% faster.")] public float moveSpeed;
         [Tooltip("Per rank: 0.4 = takes 40% less damage.")] public float[] damageReductionByRank = { 0f };
         [Tooltip("Extra Heat per attack (Kindled Blade).")] public int heatPerAttack;
+        [Tooltip("Unstoppable while it lasts (Unstoppable Force).")] public bool unstoppable;
+        [Tooltip("Extras on the caster's attacks while it lasts (pushes, slows, cleaves, chains).")]
+        public AttackRiders.Spec riders;
+        [Tooltip("Per rank: damage dealt back to every enemy attack that lands (Thornhide). Empty = none.")]
+        public float[] thornsByRank = { };
+        [Tooltip("The thorns heal the hero for what they deal (Thornhide; not Spiked Guard).")] public bool thornsHeal = true;
+        [Tooltip("A TimedBuff key the hero's passive looks for while it lasts (High Voltage). Empty = none.")]
+        public string marker;
 
         void Reset()
         {
@@ -39,7 +47,18 @@ namespace Moba.Abilities
                 DamageReduction = DamageReduction(context.Rank),
                 HeatPerAttack = heatPerAttack,
             });
+            float seconds = Duration(context.Rank) + HeroAscension.DurationBonusOf(context.Caster);
+            if (unstoppable) Unstoppable.Apply(context.Caster, seconds);
+            AttackRiders.Spec spec = riders;
+            spec.thorns = ByRank(thornsByRank, context.Rank) * context.Modifiers.damageMultiplier;
+            spec.thornsType = context.Modifiers.damageType != DamageType.None ? context.Modifiers.damageType : damageType;
+            spec.thornsNoHeal = !thornsHeal;
+            AttackRiders.Apply(context.Caster, seconds, spec);
+            if (!string.IsNullOrEmpty(marker))
+                TimedBuff.Apply(context.Caster, marker, seconds, default, showRing: false);
         }
+
+        static string Ordinal(int n) => n switch { 2 => "2nd", 3 => "3rd", _ => $"{n}th" };
 
         public override string StatsText => Describe(1, SpellModifiers.None);
 
@@ -51,6 +70,12 @@ namespace Moba.Abilities
             if (moveSpeed != 0f) parts.Add($"+{moveSpeed * 100f:0}% movement speed");
             if (DamageReduction(rank) > 0f) parts.Add($"{DamageReduction(rank) * 100f:0}% less damage taken");
             if (heatPerAttack > 0) parts.Add($"+{heatPerAttack} Heat per attack");
+            if (unstoppable) parts.Add("Unstoppable");
+            if (riders.push > 0f) parts.Add($"attacks push {riders.push:0.#}m");
+            if (riders.slow > 0f) parts.Add($"attacks slow {riders.slow * 100f:0}%");
+            if (riders.cleaveEvery > 0) parts.Add($"every {(riders.cleaveEvery == 1 ? "" : Ordinal(riders.cleaveEvery) + " ")}attack also hits everything within {riders.cleaveRadius:0.#}m");
+            if (riders.chain > 0) parts.Add($"attacks arc to {riders.chain} more enemies for {riders.chainFraction * 100f:0}%");
+            if (ByRank(thornsByRank, rank) > 0f) parts.Add($"enemy attacks on you take {ByRank(thornsByRank, rank) * modifiers.damageMultiplier:0} {DamageWord(modifiers)} back" + (thornsHeal ? ", healing you" : ""));
             return $"For {Duration(rank):0.#}s: " + string.Join(" · ", parts);
         }
     }

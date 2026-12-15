@@ -34,6 +34,9 @@ namespace Moba.Abilities
 
         [Header("On hit")]
         public float stunSeconds;
+        [Tooltip("Seconds the targets can't move (Lunge Bite).")] public float rootSeconds;
+        [Tooltip("Killing an enemy hero with it resets its cooldown (Reap).")] public bool resetOnHeroKill;
+        [Tooltip("Killing anything else gives back this much of its cooldown (Reap: 0.3).")] public float killRefund;
         [Tooltip("Bonus damage: this fraction of the target's missing health.")]
         public float executeFraction;
         [Tooltip("Heat the caster gains when the spell hits anything (Kindled Blade).")]
@@ -58,6 +61,13 @@ namespace Moba.Abilities
             range = 0f;
         }
 
+        public override SpellTraits Traits =>
+            SpellTraits.AreaHits | (!lunge && lineLength <= 0f && coneAngle < 360f ? SpellTraits.Cone : SpellTraits.None)
+            | (resetOnHeroKill ? SpellTraits.KillReset : SpellTraits.None)
+            | (ValueAt(afflictByRank, 1) > 0f ? SpellTraits.DamageOverTime : SpellTraits.None)
+            | (stunSeconds > 0f || rootSeconds > 0f || slow > 0f ? SpellTraits.Controls : SpellTraits.None)
+            | (lunge ? SpellTraits.Moves : SpellTraits.None);
+
         public override float IndicatorRange => lunge ? range : lineLength > 0f ? lineLength : reach;
 
         public float DamageAt(int rank) =>
@@ -74,6 +84,7 @@ namespace Moba.Abilities
             var effects = new SpellHitEffects
             {
                 Stun = stunSeconds > 0f ? stunSeconds + HeroAscension.StunBonusOf(caster) : 0f,
+                Root = rootSeconds,
                 Execute = executeFraction,
                 Weaken = weaken,
                 WeakenSeconds = weakenSeconds,
@@ -86,6 +97,32 @@ namespace Moba.Abilities
                 SlowSeconds = slowSeconds,
             };
             int heat = heatStacks;
+            AbilityCaster abilities = context.Abilities;
+            int slot = context.Slot;
+            bool watchKills = resetOnHeroKill || killRefund > 0f;
+            int heroKills = 0, otherKills = 0;
+            void OnDied(Unit dead, Unit killer)
+            {
+                if (killer != caster || dead == null || !dead.IsEnemyOf(caster)) return;
+                if (dead.kind == UnitKind.Hero) heroKills++;
+                else otherKills++;
+            }
+            // Counts what the hit itself kills (not burns or bleeds later), then resets or refunds the cooldown.
+            int Watched(System.Func<int> hit)
+            {
+                if (!watchKills) return hit();
+                heroKills = otherKills = 0;
+                Unit.AnyDied += OnDied;
+                int count;
+                try { count = hit(); }
+                finally { Unit.AnyDied -= OnDied; }
+                if (abilities != null && slot >= 0)
+                {
+                    if (resetOnHeroKill && heroKills > 0) abilities.LimitCooldown(slot, 0f);
+                    else if (killRefund > 0f && otherKills > 0) abilities.RefundCooldown(slot, killRefund);
+                }
+                return count;
+            }
 
             if (lineLength > 0f)
             {
@@ -96,7 +133,7 @@ namespace Moba.Abilities
                     if (caster == null || !caster.IsAlive || Stun.IsStunned(caster)) return;
                     Vector3 origin = caster.transform.position;
                     SpellLook.Play(SpellLookKind.Line, m.damageType, caster, origin, forward * (caster.radius + length), lineWidth, 0f);
-                    if (SpellArea.Line(caster, origin, forward, caster.radius + length, lineWidth, damage, m, effects) > 0)
+                    if (Watched(() => SpellArea.Line(caster, origin, forward, caster.radius + length, lineWidth, damage, m, effects)) > 0)
                         AddHeat(caster, heat);
                 }
                 if (windup <= 0f)
@@ -120,7 +157,7 @@ namespace Moba.Abilities
                         SpellLook.Play(SpellLookKind.Explosion, m.damageType, caster, caster.transform.position, dir, caster.radius + r, 0f);
                     else
                         SpellLook.Play(SpellLookKind.Slash, m.damageType, caster, caster.transform.position, dir, caster.radius + r, 0f);
-                    if (SpellArea.Cone(caster, dir, r, coneAngle, damage, m, effects) > 0) AddHeat(caster, heat);
+                    if (Watched(() => SpellArea.Cone(caster, dir, r, coneAngle, damage, m, effects)) > 0) AddHeat(caster, heat);
                 }
                 if (windup <= 0f)
                 {
@@ -143,7 +180,7 @@ namespace Moba.Abilities
                 if (caster == null || !caster.IsAlive) return;
                 Vector3 center = caster.transform.position;
                 SpellLook.Play(SpellLookKind.Explosion, m.damageType, caster, center, dir, radius, 0f);
-                if (SpellArea.Circle(caster, center, radius, damage, m, effects) > 0) AddHeat(caster, heat);
+                if (Watched(() => SpellArea.Circle(caster, center, radius, damage, m, effects)) > 0) AddHeat(caster, heat);
             });
         }
 
@@ -162,14 +199,15 @@ namespace Moba.Abilities
                 lunge ? $"dash up to {range:0.#}m, then {hit} within {m.Radius(landingRadius):0.#}m"
                 : lineLength > 0f ? $"{hit} in a {m.Reach(lineLength):0.#}m line"
                 : coneAngle >= 360f ? $"{hit} to everything within {m.Reach(reach):0.#}m"
-                : $"{hit} in a {coneAngle:0}° cone, {m.Reach(reach):0.#}m",
+                : $"{hit} in a {SpellArea.WithArc(coneAngle, m):0}° cone, {m.Reach(reach):0.#}m",
             };
             if (windup > 0f) parts.Add($"{windup:0.##}s wind-up");
-            if (stunSeconds > 0f) parts.Add($"stuns for {stunSeconds:0.##}s");
+            if (stunSeconds > 0f) parts.Add($"stuns for {m.Control(stunSeconds):0.##}s");
+            if (rootSeconds > 0f) parts.Add($"roots for {m.Control(rootSeconds):0.##}s");
             if (executeFraction > 0f) parts.Add($"+{executeFraction * 100f:0}% of the target's missing health");
             if (heatStacks > 0) parts.Add($"+{heatStacks} Heat on hit");
-            if (chillStacks > 0) parts.Add($"+{chillStacks} Chill (Permafrost; otherwise slows {slow * 100f:0}% for {slowSeconds:0.#}s)");
-            else if (slow > 0f) parts.Add($"slows {slow * 100f:0}% for {slowSeconds:0.#}s");
+            if (chillStacks > 0) parts.Add($"+{chillStacks} Chill (Permafrost; otherwise slows {slow * 100f:0}% for {m.Control(slowSeconds):0.##}s)");
+            else if (slow > 0f) parts.Add($"slows {slow * 100f:0}% for {m.Control(slowSeconds):0.##}s");
             if (weaken > 0f) parts.Add($"enemies hit take {weaken * 100f:0}% more damage for {weakenSeconds:0.#}s");
             if (ValueAt(afflictByRank, rank) > 0f)
                 parts.Add($"then {ValueAt(afflictByRank, rank) * m.damageMultiplier:0} over {afflictSeconds:0.#}s"

@@ -55,6 +55,7 @@ MonoBehaviour:
   - 85
   - 90
   charges: 0
+  cooldownHook: 
   baseDamage: 50
   damagePerRank: 25
   explosionRadius: 0
@@ -82,6 +83,11 @@ MonoBehaviour:
   - 110
   - 135
   - 160
+  homingLoseRange: 0
+  returns: 0
+  heroesOnly: 0
+  hexByRank:
+  - 0
   projectileSpeed: 16
   maxDistance: 12
   projectileSize: 2

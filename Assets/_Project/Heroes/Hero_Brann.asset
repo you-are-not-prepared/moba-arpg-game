@@ -65,6 +65,7 @@ MonoBehaviour:
   markDamageBonus: 0.12
   echoFraction: 0
   echoDelay: 1.5
+  passiveKind: 0
   ascension:
     paths:
     - ultimate: {fileID: 11400000, guid: bae89fe7b40dd634b9c21c569170aa15, type: 2}
@@ -115,6 +116,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       second:
       - id: brann_a1
         name: Tuned Overcharged Sockets
@@ -162,6 +164,7 @@ MonoBehaviour:
         turretSeconds: 3
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       - id: brann_a2
         name: Tuned Overcharged Sockets
         flavor: 'Masterwork Gear: items give another 5% more.'
@@ -208,6 +211,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       third:
       - id: brann_a3
         name: Masterwork Overcharged Sockets
@@ -255,6 +259,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       - id: brann_a4
         name: Masterwork Overcharged Sockets
         flavor: 'Deploy Turret: turrets deal 30% more damage.'
@@ -301,6 +306,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0.3
         blessSeconds: 0
+        hooks: []
     - ultimate: {fileID: 11400000, guid: 20488a8c61041c34684e11f845c341a4, type: 2}
       root:
         id: brann_b
@@ -350,6 +356,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       second:
       - id: brann_b1
         name: Empowered Bombardment
@@ -397,6 +404,7 @@ MonoBehaviour:
         turretSeconds: 3
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       - id: brann_b2
         name: Wide Bombardment
         flavor: 'Masterwork Gear: items give another 5% more.'
@@ -443,6 +451,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       third:
       - id: brann_b3
         name: Mighty Bombardment
@@ -490,6 +499,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       - id: brann_b4
         name: Ever-Ready Bombardment
         flavor: 'Deploy Turret: turrets deal 30% more damage.'
@@ -536,6 +546,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0.3
         blessSeconds: 0
+        hooks: []
     - ultimate: {fileID: 11400000, guid: aade13204fd24c14b90e992a514f1778, type: 2}
       root:
         id: brann_c
@@ -585,6 +596,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       second:
       - id: brann_c1
         name: Wide Meteor
@@ -632,6 +644,7 @@ MonoBehaviour:
         turretSeconds: 3
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       - id: brann_c2
         name: Empowered Meteor
         flavor: 'Masterwork Gear: items give another 5% more.'
@@ -678,6 +691,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       third:
       - id: brann_c3
         name: Mighty Meteor
@@ -725,6 +739,7 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0
         blessSeconds: 0
+        hooks: []
       - id: brann_c4
         name: Ever-Ready Meteor
         flavor: 'Deploy Turret: turrets deal 30% more damage.'
@@ -771,4 +786,5 @@ MonoBehaviour:
         turretSeconds: 0
         turretDamage: 0.3
         blessSeconds: 0
+        hooks: []
   signature: {fileID: 11400000, guid: 73a6becac1b7c8c458570db88ae59bb0, type: 2}

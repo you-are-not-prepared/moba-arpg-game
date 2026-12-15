@@ -1,0 +1,76 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dae68402e9b4f094283105274b48274c, type: 3}
+  m_Name: Sig_Rampage
+  m_EditorClassIdentifier: Assembly-CSharp::Moba.Abilities.DashSpell
+  displayName: Rampage
+  description: Charge in a straight line, Unstoppable. Enemies in the way are knocked
+    aside; the first enemy hero you reach is stunned and you stop there.
+  cost: 300
+  sellsAtFullPrice: 1
+  icon: {fileID: 0}
+  color: {r: 0.2, g: 0.45, b: 0.95, a: 1}
+  glyph: RA
+  tags: 40
+  damageType: 0
+  adaptive: 1
+  typeNames:
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  typeGlyphs:
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  typeEffects: 0
+  targeting: 1
+  unitFilter: 0
+  range: 0
+  areaRadius: 0
+  cooldownByRank:
+  - 10
+  - 9.5
+  - 9
+  - 8.5
+  - 8
+  manaCostByRank:
+  - 45
+  - 47
+  - 49
+  - 51
+  - 53
+  charges: 0
+  cooldownHook: 
+  damageByRank:
+  - 60
+  - 85
+  - 110
+  - 135
+  - 160
+  distance: 6
+  speed: 18
+  stopAtHero: 1
+  stunSeconds: 0.75
+  slow: 0
+  slowSeconds: 1.5
+  sidePush: 2
+  unstoppable: 1
+  hitRadius: 0.6
+  afterimageSeconds: 0
+  snapRadius: 2
+  snapFraction: 0.5

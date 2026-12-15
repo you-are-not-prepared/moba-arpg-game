@@ -10,7 +10,7 @@ namespace Moba.EditorTools
     // never change the NavMesh or sight. Each map has a theme; props are merged into one mesh per 20m chunk and material.
     public static partial class GameBuilder
     {
-        enum PropTheme { None, Forest, Zones, Cave, Ruins, Tropical }
+        enum PropTheme { None, Forest, Zones, Cave, Ruins, Tropical, Sky, Steppe, Gloam }
 
         const float PropChunk = 20f;
 
@@ -364,6 +364,28 @@ namespace Moba.EditorTools
                         else if (Chance(0.45f)) Rock(at, Range(0.5f, 1f), m.Rock);
                         else if (Chance(0.4f)) Blob(batches.For(m.PalmLeafDark, at), at + Vector3.up * 0.3f, new Vector3(0.7f, 0.45f, 0.7f), Range(0f, Mathf.PI), 0.25f, rng);
                         break;
+                    case PropTheme.Gloam:
+                        // Old trees, crowded and dark, with mossy boulders at the edges.
+                        if (d >= 2 && Chance(0.8f))
+                        {
+                            float s = Mathf.Min(Range(1.1f, 1.6f), room);
+                            if (Chance(0.5f)) Conifer(at, s, m.LeavesDark);
+                            else RoundTree(at, s, Chance(0.35f) ? m.Leaves : m.LeavesDark);
+                        }
+                        else if (Chance(0.4f)) Rock(at, Range(0.4f, 0.9f), m.Rock);
+                        break;
+                    case PropTheme.Steppe:
+                        // Bare ridges: boulders, dry bushes, now and then a lone tree.
+                        if (d >= 3 && Chance(0.18f)) RoundTree(at, Mathf.Min(Range(0.8f, 1.1f), room / 1.1f), m.DryBush);
+                        else if (Chance(0.5f)) Rock(at, Range(0.5f, 1.1f), m.Rock);
+                        else if (Chance(0.4f)) Blob(batches.For(m.DryBush, at), at + Vector3.up * 0.3f, new Vector3(0.7f, 0.45f, 0.7f), Range(0f, Mathf.PI), 0.25f, rng);
+                        break;
+                    case PropTheme.Sky:
+                        // White columns, some broken, and small trees on the bases' rims.
+                        if (d <= 2 && Chance(0.3f)) Cone(batches.For(m.Sandstone, at), at, 0.4f, 0.34f, Range(0.6f, 2.4f), 8, Range(0f, Mathf.PI));
+                        else if (d >= 2 && Chance(0.4f)) RoundTree(at, Mathf.Min(Range(0.7f, 1f), room / 1.1f), Chance(0.5f) ? m.Leaves : m.Grove);
+                        else if (Chance(0.3f)) Rock(at, Range(0.4f, 0.8f), m.Rock);
+                        break;
                 }
             }
 
@@ -390,6 +412,9 @@ namespace Moba.EditorTools
                     var p = new Vector3(x + Range(-0.5f, 0.5f) * groundSpacing, 0f, z + Range(-0.5f, 0.5f) * groundSpacing);
                     int i = SolidIndex(p);
                     if (i < 0 || solid[i]) continue;
+                    // Skyreach: nothing in the sky or in a current's ring.
+                    if (spec.Sky != null && (!spec.Sky.OnLand(p) || spec.Sky.Currents.Any(c => Vector3.Distance(p, c.A) < 2.5f || Vector3.Distance(p, c.B) < 2.5f)))
+                        continue;
                     // Tidewater: nothing in the water; shells and driftwood on the sand.
                     if (spec.Lagoon != null)
                     {

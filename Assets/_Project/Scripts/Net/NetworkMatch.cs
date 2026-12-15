@@ -154,7 +154,8 @@ namespace Moba.Net
             if (!IsSpawned || !IsServer) return 0;
             int id = ++_nextProjectileId;
             SpellProjectileClientRpc(id, position, direction, p.Speed, p.MaxDistance, p.Size, (byte)p.Team,
-                NetItems.MaterialId(p.ProjectileMaterial), (byte)p.Look, Reference(p.Caster));
+                NetItems.MaterialId(p.ProjectileMaterial), (byte)p.Look, Reference(p.Caster), Reference(p.Homing), p.Returns,
+                p.HomingLoseRange, p.GuideDegrees);
             return id;
         }
 
@@ -202,6 +203,33 @@ namespace Moba.Net
             if (IsServer) return;
             SpellLook.Play((SpellLookKind)kind, (DamageType)type, Resolve(caster), position, direction, radius, delay,
                 broadcast: false);
+        }
+
+        // Server: something in the world that lasts (a tether, an afterimage, a wall, a trap), until it's ended.
+        public void BroadcastWorldLook(int id, WorldLookKind kind, DamageType type, Unit owner, Unit target, Vector3 a,
+            Vector3 b, float size, float seconds)
+        {
+            if (IsSpawned && IsServer)
+                WorldLookClientRpc(id, (byte)kind, (byte)type, Reference(owner), Reference(target), a, b, size, seconds);
+        }
+
+        [ClientRpc]
+        void WorldLookClientRpc(int id, byte kind, byte type, NetworkObjectReference owner, NetworkObjectReference target,
+            Vector3 a, Vector3 b, float size, float seconds)
+        {
+            if (IsServer) return;
+            WorldLook.ShowLocal(id, (WorldLookKind)kind, (DamageType)type, Resolve(owner), Resolve(target), a, b, size, seconds);
+        }
+
+        public void BroadcastWorldLookEnd(int id)
+        {
+            if (IsSpawned && IsServer) WorldLookEndClientRpc(id);
+        }
+
+        [ClientRpc]
+        void WorldLookEndClientRpc(int id)
+        {
+            if (!IsServer) WorldLook.EndLocal(id);
         }
 
         // Server: damage numbers. Only hits from or on a hero are sent, since clients only show their own hero's.
@@ -269,7 +297,8 @@ namespace Moba.Net
 
         [ClientRpc]
         void SpellProjectileClientRpc(int id, Vector3 position, Vector3 direction, float speed, float maxDistance, float size,
-            byte team, short material, byte look, NetworkObjectReference caster)
+            byte team, short material, byte look, NetworkObjectReference caster, NetworkObjectReference homing, bool returns,
+            float homingLoseRange, float guideDegrees)
         {
             if (IsServer) return;
             var payload = new SpellProjectile.Payload
@@ -282,6 +311,12 @@ namespace Moba.Net
                 MaxDistance = maxDistance,
                 Size = size,
                 ProjectileMaterial = NetItems.Material(material),
+                // Seeker and Glaive: the visual follows the same unit the server's projectile follows.
+                Homing = Resolve(homing),
+                HomingLoseRange = homingLoseRange,
+                Returns = returns,
+                // Guided (mod): the visual turns toward the same enemies the server's does.
+                GuideDegrees = guideDegrees,
             };
             SpellProjectile.LaunchVisual(id, position, direction, payload);
         }

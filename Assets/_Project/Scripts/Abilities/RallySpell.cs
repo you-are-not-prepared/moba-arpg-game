@@ -46,7 +46,9 @@ namespace Moba.Abilities
                 if (u.kind != UnitKind.Hero || u.IsEnemyOf(caster) || !u.IsAlive) continue;
                 Vector3 d = u.transform.position - caster.transform.position;
                 d.y = 0f;
-                if (u == caster || d.magnitude <= r) TimedBuff.Apply(u, "rally", duration, stats);
+                if (u != caster && d.magnitude > r) continue;
+                TimedBuff.Apply(u, "rally", duration, stats);
+                AllyMods.Touched(u, context.Modifiers);
             }
         }
 

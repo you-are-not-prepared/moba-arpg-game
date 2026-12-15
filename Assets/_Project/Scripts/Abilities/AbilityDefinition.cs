@@ -49,6 +49,8 @@ namespace Moba.Abilities
         public float[] manaCostByRank = { 50f };
         [Tooltip("More than 1: the spell holds this many casts, each recharging on its own over the cooldown (Gale Step).")]
         public int charges;
+        [Tooltip("A talent hook whose value is taken off the cooldown in seconds (e.g. \"bloom_cooldown\"). Empty = none.")]
+        public string cooldownHook;
 
         public override string KindLabel => "Spell";
 
@@ -88,6 +90,21 @@ namespace Moba.Abilities
 
         // Radius of the ring shown around the caster while targeting (defaults to cast range).
         public virtual float IndicatorRange => range;
+
+        // Cast range for this caster (talents can add to it).
+        public virtual float RangeFor(Unit caster) => range;
+
+        // Hold to charge (Long Draw): the key press starts it, the key release casts the slot again (its recast) at the cursor.
+        public virtual bool HoldToCharge => false;
+
+        // Castable while stunned, hexed, feared, taunted, silenced or rooted (Purify): GetCastBlock skips those.
+        public virtual bool CastWhileDisabled => false;
+
+        // What the spell does beyond its tags, for mods with requiredTraits (Wide Arc, Primed, Overflow).
+        public virtual SpellTraits Traits => SpellTraits.None;
+
+        // An aimed channel (Barrage): for this long after the cast, the player's cursor keeps updating AbilityCaster.Aim.
+        public virtual float AimSeconds => 0f;
 
         // Rank- and mod-aware summary for tooltips, e.g. "85 fire damage in a 2.5m radius".
         public virtual string Describe(int rank, in SpellModifiers modifiers) => "";

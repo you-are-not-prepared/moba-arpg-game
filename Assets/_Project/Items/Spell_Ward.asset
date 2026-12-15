@@ -55,6 +55,7 @@ MonoBehaviour:
   - 75
   - 80
   charges: 0
+  cooldownHook: 
   shieldByRank:
   - 80
   - 120

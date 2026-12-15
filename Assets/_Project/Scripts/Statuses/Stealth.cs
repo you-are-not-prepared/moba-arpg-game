@@ -51,7 +51,8 @@ namespace Moba
                 if (u.kind != UnitKind.Tower || u.team != team || !u.IsAlive) continue;
                 if (u.EdgeDistanceTo(unit) <= TowerReveal) return false;
             }
-            return true;
+            // A Sentry ward nearby.
+            return !SentryWard.Reveals(team, unit.transform.position, unit.radius);
         }
 
         // Ends stealth now: Attacker and AbilityCaster call it just before an attack or spell deals damage, so that

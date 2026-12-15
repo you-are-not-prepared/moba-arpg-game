@@ -85,6 +85,8 @@ namespace Moba
             _attacker = GetComponent<Attacker>();
             _agent = GetComponent<NavMeshAgent>();
             _abilities = GetComponent<AbilityCaster>();
+            // Shows a hold-to-charge spell's charge (any hero can buy Surge).
+            if (!TryGetComponent(out ChargeBar _)) gameObject.AddComponent<ChargeBar>();
             _unit.destroyOnDeath = false;
             _unit.Died += OnDied;
         }
@@ -130,10 +132,24 @@ namespace Moba
             }
 
             // Stunned (or mid-leap): frozen in place, input ignored; orders resume when it wears off.
-            bool stunned = Stun.IsStunned(_unit) || Leap.IsLeaping(_unit) || Channel.IsChanneling(_unit);
+            bool stunned = Stun.IsStunned(_unit) || Leap.IsLeaping(_unit) || Channel.Roots(_unit);
             if (_agent.isOnNavMesh) _agent.isStopped = stunned || Root.IsRooted(_unit);
             if (stunned)
             {
+                HandleBreakFreeKeys();
+                UpdateIndicators();
+                return;
+            }
+
+            // Feared: input and orders are ignored; the hero runs away (the server moves it on a game server).
+            if (Fear.Has(_unit))
+            {
+                CancelTargeting();
+                _pendingCastSlot = NoSlot;
+                _attackMoving = false;
+                _attackTarget = null;
+                if (!Net.NetSession.IsRemoteClient && _agent.isOnNavMesh) _agent.SetDestination(Fear.FleePoint(_unit));
+                HandleBreakFreeKeys();
                 UpdateIndicators();
                 return;
             }
@@ -147,6 +163,7 @@ namespace Moba
                 _attackMoving = false;
                 _attackTarget = taunter;
                 UpdateAttack();
+                HandleBreakFreeKeys();
                 UpdateIndicators();
                 return;
             }
@@ -172,16 +189,34 @@ namespace Moba
         public void OrderMove(Vector3 worldPoint, bool showMarker = true)
         {
             if (!_unit.IsAlive) return;
-            if (!NavMesh.SamplePosition(worldPoint, out NavMeshHit navHit, 4f, NavMesh.AllAreas)) return;
+            if (!GroundAt(worldPoint, out Vector3 ground)) return;
             if (Remote != null)
             {
-                Remote.SendMove(navHit.position);
-                if (showMarker && isPlayer) MoveMarker.Spawn(navHit.position, moveMarkerMaterial);
+                Remote.SendMove(ground);
+                if (showMarker && isPlayer) MoveMarker.Spawn(ground, moveMarkerMaterial);
                 return;
             }
             ClearOrders();
-            _agent.SetDestination(navHit.position);
-            if (showMarker && isPlayer) MoveMarker.Spawn(navHit.position, moveMarkerMaterial);
+            _agent.SetDestination(ground);
+            if (showMarker && isPlayer) MoveMarker.Spawn(ground, moveMarkerMaterial);
+        }
+
+        // The walkable ground an order to `point` leads to: near the click, and on Skyreach no further than the edge of
+        // the island the hero is on.
+        bool GroundAt(Vector3 point, out Vector3 ground)
+        {
+            bool found = NavMesh.SamplePosition(point, out NavMeshHit hit, 4f, NavMesh.AllAreas);
+            ground = found ? hit.position : point;
+            if (Objectives.WindCurrents.Instance == null) return found;
+            ground = Objectives.WindCurrents.Reachable(_unit, ground);
+            return true;
+        }
+
+        // Frontier: travel from base to an outpost the team holds (an ObjectiveSpawner spot).
+        public void OrderTravel(int spot)
+        {
+            if (Remote != null) Remote.SendTravel(spot);
+            else Objectives.Waygate.TryTravel(this, spot);
         }
 
         public void Stop()
@@ -211,7 +246,7 @@ namespace Moba
             if (_abilities.GetCastBlock(slot) != CastBlock.None) return;
             AbilityDefinition ability = _abilities.GetSlot(slot).ability;
             CancelTargeting();
-            if (ability.targeting == AbilityTargeting.Instant)
+            if (_abilities.TargetingOf(slot) == AbilityTargeting.Instant)
             {
                 if (Remote != null) Remote.SendCast(slot, transform.position, null);
                 else _abilities.TryCast(slot, transform.position, null);
@@ -266,13 +301,72 @@ namespace Moba
             else if (_abilities.CanLevelUp(slot)) Remote.SendLevelUp(slot);
         }
 
+        // A hold-to-charge spell's key came up: fire it (its recast) at the ground under the cursor.
+        // An aimed channel (Barrage): after its cast, the cursor keeps steering it for AimSeconds (plus time to walk
+        // into range and for the order to reach a game server).
+        float _aimUntil, _nextAimSend;
+
+        void StartAiming(int slot, Vector3 point)
+        {
+            AbilityDefinition ability = _abilities.GetSlot(slot).ability;
+            if (ability == null || ability.AimSeconds <= 0f) return;
+            _aimUntil = Time.time + ability.AimSeconds + 1f;
+            _abilities.SetAim(point);
+            if (Remote != null) Remote.SendAim(point);
+        }
+
+        void UpdateAim()
+        {
+            if (Time.time >= _aimUntil || _camera == null || Mouse.current == null) return;
+            if (!TryGetGroundPoint(Raycast(Mouse.current.position.ReadValue()), out Vector3 point)) return;
+            if (Remote == null)
+            {
+                _abilities.SetAim(point);
+                return;
+            }
+            if (Time.time < _nextAimSend) return;
+            _nextAimSend = Time.time + 0.1f;
+            Remote.SendAim(point);
+        }
+
+        // On a game server a quick tap can come up before the server's "drawing" reaches us: the release waits for it.
+        int _pendingRelease = NoSlot;
+        float _pendingReleaseUntil;
+        Vector3 _pendingReleasePoint;
+
+        void ReleaseCast(int slot)
+        {
+            AbilityDefinition ability = _abilities.GetSlot(slot).ability;
+            if (ability == null || !ability.HoldToCharge || _camera == null || Mouse.current == null) return;
+            if (!TryGetGroundPoint(Raycast(Mouse.current.position.ReadValue()), out Vector3 point)) point = transform.position + transform.forward;
+            if (!_abilities.HasRecast(slot))
+            {
+                if (Remote == null) return;
+                _pendingRelease = slot;
+                _pendingReleaseUntil = Time.time + 1f;
+                _pendingReleasePoint = point;
+                return;
+            }
+            if (Remote != null) Remote.SendCast(slot, point, null);
+            else _abilities.TryCast(slot, point, null);
+        }
+
+        void UpdatePendingRelease()
+        {
+            if (_pendingRelease == NoSlot) return;
+            if (_abilities.HasRecast(_pendingRelease)) Remote?.SendCast(_pendingRelease, _pendingReleasePoint, null);
+            else if (Time.time < _pendingReleaseUntil) return;
+            _pendingRelease = NoSlot;
+        }
+
         // Cast a slot at a point or unit, walking into range first (bots, and players' casts on the game server;
         // the local player uses BeginCast).
         public bool OrderCast(int slot, Vector3 point, Unit target)
         {
             if (!_unit.IsAlive || _abilities.GetCastBlock(slot) != CastBlock.None) return false;
-            if (_abilities.GetSlot(slot).ability.targeting == AbilityTargeting.Instant)
-                return _abilities.TryCast(slot, transform.position, null);
+            if (_abilities.TargetingOf(slot) == AbilityTargeting.Instant)
+                // An open recast gets the aim (a hold-to-charge release); other instants are cast where the hero is.
+                return _abilities.TryCast(slot, _abilities.HasRecast(slot) ? point : transform.position, null);
             QueueCast(slot, point, target);
             return true;
         }
@@ -289,15 +383,28 @@ namespace Moba
 
         // ---------- Input ----------
 
+        // While stunned, feared or taunted the keys are ignored, except for a spell that breaks free (Purify).
+        void HandleBreakFreeKeys()
+        {
+            if (!isPlayer || !_unit.IsAlive || GameInput.Instance == null) return;
+            if (GameManager.Instance != null && (GameManager.Instance.IsOver || GameManager.Instance.IsPaused)) return;
+            for (int i = 0; i < AbilityCaster.SlotCount; i++)
+                if (GameInput.Instance.Abilities[i].WasPressedThisFrame() && _abilities.GetSlot(i).ability is { CastWhileDisabled: true })
+                    BeginCast(i);
+        }
+
         void HandleKeys()
         {
             GameInput input = GameInput.Instance;
 
             if (input.Stop.WasPressedThisFrame()) Stop();
+            UpdatePendingRelease();
+            UpdateAim();
 
             bool levelUp = input.LevelUpModifier.IsPressed();
             for (int i = 0; i < AbilityCaster.SlotCount; i++)
             {
+                if (input.Abilities[i].WasReleasedThisFrame()) ReleaseCast(i);
                 if (!input.Abilities[i].WasPressedThisFrame()) continue;
                 if (levelUp) LevelUp(i);
                 else BeginCast(i);
@@ -396,6 +503,7 @@ namespace Moba
         void QueueCast(int slot, Vector3 point, Unit target)
         {
             CancelTargeting();
+            StartAiming(slot, point);
             if (Remote != null)
             {
                 Remote.SendCast(slot, point, target);
@@ -427,14 +535,14 @@ namespace Moba
             if (Remote != null)
             {
                 Remote.SendAttackMove(point, direct);
-                if (isPlayer && NavMesh.SamplePosition(point, out NavMeshHit markHit, 4f, NavMesh.AllAreas))
-                    MoveMarker.Spawn(markHit.position, attackMoveMarkerMaterial != null ? attackMoveMarkerMaterial : moveMarkerMaterial);
+                if (isPlayer && GroundAt(point, out Vector3 mark))
+                    MoveMarker.Spawn(mark, attackMoveMarkerMaterial != null ? attackMoveMarkerMaterial : moveMarkerMaterial);
                 CancelTargeting();
                 return;
             }
             Unit target = direct != null ? direct : FindEnemyNear(point, attackMoveCursorRadius);
-            Vector3 destination = NavMesh.SamplePosition(point, out NavMeshHit navHit, 4f, NavMesh.AllAreas)
-                ? navHit.position
+            Vector3 destination = GroundAt(point, out Vector3 ground)
+                ? ground
                 : target != null ? target.transform.position : transform.position;
 
             CancelTargeting();
@@ -510,7 +618,7 @@ namespace Moba
             }
             else
             {
-                _agent.SetDestination(point);
+                _agent.SetDestination(Objectives.WindCurrents.Reachable(_unit, point));
             }
         }
 
@@ -562,7 +670,7 @@ namespace Moba
             }
             else
             {
-                _agent.SetDestination(_attackTarget.transform.position);
+                _agent.SetDestination(Objectives.WindCurrents.Reachable(_unit, _attackTarget.transform.position));
             }
         }
 
