@@ -14,7 +14,7 @@ namespace Moba.Abilities
         public override float IndicatorRange => radius;
         public float DamageAt(int rank) => ValueAt(damageByRank, rank);
 
-        public override SpellTraits Traits => SpellTraits.AreaHits;
+        public override SpellTraits Traits => SpellTraits.AreaHits | SpellTraits.Controls;
 
         public override void Execute(in AbilityCastContext context)
         {
@@ -23,7 +23,7 @@ namespace Moba.Abilities
             Vector3 center = caster.transform.position;
             float r = m.Radius(radius);
             float damage = DamageAt(context.Rank) * m.damageMultiplier;
-            float fear = ValueAt(fearByRank, context.Rank) + HeroAscension.StunBonusOf(caster);
+            float fear = m.Control(ValueAt(fearByRank, context.Rank) + HeroAscension.StunBonusOf(caster));
             SpellLook.Play(SpellLookKind.Pulse, m.damageType, caster, center, Vector3.zero, caster.radius + r, 0f);
             foreach (Unit u in new System.Collections.Generic.List<Unit>(Unit.All))
             {
@@ -45,7 +45,7 @@ namespace Moba.Abilities
         {
             var parts = new System.Collections.Generic.List<string>
             {
-                $"enemies within {radius:0.#}m take {DamageAt(rank) * m.damageMultiplier:0} {DamageWord(m)} and flee from you for {ValueAt(fearByRank, rank):0.#}s (no attacks or spells)",
+                $"enemies within {radius:0.#}m take {DamageAt(rank) * m.damageMultiplier:0} {DamageWord(m)} and flee from you for {m.Control(ValueAt(fearByRank, rank)):0.##}s (no attacks or spells)",
             };
             AddTypeEffect(parts, m);
             return string.Join(" · ", parts);

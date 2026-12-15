@@ -62,6 +62,8 @@ namespace Moba
         // Heroes: resistances per type (DamageTypes.All order, set from the HeroDefinition). They only change the damage
         // this unit takes: +0.25 = 25% less from that type, -0.1 = 10% more.
         [NonSerialized] public float[] resistances;
+        // The Pinning mod can't root this unit again before this time (Time.time).
+        [NonSerialized] public float PinnedUntil;
 
         [Header("Bounty (paid to the hero that lands the last hit)")]
         public int goldBounty;
@@ -150,11 +152,11 @@ namespace Moba
             if (Health <= 0f) Die(credited);
         }
 
-        // 0.25 for a +25% resistance; 0 for untyped damage and units without resistances.
+        // 0.25 for a +25% resistance; 0 for untyped damage and units without resistances. Less while shredded (mod).
         public float Resistance(DamageType type)
         {
             int i = DamageTypes.Index(type);
-            return i >= 0 && resistances != null && i < resistances.Length ? resistances[i] : 0f;
+            return (i >= 0 && resistances != null && i < resistances.Length ? resistances[i] : 0f) - Shred.Lost(this, type);
         }
 
         // Culling (mod): the unit dies outright, credited to `source` (Second Bloom can still save it).

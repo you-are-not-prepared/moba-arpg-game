@@ -29,6 +29,9 @@ namespace Moba.Abilities
         public float snapRadius = 2f;
         public float snapFraction = 0.5f;
 
+        public override SpellTraits Traits => SpellTraits.Moves | (stunSeconds > 0f || slow > 0f ? SpellTraits.Controls : SpellTraits.None)
+            | (afterimageSeconds > 0f ? SpellTraits.Recasts : SpellTraits.None);
+
         void Reset()
         {
             tags = SpellTags.Melee | SpellTags.Movement;
@@ -137,8 +140,8 @@ namespace Moba.Abilities
             if (target == null || !target.IsTargetable) return;
             SpellHit.Deal(caster, target, damage, m, caster.transform.position);
             if (!target.IsAlive) return;
-            if (stun > 0f) Stun.Apply(target, stun);
-            if (slow > 0f) Slow.Apply(target, slow, slowSeconds);
+            if (stun > 0f) Stun.Apply(target, m.Control(stun));
+            if (slow > 0f) Slow.Apply(target, slow, m.Control(slowSeconds));
         }
 
         public override string StatsText => Describe(1, SpellModifiers.None);
@@ -149,11 +152,11 @@ namespace Moba.Abilities
             string dmg = $"{DamageAt(rank) * m.damageMultiplier:0} {DamageWord(m)}";
             if (stopAtHero)
             {
-                parts.Add($"dash {distance:0.#}m; the first enemy hero reached takes {dmg}" + (stunSeconds > 0f ? $" and is stunned {stunSeconds:0.##}s" : ""));
+                parts.Add($"dash {distance:0.#}m; the first enemy hero reached takes {dmg}" + (stunSeconds > 0f ? $" and is stunned {m.Control(stunSeconds):0.##}s" : ""));
                 parts.Add($"enemies on the way take the same and are knocked {sidePush:0.#}m aside");
             }
             else parts.Add($"dash {distance:0.#}m through enemies; each one passed takes {dmg}");
-            if (slow > 0f) parts.Add($"hits slow {slow * 100f:0}% for {slowSeconds:0.#}s");
+            if (slow > 0f) parts.Add($"hits slow {slow * 100f:0}% for {m.Control(slowSeconds):0.##}s");
             if (unstoppable) parts.Add("Unstoppable while dashing");
             if (afterimageSeconds > 0f)
                 parts.Add($"leaves an afterimage: cast again within {afterimageSeconds:0.#}s to snap back to it (enemies within {snapRadius:0.#}m of it take {snapFraction * 100f:0}%)");

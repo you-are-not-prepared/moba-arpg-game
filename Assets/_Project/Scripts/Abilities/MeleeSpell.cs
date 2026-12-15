@@ -64,7 +64,9 @@ namespace Moba.Abilities
         public override SpellTraits Traits =>
             SpellTraits.AreaHits | (!lunge && lineLength <= 0f && coneAngle < 360f ? SpellTraits.Cone : SpellTraits.None)
             | (resetOnHeroKill ? SpellTraits.KillReset : SpellTraits.None)
-            | (ValueAt(afflictByRank, 1) > 0f ? SpellTraits.DamageOverTime : SpellTraits.None);
+            | (ValueAt(afflictByRank, 1) > 0f ? SpellTraits.DamageOverTime : SpellTraits.None)
+            | (stunSeconds > 0f || rootSeconds > 0f || slow > 0f ? SpellTraits.Controls : SpellTraits.None)
+            | (lunge ? SpellTraits.Moves : SpellTraits.None);
 
         public override float IndicatorRange => lunge ? range : lineLength > 0f ? lineLength : reach;
 
@@ -200,12 +202,12 @@ namespace Moba.Abilities
                 : $"{hit} in a {SpellArea.WithArc(coneAngle, m):0}° cone, {m.Reach(reach):0.#}m",
             };
             if (windup > 0f) parts.Add($"{windup:0.##}s wind-up");
-            if (stunSeconds > 0f) parts.Add($"stuns for {stunSeconds:0.##}s");
-            if (rootSeconds > 0f) parts.Add($"roots for {rootSeconds:0.##}s");
+            if (stunSeconds > 0f) parts.Add($"stuns for {m.Control(stunSeconds):0.##}s");
+            if (rootSeconds > 0f) parts.Add($"roots for {m.Control(rootSeconds):0.##}s");
             if (executeFraction > 0f) parts.Add($"+{executeFraction * 100f:0}% of the target's missing health");
             if (heatStacks > 0) parts.Add($"+{heatStacks} Heat on hit");
-            if (chillStacks > 0) parts.Add($"+{chillStacks} Chill (Permafrost; otherwise slows {slow * 100f:0}% for {slowSeconds:0.#}s)");
-            else if (slow > 0f) parts.Add($"slows {slow * 100f:0}% for {slowSeconds:0.#}s");
+            if (chillStacks > 0) parts.Add($"+{chillStacks} Chill (Permafrost; otherwise slows {slow * 100f:0}% for {m.Control(slowSeconds):0.##}s)");
+            else if (slow > 0f) parts.Add($"slows {slow * 100f:0}% for {m.Control(slowSeconds):0.##}s");
             if (weaken > 0f) parts.Add($"enemies hit take {weaken * 100f:0}% more damage for {weakenSeconds:0.#}s");
             if (ValueAt(afflictByRank, rank) > 0f)
                 parts.Add($"then {ValueAt(afflictByRank, rank) * m.damageMultiplier:0} over {afflictSeconds:0.#}s"

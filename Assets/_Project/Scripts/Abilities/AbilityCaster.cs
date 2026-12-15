@@ -36,6 +36,11 @@ namespace Moba.Abilities
             [NonSerialized] public Action<AbilityCastContext> recast;
             [NonSerialized] public AbilityCastContext recastContext;
             [NonSerialized] public float recastCooldown;
+            // The open recast is the Return mod's: while the slot has a charge left (Twin), the key casts the spell again
+            // instead. `returnImage` is its afterimage (WorldLook id).
+            [NonSerialized] public bool returning;
+            [NonSerialized] public int returnImage;
+            [NonSerialized] public Vector3 returnTo;
         }
 
         // The most charges a spell can hold (a talent can add one to the spell's own).
@@ -190,7 +195,10 @@ namespace Moba.Abilities
         public int MaxChargesOf(int index)
         {
             AbilityDefinition a = slots[index].ability;
-            return a != null && a.charges > 1 ? Mathf.Min(MaxCharges, a.charges + extraCharges) : 0;
+            if (a == null) return 0;
+            // Twin (mod): a spell without charges gets them.
+            int own = Mathf.Max(a.charges, Mathf.RoundToInt(ModSum(index, m => m.twinCharges)));
+            return own > 1 ? Mathf.Min(MaxCharges, own + extraCharges) : 0;
         }
 
         // Spent charges recharge side by side. Timed cooldown buffs (Eye of the Storm) make them recharge faster.
@@ -208,7 +216,8 @@ namespace Moba.Abilities
                 else next = Mathf.Min(next, s.recharge[c]);
             }
             s.charges = ready;
-            if (ready == 0)
+            // An open recast can be cast, so the slot shows no wait until it closes.
+            if (ready == 0 && s.recastRemaining <= 0f)
             {
                 s.cooldownRemaining = next;
                 s.cooldownTotal = s.rechargeTotal;
@@ -259,9 +268,38 @@ namespace Moba.Abilities
             if (s.recastRemaining <= 0f) s.recastCooldown = s.cooldownRemaining;
             s.cooldownRemaining = 0f;
             s.recastRemaining = seconds;
+            s.returning = false;
         }
 
-        public bool HasRecast(int index) => slots[index].recastRemaining > 0f;
+        // Return (mod): for `seconds`, casting again snaps the caster back to `from`. With a charge left (Twin) the key
+        // casts the spell again instead, and the window moves to where that cast started.
+        void OpenReturn(int index, float seconds, Vector3 from, in AbilityCastContext context)
+        {
+            Slot s = slots[index];
+            SpellModifiers m = context.Modifiers;
+            float lockout = s.cooldownRemaining;
+            int image = WorldLook.Show(WorldLookKind.Afterimage, m.damageType, _unit, null, from, from, 0f, seconds);
+            OpenRecast(index, seconds, _ =>
+            {
+                WorldLook.End(image);
+                if (_unit == null || !_unit.IsAlive) return;
+                DashSpell.SnapTo(_unit, from);
+                SpellLook.Play(SpellLookKind.Pulse, m.damageType, _unit, from, Vector3.zero, 1f, 0f);
+                if (m.unstoppableAfter > 0f) Unstoppable.Apply(_unit, m.unstoppableAfter);
+            }, context);
+            s.returning = true;
+            s.returnImage = image;
+            s.returnTo = from;
+            // The short lockout between charges still runs.
+            if (MaxChargesOf(index) > 0 && s.charges > 0) s.cooldownRemaining = lockout;
+        }
+
+        // Whether casting the slot now runs its recast. Not Return's while a charge is left (Twin): that casts again.
+        public bool HasRecast(int index)
+        {
+            Slot s = slots[index];
+            return s.recastRemaining > 0f && !(s.returning && s.charges > 0 && MaxChargesOf(index) > 0);
+        }
 
         // The slot's running cooldown is at most `seconds` (Primal Fury's Shift).
         public void LimitCooldown(int index, float seconds)
@@ -275,7 +313,19 @@ namespace Moba.Abilities
         public void RefundCooldown(int index, float fraction)
         {
             Slot s = slots[index];
-            s.cooldownRemaining = Mathf.Max(0f, s.cooldownRemaining - s.cooldownTotal * fraction);
+            if (MaxChargesOf(index) > 0)
+            {
+                // Charges: off the one just spent (the longest to go).
+                int last = 0;
+                for (int c = 1; c < s.recharge.Length; c++) if (s.recharge[c] > s.recharge[last]) last = c;
+                s.recharge[last] = Mathf.Max(0f, s.recharge[last] - s.rechargeTotal * fraction);
+                s.cooldownRemaining = Mathf.Max(0f, s.cooldownRemaining - s.rechargeTotal * fraction);
+                return;
+            }
+            float back = s.cooldownTotal * fraction;
+            s.cooldownRemaining = Mathf.Max(0f, s.cooldownRemaining - back);
+            // While a recast is open (Return) the cooldown waits there.
+            if (s.recastRemaining > 0f) s.recastCooldown = Mathf.Max(0f, s.recastCooldown - back);
         }
 
         // Closes the window without the second part (it timed out, or the spell gave up on it) and starts the cooldown.
@@ -285,7 +335,16 @@ namespace Moba.Abilities
             if (s.recastRemaining <= 0f && s.recast == null) return;
             s.recastRemaining = 0f;
             s.recast = null;
+            s.returning = false;
             if (Net.NetSession.IsRemoteClient) return;
+            // Charges kept recharging meanwhile: TickCharges says how long the next one takes.
+            int max = MaxChargesOf(index);
+            if (max > 0)
+            {
+                s.cooldownRemaining = 0f;
+                TickCharges(s, max);
+                return;
+            }
             s.cooldownTotal = s.recastCooldown;
             s.cooldownRemaining = s.recastCooldown;
         }
@@ -465,7 +524,7 @@ namespace Moba.Abilities
             if (!breaksFree && Silence.IsSilenced(_unit)) return CastBlock.Silenced;
             if (s.ability == null) return CastBlock.Empty;
             if (!breaksFree && Root.IsRooted(_unit) && (s.ability.tags & SpellTags.Movement) != 0) return CastBlock.Rooted;
-            if (s.recastRemaining > 0f) return CastBlock.None;
+            if (HasRecast(index)) return CastBlock.None;
             if (s.rank <= 0) return CastBlock.NotLearned;
             if (s.ability.IsPassive) return CastBlock.Passive;
             if (s.cooldownRemaining > 0f) return CastBlock.OnCooldown;
@@ -492,7 +551,7 @@ namespace Moba.Abilities
             if (GetCastBlock(index) != CastBlock.None) return false;
             Slot s = slots[index];
             AbilityDefinition a = s.ability;
-            if (s.recastRemaining > 0f)
+            if (HasRecast(index))
             {
                 if (s.recast == null) return false; // game-server client: the server runs it
                 Action<AbilityCastContext> second = s.recast;
@@ -520,6 +579,13 @@ namespace Moba.Abilities
             }
             if (!InCastRange(index, point, target)) return false;
 
+            // Return with a charge left: this cast opens a new window, so the old one closes.
+            if (s.returning)
+            {
+                WorldLook.End(s.returnImage);
+                CloseRecast(index);
+            }
+
             SpellModifiers m = BuildModifiers(index);
             if (m.NeedsLedger) m.ledger = new CastLedger();
             // Fervor is added after the spell runs, so it sees the Fervor it was cast at and Wildfire's marker is
@@ -545,24 +611,28 @@ namespace Moba.Abilities
             // Before the spell, so its hit is the ambush (Vanish itself starts a new stealth in Execute).
             Stealth.Break(_unit);
             Vision.Expose(_unit);
+            Vector3 from = transform.position;
             var context = new AbilityCastContext(_unit, this, index, s.rank, point, target, m);
             a.Execute(context);
             if (_fervor != null) _fervor.Add(fervorGain);
             Casted?.Invoke(index);
-            AfterCast(a, context);
+            AfterCast(a, context, from);
             return true;
         }
 
-        // Mods that act after the cast: Momentum, Evasive, Echo.
-        void AfterCast(AbilityDefinition a, AbilityCastContext context)
+        // Mods that act after the cast: Unstoppable, Return, Momentum, Evasive, Echo. `from`: where the caster cast it.
+        void AfterCast(AbilityDefinition a, AbilityCastContext context, Vector3 from)
         {
             SpellModifiers m = context.Modifiers;
+            if (m.unstoppableAfter > 0f) UnstoppableWhileMoving(from, m.unstoppableAfter);
+            if (m.returnSeconds > 0f && slots[context.Slot].recastRemaining <= 0f) OpenReturn(context.Slot, m.returnSeconds, from, context);
             if (m.afterCastMoveSpeed > 0f)
                 TimedBuff.Apply(_unit, "mod_momentum", m.afterCastMoveSeconds,
                     new TimedBuff.Stats { MoveSpeed = m.afterCastMoveSpeed, MoveSpeedSeconds = m.afterCastMoveSeconds }, showRing: false);
             if (m.afterCastDamageReduction > 0f)
                 TimedBuff.Apply(_unit, "mod_evasive", m.afterCastSeconds, new TimedBuff.Stats { DamageReduction = m.afterCastDamageReduction });
-            if (m.echoDelay <= 0f) return;
+            // A rigged area echoes when it goes off (BurstSpell), not when it's placed.
+            if (m.echoDelay <= 0f || m.rigSeconds > 0f) return;
 
             // Echo: the same spell at the same spot, weaker, unless the caster is stunned or dead by then. It doesn't
             // echo again or repeat the after-cast effects.
@@ -576,6 +646,24 @@ namespace Moba.Abilities
             {
                 if (_unit != null && _unit.IsAlive && !Stun.IsStunned(_unit)) a.Execute(again);
             });
+        }
+
+        // Unstoppable (mod): while the spell's dash or leap runs, and `after` seconds more. A teleport gets just the
+        // `after`; Latch's pull starts when its line hits, so the dash is waited for.
+        void UnstoppableWhileMoving(Vector3 from, float after)
+        {
+            const float waitForDash = 1.5f;
+            if ((transform.position - from).sqrMagnitude > 0.04f) Unstoppable.Apply(_unit, after);
+            bool moved = false, done = false;
+            GroundPulse.Run(waitForDash, 0.05f, () =>
+            {
+                if (Leap.IsDashing(_unit))
+                {
+                    moved = true;
+                    Unstoppable.Apply(_unit, after);
+                }
+                else if (moved) done = true;
+            }, keep: () => !done && _unit != null && _unit.IsAlive, pulseAtOnce: true);
         }
 
         // ---------- Game-server clients: the server's numbers (see NetworkHero) ----------

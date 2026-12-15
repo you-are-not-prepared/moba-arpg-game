@@ -14,6 +14,8 @@ namespace Moba.Abilities
         public float shieldSeconds = 3f;
         public string rangeHook = "winds_range";
 
+        public override SpellTraits Traits => SpellTraits.Moves | SpellTraits.Controls;
+
         public float DamageAt(int rank) => ValueAt(damageByRank, rank);
 
         public override float RangeFor(Unit caster) =>
@@ -37,7 +39,7 @@ namespace Moba.Abilities
             if (target.IsEnemyOf(caster))
             {
                 SpellHit.Deal(caster, target, DamageAt(context.Rank) * m.damageMultiplier, m, a);
-                if (target.IsAlive) Slow.Apply(target, slow, slowSeconds);
+                if (target.IsAlive) Slow.Apply(target, slow, m.Control(slowSeconds));
             }
             else Shield.Apply(target, caster, m.Heal(ValueAt(shieldByRank, context.Rank) * m.damageMultiplier), shieldSeconds, m.damageType);
         }
@@ -46,6 +48,6 @@ namespace Moba.Abilities
 
         public override string Describe(int rank, in SpellModifiers m) =>
             $"swap places with a hero within {range:0.#}m · an enemy takes {DamageAt(rank) * m.damageMultiplier:0} {DamageWord(m)} and is slowed " +
-            $"{slow * 100f:0}% for {slowSeconds:0.#}s · an ally gets a {m.Heal(ValueAt(shieldByRank, rank) * m.damageMultiplier):0} shield for {shieldSeconds:0.#}s";
+            $"{slow * 100f:0}% for {m.Control(slowSeconds):0.##}s · an ally gets a {m.Heal(ValueAt(shieldByRank, rank) * m.damageMultiplier):0} shield for {shieldSeconds:0.#}s";
     }
 }

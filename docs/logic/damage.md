@@ -50,7 +50,7 @@ flowchart TD
     T3a --> T3b{"Soul Link on the victim?"}
     T3b -- yes --> T3c["The linker takes 30% of what's left<br/>(TakeSharedDamage)"]
     T3b -- no --> T4
-    T3c --> T4["× matchup (0.9 / 1.0 / 1.1)<br/>× (1 − resistance to the type)<br/>× incomingDamageMultiplier"]
+    T3c --> T4["× matchup (0.9 / 1.0 / 1.1)<br/>× (1 − resistance to the type, less what Shred took)<br/>× incomingDamageMultiplier"]
     T4 --> T5["Remember the enemy hero for assists<br/>(a turret counts for its owner)"]
     T5 --> T6["Absorbers, newest first:<br/>shields (twice the damage from a spell<br/>with Shieldbreaker), parry, a Sentry ward<br/>(only its own hit counting gets through)"]
     T6 --> T7{"Anything left?"}

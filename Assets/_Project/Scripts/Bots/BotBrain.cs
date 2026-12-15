@@ -397,7 +397,7 @@ namespace Moba.Bots
                 if (_abilities.HasRecast(slot))
                 {
                     Vector3 aim = enemyHero != null ? enemyHero.transform.position : transform.position + transform.forward;
-                    if (WantsRecast(ability, enemyHero) && _hero.OrderCast(slot, aim, null)) return true;
+                    if ((_abilities.GetSlot(slot).returning ? WantsReturn(slot, enemyHero) : WantsRecast(ability, enemyHero)) && _hero.OrderCast(slot, aim, null)) return true;
                     continue;
                 }
                 // Varga: casts freely below 70 Fervor; above 85, only to finish a hero (or Supernova, which spends it).
@@ -780,6 +780,15 @@ namespace Moba.Bots
                                     && _unit.EdgeDistanceTo(enemyHero) <= charged.ReachAt(charged.ChargeOf(_unit)),
             _ => _unit.Health / _unit.maxHealth < 0.5f || EnemyHeroesNear(transform.position, 4f) >= 2,
         };
+
+        // Return (mod): back out when hurt or outnumbered, if the start is further from the enemy than here.
+        bool WantsReturn(int slot, Unit enemyHero)
+        {
+            if (_unit.Health / _unit.maxHealth >= 0.5f && EnemyHeroesNear(transform.position, 4f) < 2) return false;
+            if (enemyHero == null) return false;
+            Vector3 enemy = Flat(enemyHero.transform.position);
+            return (Flat(_abilities.GetSlot(slot).returnTo) - enemy).magnitude > (Flat(transform.position) - enemy).magnitude + 1f;
+        }
 
         int EnemyHeroesNear(Vector3 point, float radius)
         {

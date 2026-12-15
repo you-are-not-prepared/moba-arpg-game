@@ -10,6 +10,8 @@ namespace Moba.Abilities
     {
         public override bool DealsDamage => false;
 
+        public override SpellTraits Traits => SpellTraits.Moves;
+
         public float distance = 6f;
         public float leapSeconds = 0.35f;
         public float markSeconds = 4f;

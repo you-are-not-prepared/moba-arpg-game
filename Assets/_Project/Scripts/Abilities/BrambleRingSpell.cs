@@ -13,6 +13,8 @@ namespace Moba.Abilities
         public float[] secondsByRank = { 4f };
         public float root = 1f;
 
+        public override SpellTraits Traits => SpellTraits.Controls;
+
         public float DamageAt(int rank) => ValueAt(damageByRank, rank);
 
         public override void Execute(in AbilityCastContext context)
@@ -23,7 +25,7 @@ namespace Moba.Abilities
             float r = m.Radius(radius);
             bool ultimate = context.Slot == AbilityCaster.UltimateSlot;
             float seconds = m.Duration(ValueAt(secondsByRank, context.Rank)) + (ultimate ? HeroAscension.DurationBonusOf(caster) : 0f);
-            float hold = root + (ultimate ? HeroAscension.StunBonusOf(caster) : 0f);
+            float hold = m.Control(root + (ultimate ? HeroAscension.StunBonusOf(caster) : 0f));
             float damage = DamageAt(context.Rank) * m.damageMultiplier;
             var inside = new Dictionary<Unit, bool>();
             var struck = new HashSet<Unit>();
@@ -58,6 +60,6 @@ namespace Moba.Abilities
 
         public override string Describe(int rank, in SpellModifiers m) =>
             $"a ring of thorns ({m.Radius(radius):0.#}m) round you for {ValueAt(secondsByRank, rank):0.#}s: an enemy that crosses it " +
-            $"takes {DamageAt(rank) * m.damageMultiplier:0} {DamageWord(m)} and is rooted {root:0.##}s, once";
+            $"takes {DamageAt(rank) * m.damageMultiplier:0} {DamageWord(m)} and is rooted {m.Control(root):0.##}s, once";
     }
 }

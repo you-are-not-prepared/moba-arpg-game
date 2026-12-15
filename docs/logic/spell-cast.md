@@ -59,7 +59,7 @@ Stun, root, slow, taunt, silence, hex, fear and blind (and Chill) all go through
 flowchart TD
     A["TryCast(slot, point, target)"] --> B{"GetCastBlock = None?"}
     B -- no --> X(["false"])
-    B -- yes --> RC{"Recast window open?"}
+    B -- yes --> RC{"Recast window open?<br/>(Return's: only with no charge left)"}
     RC -- yes --> RC1(["Run the second part (no mana);<br/>close the window, start the cooldown"])
     RC -- no --> C["Normalise the order:<br/>Instant → own position, no target<br/>Unit → target must be valid; aim at it<br/>Point → no target"]
     C --> D{"In cast range?"}
@@ -67,7 +67,7 @@ flowchart TD
     D -- yes --> E["BuildModifiers: hero-wide bonuses,<br/>ultimate multipliers (R),<br/>damage type, then each active mod"]
     E --> F["Pay mana:<br/>cost(rank) × timed multiplier × (1 + mods' mana bonus)<br/>(Fervor heroes pay nothing here)"]
     F --> G["Cooldown = base(rank) × cooldownMultiplier<br/>× ultimate multiplier (R)<br/>× max(0.1, 1 + mods' cooldown bonus)"]
-    G --> H{"Spell has charges?"}
+    G --> H{"Spell has charges?<br/>(its own, or Twin's 2)"}
     H -- yes --> H1["Spend a charge;<br/>it recharges in the background"]
     H -- no --> H2["Start the cooldown<br/>(× timed multiplier, e.g. Spell Storm)"]
     H1 --> I
@@ -82,7 +82,7 @@ flowchart TD
     N -- no --> Z(["true"])
 ```
 
-**Recasts** (Storm Hammer, Frostcut, Shatterpoint, Long Draw's release): a spell's first part can call `AbilityCaster.OpenRecast(slot, seconds, second part)`. While the window is open the slot's targeting is Instant, the cooldown that just started is held back, and the next cast runs the second part. When the window closes (used or timed out) the held cooldown starts. On the game server the open window is a bit in `NetworkHero`'s hero bits, so the client's HUD and input see it.
+**Recasts** (Storm Hammer, Frostcut, Shatterpoint, Long Draw's release, and any dash with the Return mod): a spell's first part can call `AbilityCaster.OpenRecast(slot, seconds, second part)`. While the window is open the slot's targeting is Instant, the cooldown that just started is held back, and the next cast runs the second part. When the window closes (used or timed out) the held cooldown starts. On the game server the open window is a bit in `NetworkHero`'s hero bits, so the client's HUD and input see it.
 
 Cooldowns also subtract a talent hook named by `AbilityDefinition.cooldownHook` (Calla's Purifying Bloom: 2 s shorter), down to 0.5 s.
 

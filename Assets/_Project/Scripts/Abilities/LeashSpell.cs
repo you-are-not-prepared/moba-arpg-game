@@ -13,12 +13,14 @@ namespace Moba.Abilities
         [Tooltip("Of the hit's damage, dealt again when the tether holds.")] public float again = 0.5f;
         public float stun = 1f;
 
+        public override SpellTraits Traits => base.Traits | SpellTraits.Controls;
+
         protected override System.Action<Unit> DirectHitCallback(in AbilityCastContext context)
         {
             Unit caster = context.Caster;
             SpellModifiers m = context.Modifiers;
             float damage = DamageAt(context.Rank) * m.damageMultiplier * again;
-            float hold = stun + HeroAscension.StunBonusOf(caster);
+            float hold = m.Control(stun + HeroAscension.StunBonusOf(caster));
             float seconds = m.Duration(tetherSeconds);
             return hit =>
             {
@@ -34,6 +36,6 @@ namespace Moba.Abilities
 
         public override string Describe(int rank, in SpellModifiers m) =>
             base.Describe(rank, m) + $" · tethers the hero for {m.Duration(tetherSeconds):0.#}s: still within {tetherRange:0}m at the end, " +
-            $"it takes {again * 100f:0}% again and is stunned {stun:0.#}s; further away, it snaps";
+            $"it takes {again * 100f:0}% again and is stunned {m.Control(stun):0.##}s; further away, it snaps";
     }
 }

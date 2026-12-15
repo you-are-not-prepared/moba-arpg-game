@@ -55,7 +55,8 @@ namespace Moba.Abilities
             (ValueAt(allyHealByRank, 1) > 0f ? SpellTraits.Heals : SpellTraits.None)
             | (homingLoseRange > 0f ? SpellTraits.Homes : SpellTraits.None)
             | (returns ? SpellTraits.Returns : SpellTraits.None)
-            | (ValueAt(afflictByRank, 1) > 0f ? SpellTraits.DamageOverTime : SpellTraits.None);
+            | (ValueAt(afflictByRank, 1) > 0f ? SpellTraits.DamageOverTime : SpellTraits.None)
+            | (stunDuration > 0f || slow > 0f || ValueAt(rootByRank, 1) > 0f || ValueAt(hexByRank, 1) > 0f ? SpellTraits.Controls : SpellTraits.None);
         [Tooltip("Seeker (Unit targeting): follows the target, hitting only it; lost past this distance from it (0 = off).")]
         public float homingLoseRange;
         [Tooltip("Glaive: flies back to the caster from its full distance, hitting everything again.")]
@@ -197,22 +198,22 @@ namespace Moba.Abilities
             if (homingLoseRange > 0f) parts.Add($"follows the target until it hits (lost past {homingLoseRange:0}m or out of sight)");
             if (returns) parts.Add("comes back to you, hitting everything again");
             if (heroesOnly) parts.Add("passes through creeps to the first enemy hero");
-            if (ValueAt(hexByRank, rank) > 0f) parts.Add($"hexes for {ValueAt(hexByRank, rank):0.#}s: no attacks or spells, {Moba.Hex.Slow * 100f:0}% slower");
+            if (ValueAt(hexByRank, rank) > 0f) parts.Add($"hexes for {m.Control(ValueAt(hexByRank, rank)):0.##}s: no attacks or spells, {Moba.Hex.Slow * 100f:0}% slower");
             int count = 1 + Mathf.Max(0, m.extraProjectiles);
             if (count > 1) parts.Add($"{count} projectiles");
             if (pierce || m.pierce) parts.Add("pierces");
             if (m.chainJumps > 0) parts.Add($"the first hit jumps to {m.chainJumps} more {(m.chainJumps == 1 ? "enemy" : "enemies")} for {m.chainFraction * 100f:0}%");
             if (m.projectileSpeedBonus != 0f) parts.Add($"{m.projectileSpeedBonus * 100f:+0;-0}% projectile speed");
             if (m.projectileRangeBonus != 0f) parts.Add($"flies {MaxDistance(m):0.#}m");
-            if (stunDuration > 0f) parts.Add($"stuns for {stunDuration:0.#}s" + (markedStunBonus > 0f ? $" ({stunDuration + markedStunBonus:0.#}s on a marked hero)" : ""));
-            if (slow > 0f) parts.Add($"slows {slow * 100f:0}% for {slowSeconds:0.#}s");
+            if (stunDuration > 0f) parts.Add($"stuns for {m.Control(stunDuration):0.##}s" + (markedStunBonus > 0f ? $" ({m.Control(stunDuration + markedStunBonus):0.##}s on a marked hero)" : ""));
+            if (slow > 0f) parts.Add($"slows {slow * 100f:0}% for {m.Control(slowSeconds):0.##}s");
             if (chainJumps > 0) parts.Add($"jumps to {chainJumps} more {(chainJumps == 1 ? "enemy" : "enemies")} for {chainFraction * 100f:0}%");
             if (cooldownRefund > 0f) parts.Add($"a hit shortens your other cooldowns by {cooldownRefund:0.#}s");
             if (m.forkCount > 0) parts.Add(m.forkCount == 1 ? "forks once" : $"forks {m.forkCount} times");
             if (m.burnFraction > 0f) parts.Add($"burns for {damage * m.burnFraction:0} over {m.burnDuration:0.#}s");
             if (windup > 0f) parts.Add($"{windup:0.##}s wind-up");
             if (distanceBonus > 0f) parts.Add($"up to +{distanceBonus * 100f:0}% damage at full range ({maxDistance:0.#}m)");
-            if (ValueAt(rootByRank, rank) > 0f) parts.Add($"roots for {ValueAt(rootByRank, rank):0.##}s");
+            if (ValueAt(rootByRank, rank) > 0f) parts.Add($"roots for {m.Control(ValueAt(rootByRank, rank)):0.##}s");
             if (ValueAt(afflictByRank, rank) > 0f)
                 parts.Add($"then {m.Duration(ValueAt(afflictByRank, rank) * m.damageMultiplier):0} over {m.Duration(afflictSeconds):0.#}s"
                           + (afflictSpreads ? ", jumping to a nearby enemy if the target dies" : ""));
