@@ -198,7 +198,8 @@ namespace Moba.Abilities
             if (a == null) return 0;
             // Twin (mod): a spell without charges gets them.
             int own = Mathf.Max(a.charges, Mathf.RoundToInt(ModSum(index, m => m.twinCharges)));
-            return own > 1 ? Mathf.Min(MaxCharges, own + extraCharges) : 0;
+            // The talent's extra charge (Gale Step) is for spells with charges of their own.
+            return own > 1 ? Mathf.Min(MaxCharges, own + (a.charges > 1 ? extraCharges : 0)) : 0;
         }
 
         // Spent charges recharge side by side. Timed cooldown buffs (Eye of the Storm) make them recharge faster.
