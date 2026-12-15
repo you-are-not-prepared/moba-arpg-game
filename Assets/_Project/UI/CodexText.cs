@@ -79,6 +79,15 @@ namespace Moba.UI
             },
             new()
             {
+                Id = "night", Name = "Day and night", Glyph = "DN", Summary = "Shorter sight at night on Gloamwood",
+                Text = "Each day lasts 2:30 and each night 1:30, starting with day. At night everyone sees 60% as far; towers, " +
+                       "cores and Sentry wards keep their full sight, and whoever stands in lantern light is seen from as far as " +
+                       "by day. Three attacks by heroes put a lantern out for 60 seconds. Jungle camps give 50% more gold and XP " +
+                       "at night and hit 25% harder, and Essence Shards appear at nightfall.",
+                SeeAlso = new[] { "shard", "sight", "camps" },
+            },
+            new()
+            {
                 Id = "wind", Name = "Wind currents", Glyph = "WC", Summary = "Rides between islands on Skyreach",
                 Text = "Stand in a current's ring for a moment and the wind carries you to the ring on the other island. You " +
                        "can't act on the way, but you can be hit, and the landing ring glows half a second before you arrive. " +

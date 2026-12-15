@@ -4,7 +4,8 @@ namespace Moba
 {
     // What a team can see, beyond plain sight circles (game#50): walls block sight (MapTerrain), and a unit in brush
     // is hidden from enemies outside it unless one of them is in the same patch or within BrushPeek metres of it.
-    // Attacking or casting shows a unit in brush for ExposeSeconds. Towers don't see into brush.
+    // Attacking or casting shows a unit in brush for ExposeSeconds. Towers don't see into brush. On Gloamwood sight is
+    // shorter at night (DayNight).
     // FogOfWar uses it for the player's team; bots use CanSee.
     public static class Vision
     {
@@ -55,7 +56,7 @@ namespace Moba
                 if (u.team != team || !u.IsAlive || u.sightRadius <= 0f) continue;
                 Vector3 d = p - u.transform.position;
                 d.y = 0f;
-                if (d.magnitude - target.radius > u.sightRadius) continue;
+                if (!Objectives.DayNight.InSight(u, d.magnitude - target.radius, p)) continue;
                 if (HasLineOfSight(u.transform.position, p)) return true;
             }
             // Vision that isn't a unit's (a held Shrine).

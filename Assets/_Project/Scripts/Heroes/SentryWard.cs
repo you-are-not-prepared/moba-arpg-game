@@ -30,6 +30,7 @@ namespace Moba
         void Awake()
         {
             _unit = GetComponent<Unit>();
+            _unit.fullSightAtNight = true;
             s_All.Add(this);
         }
 

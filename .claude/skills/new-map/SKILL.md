@@ -13,7 +13,7 @@ Maps are data. Each one is a `LayoutSpec` built by code; `GameBuilder.BuildMap("
 | `Editor/GameBuilder.Terrain.cs` | The solid grid, walls, strips, brush, camps, lighting, sight grid (`MapTerrain`), minimap picture, mirroring helpers |
 | `Editor/GameBuilder.Props.cs` | Code-made props per `PropTheme` (on wall tops, or small enough to walk over) |
 | `Editor/GameBuilder.Objectives.cs` | Objective kinds, timers, `CreateObjectiveSpawner` |
-| `Editor/GameBuilder.Breach.cs`, `GameBuilder.Tidewater.cs`, `GameBuilder.Skyreach.cs`, `GameBuilder.Frontier.cs` | Maps with mechanics of their own: good examples to copy |
+| `Editor/GameBuilder.Breach.cs`, `GameBuilder.Tidewater.cs`, `GameBuilder.Skyreach.cs`, `GameBuilder.Frontier.cs`, `GameBuilder.Gloamwood.cs` | Maps with mechanics of their own: good examples to copy |
 
 The proposals and pictures live in moba-arpg-ideas `maps-and-layouts/` (`mvp-layouts`, `mvp-objectives`, `tidewater-and-breach`, `three-more-maps`). Coordinates there are the game's metres.
 
@@ -43,6 +43,8 @@ Lay out one team's quarter (or half) and mirror it: `Walls4(first, second, lines
 - **Places you can't walk to** (Skyreach's islands): Unity's partial paths end wherever suits the pathfinder, so orders go through `HeroController.GroundAt` and `WindCurrents.Reachable`, which stop at the island's edge on the way to the goal. Bots judge distance with `TravelSqr`.
 - **Timers need no network code:** `GameManager.MatchTime` is synced to game-server clients. A mechanic that follows match time can run the same on both sides; let only the server (`!NetSession.IsRemoteClient`) act on units, obstacles and objectives.
 - **Things in the scene that break** need `MakeNetworked(go, moving: false)` so clients hear about them. A client that **rejoins** a running match removes scene units the server no longer spawns (`GameClient.OnSceneEvent`): make sure its own state (a gap, rubble) follows when that happens, without banners.
+- **Game-server clients switch off a networked unit's scripts** (`NetworkUnit.DisableSimulation`). One that also draws or answers questions on the client (Gloamwood's `Lantern`) has to be marked `IVisualOnly`; offline tests don't show this.
+- **A component with `RequireComponent(typeof(Unit))`** goes on after `ConfigureUnit`, or the object gets two units.
 - **A new networked prefab** (like Frontier's outpost) has to be on the network prefab list: `CreateNetworkPrefabs`, as `GameBuilder.BuildOutpostPrefab()` does without rebuilding the others.
 - **Objectives in odd places:** an objective has to stand on the NavMesh where heroes can reach it, and its spot shouldn't be inside a decor pit that a later layer hides.
 

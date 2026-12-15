@@ -145,7 +145,7 @@ rebuild_scenes() {
 #   build_map tidewater
 build_map() { clearconsole; ev "Moba.EditorTools.GameBuilder.BuildMap(\"$1\"); return \"built $1\";"; errors | head -5; }
 
-# Starts an offline PvE match (in play mode). $1 = map id (classic, zones, delve, breach, tidewater, skyreach, frontier), then heroes:
+# Starts an offline PvE match (in play mode). $1 = map id (classic, zones, delve, breach, tidewater, skyreach, frontier, gloamwood), then heroes:
 # the first half play Blue, the rest Red; the first is yours, the others bots. Default: kael against vesh.
 #   play; pve tidewater kael oren ilsa vesh torvald nyx
 pve() {
@@ -169,7 +169,7 @@ pve() {
   echo "$scene didn't load in 40 s: $r"; return 1
 }
 
-# Offline only: jumps the match clock to $1 seconds (objective timers, Tidewater's tide). On a game server the clock is
+# Offline only: jumps the match clock to $1 seconds (objective timers, Tidewater's tide, Gloamwood's night). On a game server the clock is
 # the server's.
 matchtime() { evv "Moba.GameManager.Instance.SetMatchTimeFromServer(${1}f); return \"match time \" + Moba.GameManager.Instance.MatchTime.ToString(\"0\");"; }
 

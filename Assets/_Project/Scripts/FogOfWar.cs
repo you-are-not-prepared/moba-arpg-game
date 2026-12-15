@@ -152,7 +152,7 @@ namespace Moba
             {
                 Vector3 d = p - s.transform.position;
                 d.y = 0f;
-                if (d.magnitude - target.radius <= s.sightRadius && Vision.HasLineOfSight(s.transform.position, p)) return true;
+                if (Objectives.DayNight.InSight(s, d.magnitude - target.radius, p) && Vision.HasLineOfSight(s.transform.position, p)) return true;
             }
             foreach ((Vector3 c, float r) in _areas)
             {
@@ -241,6 +241,7 @@ namespace Moba
                     float d2 = dx * dx + dz * dz;
                     if (d2 > r2) continue;
                     int i = z * resolution + x;
+                    if (_onlyLit && !_lanternLight[i]) continue;
                     _visible[i] = true;
                     // Fully clear inside, fading to fog over the last edgeSoftness metres.
                     float darkness = d2 <= inner2 ? 0f : fogDarkness * Mathf.InverseLerp(inner, r, Mathf.Sqrt(d2));
@@ -328,6 +329,7 @@ namespace Moba
             for (int n = 0; n < revealed.Texels.Count; n++)
             {
                 int i = revealed.Texels[n];
+                if (_onlyLit && !_lanternLight[i]) continue;
                 _visible[i] = true;
                 if (revealed.Darkness[n] < _target[i]) _target[i] = revealed.Darkness[n];
             }
@@ -346,6 +348,22 @@ namespace Moba
             _walls = null;
         }
 
+        // The texels in lantern light, built again when a lantern goes out or lights up.
+        bool[] _lanternLight;
+        int _lanternVersion = -1;
+        bool _onlyLit;
+
+        void UpdateLanternLight(float cellX, float cellZ)
+        {
+            if (_lanternLight != null && _lanternVersion == Objectives.Lantern.Version) return;
+            _lanternVersion = Objectives.Lantern.Version;
+            _lanternLight ??= new bool[resolution * resolution];
+            for (int z = 0; z < resolution; z++)
+            for (int x = 0; x < resolution; x++)
+                _lanternLight[z * resolution + x] =
+                    Objectives.Lantern.Lights(new Vector3(worldMin.x + (x + 0.5f) * cellX, 0f, worldMin.y + (z + 0.5f) * cellZ));
+        }
+
         void UpdateGrid()
         {
             System.Array.Clear(_visible, 0, _visible.Length);
@@ -354,7 +372,17 @@ namespace Moba
             float cellZ = (worldMax.y - worldMin.y) / resolution;
 
             _usedReveals.Clear();
-            foreach (Unit s in _sources) Reveal(s.transform.position, s.sightRadius, cellX, cellZ);
+            foreach (Unit s in _sources)
+            {
+                float sight = Objectives.DayNight.SightOf(s);
+                Reveal(s.transform.position, sight, cellX, cellZ);
+                // Gloamwood at night: further off, only what the lanterns light.
+                if (sight >= s.sightRadius) continue;
+                UpdateLanternLight(cellX, cellZ);
+                _onlyLit = true;
+                Reveal(s.transform.position, s.sightRadius, cellX, cellZ);
+                _onlyLit = false;
+            }
             foreach ((Vector3 c, float r) in _areas) Reveal(c, r, cellX, cellZ);
             // Forget circles nobody stands in any more.
             if (_revealCache.Count > _usedReveals.Count + 64)

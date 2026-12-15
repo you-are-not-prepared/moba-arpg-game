@@ -56,6 +56,8 @@ namespace Moba
         public bool ignoredByAutoTarget;
         [Tooltip("Vision radius this unit gives its team (fog of war). 0 = none.")]
         public float sightRadius;
+        // Sees as far at night as by day (Gloamwood), like a tower: a Sentry ward sets it.
+        [System.NonSerialized] public bool fullSightAtNight;
         [Tooltip("Heroes: their base damage type (set from the HeroDefinition). Typed hits on them get the elemental " +
                  "matchup (see DamageTypes); None takes every type normally.")]
         public DamageType baseDamageType;

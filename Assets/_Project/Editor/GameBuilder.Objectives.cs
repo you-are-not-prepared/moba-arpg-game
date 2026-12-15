@@ -348,6 +348,17 @@ namespace Moba.EditorTools
                         group = kind.Group, spawnBanner = "Low tide: Essence Shards have washed up", warnSeconds = 0f,
                         marker = kind.Marker, fixedWaves = true,
                     };
+                // Gloamwood: shards at each nightfall (the night has its own warning), there until the next one.
+                if (o.Kind == "shard" && spec.Night != null)
+                    return new ObjectiveSpawner.Spot
+                    {
+                        id = o.Kind, displayName = kind.Name,
+                        prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{PrefabsDir}/{kind.Prefab}.prefab"),
+                        position = o.Position,
+                        firstSpawn = DaySeconds, respawn = DaySeconds + NightSeconds,
+                        group = kind.Group, spawnBanner = "Night falls: Essence Shards have appeared", warnSeconds = 0f,
+                        marker = kind.Marker, fixedWaves = true,
+                    };
                 return new ObjectiveSpawner.Spot
                 {
                     id = o.Kind,
