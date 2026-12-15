@@ -43,6 +43,9 @@ namespace Moba.Objectives
 
         class Rider
         {
+            // Looked up once: they don't change during a match.
+            public bool Bot;
+            public NavMeshAgent Agent;
             // The ring the hero stands in (current * 2, + 1 for its b end), or -1.
             public int Ring = -1;
             public float Since;
@@ -100,11 +103,13 @@ namespace Moba.Objectives
 
         Vector3 FindReachable(Unit unit, Vector3 goal)
         {
-            // Chases ask every frame.
-            if (_reached.TryGetValue(unit, out var last) && Time.time < last.Until && Distance(last.Goal, goal) < 0.3f) return last.Point;
+            // Chases ask every frame. A goal that can't be reached takes a search, so its answer is kept for longer, also
+            // while the target moves a little.
+            if (_reached.TryGetValue(unit, out var last) && Time.time < last.Until && Distance(last.Goal, goal) < last.Slack) return last.Point;
             _path ??= new NavMeshPath();
-            int mask = unit.GetComponent<Bots.BotBrain>() != null ? NavMesh.AllAreas : NavMesh.AllAreas & ~WindMask;
+            int mask = RiderOf(unit).Bot ? NavMesh.AllAreas : NavMesh.AllAreas & ~WindMask;
             Vector3 from = unit.transform.position, point = from;
+            bool direct = false;
             if (NavMesh.SamplePosition(from, out NavMeshHit start, 2f, mask))
             {
                 float length = Distance(from, goal);
@@ -114,14 +119,15 @@ namespace Moba.Objectives
                     if (!NavMesh.SamplePosition(p, out NavMeshHit hit, 1.2f, mask)) continue;
                     if (!NavMesh.CalculatePath(start.position, hit.position, mask, _path) || _path.status != NavMeshPathStatus.PathComplete) continue;
                     point = hit.position;
+                    direct = d == 0f;
                     break;
                 }
             }
-            _reached[unit] = (goal, point, Time.time + 0.25f);
+            _reached[unit] = direct ? (goal, point, Time.time + 0.25f, 0.3f) : (goal, point, Time.time + 0.5f, 2f);
             return point;
         }
 
-        readonly Dictionary<Unit, (Vector3 Goal, Vector3 Point, float Until)> _reached = new();
+        readonly Dictionary<Unit, (Vector3 Goal, Vector3 Point, float Until, float Slack)> _reached = new();
         NavMeshPath _path;
 
         // A point on a current's arc (t from 0 at a to 1 at b).
@@ -141,9 +147,16 @@ namespace Moba.Objectives
                 if (u.kind == UnitKind.Hero) UpdateHero(u);
         }
 
+        Rider RiderOf(Unit u)
+        {
+            if (!_riders.TryGetValue(u, out Rider r))
+                _riders[u] = r = new Rider { Bot = u.GetComponent<Bots.BotBrain>() != null, Agent = u.GetComponent<NavMeshAgent>() };
+            return r;
+        }
+
         void UpdateHero(Unit u)
         {
-            if (!_riders.TryGetValue(u, out Rider r)) _riders[u] = r = new Rider();
+            Rider r = RiderOf(u);
             if (!u.IsAlive || Leap.IsLeaping(u))
             {
                 r.Since = Time.time;
@@ -157,10 +170,9 @@ namespace Moba.Objectives
                 r.Landed = false;
             }
             if (ring < 0) return;
-            bool bot = u.GetComponent<Bots.BotBrain>() != null;
-            bool onLink = u.TryGetComponent(out NavMeshAgent agent) && agent.enabled && agent.isOnOffMeshLink;
+            bool onLink = r.Agent != null && r.Agent.enabled && r.Agent.isOnOffMeshLink;
             // A bot rides where its path crosses; a player by standing in a ring it didn't just land in.
-            bool wants = bot ? onLink : !r.Landed;
+            bool wants = r.Bot ? onLink : !r.Landed;
             if (!wants || Stun.IsStunned(u) || Root.IsRooted(u) || Channel.IsChanneling(u))
             {
                 r.Since = Time.time;
