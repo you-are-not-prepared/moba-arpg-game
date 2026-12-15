@@ -258,6 +258,8 @@ namespace Moba.Bots
             bool fresh = HealthFraction >= 0.5f;
             Vector3 pos = transform.position;
             float range = objectiveRange * objectiveRange;
+            // Gloamwood at night: bots keep to the lit lanes, but finish what they started and go for the shards.
+            bool dark = DayNight.IsNight;
 
             // A neutral monster: only as a group (a jungle camp alone), with no enemy hero near it. Keep at it once the
             // fight started.
@@ -270,7 +272,7 @@ namespace Moba.Bots
                 if (d >= best || !SafeToTake(u.transform.position)) continue;
                 bool engaged = _hero.AttackTarget == u;
                 int group = u.TryGetComponent(out CampMonster _) ? 1 : objectiveGroup;
-                if (!engaged && (!fresh || AlliesNear(u.transform.position) < group)) continue;
+                if (!engaged && (dark || !fresh || AlliesNear(u.transform.position) < group)) continue;
                 if (!Winnable(u)) continue;
                 best = d;
                 monster = u;
@@ -312,6 +314,7 @@ namespace Moba.Bots
             // A shrine we don't hold, or one the enemy is running down: stand in it until it's ours.
             Shrine shrine = null;
             best = range;
+            if (dark) return false;
             foreach (Shrine s in Shrine.All)
             {
                 bool ours = s.Holder == _unit.team && s.Progress >= 1f;

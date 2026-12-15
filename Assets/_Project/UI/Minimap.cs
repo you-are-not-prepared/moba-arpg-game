@@ -133,6 +133,16 @@ namespace Moba.UI
                     p.Fill();
                 }
 
+            // Gloamwood: the lanterns; at night the lit ones with their light.
+            bool night = Objectives.DayNight.IsNight;
+            foreach (Objectives.Lantern lantern in Objectives.Lantern.All)
+            {
+                Vector2 at = WorldToLocal(lantern.transform.position);
+                if (night && lantern.IsLit)
+                    DrawDot(p, at, lantern.radius / (worldMax.x - worldMin.x) * contentRect.width, LanternLightColor);
+                DrawDot(p, at, 1.6f, lantern.IsLit ? LanternColor : LanternOutColor);
+            }
+
             foreach (Objectives.CrackedWall wall in Objectives.CrackedWall.All)
             {
                 if (!wall.IsStanding) continue;
@@ -257,6 +267,9 @@ namespace Moba.UI
             p.ClosePath();
             p.Fill();
         }
+
+        static readonly Color LanternColor = new(1f, 0.82f, 0.48f), LanternOutColor = new(0.25f, 0.24f, 0.22f),
+            LanternLightColor = new(1f, 0.82f, 0.48f, 0.22f);
 
         const float TravelClickRadius = 9f;
 

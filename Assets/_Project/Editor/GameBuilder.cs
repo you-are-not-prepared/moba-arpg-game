@@ -93,6 +93,8 @@ namespace Moba.EditorTools
             public Lagoon Lagoon;
             // Skyreach's floating islands and wind currents (GameBuilder.Skyreach.cs): the only ground there is.
             public SkyIslands Sky;
+            // Gloamwood's night and lanterns (GameBuilder.Gloamwood.cs).
+            public NightSpec Night;
             public Color WallTop = new(0.5f, 0.48f, 0.43f), WallSide = new(0.38f, 0.36f, 0.33f);
             public List<Strip> Strips = new();
             public List<BrushSpot> Brush = new();
@@ -261,6 +263,7 @@ namespace Moba.EditorTools
             TidewaterLayout(),
             SkyreachLayout(),
             FrontierLayout(),
+            GloamwoodLayout(),
         };
 
         // ---------- Heroes ----------
@@ -753,6 +756,7 @@ namespace Moba.EditorTools
             crackedWalls = spec.Cracked.Count,
             hasTide = spec.Lagoon != null,
             windCurrents = spec.Sky?.Currents.Count ?? 0,
+            lanterns = spec.Night?.Lanterns.Count ?? 0,
         };
 
         // ---------- Map scenes ----------
@@ -815,6 +819,7 @@ namespace Moba.EditorTools
             redCore.protectedBy = redInners.ToArray();
             var cracked = new GameObject("CrackedWalls").transform;
             CreateCrackedWalls(spec, cracked);
+            CreateNight(spec);
 
             // --- Creep spawners: one per lane per team ---
             CreepSpawner playerSpawner = null;

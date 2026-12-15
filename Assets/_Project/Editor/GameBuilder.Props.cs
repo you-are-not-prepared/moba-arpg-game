@@ -10,7 +10,7 @@ namespace Moba.EditorTools
     // never change the NavMesh or sight. Each map has a theme; props are merged into one mesh per 20m chunk and material.
     public static partial class GameBuilder
     {
-        enum PropTheme { None, Forest, Zones, Cave, Ruins, Tropical, Sky, Steppe }
+        enum PropTheme { None, Forest, Zones, Cave, Ruins, Tropical, Sky, Steppe, Gloam }
 
         const float PropChunk = 20f;
 
@@ -363,6 +363,16 @@ namespace Moba.EditorTools
                         if (d >= 3 && Chance(0.5f)) Palm(at, Mathf.Min(Range(0.85f, 1.15f), room / 1.1f));
                         else if (Chance(0.45f)) Rock(at, Range(0.5f, 1f), m.Rock);
                         else if (Chance(0.4f)) Blob(batches.For(m.PalmLeafDark, at), at + Vector3.up * 0.3f, new Vector3(0.7f, 0.45f, 0.7f), Range(0f, Mathf.PI), 0.25f, rng);
+                        break;
+                    case PropTheme.Gloam:
+                        // Old trees, crowded and dark, with mossy boulders at the edges.
+                        if (d >= 2 && Chance(0.8f))
+                        {
+                            float s = Mathf.Min(Range(1.1f, 1.6f), room);
+                            if (Chance(0.5f)) Conifer(at, s, m.LeavesDark);
+                            else RoundTree(at, s, Chance(0.35f) ? m.Leaves : m.LeavesDark);
+                        }
+                        else if (Chance(0.4f)) Rock(at, Range(0.4f, 0.9f), m.Rock);
                         break;
                     case PropTheme.Steppe:
                         // Bare ridges: boulders, dry bushes, now and then a lone tree.

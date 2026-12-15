@@ -87,6 +87,7 @@ namespace Moba.UI
             _objectives.EnableInClassList("hidden", !any && tide == null);
             _objectiveParts.Clear();
             if (tide != null) UpdateTide(tide);
+            if (DayNight.Instance != null) UpdateNight(DayNight.Instance);
             if (!any)
             {
                 if (tide != null) SetText(_objectives, string.Join("  ·  ", _objectiveParts));
@@ -165,6 +166,21 @@ namespace Moba.UI
                 _ => "Tide coming in",
             });
         }
+
+        // Gloamwood: "Night 1:20" by day, "Night: 0:42 left", and a banner 10s before each change.
+        void UpdateNight(DayNight dayNight)
+        {
+            bool night = dayNight.Current(out float left);
+            if (night == _lastNight && _lastNightLeft > dayNight.fadeSeconds && left <= dayNight.fadeSeconds)
+                ShowBanner(night ? $"Day breaks in {dayNight.fadeSeconds:0}s" : $"Night falls in {dayNight.fadeSeconds:0}s", null);
+            _lastNight = night;
+            _lastNightLeft = left;
+            int s = Mathf.CeilToInt(left);
+            _objectiveParts.Add(night ? $"Night: {s / 60}:{s % 60:00} left" : $"Night {s / 60}:{s % 60:00}");
+        }
+
+        bool _lastNight;
+        float _lastNightLeft = -1f;
 
         Tide.Phase _lastTidePhase;
         float _lastTideLeft = -1f;
