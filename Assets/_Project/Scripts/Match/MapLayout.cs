@@ -21,7 +21,7 @@ namespace Moba
     }
 
     // One map layout: its scene plus the lane geometry (for the champion-select preview and the minimap), and what
-    // the map has for the Codex (picture, objectives, camps, cracked walls, tide). GameBuilder fills it all.
+    // the map has for the Codex (picture, objectives, camps, cracked walls, tide, currents). GameBuilder fills it all.
     [Serializable]
     public class MapLayoutInfo
     {
@@ -41,6 +41,7 @@ namespace Moba
         public bool hasBrush;
         public int crackedWalls;
         public bool hasTide;
+        public int windCurrents;
     }
 
     // The layout of the loaded map scene.

@@ -91,6 +91,8 @@ namespace Moba.EditorTools
             public List<Floor> Floors = new();
             // Tidewater's lagoon: water cut out of the ground, islets, bridges and sandbars (GameBuilder.Tidewater.cs).
             public Lagoon Lagoon;
+            // Skyreach's floating islands and wind currents (GameBuilder.Skyreach.cs): the only ground there is.
+            public SkyIslands Sky;
             public Color WallTop = new(0.5f, 0.48f, 0.43f), WallSide = new(0.38f, 0.36f, 0.33f);
             public List<Strip> Strips = new();
             public List<BrushSpot> Brush = new();
@@ -257,6 +259,7 @@ namespace Moba.EditorTools
             },
             BreachLayout(),
             TidewaterLayout(),
+            SkyreachLayout(),
         };
 
         // ---------- Heroes ----------
@@ -714,6 +717,26 @@ namespace Moba.EditorTools
             Debug.Log($"[GameBuilder] Built {scenePaths.Count} scenes: {string.Join(", ", scenePaths.Select(Path.GetFileNameWithoutExtension))}");
         }
 
+        // Builds one map's scene (a new map, or a change to only that one), and refreshes the catalog and the build
+        // settings. The other scenes and the prefabs stay as they are, so a pull request for a map has no other scene in it.
+        public static void BuildMap(string id)
+        {
+            List<LayoutSpec> specs = Layouts();
+            LayoutSpec spec = specs.First(s => s.Id == id);
+            BuildMapScene(spec);
+
+            var catalog = LoadOrCreate<MapLayoutCatalog>(LayoutCatalogPath);
+            catalog.layouts = specs.Select(Info).ToList();
+            foreach (MapLayoutInfo info in catalog.layouts)
+                info.minimap = AssetDatabase.LoadAssetAtPath<Texture2D>($"{ScenesDir}/{info.sceneName}_Minimap.png");
+            EditorUtility.SetDirty(catalog);
+            EditorBuildSettings.scenes = new[] { FrontendScenePath }.Concat(specs.Select(s => $"{ScenesDir}/{s.SceneName}.unity"))
+                .Where(File.Exists).Select(p => new EditorBuildSettingsScene(p, true)).ToArray();
+            AssetDatabase.SaveAssets();
+            EditorSceneManager.OpenScene(FrontendScenePath);
+            Debug.Log($"[GameBuilder] Built {spec.SceneName}");
+        }
+
         static MapLayoutInfo Info(LayoutSpec spec) => new()
         {
             id = spec.Id,
@@ -728,6 +751,7 @@ namespace Moba.EditorTools
             hasBrush = spec.Brush.Count > 0,
             crackedWalls = spec.Cracked.Count,
             hasTide = spec.Lagoon != null,
+            windCurrents = spec.Sky?.Currents.Count ?? 0,
         };
 
         // ---------- Map scenes ----------
@@ -748,8 +772,9 @@ namespace Moba.EditorTools
 
             // --- Map geometry (everything under Map is baked into the NavMesh) ---
             var map = new GameObject("Map");
-            // Tidewater's ground is a mesh with the lagoon cut out (BuildLagoon, inside BuildTerrain).
-            if (spec.Lagoon == null)
+            // Tidewater's ground is a mesh with the lagoon cut out, Skyreach's only its islands (BuildLagoon and BuildSky,
+            // inside BuildTerrain).
+            if (spec.Lagoon == null && spec.Sky == null)
                 Primitive(PrimitiveType.Plane, "Ground", map.transform, Vector3.zero, new Vector3(MapHalfSize / 5f, 1f, MapHalfSize / 5f),
                     Mat($"Ground_{spec.Id}", spec.Ground)).isStatic = true;
             BuildFloors(spec, map.transform);

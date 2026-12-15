@@ -520,7 +520,7 @@ namespace Moba.Abilities
             if (!breaksFree && Stun.IsStunned(_unit)) return CastBlock.Stunned;
             if (!breaksFree && Hex.Has(_unit)) return CastBlock.Hexed;
             if (!breaksFree && Fear.Has(_unit)) return CastBlock.Feared;
-            if (Channel.IsChanneling(_unit)) return CastBlock.Busy;
+            if (Channel.IsChanneling(_unit) || Leap.IsCarried(_unit)) return CastBlock.Busy;
             if (!breaksFree && Taunt.IsTaunted(_unit)) return CastBlock.Taunted;
             if (!breaksFree && Silence.IsSilenced(_unit)) return CastBlock.Silenced;
             if (s.ability == null) return CastBlock.Empty;

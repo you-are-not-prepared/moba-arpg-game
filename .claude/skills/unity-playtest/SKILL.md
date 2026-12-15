@@ -25,9 +25,10 @@ source .claude/skills/unity-playtest/scripts/unity.sh   # from the moba-arpg-gam
 | `probe_wait secs` | Waits for a probe (see below) and prints its result |
 | `revert_noise` | Reverts Unity's own settings flips before committing |
 | `rebuild_scenes` | MOBA > Rebuild All Scenes, waits for the "Built N scenes" line (not in play mode) |
+| `build_map <id>` | Builds one map's scene and the catalog, and leaves the other scenes alone (not in play mode) |
 | `pve <map> [heroes…]` | Offline PvE match on `<map>` (in play mode): first half Blue, rest Red, the first hero yours, the rest bots; default `kael vesh` |
 | `matchtime <s>` / `fast <x>` | Jump the offline match clock (objective timers, the tide) / set the game speed (`fast 4` for bots, `fast 1` back) |
-| `navpath "x,z" "x,z" [mask]` | NavMesh path status and length (`-9` leaves out Tidewater's sandbars) |
+| `navpath "x,z" "x,z" [mask]` | NavMesh path status and length (`-9` leaves out Tidewater's sandbars, `-17` Skyreach's wind currents) |
 | `bot <name>` | A bot's position, health, lane waypoint, retreat, order and attack target |
 | `codex [search]` | Opens the start menu's Codex (play mode, Frontend) with a search; `shot` to look at it |
 
@@ -39,7 +40,7 @@ source .claude/skills/unity-playtest/scripts/unity.sh   # from the moba-arpg-gam
    play
    ev 'Moba.MatchSettings.Mode = Moba.MatchMode.PvE; Moba.MatchSettings.Lineup.Clear(); void Add(Moba.Team t, string id, bool bot, bool local) => Moba.MatchSettings.Lineup.Add(new Moba.LobbySlot { team = t, heroId = id, isBot = bot, isLocal = local }); Add(Moba.Team.Blue, "kael", false, true); Add(Moba.Team.Red, "vesh", true, false); UnityEngine.SceneManagement.SceneManager.LoadScene("Map_Zones"); return "ok";'
    ```
-   Hero ids: kael, vesh, brann, torvald, nyx, thessa, oren, ilsa, maela, corvin. Maps: Map_Classic, Map_Zones, Map_Delve, Map_Breach, Map_Tidewater. Speed up with `ev 'Moba.GameManager.Instance.SetGameSpeed(4f); return "ok";'`.
+   Hero ids: kael, vesh, brann, torvald, nyx, thessa, oren, ilsa, maela, corvin. Maps: Map_Classic, Map_Zones, Map_Delve, Map_Breach, Map_Tidewater, Map_Skyreach. Speed up with `ev 'Moba.GameManager.Instance.SetGameSpeed(4f); return "ok";'`.
 3. **Act and check** through the game's own code paths. Private HUD/controller methods can be reached with reflection, e.g. `typeof(Moba.UI.Hud).GetMethod("TryBuy", BindingFlags.NonPublic | BindingFlags.Instance)`. That tests what a click would do, so prefer it over poking state directly.
 4. **Look** when it's visual: `shot name`, then read `Assets/Temp/name.png`.
 5. **Finish:** `stop`, `token_restore` (if used), `cleanshots`, `revert_noise`.

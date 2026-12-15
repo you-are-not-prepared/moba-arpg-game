@@ -69,6 +69,14 @@ namespace Moba.UI
                        "Essence Shards wash up on them. Anyone still on a sandbar when the water returns is washed ashore.",
                 SeeAlso = new[] { "shard" },
             },
+            new()
+            {
+                Id = "wind", Name = "Wind currents", Glyph = "WC", Summary = "Rides between islands on Skyreach",
+                Text = "Stand in a current's ring for a moment and the wind carries you to the ring on the other island. You " +
+                       "can't act on the way, but you can be hit, and the landing ring glows half a second before you arrive. " +
+                       "Step out of the ring before riding again. Nobody walks or is pushed into the open sky.",
+                SeeAlso = new[] { "guardian", "reliquary" },
+            },
         };
 
         public static readonly Topic[] Mechanics =

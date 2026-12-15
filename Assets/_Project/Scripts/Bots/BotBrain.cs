@@ -259,7 +259,7 @@ namespace Moba.Bots
             foreach (Unit u in Unit.All)
             {
                 if (u.kind != UnitKind.Monster || u.team != Team.Neutral || !u.IsTargetable) continue;
-                float d = (Flat(u.transform.position) - Flat(pos)).sqrMagnitude;
+                float d = TravelSqr(pos, u.transform.position);
                 if (d >= best || !SafeToTake(u.transform.position)) continue;
                 bool engaged = _hero.AttackTarget == u;
                 int group = u.TryGetComponent(out CampMonster _) ? 1 : objectiveGroup;
@@ -278,7 +278,7 @@ namespace Moba.Bots
             // A Reliquary whose keepers are dead: stand next to it until it opens.
             foreach (Reliquary vault in Reliquary.All)
             {
-                if (!vault.CanOpen || (Flat(vault.transform.position) - Flat(pos)).sqrMagnitude > range) continue;
+                if (!vault.CanOpen || TravelSqr(pos, vault.transform.position) > range) continue;
                 if (!SafeToTake(vault.transform.position)) continue;
                 StandAt(vault.transform.position, vault.OpenDistance - 0.6f);
                 return true;
@@ -344,6 +344,14 @@ namespace Moba.Bots
             return true;
         }
 
+        // How far it is to an objective, squared: in a straight line, or on Skyreach by wind current.
+        static float TravelSqr(Vector3 from, Vector3 to)
+        {
+            if (WindCurrents.Instance == null) return (Flat(to) - Flat(from)).sqrMagnitude;
+            float d = WindCurrents.Instance.Travel(from, to);
+            return d * d;
+        }
+
         // A rough damage race: the allied heroes near a monster (and the monsters fighting next to it) by attack
         // damage per second and health. Spells, armour and resistances are left out, hence the wide margin.
         bool Winnable(Unit monster)
@@ -354,7 +362,7 @@ namespace Moba.Bots
             {
                 if (!u.IsAlive) continue;
                 float d = (Flat(u.transform.position) - at).sqrMagnitude;
-                if (u.kind == UnitKind.Hero && u.team == _unit.team && d < objectiveRange * objectiveRange)
+                if (u.kind == UnitKind.Hero && u.team == _unit.team && TravelSqr(u.transform.position, at) < objectiveRange * objectiveRange)
                 {
                     ourDps += Dps(u);
                     ourHealth += u.Health;
@@ -378,7 +386,7 @@ namespace Moba.Bots
             int count = 0;
             foreach (Unit u in Unit.All)
                 if (u.kind == UnitKind.Hero && u.IsAlive && u.team == _unit.team
-                    && (Flat(u.transform.position) - Flat(point)).sqrMagnitude < objectiveRange * objectiveRange)
+                    && TravelSqr(u.transform.position, point) < objectiveRange * objectiveRange)
                     count++;
             return count;
         }
