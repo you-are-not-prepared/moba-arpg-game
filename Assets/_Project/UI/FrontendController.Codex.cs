@@ -518,6 +518,11 @@ namespace Moba.UI
                 parts.Add("the tide");
                 entry.Links.Add(TopicKey("tide"));
             }
+            if (map.windCurrents > 0)
+            {
+                parts.Add($"{map.windCurrents} wind currents");
+                entry.Links.Add(TopicKey("wind"));
+            }
             if (parts.Count > 0) entry.Sections.Add(("OBJECTIVES", string.Join(", ", parts)));
 
             int camps = map.jungleCamps?.Length ?? 0;
@@ -548,6 +553,7 @@ namespace Moba.UI
                 {
                     "cracked" => map.crackedWalls,
                     "tide" => map.hasTide ? 1 : 0,
+                    "wind" => map.windCurrents,
                     "camps" => map.jungleCamps?.Length ?? 0,
                     "sight" => map.hasBrush ? 1 : 0,
                     _ => MapObjectives(map).Where(o => o.Topic == topic.Id).Sum(o => o.Count),

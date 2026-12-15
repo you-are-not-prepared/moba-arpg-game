@@ -68,6 +68,7 @@ MonoBehaviour:
     hasBrush: 1
     crackedWalls: 0
     hasTide: 0
+    windCurrents: 0
   - id: zones
     displayName: Zones
     description: Two lanes bending through four zones (Ember, Grove, Frost, Storm),
@@ -119,6 +120,7 @@ MonoBehaviour:
     hasBrush: 1
     crackedWalls: 0
     hasTide: 0
+    windCurrents: 0
   - id: delve
     displayName: Delve
     description: One lane down a mine shaft to the deep core and back up the other
@@ -155,6 +157,7 @@ MonoBehaviour:
     hasBrush: 0
     crackedWalls: 0
     hasTide: 0
+    windCurrents: 0
   - id: breach
     displayName: Breach
     description: Three lanes; mid runs through a walled ruined city with the Reliquary
@@ -202,6 +205,7 @@ MonoBehaviour:
     hasBrush: 1
     crackedWalls: 6
     hasTide: 0
+    windCurrents: 0
   - id: tidewater
     displayName: Tidewater
     description: Two shore lanes round a lagoon. Deep water blocks walking but not
@@ -250,3 +254,38 @@ MonoBehaviour:
     hasBrush: 1
     crackedWalls: 0
     hasTide: 1
+    windCurrents: 0
+  - id: skyreach
+    displayName: Skyreach
+    description: One lane across floating islands. The open sky blocks walking but
+      not sight or spells; step into a wind current and it carries you to the next
+      island, where the jungle, the Guardian and the Reliquary are. Landing rings
+      glow before you arrive.
+    sceneName: Map_Skyreach
+    blueCore: {x: -56, y: 0, z: 0}
+    redCore: {x: 56, y: 0, z: 0}
+    lanes:
+    - name: Bridge
+      points:
+      - {x: -56, y: 0, z: 0}
+      - {x: -38, y: 0, z: 5}
+      - {x: -20, y: 0, z: -5}
+      - {x: 0, y: 0, z: 0}
+      - {x: 20, y: 0, z: -5}
+      - {x: 38, y: 0, z: 5}
+      - {x: 56, y: 0, z: 0}
+    minimap: {fileID: 2800000, guid: a431bd01704344c4aaa159f48d94cd12, type: 3}
+    objectives:
+    - kind: guardian
+      position: {x: 0, y: 0, z: 40}
+    - kind: reliquary
+      position: {x: 0, y: 0, z: -40}
+    jungleCamps:
+    - {x: -38, y: 0, z: 38.5}
+    - {x: 38, y: 0, z: 38.5}
+    - {x: -38, y: 0, z: -38.5}
+    - {x: 38, y: 0, z: -38.5}
+    hasBrush: 1
+    crackedWalls: 0
+    hasTide: 0
+    windCurrents: 10

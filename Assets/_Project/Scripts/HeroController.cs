@@ -189,16 +189,27 @@ namespace Moba
         public void OrderMove(Vector3 worldPoint, bool showMarker = true)
         {
             if (!_unit.IsAlive) return;
-            if (!NavMesh.SamplePosition(worldPoint, out NavMeshHit navHit, 4f, NavMesh.AllAreas)) return;
+            if (!GroundAt(worldPoint, out Vector3 ground)) return;
             if (Remote != null)
             {
-                Remote.SendMove(navHit.position);
-                if (showMarker && isPlayer) MoveMarker.Spawn(navHit.position, moveMarkerMaterial);
+                Remote.SendMove(ground);
+                if (showMarker && isPlayer) MoveMarker.Spawn(ground, moveMarkerMaterial);
                 return;
             }
             ClearOrders();
-            _agent.SetDestination(navHit.position);
-            if (showMarker && isPlayer) MoveMarker.Spawn(navHit.position, moveMarkerMaterial);
+            _agent.SetDestination(ground);
+            if (showMarker && isPlayer) MoveMarker.Spawn(ground, moveMarkerMaterial);
+        }
+
+        // The walkable ground an order to `point` leads to: near the click, and on Skyreach no further than the edge of
+        // the island the hero is on.
+        bool GroundAt(Vector3 point, out Vector3 ground)
+        {
+            bool found = NavMesh.SamplePosition(point, out NavMeshHit hit, 4f, NavMesh.AllAreas);
+            ground = found ? hit.position : point;
+            if (Objectives.WindCurrents.Instance == null) return found;
+            ground = Objectives.WindCurrents.Reachable(_unit, ground);
+            return true;
         }
 
         public void Stop()
@@ -517,14 +528,14 @@ namespace Moba
             if (Remote != null)
             {
                 Remote.SendAttackMove(point, direct);
-                if (isPlayer && NavMesh.SamplePosition(point, out NavMeshHit markHit, 4f, NavMesh.AllAreas))
-                    MoveMarker.Spawn(markHit.position, attackMoveMarkerMaterial != null ? attackMoveMarkerMaterial : moveMarkerMaterial);
+                if (isPlayer && GroundAt(point, out Vector3 mark))
+                    MoveMarker.Spawn(mark, attackMoveMarkerMaterial != null ? attackMoveMarkerMaterial : moveMarkerMaterial);
                 CancelTargeting();
                 return;
             }
             Unit target = direct != null ? direct : FindEnemyNear(point, attackMoveCursorRadius);
-            Vector3 destination = NavMesh.SamplePosition(point, out NavMeshHit navHit, 4f, NavMesh.AllAreas)
-                ? navHit.position
+            Vector3 destination = GroundAt(point, out Vector3 ground)
+                ? ground
                 : target != null ? target.transform.position : transform.position;
 
             CancelTargeting();
@@ -600,7 +611,7 @@ namespace Moba
             }
             else
             {
-                _agent.SetDestination(point);
+                _agent.SetDestination(Objectives.WindCurrents.Reachable(_unit, point));
             }
         }
 
@@ -652,7 +663,7 @@ namespace Moba
             }
             else
             {
-                _agent.SetDestination(_attackTarget.transform.position);
+                _agent.SetDestination(Objectives.WindCurrents.Reachable(_unit, _attackTarget.transform.position));
             }
         }
 
