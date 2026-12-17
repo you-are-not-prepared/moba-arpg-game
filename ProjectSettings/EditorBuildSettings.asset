@@ -32,6 +32,12 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/Map_Gloamwood.unity
     guid: 1d3d064104f08004bbf9f18897a5dd8f
+  - enabled: 1
+    path: Assets/_Project/Scenes/Map_Ironpass.unity
+    guid: f205094b7c4f92e4f97b5111c8a1f60b
+  - enabled: 1
+    path: Assets/_Project/Scenes/Map_Clockwork.unity
+    guid: 8b9242d91dbdbf844b74c5fce92a32b2
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

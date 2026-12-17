@@ -13,7 +13,7 @@ Maps are data. Each one is a `LayoutSpec` built by code; `GameBuilder.BuildMap("
 | `Editor/GameBuilder.Terrain.cs` | The solid grid, walls, strips, brush, camps, lighting, sight grid (`MapTerrain`), minimap picture, mirroring helpers |
 | `Editor/GameBuilder.Props.cs` | Code-made props per `PropTheme` (on wall tops, or small enough to walk over) |
 | `Editor/GameBuilder.Objectives.cs` | Objective kinds, timers, `CreateObjectiveSpawner` |
-| `Editor/GameBuilder.Breach.cs`, `GameBuilder.Tidewater.cs`, `GameBuilder.Skyreach.cs`, `GameBuilder.Frontier.cs`, `GameBuilder.Gloamwood.cs` | Maps with mechanics of their own: good examples to copy |
+| `Editor/GameBuilder.Breach.cs`, `GameBuilder.Tidewater.cs`, `GameBuilder.Skyreach.cs`, `GameBuilder.Frontier.cs`, `GameBuilder.Gloamwood.cs`, `GameBuilder.Ironpass.cs`, `GameBuilder.Clockwork.cs` | Maps with mechanics of their own: good examples to copy |
 
 The proposals and pictures live in moba-arpg-ideas `maps-and-layouts/` (`mvp-layouts`, `mvp-objectives`, `tidewater-and-breach`, `three-more-maps`). Coordinates there are the game's metres.
 
@@ -23,7 +23,7 @@ The proposals and pictures live in moba-arpg-ideas `maps-and-layouts/` (`mvp-lay
 - **Lanes:** `Lane(name, points…)` from the Blue core to the Red core. Two towers per lane per team (at 0.17/0.33 and 0.67/0.83 along it); a lane's inner tower is protected by its outer one, the core by every inner one. Lane names become tower names (`Tower_Blue_West_Outer`) and creeps walk them. Bots pick a lane and follow it.
 - **Walls** (`Line(points…)` in `spec.Walls`, a `WallLine` 4.5 m wide by default) block walking and sight. Each base gets a rim wall, open where lanes and strips leave it. Walls never cut into lanes, strips, decor circles or camps (the solid grid keeps them out).
 - **Strips** (rivers, paths, bridges), **Decor** (flat coloured circles: zones, objective pits), **Floors** (rectangles walls may stand on).
-- **Brush** (`Brush4`), **jungle camps** (`Points4`, 4–8 per map), **objectives** (`ObjectiveSpot { Kind, Position }`: `shard`, `shrine`, `shrine_<zone>`, `juggernaut`, `reliquary`, `guardian`, `outpost`).
+- **Brush** (`Brush4`), **jungle camps** (`Points4`, 4–8 per map), **objectives** (`ObjectiveSpot { Kind, Position }`: `shard`, `shrine`, `shrine_<zone>`, `juggernaut`, `reliquary`, `guardian`, `outpost`, `cart_war`, `lever`).
 - **Light** (`MapLighting`: sun, trilight ambient, post-processing, lamps with braziers or crystals), **colours** (`Ground`, `Lane`, `WallTop`, `WallSide`, `BrushColor`), **props** (`PropTheme`).
 - `Id` is lowercase and stored in match history: don't rename it later. The scene is `Map_<Id>` with the first letter capitalised.
 - **`Description`** (two or three sentences) is what players read about the map in champion select and the **Codex**: write it for them, not for the builder.
@@ -41,6 +41,10 @@ Lay out one team's quarter (or half) and mirror it: `Walls4(first, second, lines
 - **NavMesh areas:** 0 Walkable, 1 Not Walkable, 2 Jump, 3 Sandbar (Tidewater), 4 Wind (Skyreach's currents, only for bots). A new area gets a name in `ProjectSettings/NavMeshAreas.asset` through code, with `EnsureNavMeshArea`, and a const next to the code that uses it.
 - **Bots and creeps** path with the NavMesh. A shortcut that only some units may use is an area plus an `areaMask` (see `Tide.UpdateAreaMasks`). Bots follow their lane's waypoints. A lane layout bots haven't seen (lanes in a ring, long detours) needs a bot test, because lane-following bugs show up there (#83 found one).
 - **Places you can't walk to** (Skyreach's islands): Unity's partial paths end wherever suits the pathfinder, so orders go through `HeroController.GroundAt` and `WindCurrents.Reachable`, which stop at the island's edge on the way to the goal. Bots judge distance with `TravelSqr`.
+- **State that isn't a timer** often needs no network code either: `ObjectiveSpawner` sends every spot's holder, progress (a float) and variant (a byte) four times a second. Ironpass's War Cart sends its place on the rails as progress, Clockwork's levers send the gates' state as the variant. Rejoining then just works.
+- **Walls that open and shut** (Clockwork's gates): take their cells once with `MapTerrain.OpenCellsIn` and switch them with `SetBlocked`, so the walls beside them stay. Push out whoever stands there before the obstacle carves, and give every room a way out in both states.
+- **Give a straight lane points along it**, not only its ends: a bot coming back from the side rejoins at the last point no enemy tower covers.
+- **Prop-heavy wall tops** make the terrain asset huge on a `Cave` map (most of it is solid): place nearly all of them near walkable ground, and compare the asset's size with the other maps'.
 - **Timers need no network code:** `GameManager.MatchTime` is synced to game-server clients. A mechanic that follows match time can run the same on both sides; let only the server (`!NetSession.IsRemoteClient`) act on units, obstacles and objectives.
 - **Things in the scene that break** need `MakeNetworked(go, moving: false)` so clients hear about them. A client that **rejoins** a running match removes scene units the server no longer spawns (`GameClient.OnSceneEvent`): make sure its own state (a gap, rubble) follows when that happens, without banners.
 - **Game-server clients switch off a networked unit's scripts** (`NetworkUnit.DisableSimulation`). One that also draws or answers questions on the client (Gloamwood's `Lantern`) has to be marked `IVisualOnly`; offline tests don't show this.

@@ -469,6 +469,7 @@ namespace Moba.UI
             ["shard"] = ("Essence Shard spot", "Essence Shard spots"),
             ["shrine"] = ("Shrine", "Shrines"),
             ["outpost"] = ("Outpost", "Outposts"),
+            ["cart_war"] = ("War Cart", "War Carts"),
             ["juggernaut"] = ("Juggernaut", "Juggernauts"),
             ["reliquary"] = ("Reliquary", "Reliquaries"),
             ["guardian"] = ("Guardian", "Guardians"),
@@ -529,6 +530,11 @@ namespace Moba.UI
                 parts.Add($"{map.windCurrents} wind currents");
                 entry.Links.Add(TopicKey("wind"));
             }
+            if (map.gates > 0)
+            {
+                parts.Add($"{map.gates} gates and their levers");
+                entry.Links.Add(TopicKey("gates"));
+            }
             if (parts.Count > 0) entry.Sections.Add(("OBJECTIVES", string.Join(", ", parts)));
 
             int camps = map.jungleCamps?.Length ?? 0;
@@ -561,6 +567,7 @@ namespace Moba.UI
                     "tide" => map.hasTide ? 1 : 0,
                     "wind" => map.windCurrents,
                     "night" => map.lanterns > 0 ? 1 : 0,
+                    "gates" => map.gates,
                     "camps" => map.jungleCamps?.Length ?? 0,
                     "sight" => map.hasBrush ? 1 : 0,
                     _ => MapObjectives(map).Where(o => o.Topic == topic.Id).Sum(o => o.Count),
@@ -569,7 +576,7 @@ namespace Moba.UI
             }
             if (on.Count > 0)
             {
-                bool counted = topic.Id is not ("tide" or "night" or "sight" or "guardian" or "juggernaut" or "reliquary");
+                bool counted = topic.Id is not ("tide" or "night" or "sight" or "guardian" or "juggernaut" or "reliquary" or "cart_war");
                 string heading = topic.Id == "sight" ? "MAPS WITH BRUSH" : "ON THESE MAPS";
                 entry.Sections.Add((heading, string.Join(", ", on.Select(o => counted ? $"{o.Map.displayName} ({o.Count})" : o.Map.displayName))));
                 foreach (var (map, _) in on) entry.Links.Add(MapKey(map));

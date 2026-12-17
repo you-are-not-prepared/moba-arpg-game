@@ -88,6 +88,7 @@ namespace Moba.UI
             _objectiveParts.Clear();
             if (tide != null) UpdateTide(tide);
             if (DayNight.Instance != null) UpdateNight(DayNight.Instance);
+            if (Gates.Instance != null) WatchGates(Gates.Instance);
             if (!any)
             {
                 if (tide != null) SetText(_objectives, string.Join("  ·  ", _objectiveParts));
@@ -141,6 +142,8 @@ namespace Moba.UI
                     int s = Mathf.CeilToInt(soonest);
                     _objectiveParts.Add($"{label} {s / 60}:{s % 60:00}");
                 }
+                else if (spot.id == Lever.ObjectiveId && Gates.Instance != null)
+                    _objectiveParts.Add(Gates.Instance.HallOpen ? "Hall gates open" : "Gallery gates open");
                 else if (shard) _objectiveParts.Add($"{label} up ({EssenceShard.KindName(variant)})");
                 else if (count > 1) _objectiveParts.Add($"{label} {ours}–{theirs}");
                 else if (ours + theirs == 0) _objectiveParts.Add($"{label} up");
@@ -179,6 +182,17 @@ namespace Moba.UI
             _objectiveParts.Add(night ? $"Night: {s / 60}:{s % 60:00} left" : $"Night {s / 60}:{s % 60:00}");
         }
 
+        // Clockwork: a banner when a lever was pulled.
+        void WatchGates(Gates gates)
+        {
+            bool turning = gates.Turning;
+            if (turning && !_gatesTurning)
+                ShowBanner($"The {(gates.HallOpen ? "gallery" : "hall")} gates open in {gates.warnSeconds:0}s", null);
+            _gatesTurning = turning;
+        }
+
+        bool _gatesTurning;
+
         bool _lastNight;
         float _lastNightLeft = -1f;
 
@@ -208,6 +222,7 @@ namespace Moba.UI
             bool ally = team == _game.playerTeam;
             if (kind == ObjectiveEventKind.Spawned)
                 ShowBanner(string.IsNullOrEmpty(s.spawnBanner) ? $"The {name} has appeared" : s.spawnBanner, null);
+            else if (s.id == WarCart.ObjectiveId) ShowBanner(ally ? "Your War Cart shells their towers" : "Their War Cart shells your towers", ally);
             else ShowBanner(ally ? $"Your team took the {name}" : $"The enemy took the {name}", ally);
         }
     

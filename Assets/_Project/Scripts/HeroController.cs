@@ -75,6 +75,8 @@ namespace Moba
         public bool IsAttackMoveTargeting => _attackMoveTargeting;
         public bool IsAttackMoving => _attackMoving;
         public Unit AttackTarget => _attackTarget;
+        // Standing still (Clockwork's levers): hardly moving, with nothing to attack.
+        public bool IsIdle => _attackTarget == null && _agent != null && _agent.velocity.sqrMagnitude < 0.04f;
         public bool HasPendingCast => _pendingCastSlot != NoSlot;
         // After the hero is back at its spawn point (the game server teleports it on clients).
         public event System.Action Respawned;

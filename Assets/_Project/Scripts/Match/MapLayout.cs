@@ -14,14 +14,14 @@ namespace Moba
     [Serializable]
     public class MapObjectiveSpot
     {
-        [Tooltip("GameBuilder's objective kind: shard, shrine, shrine_ember (and the other zone shrines), outpost, juggernaut, " +
+        [Tooltip("GameBuilder's objective kind: shard, shrine, shrine_ember (and the other zone shrines), outpost, cart_war, lever, juggernaut, " +
                  "reliquary, guardian.")]
         public string kind;
         public Vector3 position;
     }
 
     // One map layout: its scene plus the lane geometry (for the champion-select preview and the minimap), and what
-    // the map has for the Codex (picture, objectives, camps, cracked walls, tide, currents, night). GameBuilder fills it all.
+    // the map has for the Codex (picture, objectives, camps, cracked walls, tide, currents, night, gates). GameBuilder fills it all.
     [Serializable]
     public class MapLayoutInfo
     {
@@ -44,6 +44,8 @@ namespace Moba
         public int windCurrents;
         [Tooltip("More than 0: the map has day and night, with this many lanterns.")]
         public int lanterns;
+        [Tooltip("Gates that levers open and shut (Clockwork).")]
+        public int gates;
     }
 
     // The layout of the loaded map scene.
