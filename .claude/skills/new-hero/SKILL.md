@@ -80,7 +80,7 @@ Everything else picks the hero up from the roster on its own: champion select, b
 
    - **New spell type:** subclass `AbilityDefinition` in `Scripts/Abilities`, implement `Execute` (plus `Describe` and `StatsText` for tooltips), and give timed effects a component like `Heroes/Buff.cs`.
      - Read `context.Modifiers`: `damageMultiplier`, `damageType`, and `Radius()` for areas, so that spell-damage bonuses and ultimate talents apply.
-     - Add a case to `BotBrain` so bots cast it.
+     - Add a case to `BotBrain` so bots cast it. To check bots really cast it, count `AbilityCaster.Casted` (a probe that subscribes to it), not `OrderCast` returning true: an order can be queued and then dropped.
 6. **Ascension:** add `<Name>Ascension(Mats m)` to `GameBuilder.Ascension.cs` with `Tree("<id>", passives, paths...)`:
    - **`passives`:** four `P(flavor, t => ...)` passive upgrades, in order: the two level-11 options, then the two level-16 options.
    - **Each path:** `(UltimateMethod(m), Ups(U(Up.X, value) × 4))`, with the ultimate upgrades paired with the passives in the same order.
@@ -99,6 +99,8 @@ Everything else picks the hero up from the roster on its own: champion select, b
      - A new timed buff needs a timer in `NetworkHero.PushState`/`ApplyState`, like `_hasteEnd`, `_shieldEnd` and `_buffEnd`, plus a `SyncFromServer` on its component.
      - Materials referenced by public `Material` fields of a spell asset get network ids automatically (`NetItems`).
    - **New per-hero numbers that the HUD shows:** sync them in `NetworkHero`.
+   - **A component that only shows something** (a ring, a dimmed look; Bulwark's ring, Ambush's dim) must implement `IVisualOnly`. On game-server clients `NetworkUnit.DisableSimulation` turns off every other script on a networked unit, and offline tests don't show it.
+   - **A new status** (like stun, root, fear): a bit in `NetworkUnit`'s `_status`: a `Status<Name>` const, set in `PushState`, applied in `ApplyStatus` through the status's own `SetFromServer`. Otherwise clients never see it.
 8. **Rebuild:**
    - Compile, then run `MOBA > Rebuild All Scenes` (`ev 'Moba.EditorTools.GameBuilder.BuildAll(); return "ok";'`). It's long, so wait and check `errors`.
    - Rebuild and redeploy the game server (game-server-deploy).
@@ -110,7 +112,8 @@ Everything else picks the hero up from the roster on its own: champion select, b
      - cheat to level 6, check there's no skill point, pick a card, and check the ultimate is in R at rank 1 and can be cast;
      - check the talents and R ranks at 11 and 16;
      - sell the signature (full price) and buy it back.
-   - **As a bot:** the hero also works when a bot plays it.
+   - **Spells start unlearned** (`CastBlock.NotLearned`): learn a rank with `h.LevelUp(slot)` before casting in a test.
+   - **As a bot:** the hero also works when a bot plays it, on maps that bend the rules for walking too: `play; botmatch skyreach 8 4 <id> oren ilsa vesh torvald nyx` (Skyreach's wind currents), then Tidewater (sandbars) and Clockwork (gates). Watch for a bot that stands still with a cast it never gets to.
    - **PvP:** the signature, the ultimates and their visuals on a client connected to the game server.
 10. **Codex:** nothing to add for the hero itself. If the hero brought a **new rule** (a new status, a new kind of passive, a change to how damage types work), add or update its topic in `CodexText.Mechanics` (`UI/CodexText.cs`; e.g. `statuses`, `type-effects`, `sockets`). Check the hero's page: `play; codex <hero name>`, then `shot`.
 11. **README:** add a row to the **Heroes** table in `README.md` (hero, passive, signature, ultimates) and to the base-type table below it. If the hero introduced a new mechanic or shared ultimate, describe it where the README covers that system.

@@ -54,12 +54,50 @@ pvp_join() {
     r=$(evv 'var l = Moba.Net.GameClient.Lobby; var me = Moba.Net.GameClient.LocalSeat(l); return l == null ? "none" : l.phase + (me != null ? ":" + me.team + ":" + (me.locked ? "locked" : "open") : "");')
     case "$r" in lobby:*:open) ev "Moba.Net.GameClient.SendPick(\"${1:-kael}\"); Moba.Net.GameClient.SendStartNow(); return \"picked\";" >/dev/null ;; esac
     r=$(ev 'var gm = Moba.GameManager.Instance; return gm != null && gm.hero != null && gm.hero.Remote != null ? "joined as " + gm.hero.name + " on " + gm.hero.Unit.team + ", " + UnityEngine.SceneManagement.SceneManager.GetActiveScene().name : "waiting";')
-    echo "$r" | grep -q joined && { echo "$r"; return 0; }
+    if echo "$r" | grep -q joined; then
+      echo "$r"
+      # The hero we asked for, or a warning (another player locked it in first, or the pick didn't arrive in time).
+      echo "$r" | grep -qi "joined as ${1:-kael}" || { echo "WARNING: asked for ${1:-kael}, got another hero"; return 2; }
+      return 0
+    fi
   done
   echo "not joined: $(ev 'return "lastError=" + Moba.Net.GameClient.LastError;')"; return 1
 }
 
 pvp_leave() { ev 'Moba.Net.GameClient.Leave(); return "left";'; sleep 5; }
+
+# Leaves the running match and joins it again: a logged-in account gets its hero back. Then runs $1 (a C# snippet that
+# returns something) on the first frame the hero is back, which is what a rejoin test checks: the client must show the
+# match as it is from the start (an objective in its place, gates open or shut), not settle into it later.
+#   pvp_rejoin 'return Moba.Objectives.Gates.Instance.HallOpen + " " + Moba.Objectives.ObjectiveSpawner.Instance.HasServerState;'
+pvp_rejoin() {
+  pvp_leave >/dev/null
+  ev "Moba.Net.GameClient.FindMatch(\"${2:-Tester}\"); return \"searching\";" >/dev/null
+  local r=""
+  for i in $(seq 1 80); do
+    sleep 0.5
+    r=$(evv 'var gm = Moba.GameManager.Instance; return gm != null && gm.hero != null && gm.hero.Remote != null ? "back" : "waiting";')
+    [ "$r" = back ] && break
+  done
+  [ "$r" = back ] || { echo "not back after 40 s: $(ev 'return "lastError=" + Moba.Net.GameClient.LastError;')"; return 1; }
+  if [ -n "$1" ]; then echo "first frame back: $(evv "$1")"; else echo "back in the match"; fi
+}
+
+# The game server's clock runs in real time (no fast or matchtime there): waits until the client's match time reaches
+# $1 seconds (objectives come at 1:30, 3:00...). Prints it and how long that took.
+#   pvp_wait_time 180
+pvp_wait_time() {
+  local now
+  now=$(evv 'return Moba.GameManager.Instance == null ? "-1" : ((int)Moba.GameManager.Instance.MatchTime).ToString();')
+  [ "${now:--1}" -ge 0 ] 2>/dev/null || { echo "not in a match"; return 1; }
+  local wait=$(( $1 - now )) start=$SECONDS
+  while [ "$now" -lt "$1" ]; do
+    sleep $(( wait > 30 ? 10 : 2 )); wait=$(( $1 - now ))
+    now=$(evv 'return Moba.GameManager.Instance == null ? "-1" : ((int)Moba.GameManager.Instance.MatchTime).ToString();')
+    [ "$now" -ge 0 ] 2>/dev/null || { echo "the match ended"; return 1; }
+  done
+  echo "match time ${now}s (waited $(( SECONDS - start ))s)"
+}
 
 # Cheat on the server (needs MOBA_CHEATS on): pvp_cheat Level 5 | Gold | NoManaCost | NoCooldowns
 pvp_cheat() { ev "var h = Moba.GameManager.Instance.hero; for (int i = 0; i < ${2:-1}; i++) h.Remote.SendCheat(Moba.Net.CheatAction.$1); return \"sent\";"; }

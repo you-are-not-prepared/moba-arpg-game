@@ -15,7 +15,7 @@ Maps are data. Each one is a `LayoutSpec` built by code; `GameBuilder.BuildMap("
 | `Editor/GameBuilder.Objectives.cs` | Objective kinds, timers, `CreateObjectiveSpawner` |
 | `Editor/GameBuilder.Breach.cs`, `GameBuilder.Tidewater.cs`, `GameBuilder.Skyreach.cs`, `GameBuilder.Frontier.cs`, `GameBuilder.Gloamwood.cs`, `GameBuilder.Ironpass.cs`, `GameBuilder.Clockwork.cs` | Maps with mechanics of their own: good examples to copy |
 
-The proposals and pictures live in moba-arpg-ideas `maps-and-layouts/` (`mvp-layouts`, `mvp-objectives`, `tidewater-and-breach`, `three-more-maps`). Coordinates there are the game's metres.
+The proposals and pictures live in moba-arpg-ideas `maps-and-layouts/` (`mvp-layouts`, `mvp-objectives`, `tidewater-and-breach`, `three-more-maps`, `ironpass-and-clockwork`). Coordinates there are the game's metres.
 
 ## What every map has
 
@@ -41,7 +41,7 @@ Lay out one team's quarter (or half) and mirror it: `Walls4(first, second, lines
 - **NavMesh areas:** 0 Walkable, 1 Not Walkable, 2 Jump, 3 Sandbar (Tidewater), 4 Wind (Skyreach's currents, only for bots). A new area gets a name in `ProjectSettings/NavMeshAreas.asset` through code, with `EnsureNavMeshArea`, and a const next to the code that uses it.
 - **Bots and creeps** path with the NavMesh. A shortcut that only some units may use is an area plus an `areaMask` (see `Tide.UpdateAreaMasks`). Bots follow their lane's waypoints. A lane layout bots haven't seen (lanes in a ring, long detours) needs a bot test, because lane-following bugs show up there (#83 found one).
 - **Places you can't walk to** (Skyreach's islands): Unity's partial paths end wherever suits the pathfinder, so orders go through `HeroController.GroundAt` and `WindCurrents.Reachable`, which stop at the island's edge on the way to the goal. Bots judge distance with `TravelSqr`.
-- **State that isn't a timer** often needs no network code either: `ObjectiveSpawner` sends every spot's holder, progress (a float) and variant (a byte) four times a second. Ironpass's War Cart sends its place on the rails as progress, Clockwork's levers send the gates' state as the variant. Rejoining then just works.
+- **State that isn't a timer** often needs no network code either: `ObjectiveSpawner` sends every spot's holder, progress (a float) and variant (a byte) four times a second. Ironpass's War Cart sends its place on the rails as progress, Clockwork's levers send the gates' state as the variant. Rejoining then works, with one catch: a client that just joined has no state for up to a quarter second, so it waits for `ObjectiveSpawner.HasServerState` before showing it. Otherwise the cart slides in from one end and the gates swing into place (see `WarCart` and `Gates`).
 - **Walls that open and shut** (Clockwork's gates): take their cells once with `MapTerrain.OpenCellsIn` and switch them with `SetBlocked`, so the walls beside them stay. Push out whoever stands there before the obstacle carves, and give every room a way out in both states.
 - **Give a straight lane points along it**, not only its ends: a bot coming back from the side rejoins at the last point no enemy tower covers.
 - **Prop-heavy wall tops** make the terrain asset huge on a `Cave` map (most of it is solid): place nearly all of them near walkable ground, and compare the asset's size with the other maps'.
@@ -50,6 +50,10 @@ Lay out one team's quarter (or half) and mirror it: `Walls4(first, second, lines
 - **Game-server clients switch off a networked unit's scripts** (`NetworkUnit.DisableSimulation`). One that also draws or answers questions on the client (Gloamwood's `Lantern`) has to be marked `IVisualOnly`; offline tests don't show this.
 - **A component with `RequireComponent(typeof(Unit))`** goes on after `ConfigureUnit`, or the object gets two units.
 - **A new networked prefab** (like Frontier's outpost) has to be on the network prefab list: `CreateNetworkPrefabs`, as `GameBuilder.BuildOutpostPrefab()` does without rebuilding the others.
+- **`build_map` doesn't rebuild objective prefabs.** It builds the scene, the catalog and the build settings. After changing an objective's prefab (its `Create<X>` method), run the prefab's own build step, which also updates the network prefab lists: `GameBuilder.BuildOutpostPrefab()`, `BuildWarCartPrefab()`, `BuildLeverPrefab()`. Or run `rebuild_scenes`. Check the `.prefab` file actually changed.
+- **Nothing that moves through heroes gets a `NavMeshObstacle`.** A moving obstacle shoves agents along in front of it: the first War Cart pushed a hero standing on the rails all the way, and that hero kept the cart moving. Let heroes walk through it.
+- **Nothing is won by a hero who stopped playing.** A player who leaves keeps their hero in the match, standing still (the server owns it), and so does a player who's AFK. Anything that counts heroes standing nearby (a capture ring, the cart, a lever) needs a test with a parked hero, with no bot brain and no orders. The cart must stop 5 m past them, and a lever must swap the gates once only (`Lever` keeps a list of who has to step off first).
+- **Objective ids are read back to front** in match history, in the game and the backoffice: `shrine_ember` is the Ember Shrine and `cart_war` the War Cart. Pick an id that reads right that way. Ids are stored with every match, so never rename one that has been released.
 - **Objectives in odd places:** an objective has to stand on the NavMesh where heroes can reach it, and its spot shouldn't be inside a decor pit that a later layer hides.
 
 ## The Codex
@@ -63,11 +67,14 @@ The start menu's **Codex** (`UI/FrontendController.Codex.cs`) shows every map fr
 
 When a map is added, update all of these in the same PR:
 - `Layouts()` in `Editor/GameBuilder.cs` (this also puts it in `MapLayoutCatalog.asset`, the build settings and the Codex on rebuild);
-- `Scripts/Net/NetLobby.cs` (the server's random map pool) and the `GameServer.cs` comment;
+- the comments in `Scripts/Net/NetLobby.cs` and `Scripts/Net/GameServer.cs` (the server's random pool is the catalog itself, so nothing else there);
 - `docker-compose.yml` (the `MOBA_MAP` comment);
 - `README.md`: the status line (map count), the maps table, the objectives table, the props sentence, the `MOBA_MAP` values, and a paragraph for any map mechanic;
 - this repo's skills that list maps (`unity-playtest`, `game-server-deploy`, this one);
-- **another repo:** the backoffice's map filter (`MAPS` in moba-arpg-backoffice `src/pages/Matches.tsx`) and the backend's comment listing map ids (moba-arpg-backend `src/Moba.Api/Data/Entities.cs`). Tell the user, or open an issue there; don't change another repo inside this PR.
+- `docs/logic/objectives.md` when the map brings a new objective or mechanic (its source files, the timers table, a diagram), and `docs/logic/README.md`'s list;
+- **another repo:** the backoffice's map filter (`MAPS` in moba-arpg-backoffice `src/pages/Matches.tsx`) and the backend's comment listing map ids (moba-arpg-backend `src/Moba.Api/Data/Entities.cs`). These aren't part of this PR. With the user's OK, each gets its own issue (new-issue skill) and PR into that repo's `dev`, after that repo's own check (the backoffice: `npm run build` and the filter in the browser; the backend: `dotnet build`). When the game is released, they're released with it (moba-ship's releases across repos).
+
+`bash .claude/skills/new-map/scripts/maps_check.sh` checks all of these lists, including the other two repos when they're checked out next to this one, against the catalog. Run it after `build_map`.
 
 ## Steps
 
@@ -95,9 +102,10 @@ shot <name>                        # look at it: walls readable against the grou
 Checklist:
 - **Fair:** path lengths from both bases match; same for each team's camps and near objectives.
 - **Walls and walking:** no unit ever stands inside a wall (or water); every objective, camp and shop is reachable.
-- **Bots at 4x for 6–10 match minutes:** sample hero positions every ~30 match-seconds. A bot that holds one spot for minutes is either waiting for creeps at an enemy tower (normal) or lost (look with `bot <name>`).
+- **Bots:** `play; botmatch <id>`, a full 3v3 bot match of 12 match minutes at 5x. It reports what was taken and the longest any hero stood still, with the state of each one that stood 20 s or more. Up to about 25 s at an enemy tower's edge, on the lane, is normal waiting for creeps. Longer, beside the lane, or with a cast or a camp it never gets to is a bug. A change to `BotBrain` is shared by every map, so run `botmatch` on two or three other maps too (`stop; play` between them).
+- **A parked hero** at every objective that counts who stands nearby: see the traps.
 - **The Codex:** `play; codex <map name>`, then `shot`: the picture is right side up (Red at the top), the objectives and camps sit where they are in the scene, the text reads well, and the links open the right topics.
 - **The mechanic:** before, during and after, offline (`matchtime`), including the edge cases (a unit standing in the way, a leap or push landing there, dying there).
-- **On the game server:** `build_server; deploy "$(map_override <id>)"`, `pvp_join`, check the mechanic syncs to the client; **rejoin** (pvp-e2e-test, a `tester_` account) after the map changed, and check the client shows it as it is.
+- **On the game server:** `build_server && deploy "$(map_override <id> 0)"` (no bots, so nobody else touches the objective), `pvp_join`, `pvp_wait_time` for the objective, check the mechanic syncs to the client. Then `pvp_rejoin '<C#>'` (pvp-e2e-test, a `tester_` account) after the map changed: the first frame back must show it as it is.
 - **After:** `stop; token_restore; cleanshots; revert_noise; deploy` (back to `random`), `tester_delete …`.
 - There are no automated Editor tests in the repo (`unity command list_tests` finds none).

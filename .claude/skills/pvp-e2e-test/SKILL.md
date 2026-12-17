@@ -15,7 +15,9 @@ source .claude/skills/pvp-e2e-test/scripts/pvp.sh   # loads all three helper set
 |---|---|
 | `tester_create tester_x` → token | Throwaway backend account (names must start with `tester_`) |
 | `tester_delete tester_x`, `tester_list` | Remove it with its matches, sessions and profile; list leftovers |
-| `pvp_join hero name`, `pvp_leave` | Find a match from the Frontend: through the queue, lock in the hero, Start now, wait for the match; leave |
+| `pvp_join hero name`, `pvp_leave` | Find a match from the Frontend: through the queue, lock in the hero, Start now, wait for the match (returns 2 with a warning if it got another hero); leave |
+| `pvp_rejoin '<C#>' [name]` | Leave and join again; runs the snippet on the first frame the hero is back (what the client shows before any update) |
+| `pvp_wait_time 180` | Wait for a match time: the server's clock is real time, `fast` and `matchtime` don't work there |
 | `pvp_cheat Level 5` | Server cheats: Level, Gold, NoManaCost, NoCooldowns (needs `MOBA_CHEATS: "on"`) |
 | `wait_recorded <iso time>` | Wait for the server's `[Matches]` log line after that time |
 | `last_match <token>` | The account's newest recorded match, per player |
@@ -59,7 +61,10 @@ Orders from the client go through `HeroController` (`OrderMove`, `IssueAttackMov
   With `-join` it searches at once and locks in that hero. The Editor then searches within 15 s, lands in the same champion select on red, and its view (shop, fog, HUD sides) can be inspected. The built game logs to `%USERPROFILE%\AppData\LocalLow\DefaultCompany\moba-arpg-game\Player.log`. Close it afterwards with `taskkill //IM MobaTest.exe //F`.
 - **Queue and champion select** happen in the Frontend scene: `Moba.Net.GameClient.Lobby` is the server's state (phase, map, seats, time left), and the menu's PvP screen shows it. To test the lobby UI itself, call `StartPvP` on the FrontendController (reflection) and click `hero-tile`, `lockButton` and `startNowButton` with `uiclick Frontend ...`.
 - **A running match** only takes back a logged-in player who left it. Anyone else gets "A match is already running…": restart the server (`docker compose restart game-server`) for a fresh match.
-- **Leaving and rejoining:** after `pvp_leave`, a logged-in account that joins again gets its old hero back ("rejoined and took back ..."). An anonymous player gets a new hero.
+- **Leaving and rejoining:** after `pvp_leave`, a logged-in account that joins again gets its old hero back ("rejoined and took back ..."). An anonymous player gets a new hero. `pvp_rejoin` does both and checks the first frame back: objective state arrives from `ObjectiveSpawner` about a quarter second after joining (`HasServerState` turns true), so anything shown before that is a guess.
+- **While you're away your hero stays in the match and stands still** (the server owns it). A test of "what happens when a player leaves" is that idle hero: it must not keep winning an objective by standing there (the War Cart and the levers both did once).
+- **Spells start unlearned** (`CastBlock.NotLearned`): learn a rank first with `h.LevelUp(slot)` (in PvP it goes to the server, like a click), or `OrderCast` does nothing.
+- **Real time:** the cart comes at 3:00, the levers at 1:30, the Guardian at 8:00. `pvp_wait_time` waits; for a longer wait run the test in the background and keep a `tester_` token in a file (`echo "$T" > "$TEMP/tester.tok"`), since shell variables don't survive between calls. Delete that file afterwards.
 
 ## After (always)
 
