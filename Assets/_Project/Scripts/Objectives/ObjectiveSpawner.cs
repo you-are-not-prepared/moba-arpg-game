@@ -222,6 +222,9 @@ namespace Moba.Objectives
             return _occupant[spot] != null && _occupant[spot].TryGetComponent(out IObjectiveProgress p) ? p.Progress : -1f;
         }
 
+        // A client has had the server's state at least once (a player who just joined hasn't yet, for up to a quarter second).
+        public bool HasServerState => !Net.NetSession.IsRemoteClient || _remoteAt > 0f;
+
         public void SetFromServer(float[] seconds, byte[] holders, float[] progress, byte[] progressTeams, byte[] variants)
         {
             _remoteAt = Time.unscaledTime;

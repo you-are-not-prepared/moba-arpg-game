@@ -44,6 +44,16 @@ namespace Moba.UI
             },
             new()
             {
+                Id = "cart_war", Name = "War Cart", Glyph = "WC", Summary = "A mortar to push along Ironpass's railway, from 3:00",
+                Text = "Stand by the cart with no enemy hero near it to push it toward the enemy's end of the railway; more " +
+                       "heroes push faster, up to three. With both teams there it stands still, and 8 seconds after everyone " +
+                       "leaves it rolls back to the middle. At the enemy's end it takes 35% off the first standing tower of each " +
+                       "of their lanes (15% off the core once no tower is left), gives every hero on your team 75 gold and XP, " +
+                       "and is back after 3:00.",
+                SeeAlso = new[] { "towers" },
+            },
+            new()
+            {
                 Id = "juggernaut", Name = "Juggernaut", Glyph = "JG", Summary = "Siege monster from 4:00",
                 Text = "A tough neutral whose Slam stuns. The team that kills it gets gold and XP, and the Juggernaut " +
                        "rises on their side to push the nearest lane, dealing triple damage to towers and cores.",
@@ -69,6 +79,16 @@ namespace Moba.UI
                 Id = "cracked", Name = "Cracked walls", Glyph = "CW", Summary = "Breakable walls on Breach",
                 Text = "Walls marked by glowing cracks block walking and sight until heroes break them. Once broken, the " +
                        "gap stays open for the rest of the match, opening shortcuts into the city.",
+            },
+            new()
+            {
+                Id = "gates", Name = "Gates and levers", Glyph = "GL", Summary = "Two sets of gates on Clockwork, levers from 1:30",
+                Text = "One set is always open and the other shut. With the gallery gates open (as at the start), the galleries " +
+                       "behind each base lead through the two chambers and round the lane. With the hall gates open, the chambers " +
+                       "open to the middle of the lane instead and the galleries are dead ends. Stand still at a lever by mid " +
+                       "for 2.5 seconds with no enemy hero there to swap them: they turn 3 seconds later, and the levers are " +
+                       "locked for 40 seconds. To pull it again, step off it first. Shut gates block walking and sight.",
+                SeeAlso = new[] { "guardian", "reliquary" },
             },
             new()
             {

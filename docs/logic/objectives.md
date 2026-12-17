@@ -2,7 +2,7 @@
 
 When objectives appear, how each one is taken, and what it gives (game#51).
 
-**Source files:** `Assets/_Project/Scripts/Objectives/ObjectiveSpawner.cs`, `ObjectiveRewards.cs`, `EssenceShard.cs`, `Shrine.cs`, `Juggernaut.cs`, `Reliquary.cs`, `RelicPicks.cs`, `Guardian.cs`, `NeutralAI.cs`, `ObjectiveEvents.cs`, `WindCurrents.cs`, `Outpost.cs`, `Waygate.cs`, `DayNight.cs`, `Lantern.cs`; the timers are set in `Assets/_Project/Editor/GameBuilder.Objectives.cs` (`ObjectiveKinds`), `GameBuilder.Tidewater.cs` and `GameBuilder.Gloamwood.cs`
+**Source files:** `Assets/_Project/Scripts/Objectives/ObjectiveSpawner.cs`, `ObjectiveRewards.cs`, `EssenceShard.cs`, `Shrine.cs`, `Juggernaut.cs`, `Reliquary.cs`, `RelicPicks.cs`, `Guardian.cs`, `NeutralAI.cs`, `ObjectiveEvents.cs`, `WindCurrents.cs`, `Outpost.cs`, `Waygate.cs`, `DayNight.cs`, `Lantern.cs`, `WarCart.cs`, `Railway.cs`, `Gates.cs`, `Lever.cs`; the timers are set in `Assets/_Project/Editor/GameBuilder.Objectives.cs` (`ObjectiveKinds`), `GameBuilder.Tidewater.cs` and `GameBuilder.Gloamwood.cs`
 
 Everything here runs on the server (or offline). Game-server clients get the timers, holders and progress from `ObjectiveSpawner` every 0.25 s and only draw them.
 
@@ -13,6 +13,8 @@ Everything here runs on the server (or offline). Game-server clients get the tim
 | Essence Shards | 1:00 (10 s warning) | every 1:30 | fixed waves |
 | Shrines | 2:00 | never go away, change hands | normal |
 | Outposts (Frontier) | 2:00 | never go away, change hands | normal |
+| War Cart (Ironpass) | 3:00 (10 s warning) | 3:00 after it's delivered | normal |
+| Levers (Clockwork) | 1:30 | never go away | normal |
 | Juggernaut | 4:00 | 5:00 after its ally falls | normal |
 | Reliquary | 5:00 | 6:00 after it's opened | normal |
 | Guardian | 8:00 | 6:00 after it dies | normal |
@@ -176,5 +178,57 @@ flowchart TD
 
 - **Lanterns:** the third attack by heroes puts one out; it lights itself again after 60 s. Only attacks that land count, not spells.
 - **Jungle camps** at night: gold and XP × 1.5, damage × 1.25.
+
+## The War Cart (Ironpass)
+
+The cart starts in the middle of a 68 m railway. Every frame the server counts the living heroes within 5 m of it:
+
+```mermaid
+flowchart TD
+    A["Heroes within 5 m of the cart"] --> B{"Who is there?"}
+    B -- "both teams" --> S(["It stands still"])
+    B -- "one team" --> P["It rolls toward the enemy's end:<br/>1.2 / 1.5 / 1.8 m/s with 1 / 2 / 3+ heroes"]
+    B -- nobody --> N{"For 8 s?"}
+    N -- no --> S
+    N -- yes --> R(["It rolls back to the middle at 0.6 m/s,<br/>and is neutral once there"])
+    P --> E{"At the enemy's end?"}
+    E -- no --> A
+    E -- yes --> T{"Any enemy tower<br/>that can be hit?"}
+    T -- yes --> T1["The first standing tower of every lane:<br/>−35% of its full health"]
+    T -- no --> T2["The core: −15% of its full health"]
+    T1 --> G(["Every hero on the team: +75 gold, +75 XP.<br/>The cart is gone; the next comes in 3:00"])
+    T2 --> G
+```
+
+The towers to hit are picked before the first shell lands, so an outer tower that falls to it doesn't open the inner one to the same salvo.
+
+## Gates and levers (Clockwork)
+
+One set of gates is always open and the other shut. The match starts with the gallery gates open.
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    state "Gallery gates open<br/>(chambers join the back galleries)" as G
+    state "Hall gates open<br/>(chambers join the lane)" as H
+    [*] --> G
+    G --> H: lever pulled, 3 s later
+    H --> G: lever pulled, 3 s later
+```
+
+```mermaid
+flowchart TD
+    A["A lever, every frame"] --> L{"Gates turning, or turned<br/>less than 40 s ago?"}
+    L -- yes --> L1(["Locked: the pull is 0"])
+    L -- no --> B{"Heroes of both teams<br/>within 2 m?"}
+    B -- yes --> B1(["The pull stays as it is"])
+    B -- no --> C{"A hero there who stands still,<br/>isn't attacking, and hasn't pulled it<br/>since stepping on?"}
+    C -- no --> C1(["The pull falls back,<br/>twice as fast as it went up"])
+    C -- yes --> D["The pull goes up over 2.5 s"] --> E{"Full?"}
+    E -- no --> A
+    E -- yes --> F["Both levers lock; 3 s later the gates turn"]
+    F --> F1["Opening gates: walking and sight at once"]
+    F --> F2["Closing gates: sight blocked at once, whoever stands<br/>there hops clear, walking blocked 0.5 s later"]
+```
 
 Team rewards (`ObjectiveRewards.PayTeam`) go to every hero on the team, dead or alive, wherever they are. Every objective taken is recorded for the match history (`ObjectiveEvents`).

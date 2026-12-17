@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Moba
@@ -31,7 +32,7 @@ namespace Moba
         // The brush patch each cell is in (-1 = none).
         short[] _brushCell;
 
-        // Goes up whenever sight opens during the match (a cracked wall breaks), so caches of the grid know to rebuild.
+        // Goes up whenever sight changes during the match (a cracked wall breaks, a gate turns), so caches of the grid know to rebuild.
         public int Version { get; private set; }
 
         void Awake()
@@ -98,23 +99,49 @@ namespace Moba
         // a cracked wall broke. The scene's grid is a copy per match, so this lasts only until the scene unloads.
         public void Open(Vector3 center, Vector2 halfSize, Quaternion rotation)
         {
+            SetBlocked(CellsIn(center, halfSize, rotation), false);
+        }
+
+        // The cells inside such a rectangle that no wall blocks: what a gate there shuts and opens again (SetBlocked),
+        // without touching the walls it stands between.
+        public int[] OpenCellsIn(Vector3 center, Vector2 halfSize, Quaternion rotation)
+        {
+            List<int> cells = CellsIn(center, halfSize, rotation);
+            cells.RemoveAll(i => (sightBlocked[i >> 3] & (1 << (i & 7))) != 0);
+            return cells.ToArray();
+        }
+
+        public void SetBlocked(IReadOnlyList<int> cells, bool blocked)
+        {
+            bool changed = false;
+            for (int k = 0; k < cells.Count; k++)
+            {
+                int i = cells[k];
+                byte bit = (byte)(1 << (i & 7));
+                if ((sightBlocked[i >> 3] & bit) != 0 == blocked) continue;
+                sightBlocked[i >> 3] ^= bit;
+                changed = true;
+            }
+            if (changed) Version++;
+        }
+
+        List<int> CellsIn(Vector3 center, Vector2 halfSize, Quaternion rotation)
+        {
+            var cells = new List<int>();
             Quaternion inverse = Quaternion.Inverse(rotation);
             float reach = halfSize.magnitude + cellSize;
             CellOf(center - new Vector3(reach, 0f, reach), out int x0, out int z0);
             CellOf(center + new Vector3(reach, 0f, reach), out int x1, out int z1);
-            bool changed = false;
             for (int z = Mathf.Max(0, z0); z <= Mathf.Min(height - 1, z1); z++)
             for (int x = Mathf.Max(0, x0); x <= Mathf.Min(width - 1, x1); x++)
             {
                 Vector3 local = inverse * (CellCenter(x, z) - new Vector3(center.x, 0f, center.z));
-                // Half a cell of slack, so cells the wall only partly covered open too.
+                // Half a cell of slack, so cells the wall only partly covers count too.
                 if (Mathf.Abs(local.x) > halfSize.x + cellSize * 0.5f || Mathf.Abs(local.z) > halfSize.y + cellSize * 0.5f) continue;
                 int i = z * width + x;
-                if ((i >> 3) >= sightBlocked.Length || (sightBlocked[i >> 3] & (1 << (i & 7))) == 0) continue;
-                sightBlocked[i >> 3] &= (byte)~(1 << (i & 7));
-                changed = true;
+                if ((i >> 3) < sightBlocked.Length) cells.Add(i);
             }
-            if (changed) Version++;
+            return cells;
         }
 
         // The brush patch a point is in, or -1.

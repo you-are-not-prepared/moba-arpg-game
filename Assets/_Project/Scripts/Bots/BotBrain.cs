@@ -57,8 +57,17 @@ namespace Moba.Bots
         int _furthest;
         // Further than this from the lane (its half-width is 5m) counts as off it.
         const float OffLane = 9f;
+        // Beside the lane, with an enemy tower in the way back to it: since when the bot has been waiting there (-1: it isn't),
+        // and how long is enough. Anything else the bot does in between starts the wait over.
+        float _heldBesideSince = -1f;
+        bool _heldBesideNow;
+        const float BesideLane = 6f, HeldBesideLimit = 15f;
         [Tooltip("How far off a bot goes to capture one of Frontier's outposts.")]
         public float outpostRange = 32f;
+        [Tooltip("How far off a bot goes to push Ironpass's War Cart (the railway runs between the lanes).")]
+        public float cartRange = 42f;
+        [Tooltip("This many heroes of a team at the War Cart are enough; the others keep their lanes.")]
+        public int cartCrew = 2;
 
         bool _retreating;
         float _nextThink;
@@ -123,6 +132,9 @@ namespace Moba.Bots
 
         void Think()
         {
+            // Still waiting beside the lane only if the last think did nothing else (Advance sets it again).
+            if (!_heldBesideNow) _heldBesideSince = -1f;
+            _heldBesideNow = false;
             // Only heroes the team can see: walls and brush hide them from bots too (Vision).
             Unit enemyHero = _unit.FindClosestEnemy(heroRange, u => u.kind == UnitKind.Hero && Vision.CanSee(_unit.team, u));
 
@@ -215,7 +227,12 @@ namespace Moba.Bots
             // the bot would walk off to wait at the enemy base.
             int nearest = NearestLaneSegment(pos, out float off);
             if (off > OffLane)
+            {
                 _waypoint = Mathf.Min(nearest + 1, Mathf.Max(_furthest, 1));
+                // The lane there is under an enemy tower: rejoin it further back, where our creeps come from. Waiting off
+                // the lane for them can take forever.
+                while (_waypoint > 1 && IsUnsafe(_lane[_waypoint])) _waypoint--;
+            }
             else
             {
                 while (_waypoint < _lane.Length - 1)
@@ -232,12 +249,23 @@ namespace Moba.Bots
             Vector3 dir = Flat(goal - pos);
             dir = dir.sqrMagnitude > 0.01f ? dir.normalized : transform.forward;
 
+            bool held = false;
             if (IsUnsafe(pos))
                 MoveTo(pos - dir * 4f); // back off
             else if (IsUnsafe(pos + dir * 3f))
+            {
                 Hold();
+                held = off > BesideLane;
+            }
             else
                 MoveTo(goal);
+            // On the lane our creeps come by sooner or later; beside it they don't. Walk home and start over.
+            if (!held) return;
+            _heldBesideNow = true;
+            if (_heldBesideSince < 0f) _heldBesideSince = Time.time;
+            if (Time.time - _heldBesideSince < HeldBesideLimit) return;
+            _heldBesideSince = -1f;
+            _retreating = true;
         }
 
         // Within 2m of a waypoint, or of the nearest point anyone can stand on: lanes start at the core, and where the
@@ -271,7 +299,10 @@ namespace Moba.Bots
                 float d = TravelSqr(pos, u.transform.position);
                 if (d >= best || !SafeToTake(u.transform.position)) continue;
                 bool engaged = _hero.AttackTarget == u;
-                int group = u.TryGetComponent(out CampMonster _) ? 1 : objectiveGroup;
+                bool camp = u.TryGetComponent(out CampMonster _);
+                int group = camp ? 1 : objectiveGroup;
+                // Clockwork: the only way out of a camp on the enemy's side is past their towers.
+                if (camp && !engaged && Gates.Instance != null && BehindTower(u.transform.position)) continue;
                 if (!engaged && (dark || !fresh || AlliesNear(u.transform.position) < group)) continue;
                 if (!Winnable(u)) continue;
                 best = d;
@@ -308,6 +339,26 @@ namespace Moba.Bots
             if (shard != null)
             {
                 MoveTo(shard.transform.position);
+                return true;
+            }
+
+            // Clockwork: the Guardian or the Reliquary is up behind shut hall gates, and the team is here to take it.
+            if (WantsHallOpen())
+                foreach (Lever lever in Lever.All)
+                {
+                    if ((Flat(lever.transform.position) - Flat(pos)).sqrMagnitude > range || !SafeToTake(lever.transform.position)) continue;
+                    if (AlliesNear(lever.transform.position) < objectiveGroup || AlliesCloserTo(lever.transform.position) > 0) continue;
+                    StandAt(lever.transform.position, lever.radius * 0.8f);
+                    return true;
+                }
+
+            // Ironpass's War Cart: walk along with it. One the enemy pushes is worth going for even with them next to it.
+            WarCart cart = WarCart.Instance;
+            if (cart != null && (Flat(cart.transform.position) - Flat(pos)).sqrMagnitude < cartRange * cartRange
+                && AlliesCloserTo(cart.transform.position) < cartCrew && !IsUnsafe(cart.transform.position)
+                && (SafeToTake(cart.transform.position) || cart.Holder != Team.Neutral && cart.Holder != _unit.team && HealthFraction >= 0.7f))
+            {
+                StandAt(cart.transform.position, cart.radius * 0.7f);
                 return true;
             }
 
@@ -358,6 +409,19 @@ namespace Moba.Bots
             return false;
         }
 
+        // The lane next to a point is in a standing enemy tower's reach (creeps there or not).
+        bool BehindTower(Vector3 point)
+        {
+            if (_lane == null || _lane.Length < 2) return false;
+            int i = NearestLaneSegment(point, out _);
+            Vector3 a = Flat(_lane[i]), ab = Flat(_lane[i + 1]) - a;
+            Vector3 onLane = a + ab * Mathf.Clamp01(Vector3.Dot(Flat(point) - a, ab) / Mathf.Max(0.01f, ab.sqrMagnitude));
+            foreach (Unit tower in Unit.All)
+                if (tower.kind == UnitKind.Tower && tower.IsAlive && tower.IsEnemyOf(_unit) && tower.TryGetComponent(out Attacker attack)
+                    && FlatDistance(onLane, tower.transform.position) <= attack.range + tower.radius + _unit.radius + 1.5f) return true;
+            return false;
+        }
+
         // Within `distance` of `center` (on the side the bot is on, so it doesn't walk into what's in the middle).
         void StandAt(Vector3 center, float distance)
         {
@@ -380,9 +444,11 @@ namespace Moba.Bots
             return true;
         }
 
-        // How far it is to an objective, squared: in a straight line, or on Skyreach by wind current.
+        // How far it is to an objective, squared: in a straight line, on Skyreach by wind current, on Clockwork by which
+        // gates are open.
         static float TravelSqr(Vector3 from, Vector3 to)
         {
+            if (Gates.Instance != null) return Gates.Instance.TravelSqr(from, to);
             if (WindCurrents.Instance == null) return (Flat(to) - Flat(from)).sqrMagnitude;
             float d = WindCurrents.Instance.Travel(from, to);
             return d * d;
@@ -424,6 +490,27 @@ namespace Moba.Bots
                 if (u.kind == UnitKind.Hero && u.IsAlive && u.team == _unit.team
                     && TravelSqr(u.transform.position, point) < objectiveRange * objectiveRange)
                     count++;
+            return count;
+        }
+
+        static bool WantsHallOpen()
+        {
+            Gates gates = Gates.Instance;
+            if (gates == null || gates.HallOpen || gates.Locked) return false;
+            if (Reliquary.All.Count > 0) return true;
+            foreach (Unit u in Unit.All)
+                if (u.kind == UnitKind.Monster && u.IsAlive && u.TryGetComponent(out Guardian _)) return true;
+            return false;
+        }
+
+        // Living allied heroes nearer to a point than this bot is.
+        int AlliesCloserTo(Vector3 point)
+        {
+            float mine = (Flat(transform.position) - Flat(point)).sqrMagnitude;
+            int count = 0;
+            foreach (Unit u in Unit.All)
+                if (u != _unit && u.kind == UnitKind.Hero && u.IsAlive && u.team == _unit.team
+                    && (Flat(u.transform.position) - Flat(point)).sqrMagnitude < mine) count++;
             return count;
         }
 

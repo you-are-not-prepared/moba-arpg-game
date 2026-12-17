@@ -70,6 +70,7 @@ MonoBehaviour:
     hasTide: 0
     windCurrents: 0
     lanterns: 0
+    gates: 0
   - id: zones
     displayName: Zones
     description: Two lanes bending through four zones (Ember, Grove, Frost, Storm),
@@ -123,6 +124,7 @@ MonoBehaviour:
     hasTide: 0
     windCurrents: 0
     lanterns: 0
+    gates: 0
   - id: delve
     displayName: Delve
     description: One lane down a mine shaft to the deep core and back up the other
@@ -161,6 +163,7 @@ MonoBehaviour:
     hasTide: 0
     windCurrents: 0
     lanterns: 0
+    gates: 0
   - id: breach
     displayName: Breach
     description: Three lanes; mid runs through a walled ruined city with the Reliquary
@@ -210,6 +213,7 @@ MonoBehaviour:
     hasTide: 0
     windCurrents: 0
     lanterns: 0
+    gates: 0
   - id: tidewater
     displayName: Tidewater
     description: Two shore lanes round a lagoon. Deep water blocks walking but not
@@ -260,6 +264,7 @@ MonoBehaviour:
     hasTide: 1
     windCurrents: 0
     lanterns: 0
+    gates: 0
   - id: skyreach
     displayName: Skyreach
     description: One lane across floating islands. The open sky blocks walking but
@@ -295,6 +300,7 @@ MonoBehaviour:
     hasTide: 0
     windCurrents: 10
     lanterns: 0
+    gates: 0
   - id: frontier
     displayName: Frontier
     description: 'Two lanes round an open steppe, with the Juggernaut in the middle.
@@ -346,6 +352,7 @@ MonoBehaviour:
     hasTide: 0
     windCurrents: 0
     lanterns: 0
+    gates: 0
   - id: gloamwood
     displayName: Gloamwood
     description: Three lanes through a dark forest, with day and night. At night
@@ -405,3 +412,100 @@ MonoBehaviour:
     hasTide: 0
     windCurrents: 0
     lanterns: 18
+    gates: 0
+  - id: ironpass
+    displayName: Ironpass
+    description: 'Two lanes round a snowed-in mountain pass, with a railway between
+      the bases. Stand by the War Cart to push it along the rails: at the enemy''s
+      end it shells the first tower of each of their lanes.'
+    sceneName: Map_Ironpass
+    blueCore: {x: -56, y: 0, z: 0}
+    redCore: {x: 56, y: 0, z: 0}
+    lanes:
+    - name: North
+      points:
+      - {x: -56, y: 0, z: 0}
+      - {x: -47, y: 0, z: 27}
+      - {x: -27, y: 0, z: 41}
+      - {x: 0, y: 0, z: 34}
+      - {x: 27, y: 0, z: 41}
+      - {x: 47, y: 0, z: 27}
+      - {x: 56, y: 0, z: 0}
+    - name: South
+      points:
+      - {x: -56, y: 0, z: 0}
+      - {x: -47, y: 0, z: -27}
+      - {x: -27, y: 0, z: -41}
+      - {x: 0, y: 0, z: -34}
+      - {x: 27, y: 0, z: -41}
+      - {x: 47, y: 0, z: -27}
+      - {x: 56, y: 0, z: 0}
+    minimap: {fileID: 2800000, guid: 7447e76afd0ac2a499e8d62f03af155b, type: 3}
+    objectives:
+    - kind: shard
+      position: {x: 0, y: 0, z: 51}
+    - kind: shard
+      position: {x: 0, y: 0, z: -51}
+    - kind: shrine
+      position: {x: 0, y: 0, z: 21}
+    - kind: shrine
+      position: {x: 0, y: 0, z: -21}
+    - kind: cart_war
+      position: {x: 0, y: 0, z: 0}
+    jungleCamps:
+    - {x: -27, y: 0, z: 19}
+    - {x: -27, y: 0, z: -19}
+    - {x: 27, y: 0, z: 19}
+    - {x: 27, y: 0, z: -19}
+    hasBrush: 1
+    crackedWalls: 0
+    hasTide: 0
+    windCurrents: 0
+    lanterns: 0
+    gates: 0
+  - id: clockwork
+    displayName: Clockwork
+    description: 'One lane through the great hall of a brass machine, with the Guardian''s
+      and the Reliquary''s chambers beside it. Pull a lever at mid to swap the gates:
+      the chambers open either to the lane, or to the back galleries that lead round
+      it.'
+    sceneName: Map_Clockwork
+    blueCore: {x: 0, y: 0, z: -56}
+    redCore: {x: 0, y: 0, z: 56}
+    lanes:
+    - name: Great Hall
+      points:
+      - {x: 0, y: 0, z: -56}
+      - {x: 0, y: 0, z: -28}
+      - {x: 0, y: 0, z: 0}
+      - {x: 0, y: 0, z: 28}
+      - {x: 0, y: 0, z: 56}
+    minimap: {fileID: 2800000, guid: 67122e9551c5d474b9a40e6e5ca7f114, type: 3}
+    objectives:
+    - kind: shard
+      position: {x: -16.5, y: 0, z: 0}
+    - kind: shard
+      position: {x: 16.5, y: 0, z: 0}
+    - kind: reliquary
+      position: {x: 35, y: 0, z: 0}
+    - kind: guardian
+      position: {x: -35, y: 0, z: 0}
+    - kind: lever
+      position: {x: -9.5, y: 0, z: 0}
+    - kind: lever
+      position: {x: 9.5, y: 0, z: 0}
+    jungleCamps:
+    - {x: -21, y: 0, z: -27}
+    - {x: 21, y: 0, z: -27}
+    - {x: -21, y: 0, z: 27}
+    - {x: 21, y: 0, z: 27}
+    - {x: -54, y: 0, z: -49}
+    - {x: 54, y: 0, z: -49}
+    - {x: -54, y: 0, z: 49}
+    - {x: 54, y: 0, z: 49}
+    hasBrush: 1
+    crackedWalls: 0
+    hasTide: 0
+    windCurrents: 0
+    lanterns: 0
+    gates: 6

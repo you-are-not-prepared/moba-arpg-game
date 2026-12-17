@@ -155,6 +155,21 @@ namespace Moba.UI
                 p.Fill();
             }
 
+            // Clockwork: the gates that are shut.
+            Objectives.Gates gates = Objectives.Gates.Instance;
+            if (gates != null)
+                foreach (Objectives.Gates.Gate gate in gates.gates)
+                {
+                    if (gates.IsOpen(gate)) continue;
+                    Objectives.Gates.Corners(gate, _corners);
+                    p.strokeColor = gate.hall ? HallGateColor : GalleryGateColor;
+                    p.lineWidth = 3f;
+                    p.BeginPath();
+                    p.MoveTo(WorldToLocal((_corners[0] + _corners[3]) * 0.5f));
+                    p.LineTo(WorldToLocal((_corners[1] + _corners[2]) * 0.5f));
+                    p.Stroke();
+                }
+
             Unit self = game.hero != null ? game.hero.Unit : null;
             foreach (Unit u in Unit.All)
             {
@@ -182,7 +197,9 @@ namespace Moba.UI
                     if (!spawner.spots[i].marker || spawner.SecondsUntil(i) >= 0f) continue;
                     Team holder = spawner.HolderOf(i);
                     Color c = holder == Team.Neutral ? NeutralColor : holder == game.playerTeam ? AllyColor : EnemyColor;
-                    Vector2 at = WorldToLocal(spawner.spots[i].position);
+                    // Ironpass's War Cart is wherever it has been pushed to.
+                    Objectives.WarCart cart = spawner.spots[i].id == Objectives.WarCart.ObjectiveId ? Objectives.WarCart.Instance : null;
+                    Vector2 at = WorldToLocal(cart != null ? cart.transform.position : spawner.spots[i].position);
                     // Frontier: an outpost this hero could travel to from base right now (click it).
                     if (CanTravelTo(i, self, game))
                     {
@@ -268,6 +285,7 @@ namespace Moba.UI
             p.Fill();
         }
 
+        static readonly Color HallGateColor = new(1f, 0.66f, 0.22f), GalleryGateColor = new(0.25f, 0.85f, 0.8f);
         static readonly Color LanternColor = new(1f, 0.82f, 0.48f), LanternOutColor = new(0.25f, 0.24f, 0.22f),
             LanternLightColor = new(1f, 0.82f, 0.48f, 0.22f);
 
