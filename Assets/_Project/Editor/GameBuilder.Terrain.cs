@@ -418,8 +418,13 @@ namespace Moba.EditorTools
         {
             if (spec.Brush.Count == 0) return null;
             var root = new GameObject("Brush").transform;
-            Material light = Mat($"Brush_{spec.Id}", spec.BrushColor);
-            Material floor = Mat($"BrushFloor_{spec.Id}", spec.BrushColor * (spec.Sky != null ? 0.85f : 0.55f));
+            // Steam glows a little, or it would look like rubble in the dim halls.
+            Material light = spec.Props == PropTheme.Machine
+                ? EmissiveMat($"Brush_{spec.Id}", spec.BrushColor, 0.3f)
+                : Mat($"Brush_{spec.Id}", spec.BrushColor);
+            // Skyreach: low banks of cloud instead of grass; Clockwork: steam.
+            bool puffs = spec.Sky != null || spec.Props == PropTheme.Machine;
+            Material floor = Mat($"BrushFloor_{spec.Id}", spec.BrushColor * (puffs ? 0.85f : 0.55f));
             var rng = new System.Random(spec.Id.Aggregate(31, (h, c) => unchecked(h * 17 + c)) & 0x7fffffff);
             float Range(float a, float b) => a + (float)rng.NextDouble() * (b - a);
             for (int n = 0; n < spec.Brush.Count; n++)
@@ -427,14 +432,13 @@ namespace Moba.EditorTools
                 BrushSpot spot = spec.Brush[n];
                 var builder = new MeshBuilder();
                 int blades = Mathf.RoundToInt(Mathf.PI * spot.Radius * spot.Radius * 4f);
-                if (spec.Sky != null)
+                if (puffs)
                 {
-                    // Skyreach: a low bank of cloud instead of grass.
                     for (int i = 0; i < blades / 3; i++)
                     {
                         float r = spot.Radius * Mathf.Sqrt((float)rng.NextDouble()) * 0.85f, a = Range(0f, Mathf.PI * 2f);
                         Blob(builder, new Vector3(Mathf.Cos(a) * r, Range(0.15f, 0.7f), Mathf.Sin(a) * r),
-                            new Vector3(Range(0.4f, 0.7f), Range(0.25f, 0.4f), Range(0.4f, 0.7f)), a, 0.12f, rng);
+                            new Vector3(Range(0.4f, 0.7f), Range(0.25f, 0.4f), Range(0.4f, 0.7f)) * (spec.Sky != null ? 1f : 1.35f), a, spec.Sky != null ? 0.12f : 0.05f, rng);
                     }
                     blades = 0;
                 }

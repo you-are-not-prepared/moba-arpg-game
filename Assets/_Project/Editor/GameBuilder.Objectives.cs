@@ -51,6 +51,18 @@ namespace Moba.EditorTools
                 Name = "Outpost", Prefab = "Neutral_Outpost", First = 120f, Respawn = 300f, Group = "Outposts",
                 SpawnBanner = "The Outposts are open", Marker = true,
             },
+            // Ironpass's siege mortar: pushed along the railway, and back 3:00 after it was delivered.
+            [WarCart.ObjectiveId] = new ObjectiveKind
+            {
+                Name = "War Cart", Prefab = "Neutral_WarCart", First = 180f, Respawn = 180f,
+                SpawnBanner = "The War Cart is on the rails", WarnSeconds = 10f, Marker = true,
+            },
+            // Clockwork's levers: there from 1:30 for the rest of the match.
+            [Lever.ObjectiveId] = new ObjectiveKind
+            {
+                Name = "Lever", Prefab = "Neutral_Lever", First = 90f, Respawn = 300f, Group = "Levers",
+                SpawnBanner = "The levers can be pulled", Marker = true,
+            },
             ["juggernaut"] = new ObjectiveKind { Name = "Juggernaut", Prefab = "Neutral_Juggernaut", First = 240f, Respawn = 300f },
             ["reliquary"] = new ObjectiveKind { Name = "Reliquary", Prefab = "Neutral_Reliquary", First = 300f, Respawn = 360f, Marker = true },
             ["guardian"] = new ObjectiveKind { Name = "Guardian", Prefab = "Neutral_Guardian", First = 480f, Respawn = 360f },
@@ -123,6 +135,8 @@ namespace Moba.EditorTools
             foreach ((string id, Color color, TimedBuff.Stats buff) in ZoneShrines)
                 CreateShrine(m, stone, $"Neutral_Shrine_{id}", color, buff);
             CreateOutpost();
+            CreateWarCart();
+            CreateLever();
             CreateEssenceShard();
             CreateCampMonster(m);
         }

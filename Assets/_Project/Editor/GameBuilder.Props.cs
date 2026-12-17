@@ -10,7 +10,7 @@ namespace Moba.EditorTools
     // never change the NavMesh or sight. Each map has a theme; props are merged into one mesh per 20m chunk and material.
     public static partial class GameBuilder
     {
-        enum PropTheme { None, Forest, Zones, Cave, Ruins, Tropical, Sky, Steppe, Gloam }
+        enum PropTheme { None, Forest, Zones, Cave, Ruins, Tropical, Sky, Steppe, Gloam, Snow, Machine }
 
         const float PropChunk = 20f;
 
@@ -139,6 +139,9 @@ namespace Moba.EditorTools
             public Material Stalagmite => Get("Stalagmite", new Color(0.26f, 0.23f, 0.23f));
             public Material Rubble => Get("Rubble", new Color(0.21f, 0.19f, 0.2f));
             public Material Iron => Get("Iron", new Color(0.16f, 0.15f, 0.15f));
+            public Material Brass => Get("Brass", new Color(0.66f, 0.49f, 0.24f));
+            public Material Copper => Get("Copper", new Color(0.55f, 0.31f, 0.2f));
+            public Material Verdigris => Get("Verdigris", new Color(0.29f, 0.46f, 0.42f));
             public Material Flame => Get("Flame", new Color(1f, 0.6f, 0.25f), 3f);
             public Material Sandstone => Get("Sandstone", _spec.WallTop * 0.95f);
             public Material Terracotta => Get("Terracotta", new Color(0.76f, 0.38f, 0.25f));
@@ -208,6 +211,16 @@ namespace Moba.EditorTools
                 Cone(batches.For(leaves, at), at + Vector3.up * 2.05f * s, 0.55f * s, 0f, 1.05f * s, 7, yaw + 0.6f, bottom: true);
             }
 
+            // A conifer with snow on its upper branches.
+            void SnowConifer(Vector3 at, float s)
+            {
+                float yaw = Range(0f, Mathf.PI);
+                Cone(batches.For(m.Trunk, at), at, 0.18f * s, 0.12f * s, 0.9f * s, 5, yaw);
+                Cone(batches.For(m.LeavesDark, at), at + Vector3.up * 0.6f * s, 1.05f * s, 0f, 1.5f * s, 7, yaw, bottom: true);
+                Cone(batches.For(Chance(0.5f) ? m.Snow : m.LeavesDark, at), at + Vector3.up * 1.35f * s, 0.8f * s, 0f, 1.3f * s, 7, yaw + 0.3f, bottom: true);
+                Cone(batches.For(m.Snow, at), at + Vector3.up * 2.05f * s, 0.55f * s, 0f, 1.05f * s, 7, yaw + 0.6f, bottom: true);
+            }
+
             void RoundTree(Vector3 at, float s, Material leaves)
             {
                 float yaw = Range(0f, Mathf.PI);
@@ -233,6 +246,51 @@ namespace Moba.EditorTools
                     float h = (i == 0 ? 1.6f : Range(0.6f, 1.1f)) * s;
                     Crystal(batches.For(mat, at), at + off, h * 0.22f, h, tilt);
                 }
+            }
+
+            // A gear lying flat: one outline with eight teeth, raised, and a hub.
+            void Cog(Vector3 at, float r, Material mat)
+            {
+                MeshBuilder b = batches.For(mat, at);
+                float yaw = Range(0f, Mathf.PI);
+                const int points = 32;
+                Vector3 Rim(int i)
+                {
+                    float a = yaw + i * Mathf.PI * 2f / points;
+                    return at + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * (i % 4 < 2 ? r : r * 0.78f);
+                }
+                Vector3 up = Vector3.up * 0.22f;
+                for (int i = 0; i < points; i++)
+                {
+                    Vector3 p = Rim(i), q = Rim(i + 1);
+                    b.Triangle(at + up, p + up, q + up, Vector3.up);
+                    var outward = Vector3.Cross(Vector3.up, q - p);
+                    if (Vector3.Dot(outward, p + q - at * 2f) < 0f) outward = -outward;
+                    b.Triangle(p, q, q + up, outward);
+                    b.Triangle(p, q + up, p + up, outward);
+                }
+                Cone(batches.For(m.Iron, at), at + up, r * 0.3f, r * 0.24f, 0.16f, 6, yaw);
+            }
+
+            // A boiler: a riveted tank with a domed lid, sometimes a short chimney.
+            void Boiler(Vector3 at, float s)
+            {
+                float yaw = Range(0f, Mathf.PI), h = Range(0.9f, 1.5f) * s;
+                Material mat = Chance(0.5f) ? m.Copper : m.Brass;
+                Cone(batches.For(mat, at), at, 0.75f * s, 0.75f * s, h, 10, yaw);
+                Cone(batches.For(m.Iron, at), at + Vector3.up * h * 0.45f, 0.8f * s, 0.8f * s, 0.12f * s, 10, yaw, bottom: true);
+                Cone(batches.For(mat, at), at + Vector3.up * h, 0.75f * s, 0.3f * s, 0.3f * s, 10, yaw);
+                if (Chance(0.6f)) Cone(batches.For(m.Iron, at), at + Vector3.up * (h + 0.3f * s), 0.16f * s, 0.2f * s, 0.7f * s, 8, yaw);
+            }
+
+            // A run of pipe along the wall top.
+            void Pipe(Vector3 at, float length)
+            {
+                Quaternion turn = Quaternion.Euler(0f, Chance(0.5f) ? 0f : 90f, 0f);
+                Material mat = Chance(0.5f) ? m.Verdigris : m.Copper;
+                Box(batches.For(mat, at), at + Vector3.up * 0.28f, new Vector3(0.3f, 0.3f, length), turn);
+                foreach (float end in new[] { -0.5f, 0.5f })
+                    Box(batches.For(m.Iron, at), at + turn * new Vector3(0f, 0.2f, end * length * 0.8f), new Vector3(0.44f, 0.5f, 0.16f), turn);
             }
 
             void Pillar(Vector3 at, float s)
@@ -342,6 +400,14 @@ namespace Moba.EditorTools
                         if (d <= 6 && Chance(0.45f)) Stalagmite(at, Range(0.7f, 1.3f));
                         else if (Chance(0.12f)) Rock(at, Range(0.5f, 1.1f), m.Rubble);
                         break;
+                    case PropTheme.Machine:
+                        // Nearly all of it within 6m of where players walk: nobody sees the middle of the rock.
+                        if (d > 12 && Chance(0.92f)) break;
+                        if (d >= 4 && Chance(0.2f)) Cog(at, Mathf.Min(Range(0.9f, 1.7f), room), Chance(0.6f) ? m.Brass : m.Copper);
+                        else if (d >= 3 && Chance(0.13f)) Boiler(at, Mathf.Min(Range(0.8f, 1.3f), room));
+                        else if (d >= 4 && Chance(0.25f)) Pipe(at, Range(1.6f, 2.6f));
+                        else if (d <= 2 && Chance(0.15f)) Cone(batches.For(m.Iron, at), at, 0.2f, 0.16f, Range(0.5f, 1.1f), 6, 0f);
+                        break;
                     case PropTheme.Ruins:
                         if (spec.Walls.Any(w => w.House && DistanceToPolyline(w.Points, p) <= w.Width * 0.5f + 0.3f))
                         {
@@ -379,6 +445,12 @@ namespace Moba.EditorTools
                         if (d >= 3 && Chance(0.18f)) RoundTree(at, Mathf.Min(Range(0.8f, 1.1f), room / 1.1f), m.DryBush);
                         else if (Chance(0.5f)) Rock(at, Range(0.5f, 1.1f), m.Rock);
                         else if (Chance(0.4f)) Blob(batches.For(m.DryBush, at), at + Vector3.up * 0.3f, new Vector3(0.7f, 0.45f, 0.7f), Range(0f, Mathf.PI), 0.25f, rng);
+                        break;
+                    case PropTheme.Snow:
+                        // Snowy conifers and slate, some of it under snow; sparser on the massifs.
+                        if (d > 8 && Chance(0.8f)) break;
+                        if (d >= 3 && Chance(0.65f)) SnowConifer(at, Mathf.Min(Range(0.85f, 1.3f), room / 1.1f));
+                        else if (Chance(0.55f)) Rock(at, Range(0.5f, 1.1f), Chance(0.4f) ? m.Snow : m.Rock);
                         break;
                     case PropTheme.Sky:
                         // White columns, some broken, and small trees on the bases' rims.
@@ -455,6 +527,8 @@ namespace Moba.EditorTools
                     else Blob(batches.For(m.Pebble, p), p, new Vector3(Range(0.12f, 0.25f), Range(0.06f, 0.12f), Range(0.12f, 0.25f)), Range(0f, Mathf.PI), 0.25f, rng);
                 }
             }
+
+            if (spec.Rails != null) RailProps(spec, batches, m);
 
             // Lamps with a prop: a brazier on the nearest ledge (the light moves to it), or crystals on the walls round it.
             foreach (Lamp lamp in spec.Light.Lamps)

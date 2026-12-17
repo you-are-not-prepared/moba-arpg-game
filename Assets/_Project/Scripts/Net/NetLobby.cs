@@ -29,7 +29,8 @@ namespace Moba.Net
         public class State
         {
             public string phase;
-            // Map layout id ("classic", "zones", "delve", "breach", "tidewater", "skyreach", "frontier", "gloamwood").
+            // Map layout id ("classic", "zones", "delve", "breach", "tidewater", "skyreach", "frontier", "gloamwood",
+            // "ironpass", "clockwork").
             public string map;
             // Seconds until the queue closes, picking ends or the match starts.
             public float timeLeft;

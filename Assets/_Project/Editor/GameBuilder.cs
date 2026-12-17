@@ -95,6 +95,10 @@ namespace Moba.EditorTools
             public SkyIslands Sky;
             // Gloamwood's night and lanterns (GameBuilder.Gloamwood.cs).
             public NightSpec Night;
+            // Ironpass's railway, from Blue's end to Red's (GameBuilder.Ironpass.cs).
+            public Vector3[] Rails;
+            // Clockwork's gates (GameBuilder.Clockwork.cs).
+            public List<GateSpec> Gates = new();
             public Color WallTop = new(0.5f, 0.48f, 0.43f), WallSide = new(0.38f, 0.36f, 0.33f);
             public List<Strip> Strips = new();
             public List<BrushSpot> Brush = new();
@@ -264,6 +268,8 @@ namespace Moba.EditorTools
             SkyreachLayout(),
             FrontierLayout(),
             GloamwoodLayout(),
+            IronpassLayout(),
+            ClockworkLayout(),
         };
 
         // ---------- Heroes ----------
@@ -757,6 +763,7 @@ namespace Moba.EditorTools
             hasTide = spec.Lagoon != null,
             windCurrents = spec.Sky?.Currents.Count ?? 0,
             lanterns = spec.Night?.Lanterns.Count ?? 0,
+            gates = spec.Gates.Count,
         };
 
         // ---------- Map scenes ----------
@@ -820,6 +827,10 @@ namespace Moba.EditorTools
             var cracked = new GameObject("CrackedWalls").transform;
             CreateCrackedWalls(spec, cracked);
             CreateNight(spec);
+            CreateRailway(spec);
+            var gates = new GameObject("Gates").transform;
+            CreateGates(spec, gates);
+            CreateSnowfall(spec);
 
             // --- Creep spawners: one per lane per team ---
             CreepSpawner playerSpawner = null;
@@ -850,7 +861,7 @@ namespace Moba.EditorTools
             game.gameObject.AddComponent<MapLayout>().info = Info(spec);
 
             CreateObjectiveSpawner(spec);
-            CreateFogOfWar(terrain.Concat(new[] { structures, cracked, blueShop.transform, redShop.transform }).ToArray());
+            CreateFogOfWar(terrain.Concat(new[] { structures, cracked, gates, blueShop.transform, redShop.transform }).ToArray());
 
             var hudGo = new GameObject("HUD");
             var document = hudGo.AddComponent<UIDocument>();
