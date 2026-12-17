@@ -30,6 +30,7 @@ source .claude/skills/unity-playtest/scripts/unity.sh   # from the moba-arpg-gam
 | `matchtime <s>` / `fast <x>` | Jump the offline match clock (objective timers, the tide, the night) / set the game speed (`fast 4` for bots, `fast 1` back) |
 | `navpath "x,z" "x,z" [mask]` | NavMesh path status and length (`-9` leaves out Tidewater's sandbars, `-17` Skyreach's wind currents) |
 | `bot <name>` | A bot's position, health, lane waypoint, retreat, order and attack target |
+| `botmatch <map> [min] [speed] [heroes…]` | A full 3v3 match, every hero a bot (play mode, Frontend; `stop; play` between two): what was taken, levels, the longest any hero stood still, and the state of each one that stood still 20 s or more. Default 12 match minutes at 5x, about 2.5 minutes |
 | `codex [search]` | Opens the start menu's Codex (play mode, Frontend) with a search; `shot` to look at it |
 
 ## Workflow
@@ -40,7 +41,7 @@ source .claude/skills/unity-playtest/scripts/unity.sh   # from the moba-arpg-gam
    play
    ev 'Moba.MatchSettings.Mode = Moba.MatchMode.PvE; Moba.MatchSettings.Lineup.Clear(); void Add(Moba.Team t, string id, bool bot, bool local) => Moba.MatchSettings.Lineup.Add(new Moba.LobbySlot { team = t, heroId = id, isBot = bot, isLocal = local }); Add(Moba.Team.Blue, "kael", false, true); Add(Moba.Team.Red, "vesh", true, false); UnityEngine.SceneManagement.SceneManager.LoadScene("Map_Zones"); return "ok";'
    ```
-   Hero ids: kael, vesh, brann, torvald, nyx, thessa, oren, ilsa, maela, corvin. Maps: Map_Classic, Map_Zones, Map_Delve, Map_Breach, Map_Tidewater, Map_Skyreach, Map_Frontier, Map_Gloamwood, Map_Ironpass, Map_Clockwork. Speed up with `ev 'Moba.GameManager.Instance.SetGameSpeed(4f); return "ok";'`.
+   Hero ids: kael, vesh, brann, torvald, nyx, thessa, oren, ilsa, maela, corvin, dagna, halvard, eira, calla, mirela, ottar, wren, sable, varga, fen. Maps: Map_Classic, Map_Zones, Map_Delve, Map_Breach, Map_Tidewater, Map_Skyreach, Map_Frontier, Map_Gloamwood, Map_Ironpass, Map_Clockwork. Speed up with `ev 'Moba.GameManager.Instance.SetGameSpeed(4f); return "ok";'`.
 3. **Act and check** through the game's own code paths. Private HUD/controller methods can be reached with reflection, e.g. `typeof(Moba.UI.Hud).GetMethod("TryBuy", BindingFlags.NonPublic | BindingFlags.Instance)`. That tests what a click would do, so prefer it over poking state directly.
 4. **Look** when it's visual: `shot name`, then read `Assets/Temp/name.png`.
 5. **Finish:** `stop`, `token_restore` (if used), `cleanshots`, `revert_noise`.
@@ -67,4 +68,7 @@ Writing to a log only when a value changes (with a timestamp) answers "did it sn
 - **Queued work may never run:** `EditorApplication.delayCall` only runs when the Editor ticks. When the Editor sits idle in the background it can stall indefinitely. If a queued job didn't run, call the work directly in `ev`, and clear leftovers with `ev 'UnityEditor.EditorApplication.delayCall = null; return "cleared";'`.
 - **Eval snippets** are statement lists: fully qualified names (`UnityEngine.`, `Moba.`), local functions are fine, classes aren't, and a `return` is required. Avoid `$"..."` with nested quotes inside bash double quotes; single-quote the whole snippet.
 - **`Application.runInBackground`** must be on (`testinput`) or the game freezes when the Editor loses focus.
+- **Your own hero is the player's:** `isPlayer` makes it act only on what the team can see. Giving it a `BotBrain` for a test without setting `isPlayer = false` leaves it standing in front of a camp hidden in the fog, ordering attacks it drops the next frame, which looks like a bot stuck for minutes (`botmatch` sets it).
+- **Time stops offline when the match is over or paused** (`GameManager` sets `Time.timeScale` to 0). Anything on game time stops too: `Delayed.Run` effects, timers, a probe that counts `Time.time`. Probes that must outlive the match count `EditorApplication.timeSinceStartup`, as the template does.
+- **A standstill is either fine or a bug:** waiting at the edge of an enemy tower for its creeps, on the lane, is how bots play. One that stands beside the lane, at a camp it doesn't attack, or with a cast that never happens (`pending cast True`) is a bug: `botmatch` prints the state that tells them apart.
 - **The game's offline/online switch** is `Moba.Net.NetSession`: `IsRemoteClient` (connected to a game server) and `HasAuthority` (offline or server). Offline tests run with `HasAuthority == true`.

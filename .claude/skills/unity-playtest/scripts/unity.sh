@@ -169,6 +169,28 @@ pve() {
   echo "$scene didn't load in 40 s: $r"; return 1
 }
 
+# A full 3v3 match with every hero played by a bot, recorded by scripts/botmatch.cs (in play mode, from the Frontend).
+# $1 = map id, $2 = match minutes to watch (default 12), $3 = game speed (default 5), then the heroes (default
+# kael oren ilsa | vesh torvald nyx; first half Blue). Prints what was taken, levels, the longest any hero stood still,
+# and the state of each hero that stood still 20 s or more. Between two matches: stop; play.
+#   play; botmatch clockwork            stop; play; botmatch skyreach 8 4 dagna oren ilsa vesh torvald nyx
+botmatch() {
+  local map="$1" secs=$(( ${2:-12} * 60 )) speed="${3:-5}" r=""
+  shift; [ $# -gt 0 ] && shift; [ $# -gt 0 ] && shift
+  local heroes=("$@"); [ ${#heroes[@]} -eq 0 ] && heroes=(kael oren ilsa vesh torvald nyx)
+  pve "$map" "${heroes[@]}" >/dev/null || { echo "couldn't start a match on $map"; return 1; }
+  ev "$(sed "s/__SECONDS__/$secs/" "$MOBA_TEST/.claude/skills/unity-playtest/scripts/botmatch.cs")" >/dev/null
+  fast "$speed" >/dev/null
+  # Speeds like 2.5 are fine for fast, but bash arithmetic is whole numbers only.
+  for i in $(seq 1 $(awk "BEGIN { print int($secs / $speed / 3) + 60 }")); do
+    sleep 3
+    r=$(evv 'return UnityEditor.SessionState.GetString("botmatch", "none");')
+    [ "$r" = running ] || break
+  done
+  fast 1 >/dev/null
+  echo "== $map"; echo "$r" | sed 's/\\n/\n/g'
+}
+
 # Offline only: jumps the match clock to $1 seconds (objective timers, Tidewater's tide, Gloamwood's night). On a game server the clock is
 # the server's.
 matchtime() { evv "Moba.GameManager.Instance.SetMatchTimeFromServer(${1}f); return \"match time \" + Moba.GameManager.Instance.MatchTime.ToString(\"0\");"; }

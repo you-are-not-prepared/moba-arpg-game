@@ -5,24 +5,31 @@
 
 source "$(dirname "${BASH_SOURCE[0]}")/../../unity-playtest/scripts/unity.sh" || return 1
 
-SERVER_DLL="Builds/LinuxServer/MobaServer_Data/Managed/Assembly-CSharp.dll"
-
-# Builds the server and waits until the build output is new. The build runs on the Editor's main thread: the `ev`
+# Builds the server and waits for the builder's result line. The build runs on the Editor's main thread: the `ev`
 # call itself times out after 5 s, but the build carries on. (Queueing it with delayCall is unreliable: when the
 # Editor idles in the background, queued work may never run.)
+# Success = the "Server built to ..." line AND some file in Builds/LinuxServer newer than the start. Don't judge by
+# the code library alone: a build after a scene or prefab change rewrites the data files but can leave
+# Assembly-CSharp.dll as it was.
 build_server() {
-  local before now
-  before=$(stat -c %Y "$SERVER_DLL" 2>/dev/null || echo 0)
+  local marker="${TMPDIR:-/tmp}/moba-server-build-start" line=""
+  touch "$marker"; sleep 1
   clearconsole
   ev 'Moba.EditorTools.GameBuilder.BuildLinuxServer(out string m); UnityEngine.Debug.Log(m); return m;' >/dev/null
   for i in $(seq 1 72); do
-    now=$(stat -c %Y "$SERVER_DLL" 2>/dev/null || echo 0)
-    [ "$now" -gt "$before" ] && break
+    # The result line, or the builder's answer when the Linux module isn't installed (no build happens then).
+    line=$(unity command console --no-banner 2>&1 | grep -oE "Server (built|build)[^\"]{0,120}|Install 'Linux Dedicated Server Build Support'[^\"]{0,80}" | tail -1)
+    [ -n "$line" ] && break
     sleep 5
   done
-  sleep 5
-  unity command console --no-banner 2>&1 | grep -oE 'Server (built|build)[^"]{0,120}' | tail -1
-  [ "$(stat -c %Y "$SERVER_DLL" 2>/dev/null || echo 0)" -gt "$before" ] || { echo "BUILD OUTPUT UNCHANGED: check the console (errors)"; return 1; }
+  sleep 3
+  echo "${line:-no result line in the console after 6 min}"
+  case "$line" in
+    "Server built"*) ;;
+    *) echo "BUILD FAILED OR DIDN'T RUN: check errors"; return 1 ;;
+  esac
+  [ -n "$(find Builds/LinuxServer -type f -newer "$marker" -print -quit 2>/dev/null)" ] \
+    || { echo "BUILD OUTPUT UNCHANGED: nothing in Builds/LinuxServer is new"; return 1; }
   # Must be back on Windows/Player, or the Editor compiles as a dedicated server (UNITY_SERVER).
   ev 'return "editor target: " + UnityEditor.EditorUserBuildSettings.activeBuildTarget + "/" + UnityEditor.EditorUserBuildSettings.standaloneBuildSubtarget + ", http: " + UnityEditor.PlayerSettings.insecureHttpOption;'
   revert_noise

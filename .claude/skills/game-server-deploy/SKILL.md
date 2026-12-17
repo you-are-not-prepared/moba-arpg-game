@@ -9,7 +9,7 @@ The game server is this same Unity project, built as a headless Linux server (`B
 
 ```bash
 source .claude/skills/game-server-deploy/scripts/server.sh   # also loads the unity-playtest helpers
-build_server      # build from the open Editor, wait for new output, check the Editor's target, revert settings noise
+build_server      # build from the open Editor, wait for its result, check the Editor's target, revert settings noise
 deploy            # docker compose up -d --build, wait for "Waiting for players", show the server log
 server_log        # [GameServer]/[Matches] lines and real errors only
 ```
@@ -23,9 +23,9 @@ server_log        # [GameServer]/[Matches] lines and real errors only
 ## Steps
 
 1. Make sure the Editor has compiled the change (`recompile` from unity-playtest) and isn't in play mode.
-2. `build_server`. The first `ev` may report "Network error" or a timeout while the Editor is busy building; that's fine, the script waits for the new build output. It prints `Server built to Builds/LinuxServer (88 MB) in 20s.` and `editor target: StandaloneWindows64/Player, http: DevelopmentOnly`.
+2. `build_server`. The first `ev` may report "Network error" or a timeout while the Editor is busy building; that's fine, the script waits for the builder's result line and checks that the build folder has new files. It prints `Server built to Builds/LinuxServer (88 MB) in 20s.` and `editor target: StandaloneWindows64/Player, http: DevelopmentOnly`.
    - If the target is still `StandaloneLinux64/Server`, switch it back (`EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Standalone, BuildTarget.StandaloneWindows64)` and `standaloneBuildSubtarget = Player`). Otherwise the Editor itself compiles with `UNITY_SERVER` and starts as a server in play mode.
-3. `deploy`. The log should show:
+3. `deploy`, only if `build_server` succeeded: chain them (`build_server && deploy ...`) and put nothing that needs the new server on the lines after, because a failed build would leave the old server running and a test would join that one. The log should show:
    ```
    [GameServer] Listening on UDP 7777. Map: Zones, up to 3 bots per team, cheats on, recording matches at http://host.docker.internal:8080.
    [GameServer] Waiting for players.
@@ -52,6 +52,6 @@ For a test without bots, don't edit the file: `deploy "$(nobots_override)"`, and
 
 ## Pitfalls
 
-- **Build output unchanged** means the build didn't run or failed. Read `errors`. A missing *Linux Dedicated Server Build Support* module gives "Build target 'StandaloneLinux64' not supported" (install it through Unity Hub, then restart the Editor).
+- **"Build failed or didn't run" / "build output unchanged"** means what it says. Read `errors`. A missing *Linux Dedicated Server Build Support* module gives "Build target 'StandaloneLinux64' not supported" (install it through Unity Hub, then restart the Editor).
 - **Command-line build with the Editor closed:** `unity build --target StandaloneLinux64 --execute-method Moba.EditorTools.GameBuilder.BuildLinuxServerBatch .`. It switches the target back to Windows when done.
 - **`ProjectSettings/UnityConnectSettings.asset`** gets `m_Enabled` flipped by Unity on builds. `revert_noise` (run by `build_server`) reverts it; don't commit that change.
