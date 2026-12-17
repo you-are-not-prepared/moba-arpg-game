@@ -181,7 +181,8 @@ botmatch() {
   pve "$map" "${heroes[@]}" >/dev/null || { echo "couldn't start a match on $map"; return 1; }
   ev "$(sed "s/__SECONDS__/$secs/" "$MOBA_TEST/.claude/skills/unity-playtest/scripts/botmatch.cs")" >/dev/null
   fast "$speed" >/dev/null
-  for i in $(seq 1 $(( secs / speed / 3 + 60 ))); do
+  # Speeds like 2.5 are fine for fast, but bash arithmetic is whole numbers only.
+  for i in $(seq 1 $(awk "BEGIN { print int($secs / $speed / 3) + 60 }")); do
     sleep 3
     r=$(evv 'return UnityEditor.SessionState.GetString("botmatch", "none");')
     [ "$r" = running ] || break

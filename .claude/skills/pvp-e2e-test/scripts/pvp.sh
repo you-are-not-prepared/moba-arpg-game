@@ -74,8 +74,8 @@ pvp_leave() { ev 'Moba.Net.GameClient.Leave(); return "left";'; sleep 5; }
 # swinging into place). Afterwards it waits for the hero to be back.
 #   pvp_rejoin 'return "hall open " + Moba.Objectives.Gates.Instance.HallOpen;' tester_x
 pvp_rejoin() {
-  local check="${1:-return "map loaded";}" r=""
-  ev "string Check() { $check }
+  local check=${1:-'return "map loaded";'} r=""
+  r=$(ev "string Check() { $check }
     UnityEditor.SessionState.SetString(\"rejoin\", \"waiting\"); bool left = false;
     UnityEditor.EditorApplication.CallbackFunction f = null;
     f = () => {
@@ -85,7 +85,8 @@ pvp_rejoin() {
       UnityEditor.EditorApplication.update -= f;
       string r; try { r = Check(); } catch (System.Exception e) { r = \"error: \" + e.Message; }
       UnityEditor.SessionState.SetString(\"rejoin\", \"first frame of the map: \" + r + \" (server state there yet: \" + Moba.Objectives.ObjectiveSpawner.Instance.HasServerState + \")\"); };
-    UnityEditor.EditorApplication.update += f; return \"armed\";" >/dev/null
+    UnityEditor.EditorApplication.update += f; return \"armed\";")
+  echo "$r" | grep -q '"armed"' || { echo "the check didn't compile, nothing was done: $r"; return 1; }
   pvp_leave >/dev/null
   ev "Moba.Net.GameClient.FindMatch(\"${2:-Tester}\"); return \"searching\";" >/dev/null
   for i in $(seq 1 80); do
@@ -103,6 +104,7 @@ pvp_rejoin() {
 # $1 seconds (objectives come at 1:30, 3:00...). Prints it and how long that took.
 #   pvp_wait_time 180
 pvp_wait_time() {
+  [ -n "$1" ] || { echo "usage: pvp_wait_time <match seconds>"; return 1; }
   local now
   now=$(evv 'return Moba.GameManager.Instance == null ? "-1" : ((int)Moba.GameManager.Instance.MatchTime).ToString();')
   [ "${now:--1}" -ge 0 ] 2>/dev/null || { echo "not in a match"; return 1; }
