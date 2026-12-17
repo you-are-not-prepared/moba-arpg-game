@@ -66,21 +66,37 @@ pvp_join() {
 
 pvp_leave() { ev 'Moba.Net.GameClient.Leave(); return "left";'; sleep 5; }
 
-# Leaves the running match and joins it again: a logged-in account gets its hero back. Then runs $1 (a C# snippet that
-# returns something) on the first frame the hero is back, which is what a rejoin test checks: the client must show the
-# match as it is from the start (an objective in its place, gates open or shut), not settle into it later.
-#   pvp_rejoin 'return Moba.Objectives.Gates.Instance.HallOpen + " " + Moba.Objectives.ObjectiveSpawner.Instance.HasServerState;'
+# Leaves the running match and joins it again: a logged-in account gets its hero back. $1 is a C# snippet that returns
+# something; it runs inside the Editor on the very first update in which the map is loaded again (hooked on
+# EditorApplication.update before leaving, like botmatch.cs). That's the first thing the player sees, and it comes
+# before the server's objective state and before the hero is handed back, so the snippet mustn't count on
+# GameManager.Instance.hero. A rejoin test checks the client shows no guess then (a cart at the wrong end, gates
+# swinging into place). Afterwards it waits for the hero to be back.
+#   pvp_rejoin 'return "hall open " + Moba.Objectives.Gates.Instance.HallOpen;' tester_x
 pvp_rejoin() {
+  local check="${1:-return "map loaded";}" r=""
+  ev "string Check() { $check }
+    UnityEditor.SessionState.SetString(\"rejoin\", \"waiting\"); bool left = false;
+    UnityEditor.EditorApplication.CallbackFunction f = null;
+    f = () => {
+      bool inMap = Moba.GameManager.Instance != null && Moba.Objectives.ObjectiveSpawner.Instance != null;
+      if (!left) { left = !inMap; return; }
+      if (!inMap) return;
+      UnityEditor.EditorApplication.update -= f;
+      string r; try { r = Check(); } catch (System.Exception e) { r = \"error: \" + e.Message; }
+      UnityEditor.SessionState.SetString(\"rejoin\", \"first frame of the map: \" + r + \" (server state there yet: \" + Moba.Objectives.ObjectiveSpawner.Instance.HasServerState + \")\"); };
+    UnityEditor.EditorApplication.update += f; return \"armed\";" >/dev/null
   pvp_leave >/dev/null
   ev "Moba.Net.GameClient.FindMatch(\"${2:-Tester}\"); return \"searching\";" >/dev/null
-  local r=""
   for i in $(seq 1 80); do
     sleep 0.5
-    r=$(evv 'var gm = Moba.GameManager.Instance; return gm != null && gm.hero != null && gm.hero.Remote != null ? "back" : "waiting";')
-    [ "$r" = back ] && break
+    r=$(evv 'var gm = Moba.GameManager.Instance; return (gm != null && gm.hero != null && gm.hero.Remote != null ? "back|" : "|") + UnityEditor.SessionState.GetString("rejoin", "none");')
+    case "$r" in back\|first*) break ;; esac
   done
-  [ "$r" = back ] || { echo "not back after 40 s: $(ev 'return "lastError=" + Moba.Net.GameClient.LastError;')"; return 1; }
-  if [ -n "$1" ]; then echo "first frame back: $(evv "$1")"; else echo "back in the match"; fi
+  case "$r" in
+    back\|first*) echo "${r#back|}" ;;
+    *) echo "not back after 40 s (${r#*|}): $(ev 'return "lastError=" + Moba.Net.GameClient.LastError;')"; return 1 ;;
+  esac
 }
 
 # The game server's clock runs in real time (no fast or matchtime there): waits until the client's match time reaches

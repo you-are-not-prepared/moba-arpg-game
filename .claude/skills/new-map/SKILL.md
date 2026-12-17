@@ -106,6 +106,6 @@ Checklist:
 - **A parked hero** at every objective that counts who stands nearby: see the traps.
 - **The Codex:** `play; codex <map name>`, then `shot`: the picture is right side up (Red at the top), the objectives and camps sit where they are in the scene, the text reads well, and the links open the right topics.
 - **The mechanic:** before, during and after, offline (`matchtime`), including the edge cases (a unit standing in the way, a leap or push landing there, dying there).
-- **On the game server:** `build_server && deploy "$(map_override <id> 0)"` (no bots, so nobody else touches the objective), `pvp_join`, `pvp_wait_time` for the objective, check the mechanic syncs to the client. Then `pvp_rejoin '<C#>'` (pvp-e2e-test, a `tester_` account) after the map changed: the first frame back must show it as it is.
+- **On the game server:** `build_server && deploy "$(map_override <id> 0)"` (no bots, so nobody else touches the objective), `pvp_join`, `pvp_wait_time` for the objective, check the mechanic syncs to the client. Then `pvp_rejoin '<C#>'` (pvp-e2e-test, a `tester_` account) after the map changed: the first frame of the map must not show a guess, and once the state is there it must show the map as it is.
 - **After:** `stop; token_restore; cleanshots; revert_noise; deploy` (back to `random`), `tester_delete …`.
 - There are no automated Editor tests in the repo (`unity command list_tests` finds none).

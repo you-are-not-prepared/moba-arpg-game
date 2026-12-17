@@ -17,7 +17,8 @@ build_server() {
   clearconsole
   ev 'Moba.EditorTools.GameBuilder.BuildLinuxServer(out string m); UnityEngine.Debug.Log(m); return m;' >/dev/null
   for i in $(seq 1 72); do
-    line=$(unity command console --no-banner 2>&1 | grep -oE 'Server (built|build)[^"]{0,120}' | tail -1)
+    # The result line, or the builder's answer when the Linux module isn't installed (no build happens then).
+    line=$(unity command console --no-banner 2>&1 | grep -oE "Server (built|build)[^\"]{0,120}|Install 'Linux Dedicated Server Build Support'[^\"]{0,80}" | tail -1)
     [ -n "$line" ] && break
     sleep 5
   done
